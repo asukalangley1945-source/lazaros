@@ -15,6 +15,18 @@ function interior_init() {
     global.int_fb = "";
     global.clues_found = 0;
     global.case1_done = false;
+
+    // Caso 2 (depois da perseguição): a sala foi reescrita
+    global.c2_found = {};
+    global.c2_count = 0;
+    global.c2_total = 4;
+    global.case2_done = false;
+    global.c2_texts = {
+        relogio: "O relógio agora marca 21h02. No meu caderno ele estava parado às 21h07.",
+        porta:   "Há um fio vermelho preso na maçaneta. É do cachecol. Ele passou por aqui.",
+        xicara:  "A xícara sumiu. Sobrou só a marca redonda na mesa, como se nunca tivesse existido chá.",
+        chao:    "Os riscos no chão sumiram. Ele voltou para limpar o que tinha deixado passar."
+    };
     global.int_surf = -1;        // surface pequeno onde a cena é desenhada (pixelada)
 
     // Objetos clicáveis: área (x0,y0,x1,y1) em coordenadas da cena (800x440)
@@ -41,6 +53,7 @@ function interior_enter() {
     global.int_stage = 0;
     global.int_fb = "";
     global.int_say = "Lazaros entra na sala. Tudo está arrumado demais.";
+    if (global.chase_done) global.int_say = "Lazaros entra na sala e para. Não é a mesma sala que está no caderno.";
 }
 
 function interior_exit() {
@@ -51,7 +64,24 @@ function interior_hit(_x, _y, _x0, _y0, _x1, _y1) {
     return (_x >= _x0 && _x <= _x1 && _y >= _y0 && _y <= _y1);
 }
 
+// Caso 2: compara o que está na sala com o que foi anotado
+function interior_pick2(_c) {
+    if (!variable_struct_exists(global.c2_texts, _c.key)) {
+        global.int_say = "Igual ao que está no caderno. Ele não mexeu aqui.";
+        return;
+    }
+    var _txt = global.c2_texts[$ _c.key];
+    if (!variable_struct_exists(global.c2_found, _c.key)) {
+        global.c2_found[$ _c.key] = true;
+        global.c2_count += 1;
+        array_push(global.notebook, _txt);
+        global.evidence_data[? _c.key] = _txt;
+    }
+    global.int_say = _txt;
+}
+
 function interior_pick(_c) {
+    if (global.chase_done) { interior_pick2(_c); return; }
     if (!variable_struct_exists(global.int_found, _c.key)) {
         global.int_found[$ _c.key] = true;
         global.clues_found += 1;
@@ -86,7 +116,12 @@ function interior_step() {
             array_push(global.notebook, global.int_neighbor);
             return;
         }
-        if (global.clues_found >= 6 && global.int_talked && interior_hit(_gx, _gy, 860, 590, 1258, 630)) {
+        if (global.chase_done && global.c2_count >= global.c2_total && !global.case2_done && interior_hit(_gx, _gy, 860, 590, 1258, 630)) {
+            global.case2_done = true;
+            global.int_stage = 2;
+            return;
+        }
+        if (!global.chase_done && global.clues_found >= 6 && global.int_talked && interior_hit(_gx, _gy, 860, 590, 1258, 630)) {
             global.int_stage = 1;
             global.int_fb = "";
             return;
@@ -167,9 +202,9 @@ function interior_draw() {
     draw_rectangle(0, 0, 1278, 720, false);
 
     draw_set_color(_orange);
-    draw_text(20, 22, "Lazaros — Caso 1: A sala limpa");
+    draw_text(20, 22, global.chase_done ? "Lazaros — Caso 2: A sala reescrita" : "Lazaros — Caso 1: A sala limpa");
     draw_set_color(_pale);
-    draw_text(20, 48, "Clique nos objetos para examinar. O que falta pode ser tão importante quanto o que está lá.");
+    draw_text(20, 48, global.chase_done ? "Compare a sala com o caderno (Tab). Clique no que mudou, e também no lugar do que sumiu." : "Clique nos objetos para examinar. O que falta pode ser tão importante quanto o que está lá.");
 
     // --- cena (800x440): desenhada num surface pequeno e ampliada sem suavizar (pixelada) ---
     var _sw = ceil(800 / INT_PS);
@@ -188,8 +223,13 @@ function interior_draw() {
     // relógio
     interior_circle(345, 110, 47, _ink);
     interior_circle(345, 110, 41, _pale);
-    interior_line(345, 110, 345, 78, 5, _ink);
-    interior_line(345, 110, 366, 118, 5, _ink);
+    if (global.chase_done) {
+        interior_line(345, 110, 321, 110, 5, _ink);   // 21h02
+        interior_line(345, 110, 352, 77, 5, _ink);
+    } else {
+        interior_line(345, 110, 345, 78, 5, _ink);
+        interior_line(345, 110, 366, 118, 5, _ink);
+    }
     // porta
     interior_rect(597, 57, 753, 303, _ink);
     interior_rect(603, 63, 747, 297, _brown);
@@ -197,16 +237,25 @@ function interior_draw() {
     interior_line(620, 270, 700, 270, 3, _ink);
     interior_line(620, 282, 690, 282, 3, _ink);
     interior_line(620, 258, 710, 258, 3, _ink);
+    if (global.chase_done) {   // fio do cachecol na maçaneta
+        var _fio = make_color_rgb(190, 46, 52);
+        interior_line(722, 190, 714, 216, 6, _fio);
+        interior_line(714, 216, 724, 240, 6, _fio);
+    }
     // mesa e xícara
     interior_rect(430, 250, 560, 264, _ink);
     interior_rect(445, 264, 455, 310, _ink);
     interior_rect(535, 264, 545, 310, _ink);
-    interior_rect(468, 216, 502, 252, _ink);
-    interior_rect(472, 220, 498, 248, _pale);
-    interior_line(486, 205, 480, 198, 3, _chalk);
-    interior_line(480, 198, 486, 191, 3, _chalk);
-    interior_line(494, 205, 488, 198, 3, _chalk);
-    interior_line(488, 198, 494, 191, 3, _chalk);
+    if (!global.chase_done) {
+        interior_rect(468, 216, 502, 252, _ink);
+        interior_rect(472, 220, 498, 248, _pale);
+        interior_line(486, 205, 480, 198, 3, _chalk);
+        interior_line(480, 198, 486, 191, 3, _chalk);
+        interior_line(494, 205, 488, 198, 3, _chalk);
+        interior_line(488, 198, 494, 191, 3, _chalk);
+    } else {
+        interior_rect(470, 246, 500, 250, _brown);   // marca onde estava a xícara
+    }
     // corpo (contorno de giz)
     interior_circle(230, 372, 20, _chalk);
     interior_circle(230, 372, 16, _slate);
@@ -217,16 +266,18 @@ function interior_draw() {
     interior_line(300, 362, 296, 332, 4, _chalk);
     interior_line(310, 390, 318, 416, 4, _chalk);
     // chão
-    var _marca = make_color_rgb(52, 52, 96);
-    interior_line(450, 390, 470, 390, 3, _marca);
-    interior_line(480, 400, 500, 400, 3, _marca);
-    interior_line(520, 388, 540, 388, 3, _marca);
-    interior_line(560, 402, 580, 402, 3, _marca);
+    if (!global.chase_done) {
+        var _marca = make_color_rgb(52, 52, 96);
+        interior_line(450, 390, 470, 390, 3, _marca);
+        interior_line(480, 400, 500, 400, 3, _marca);
+        interior_line(520, 388, 540, 388, 3, _marca);
+        interior_line(560, 402, 580, 402, 3, _marca);
+    }
     // destaques: laranja ao passar o mouse, creme nos já examinados
     if (global.int_stage == 0) {
         for (var i = 0; i < array_length(global.int_clues); i++) {
             var _c = global.int_clues[i];
-            if (variable_struct_exists(global.int_found, _c.key)) interior_frame(_c.x0, _c.y0, _c.x1, _c.y1, 2, _pale);
+            if (variable_struct_exists(global.chase_done ? global.c2_found : global.int_found, _c.key)) interior_frame(_c.x0, _c.y0, _c.x1, _c.y1, 2, _pale);
             if (interior_hit(_sx, _sy, _c.x0, _c.y0, _c.x1, _c.y1)) interior_frame(_c.x0, _c.y0, _c.x1, _c.y1, 4, _orange);
         }
     }
@@ -265,12 +316,15 @@ function interior_draw() {
     }
     draw_set_halign(fa_left);
     draw_set_color(_chalk);
-    draw_text(860, 508, "Pistas: " + string(global.clues_found) + " de 6" + (global.int_talked ? "  ·  vizinha ouvida" : ""));
+    var _conta = "Pistas: " + string(global.clues_found) + " de 6" + (global.int_talked ? "  ·  vizinha ouvida" : "");
+    if (global.chase_done) _conta = "Mudanças encontradas: " + string(global.c2_count) + " de " + string(global.c2_total);
+    draw_text(860, 508, _conta);
 
     // --- botões ---
     var _grey = make_color_rgb(85, 85, 85);
     var _can_talk = (!global.int_talked && global.clues_found >= 3);
     var _can_close = (global.clues_found >= 6 && global.int_talked);
+    if (global.chase_done) _can_close = (global.c2_count >= global.c2_total && !global.case2_done);
     interior_button(860, 540, 1258, 580, "Falar com a vizinha", _can_talk ? _orange : _grey, _can_talk ? _ink : make_color_rgb(170, 170, 170), _can_talk && interior_hit(_gx, _gy, 860, 540, 1258, 580));
     interior_button(860, 590, 1258, 630, "Fechar o caso", _can_close ? _orange : _grey, _can_close ? _ink : make_color_rgb(170, 170, 170), _can_close && interior_hit(_gx, _gy, 860, 590, 1258, 630));
     interior_button(860, 640, 1258, 680, "Sair da casa (Esc)", _slate, _chalk, interior_hit(_gx, _gy, 860, 640, 1258, 680));
@@ -298,9 +352,12 @@ function interior_draw() {
         draw_rectangle(20, 90, 820, 530, false);
         draw_set_alpha(1);
         draw_set_color(_orange);
-        draw_text(40, 116, "Caso 1 resolvido");
+        draw_text(40, 116, global.case2_done ? "Caso 2 resolvido" : "Caso 1 resolvido");
         draw_set_color(_chalk);
-        draw_text_ext(40, 160, "Lazaros anota no caderno: “Alguém está refazendo o crime.” Do outro lado da rua, uma porta bate. No relógio da parede, os ponteiros voltam a andar. Lá fora, alguém corre pelo corredor. Lazaros vai atrás.", 22, 760);
+        var _fim = global.case2_done
+            ? "Lazaros anota no caderno: “Ele não repete o crime. Ele corrige os próprios erros.” Mas esqueceu um fio vermelho. Da próxima vez, vai tentar apagar isso também. O Ato 3 ainda está em desenvolvimento."
+            : "Lazaros anota no caderno: “Alguém está refazendo o crime.” Do outro lado da rua, uma porta bate. No relógio da parede, os ponteiros voltam a andar. Lá fora, alguém corre pelo corredor. Lazaros vai atrás.";
+        draw_text_ext(40, 160, _fim, 22, 760);
         interior_button(40, 440, 340, 490, "Continuar", _orange, _ink, interior_hit(_gx, _gy, 40, 440, 340, 490));
     }
 

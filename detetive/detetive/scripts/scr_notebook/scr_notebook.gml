@@ -32,6 +32,10 @@ function notebook_init() {
 // ---------- conteúdo ----------
 function notebook_title(_text, _n) {
     if (_text == global.int_neighbor) return "Depoimento";
+    if (_text == global.c2_texts.relogio) return "O relógio mudou";
+    if (_text == global.c2_texts.porta)   return "O fio vermelho";
+    if (_text == global.c2_texts.xicara)  return "A xícara sumiu";
+    if (_text == global.c2_texts.chao)    return "O chão mudou";
     if (string_pos("(testemunha)", _text) > 0) return "Depoimento de João";
     var _keys = ["corpo", "janela", "relogio", "porta", "xicara", "chao"];
     var _names = ["O corpo", "A janela", "O relógio", "A porta", "A xícara", "O chão"];
@@ -85,7 +89,7 @@ function notebook_build() {
         { s: "CADERNO", k: 2 },
         { s: "do detetive Lazaros", k: 2 },
         { s: "", k: 0 },
-        { s: "Caso 1: A sala limpa", k: 1 },
+        { s: global.chase_done ? "Caso 2: A sala reescrita" : "Caso 1: A sala limpa", k: 1 },
         { s: "", k: 0 },
         { s: "Pistas: " + string(global.clues_found) + " de " + string(global.total_clues), k: 0 },
         { s: global.int_talked ? "Vizinha: ouvida" : "Vizinha: ainda não", k: 0 }
