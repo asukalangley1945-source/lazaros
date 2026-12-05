@@ -1,6 +1,7 @@
 // ===== scr_chase: cena de perseguição em vista lateral =====
 // Começa ao fechar o Caso 1 (scr_interior -> chase_start).
 // Controles: seta direita / D = correr, Espaço / seta cima / W = pular.
+// Pela história, o assassino SEMPRE escapa pela porta; depois o dia recomeça.
 // Quem chama: obj_clock (Create: chase_init, Step: chase_step, Draw GUI: chase_draw).
 
 #macro CH_LEN 1900     // comprimento do corredor (pixels da arte)
@@ -35,7 +36,7 @@ function chase_start() {
     global.ch_shake = 0;
     global.ch_flash = 0;
     global.ch_anim = 0;
-    global.ch_won = false;
+    global.ch_perto = false;       // Lazaros estava quase alcançando quando ele escapou?
     global.ch_kvis = true;
     global.ch_hit = [];
     for (var i = 0; i < array_length(global.ch_obs); i++) array_push(global.ch_hit, false);
@@ -44,12 +45,7 @@ function chase_start() {
 function chase_finish() {
     global.chase_active = false;
     global.chase_done = true;
-    if (!global.ch_won) {
-        global.hora = 24 * 60;     // ele chegou à porta: o dia recomeça (o obj_clock faz o loop)
-    } else {
-        global.msg = "Você o alcançou! Pela primeira vez o crime não se repetiu.";
-        global.msg_timer = 300;
-    }
+    global.hora = 24 * 60;         // o assassino escapou: o dia recomeça (o obj_clock faz o loop)
 }
 
 // ---------- lógica ----------
@@ -80,8 +76,12 @@ function chase_play() {
         }
     }
 
-    // assassino: velocidade constante, pula sozinho os obstáculos
-    global.ch_kx += 1.5;
+    // assassino: dispara quando Lazaros chega perto, espera um pouco quando ele fica para trás
+    var _gap = global.ch_kx - global.ch_px;
+    var _kspd = 1.5;
+    if (_gap < 55) _kspd = 2.1;
+    else if (_gap > 200) _kspd = 1.0;
+    global.ch_kx += _kspd;
     for (var j = 0; j < array_length(global.ch_obs); j++) {
         var _d = global.ch_obs[j].x - global.ch_kx;
         if (_d > 0 && _d < 28 && global.ch_kz <= 0 && global.ch_kvz <= 0) global.ch_kvz = 4;
@@ -92,18 +92,14 @@ function chase_play() {
         if (global.ch_kz <= 0) { global.ch_kz = 0; global.ch_kvz = 0; }
     }
 
-    // fim: alcançou o assassino, ou ele chegou à porta
-    if (global.ch_px >= global.ch_kx - 22) {
-        global.ch_won = true;
-        global.ch_state = 2;
-        global.ch_t = 0;
-        global.ch_shake = 10;
-    } else if (global.ch_kx >= CH_DOOR - 12) {
-        global.ch_won = false;
+    // fim: ele chega à porta e escapa
+    if (global.ch_kx >= CH_DOOR - 12) {
+        global.ch_perto = (global.ch_kx - global.ch_px < 90);
         global.ch_state = 2;
         global.ch_t = 0;
         global.ch_kvis = false;
         global.ch_flash = 40;
+        global.ch_shake = 10;
     }
 }
 
@@ -461,10 +457,10 @@ function chase_draw() {
         draw_set_halign(fa_left);
         draw_set_valign(fa_top);
         draw_set_color(_orange);
-        draw_text(268, 270, global.ch_won ? "Você o alcançou" : "Ele chegou à porta");
+        draw_text(268, 270, global.ch_perto ? "Por um fio" : "Ele escapou");
         draw_set_color(_pale);
-        var _txt = global.ch_won
-            ? "Lazaros agarra o casaco do assassino a um passo da porta. Ele não se debate. Só sorri: “Já tentamos isso antes, detetive.”"
+        var _txt = global.ch_perto
+            ? "Os dedos de Lazaros roçam o cachecol. O assassino sorri por cima do ombro: “Ainda não, detetive.” A porta bate, um clarão, e o corredor fica vazio. Seis da manhã."
             : "Um estrondo, um clarão, e o corredor fica vazio. Lazaros olha para o relógio. Seis da manhã. O dia recomeça.";
         draw_text_ext(268, 310, _txt, 26, 740);
         if (global.ch_t > 45) {
