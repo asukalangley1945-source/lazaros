@@ -1,0 +1,46 @@
+// ===== obj_clock: EVENTO DRAW GUI =====
+// Perseguição: desenha só a cena lateral
+if (global.chase_active) {
+    chase_draw();
+    exit;
+}
+
+// Dentro da casa: desenha só a tela da investigação
+if (global.interior) {
+    interior_draw();
+    if (global.nb_open) notebook_draw();
+    exit;
+}
+
+var _gw = display_get_gui_width();
+var _gh = display_get_gui_height();
+var _hh = floor(global.hora / 60);
+var _mm = floor(global.hora mod 60);
+var _txt = "Dia " + string(global.dia) + "   "
+         + ((_hh < 10) ? "0" : "") + string(_hh) + ":"
+         + ((_mm < 10) ? "0" : "") + string(_mm);
+
+draw_set_alpha(1);
+draw_set_halign(fa_left);
+draw_set_valign(fa_top);
+draw_set_color(c_white);
+draw_text(16, 16, _txt);
+draw_text(16, 36, "Loop: " + string(global.loop) + "    Pistas: " + string(global.clues_found) + "/" + string(global.total_clues));
+draw_text(16, 56, "Setas ou WASD: andar    E: examinar/falar    Tab: caderno");
+
+// Mensagem na parte de baixo da tela
+if (global.msg_timer > 0) {
+    draw_set_color(make_color_rgb(26, 28, 25));
+    draw_set_alpha(0.85);
+    draw_rectangle(40, _gh - 190, _gw - 40, _gh - 110, false);
+    draw_set_alpha(1);
+    draw_set_color(make_color_rgb(217, 227, 184));
+    draw_text_ext(56, _gh - 180, global.msg, 22, _gw - 112);
+}
+
+// Conversa com NPC
+if (global.dlg_open) dialog_draw();
+
+// Caderno (Tab abre e fecha)
+if (global.nb_open) notebook_draw();
+draw_set_color(c_white);

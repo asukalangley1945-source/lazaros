@@ -1,0 +1,21 @@
+// ===== obj_player: EVENTO DRAW =====
+// Desenha em posição inteira para os pixels não tremerem
+if (has_sprites) {
+    draw_sprite_ext(sprite_index, image_index, floor(x), floor(y), 1, 1, 0, global.world_tint, 1);
+} else {
+    var _px = floor(x);
+    var _py = floor(y);
+    draw_set_color(make_color_rgb(26, 28, 25));
+    draw_rectangle(_px - 5, _py - 20, _px + 5, _py, false);
+    draw_set_color(make_color_rgb(217, 119, 47));
+    draw_rectangle(_px - 4, _py - 28, _px + 4, _py - 18, false);
+    draw_set_color(c_white);
+}
+
+// Dica ao lado das portas
+if (door_hint > 0) {
+    draw_set_color(c_white);
+    draw_set_halign(fa_center);
+    draw_text_transformed(floor(x), floor(y) - 40, (door_hint == 1) ? "E: entrar" : "E: trancada", 0.4, 0.4, 0);
+    draw_set_halign(fa_left);
+}

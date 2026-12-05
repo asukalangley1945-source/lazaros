@@ -1,0 +1,117 @@
+// ===== scr_dialog: caixa de diálogo + falas dos NPCs =====
+// Quem chama: obj_npc (dialog_start), obj_clock (Create: dialog_init, Step: dialog_step, Draw GUI: dialog_draw).
+
+function dialog_init() {
+    global.dlg_open = false;
+    global.dlg_lines = [];
+    global.dlg_i = 0;
+    global.dlg_char = 0;      // quantas letras já apareceram (efeito de máquina de escrever)
+    global.dlg_name = "";
+    global.dlg_spr = -1;      // sprite do retrato (ou -1)
+    global.dlg_wait = 0;      // ignora cliques logo após abrir
+}
+
+function dialog_start(_name, _lines, _spr) {
+    global.dlg_open = true;
+    global.dlg_name = _name;
+    global.dlg_lines = _lines;
+    global.dlg_i = 0;
+    global.dlg_char = 0;
+    global.dlg_spr = _spr;
+    global.dlg_wait = 3;
+}
+
+function dialog_close() {
+    global.dlg_open = false;
+}
+
+function dialog_step() {
+    if (global.dlg_wait > 0) { global.dlg_wait--; return; }
+    if (keyboard_check_pressed(vk_escape)) { dialog_close(); return; }
+
+    var _full = global.dlg_lines[global.dlg_i];
+    var _len = string_length(_full);
+    if (global.dlg_char < _len) global.dlg_char += 0.8;
+
+    var _adv = keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space)
+            || keyboard_check_pressed(vk_enter) || mouse_check_button_pressed(mb_left);
+    if (!_adv) return;
+
+    if (global.dlg_char < _len) {
+        global.dlg_char = _len;            // 1º aperto: mostra a fala inteira
+    } else if (global.dlg_i < array_length(global.dlg_lines) - 1) {
+        global.dlg_i += 1;                 // próxima fala
+        global.dlg_char = 0;
+    } else {
+        dialog_close();                    // acabou
+    }
+}
+
+function dialog_draw() {
+    var _ink = make_color_rgb(26, 28, 25);
+    var _pale = make_color_rgb(217, 227, 184);
+    var _orange = make_color_rgb(217, 119, 47);
+
+    draw_set_alpha(0.94);
+    draw_set_color(_ink);
+    draw_rectangle(40, 490, 1238, 690, false);
+    draw_set_alpha(1);
+    draw_set_color(_pale);   // moldura
+    draw_rectangle(40, 490, 1238, 494, false);
+    draw_rectangle(40, 686, 1238, 690, false);
+    draw_rectangle(40, 490, 44, 690, false);
+    draw_rectangle(1234, 490, 1238, 690, false);
+
+    // nome
+    draw_set_color(_orange);
+    draw_rectangle(64, 466, 284, 506, false);
+    draw_set_color(_ink);
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_text(174, 486, global.dlg_name);
+
+    // retrato (sprite 16x32, origem embaixo no centro)
+    if (global.dlg_spr != -1) {
+        draw_sprite_ext(global.dlg_spr, 0, 150, 680, 5, 5, 0, c_white, 1);
+    }
+
+    // texto
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    var _full = global.dlg_lines[global.dlg_i];
+    var _typed = string_copy(_full, 1, floor(global.dlg_char));
+    draw_set_color(_pale);
+    draw_text_ext(260, 520, _typed, 28, 940);
+
+    draw_set_color(_orange);
+    draw_set_halign(fa_right);
+    var _last = (global.dlg_i >= array_length(global.dlg_lines) - 1);
+    draw_text(1214, 656, _last ? "E: fechar" : "E: continuar");
+    draw_set_halign(fa_left);
+    draw_set_color(c_white);
+}
+
+// Falas e resumo de depoimento de cada NPC. O que ele diz muda a cada loop (isso gera contradições).
+function npc_talk_data(_id, _loop) {
+    if (_id == "joao") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "Boa noite, detetive. Que coisa horrível aconteceu naquela casa.",
+                    "Eu estava aqui na praça. Vi alguém sair correndo da casa logo depois de uma porta bater forte.",
+                    "Não vi o rosto. Só sei que foram 21h06, eu olhei o relógio da barraca."
+                ],
+                summary: "João viu alguém sair correndo da casa às 21h06, logo depois de uma porta bater forte."
+            };
+        }
+        return {
+            lines: [
+                "Detetive... de novo? Tenho a sensação estranha de já ter contado isso.",
+                "Alguém saiu correndo da casa, isso eu sei. Mas agora acho que foram 21h02... ou foi 21h06?",
+                "E a porta... bateu duas vezes? Ou foi só uma? Minha cabeça está confusa."
+            ],
+            summary: "João viu alguém sair correndo da casa às 21h02, e a porta bateu duas vezes. Ele mesmo duvida do horário."
+        };
+    }
+    return { lines: ["..."], summary: "" };
+}

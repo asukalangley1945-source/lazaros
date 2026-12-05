@@ -1,0 +1,68 @@
+// ===== obj_clock: EVENTO CREATE =====
+// Controlador do jogo: tempo, loops, câmera, caderno e interface.
+// Também cria o mundo, as pistas e o jogador (só precisa de 1 obj_clock na sala).
+
+// O tileset precisa estar importado como sprite "spr_tiles"
+global.spr_tiles = asset_get_index("spr_tiles");
+if (global.spr_tiles == -1) {
+    show_message("Falta importar o sprite spr_tiles (arquivo spr_tiles.png).");
+    game_end();
+    exit;
+}
+
+global.hora = 6 * 60;
+global.dia = 1;
+global.loop = 0;
+global.msg = "";
+global.msg_timer = 0;
+global.notebook = [];
+global.total_clues = 6;
+global.evidence_data = ds_map_create();  // chave -> texto, atualizado ao examinar (pistas e depoimentos)
+global.evidence_prev = ds_map_create();  // o mesmo, mas como estava no loop anterior
+global.theory_mode = 0;
+global.theory_contradiction_count = 0;
+// Teoria: instancia criada no Step Event para garantir que obj_theory ja existe
+global.theory_obj = noone;
+interior_init();     // investigação dentro da casa (scr_interior)
+notebook_init();     // caderno em pixel art (scr_notebook)
+dialog_init();       // caixa de diálogo (scr_dialog)
+chase_init();        // perseguição em vista lateral (scr_chase)
+
+// 10 minutos reais = 18 horas de jogo (06:00 até 24:00)
+minutos_por_passo = (18 * 60) / (10 * 60 * game_get_speed(gamespeed_fps));
+
+// Câmera com zoom 3x (visão de 426x240 mostrada em 1278x720), pixels nítidos
+gpu_set_texfilter(false);
+view_enabled = true;
+view_visible[0] = true;
+cam = camera_create_view(0, 0, 426, 240);
+view_set_camera(0, cam);
+view_wport[0] = 1278;
+view_hport[0] = 720;
+surface_resize(application_surface, 1278, 720);
+display_set_gui_size(1278, 720);
+window_set_size(1278, 720);
+window_center();
+
+// Mundo (chão + cenário)
+instance_create_layer(0, 0, "Instances", obj_background);
+
+// Pistas (tile x, tile y, nome, texto). Mude as posições como quiser.
+var _clues = [
+    [14, 25, "corpo",   "O corpo não tem sinais de luta. Hora da morte: 21h07, ao minuto."],
+    [13, 12, "janela",  "Trancada por dentro, sem marca de arrombamento. A poeira do parapeito está intacta."],
+    [23, 11, "relogio", "Parado às 21h07, o exato horário da morte. A bateria é nova."],
+    [24, 15, "porta",   "Sem arrombamento. A maçaneta está gasta demais e há riscos no piso."],
+    [35, 24, "xicara",  "Chá ainda quente na xícara, mas o bule na cozinha está frio."],
+    [32, 12, "chao",    "Nenhuma pegada, nem do assassino, nem da vítima. Alguém limpou o chão."]
+];
+var _spawn_clues = false;   // as pistas agora ficam dentro da casa; mude para true para ver também as da rua
+if (_spawn_clues) for (var i = 0; i < array_length(_clues); i++) {
+    instance_create_layer(_clues[i][0] * 16 + 8, _clues[i][1] * 16 + 15, "Instances", obj_clue, { clue_key: _clues[i][2], clue_text: _clues[i][3] });
+}
+
+// Jogador (começa na entrada sul da praça)
+instance_create_layer(24 * 16 + 8, 26 * 16 + 15, "Instances", obj_player);
+
+// João, a testemunha da praça (tile 20, 15)
+instance_create_layer(20 * 16 + 8, 15 * 16 + 15, "Instances", obj_npc, { npc_id: "joao", npc_name: "João" });

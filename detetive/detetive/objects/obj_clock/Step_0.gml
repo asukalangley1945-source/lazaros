@@ -1,0 +1,83 @@
+// ===== obj_clock: EVENTO STEP =====
+// Perseguição: só ela responde
+if (global.chase_active) {
+    chase_step();
+    exit;
+}
+
+// Caderno aberto: o tempo para e só o caderno responde
+if (global.nb_open) {
+    notebook_step();
+    exit;
+}
+if (keyboard_check_pressed(vk_tab)) {
+    notebook_open();
+    exit;
+}
+
+// Dentro da casa o tempo para e o mouse controla a tela
+if (global.interior) {
+    interior_step();
+    exit;
+}
+
+// Conversa aberta ou tela de teoria: o tempo para
+if (global.dlg_open) {
+    dialog_step();
+    exit;
+}
+if (global.theory_mode != 0) exit;
+
+global.hora += minutos_por_passo;
+
+if (global.hora >= 24 * 60) {
+    // Fim do dia: o dia recomeça (loop temporal)
+    
+    // Teoria: garantir que instancia existe
+    if (!instance_exists(global.theory_obj)) {
+        global.theory_obj = instance_create_layer(0, 0, "Instances", obj_theory);
+        global.theory_obj.depth = 50;
+    }
+    
+    // === DETECTAR CONTRADIÇÕES ENTRE LOOPS ===
+    var _contradiction_count = 0;
+    var _keys = ds_map_keys_to_array(global.evidence_data);
+    for (var i = 0; i < array_length(_keys); i++) {
+        var _key = _keys[i];
+        var _current_text = global.evidence_data[? _key];
+        // Se esse item já existia no loop anterior com texto diferente: contradição
+        if (ds_map_exists(global.evidence_prev, _key)) {
+            var _prev_text = global.evidence_prev[? _key];
+            if (_current_text != _prev_text) {
+                _contradiction_count++;
+                global.contradiction_key = _key;
+                global.contradiction_old = _prev_text;
+                global.contradiction_new = _current_text;
+                global.msg = "CONTRADIÇÃO em " + _key + ": a versão mudou entre os loops.";
+                global.msg_timer = 300;
+            }
+        }
+    }
+
+    // Acumular total de contradições para a teoria
+    global.theory_contradiction_count += _contradiction_count;
+
+    // Guardar o estado atual para comparar no próximo loop
+    ds_map_copy(global.evidence_prev, global.evidence_data);
+    
+    global.dia += 1;
+    global.loop += 1;
+    global.hora = 6 * 60;
+    if (instance_exists(obj_background)) obj_background.set_loop(global.loop);
+    global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
+    global.msg_timer = 240;
+}
+
+if (global.msg_timer > 0) global.msg_timer--;
+
+// Câmera segue o jogador
+if (instance_exists(obj_player)) {
+    var _cx = clamp(floor(obj_player.x - 213), 0, room_width - 426);
+    var _cy = clamp(floor(obj_player.y - 130), 0, room_height - 240);
+    camera_set_view_pos(cam, _cx, _cy);
+}

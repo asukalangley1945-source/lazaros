@@ -1,0 +1,33 @@
+// ===== obj_npc: EVENTO CREATE =====
+// npc_id ("joao") e npc_name chegam do obj_clock ao criar a instância.
+// Os sprites devem se chamar spr_<npc_id>_down / _up / _left / _right (16x32, origem embaixo no centro).
+if (!variable_instance_exists(id, "npc_id")) npc_id = "joao";
+if (!variable_instance_exists(id, "npc_name")) npc_name = "João";
+
+facing = "down";
+told_loop = -1;     // último loop em que o jogador ouviu o depoimento
+
+spr_d = asset_get_index("spr_" + npc_id + "_down");
+spr_u = asset_get_index("spr_" + npc_id + "_up");
+spr_l = asset_get_index("spr_" + npc_id + "_left");
+spr_r = asset_get_index("spr_" + npc_id + "_right");
+has_sprites = (spr_d != -1 && spr_u != -1 && spr_l != -1 && spr_r != -1);
+
+depth = -y;
+
+// O tile onde ele pisa fica bloqueado: o jogador não atravessa
+var _tx = x div 16;
+var _ty = (y - 1) div 16;
+if (_tx >= 0 && _tx < global.map_w && _ty >= 0 && _ty < global.map_h) global.solid[_ty][_tx] = true;
+
+// Chamada pelo obj_player ao apertar E perto dele
+talk = function() {
+    var _d = npc_talk_data(npc_id, global.loop);
+    // anota o depoimento uma vez por loop e registra para detectar contradições entre loops
+    if (told_loop != global.loop) {
+        told_loop = global.loop;
+        array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
+        global.evidence_data[? npc_id] = _d.summary;
+    }
+    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1);
+};
