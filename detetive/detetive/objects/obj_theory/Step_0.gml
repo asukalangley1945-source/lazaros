@@ -4,8 +4,9 @@
 
 if (global.theory_mode == 0) {
     // Modo inativo: verificar se deve abrir automaticamente
-    // Se temos pelo menos 2 contradicoes, abre sozinho (opcao facil)
-    if (global.theory_contradiction_count >= 2 && !global.nb_open) {
+    // Com 2 ou mais contradicoes, abre sozinho uma vez a cada contradicao nova
+    if (global.theory_contradiction_count >= 2 && global.theory_contradiction_count > global.theory_auto_shown && !global.nb_open && !global.chase_active) {
+        global.theory_auto_shown = global.theory_contradiction_count;
         global.theory_mode = 1;
         global.theory_selected = -1;
     }

@@ -91,6 +91,37 @@ function dialog_draw() {
     draw_set_color(c_white);
 }
 
+// João depois da perseguição: o passado foi reescrito
+function npc_forgot_data() {
+    return {
+        lines: [
+            "Boa noite. O senhor é detetive? Aconteceu alguma coisa?",
+            "Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
+            "(Fale com ele de novo para mostrar o caderno.)"
+        ],
+        summary: "João agora diz que ninguém correu e que não viu nada. Ele não se lembra de mim nem do que contou."
+    };
+}
+
+// _ouviu: o jogador anotou o depoimento antigo do João?
+function npc_confront_data(_ouviu) {
+    var _lines = _ouviu
+        ? [
+            "Lazaros abre o caderno e lê, palavra por palavra, o que João contou antes.",
+            "Essas palavras... parecem minhas. Mas eu nunca disse isso. Disse?"
+        ]
+        : [
+            "Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
+            "Uma porta... Por que isso me dá um arrepio?"
+        ];
+    array_push(_lines, "Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
+    array_push(_lines, "Lazaros anota. O assassino apagou quase tudo. Quase.");
+    return {
+        lines: _lines,
+        summary: "O passado foi reescrito, mas João ainda lembra de um cachecol vermelho. O mesmo do homem que persegui."
+    };
+}
+
 // Falas e resumo de depoimento de cada NPC. O que ele diz muda a cada loop (isso gera contradições).
 function npc_talk_data(_id, _loop) {
     if (_id == "joao") {

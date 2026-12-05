@@ -6,6 +6,9 @@ if (!variable_instance_exists(id, "npc_name")) npc_name = "João";
 
 facing = "down";
 told_loop = -1;     // último loop em que o jogador ouviu o depoimento
+old_story = "";     // o que ele contou antes da perseguição (vazio se nunca contou)
+forgot_loop = -1;   // último loop em que ele já mostrou que esqueceu
+scarf_noted = false;
 
 spr_d = asset_get_index("spr_" + npc_id + "_down");
 spr_u = asset_get_index("spr_" + npc_id + "_up");
@@ -22,12 +25,38 @@ if (_tx >= 0 && _tx < global.map_w && _ty >= 0 && _ty < global.map_h) global.sol
 
 // Chamada pelo obj_player ao apertar E perto dele
 talk = function() {
+    // depois da perseguição o assassino já mudou o passado: João não lembra mais
+    if (npc_id == "joao" && global.chase_done) {
+        talk_after();
+        return;
+    }
     var _d = npc_talk_data(npc_id, global.loop);
     // anota o depoimento uma vez por loop e registra para detectar contradições entre loops
     if (told_loop != global.loop) {
         told_loop = global.loop;
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
+        old_story = _d.summary;
     }
     dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1);
+};
+
+
+// 1ª conversa do loop: ele esqueceu. 2ª: Lazaros mostra o caderno e sobra o cachecol.
+talk_after = function() {
+    var _spr = has_sprites ? spr_d : -1;
+    if (forgot_loop != global.loop) {
+        forgot_loop = global.loop;
+        var _d = npc_forgot_data();
+        array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
+        global.evidence_data[? npc_id] = _d.summary;
+        dialog_start(npc_name, _d.lines, _spr);
+    } else {
+        var _c = npc_confront_data(old_story != "");
+        if (!scarf_noted) {
+            scarf_noted = true;
+            array_push(global.notebook, _c.summary);
+        }
+        dialog_start(npc_name, _c.lines, _spr);
+    }
 };

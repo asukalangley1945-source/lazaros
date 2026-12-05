@@ -21,5 +21,6 @@ global.theory_suspects = [
     { id: 2, name: "Pedro Santos", evidence_keys: ["chao", "xicara"], min_contradictions: 2 }
 ];
 
+global.theory_auto_shown = 0;   // contradições já mostradas pela abertura automática
 global.theory_selected = -1; // Nenhum selecionado ainda
 global.theory_scroll_offset = 0;
