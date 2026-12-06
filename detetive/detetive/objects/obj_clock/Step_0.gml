@@ -80,18 +80,33 @@ if (global.hora >= 24 * 60) {
     
     // Primeiro loop: retornar à delegacia após a perseguição (apenas uma vez)
     if (global.loop == 1 && !global.station_returned) {
+        // Efeito de clarão antes de voltar à delegacia
+        global.time_loop_flash = 1;
         global.station_returned = true;
         global.station_active = true;
         station_start();
-        // Posicionar jogador próximo à delegacia (lado direito interno da sala)
-        if (instance_exists(obj_player)) {
-            obj_player.x = 120;
-            obj_player.y = 350;
-            obj_player.depth = -y;
-        }
+        // Não teleporta imediatamente - deixa o jogador terminar o que está fazendo
+        // O teleporta ocorrerá no Step seguinte quando time_loop_flash decrementar
     }
     // Fecha o bloco do if (global.hora >= 24*60)
-global.msg_timer = 240;
+    // Efeito de "clarão" antes de voltar à delegacia
+    if (global.time_loop_flash > 0) {
+        global.time_loop_flash--;
+        if (global.time_loop_flash == 0) {
+            // Teletransporta para a delegacia
+            global.station_returned = true;
+            global.station_active = true;
+            station_start();
+            if (instance_exists(obj_player)) {
+                obj_player.x = 120;
+                obj_player.y = 350;
+                obj_player.depth = -y;
+            }
+            global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
+        }
+    } else {
+        global.msg_timer = 240;
+    }
 }
 if (global.msg_timer > 0) global.msg_timer--;
 

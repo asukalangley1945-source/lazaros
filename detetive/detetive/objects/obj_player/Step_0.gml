@@ -46,7 +46,12 @@ if (keyboard_check_pressed(ord("E"))) {
     if (door_hint == 1) {
         interior_enter();
     } else if (door_hint == 2) {
-        global.msg = "Trancada. Ninguém atende.";
+        // Se voltou da primeira volta temporal: mensagem de déjà vu
+        if (global.station_returned && global.loop >= 1) {
+            global.msg = "Já sei disso. Parece que já vivi este momento antes...";
+        } else {
+            global.msg = "Trancada. Ninguém atende.";
+        }
         global.msg_timer = 120;
     } else if (instance_exists(obj_npc) && point_distance(x, y, instance_nearest(x, y, obj_npc).x, instance_nearest(x, y, obj_npc).y) < 28) {
         instance_nearest(x, y, obj_npc).talk();

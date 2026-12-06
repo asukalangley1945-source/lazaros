@@ -14,6 +14,7 @@ global.hora = 6 * 60;
 global.dia = 1;
 global.loop = 0;
 global.station_returned = 0;
+global.time_loop_flash = 0; // 0 = nenhum, 1 = clarão, 2 = ja voltou
 global.msg = "";
 global.msg_timer = 0;
 global.notebook = [];
