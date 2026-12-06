@@ -66,3 +66,11 @@ instance_create_layer(24 * 16 + 8, 26 * 16 + 15, "Instances", obj_player);
 
 // João, a testemunha da praça (tile 20, 15)
 instance_create_layer(20 * 16 + 8, 15 * 16 + 15, "Instances", obj_npc, { npc_id: "joao", npc_name: "João" });
+
+// Outros moradores (sprites spr_<id>_down/up/left/right; sem sprite aparece um boneco provisório)
+instance_create_layer(17 * 16 + 8, 12 * 16 + 15, "Instances", obj_npc, { npc_id: "vizinha", npc_name: "Vizinha" });
+instance_create_layer(36 * 16 + 8, 12 * 16 + 15, "Instances", obj_npc, { npc_id: "maria", npc_name: "Maria" });
+instance_create_layer(18 * 16 + 8, 22 * 16 + 15, "Instances", obj_npc, { npc_id: "pedro", npc_name: "Pedro" });
+
+// O encapuzado: depois da perseguição, observa de longe atrás de uma árvore e some se alguém se aproxima
+instance_create_layer(-1000, -1000, "Instances", obj_npc, { npc_id: "encapuzado", npc_name: "Encapuzado" });

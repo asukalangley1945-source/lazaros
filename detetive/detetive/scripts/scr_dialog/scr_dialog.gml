@@ -144,5 +144,59 @@ function npc_talk_data(_id, _loop) {
             summary: "João viu alguém sair correndo da casa às 21h02, e a porta bateu duas vezes. Ele mesmo duvida do horário."
         };
     }
+    if (_id == "vizinha") {
+        if (!global.chase_done) {
+            return {
+                lines: [
+                    "Boa noite, detetive. Moro aqui ao lado.",
+                    "Ouvi uma porta bater com muita força às 21h06. Foi estranho, parecia um barulho que eu já conhecia."
+                ],
+                summary: "A vizinha jura que ouviu uma porta bater forte às 21h06."
+            };
+        }
+        return {
+            lines: [
+                "Uma porta? Não ouvi nada, detetive. A rua ficou em silêncio a noite toda.",
+                "Só me lembro de ter sentido frio. Um frio estranho, de repente."
+            ],
+            summary: "A vizinha agora diz que não ouviu porta nenhuma e que a rua estava em silêncio."
+        };
+    }
+    if (_id == "maria") {
+        if (!global.chase_done) {
+            return {
+                lines: [
+                    "Sou a Maria, tenho a banca de pães ali. Fechei às 20h30.",
+                    "Antes de ir, vi o João sentado na praça. Ele não saiu do banco o tempo todo."
+                ],
+                summary: "Maria diz que João ficou sentado na praça o tempo todo."
+            };
+        }
+        return {
+            lines: [
+                "Ah, detetive. Estou com a cabeça pesada hoje.",
+                "O João? Acho que o vi se afastando da praça por uns minutos. Ou foi sonho? Eu fecho a banca sempre às 21h."
+            ],
+            summary: "Maria agora acha que João se afastou da praça por uns minutos, e diz fechar a banca às 21h."
+        };
+    }
+    if (_id == "pedro") {
+        if (!global.chase_done) {
+            return {
+                lines: [
+                    "Pedro, ao seu dispor. Faço uns consertos pela vizinhança.",
+                    "Dois dias atrás troquei a bateria do relógio da sala daquela casa. O dono me pediu."
+                ],
+                summary: "Pedro diz que trocou a bateria do relógio da casa dois dias antes."
+            };
+        }
+        return {
+            lines: [
+                "Relógio? Eu nunca mexi em relógio nenhum, detetive. Só conserto cercas.",
+                "Por que todo mundo me pergunta coisas que não fazem sentido hoje?"
+            ],
+            summary: "Pedro agora nega ter mexido em qualquer relógio e diz que só conserta cercas."
+        };
+    }
     return { lines: ["..."], summary: "" };
 }
