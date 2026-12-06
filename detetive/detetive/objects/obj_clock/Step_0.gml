@@ -77,8 +77,19 @@ if (global.hora >= 24 * 60) {
     if (instance_exists(obj_background)) obj_background.set_loop(global.loop);
     global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
     global.msg_timer = 240;
-}
-
+    
+    // Primeiro loop: retornar à delegacia após a perseguição (apenas uma vez)
+    if (global.loop == 1 && !global.station_returned) {
+        global.station_returned = true;
+        global.station_active = true;
+        station_start();
+        // Posicionar jogador próximo à delegacia (lado direito interno da sala)
+        if (instance_exists(obj_player)) {
+            obj_player.x = 120;
+            obj_player.y = 350;
+            obj_player.depth = -y;
+        }
+    }
 if (global.msg_timer > 0) global.msg_timer--;
 
 // Câmera segue o jogador
