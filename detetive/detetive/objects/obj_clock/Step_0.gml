@@ -90,6 +90,9 @@ if (global.hora >= 24 * 60) {
             obj_player.depth = -y;
         }
     }
+    // Fecha o bloco do if (global.hora >= 24*60)
+global.msg_timer = 240;
+}
 if (global.msg_timer > 0) global.msg_timer--;
 
 // Câmera segue o jogador
