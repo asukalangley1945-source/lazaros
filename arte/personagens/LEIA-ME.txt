@@ -1,0 +1,5 @@
+Sprites novos: vizinha, maria, pedro, encapuzado (4 direcoes cada).
+Cada arquivo spr_<nome>_<direcao>_strip.png tem 4 quadros de 16x32 lado a lado.
+No GameMaker: crie o sprite com o mesmo nome do arquivo (sem _strip), importe a tira
+(4 quadros, largura 16, altura 32), origem Bottom Center (8,32), velocidade 8.
+O obj_npc acha sozinho os sprites por spr_<npc_id>_down/_up/_left/_right.
