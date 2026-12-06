@@ -15,7 +15,6 @@ global.dia = 1;
 global.loop = 0;
 global.station_returned = 0;
 global.time_loop_flash = 0; // 0 = nenhum, 1 = clarão, 2 = ja voltou
-global.delegation_exit_count = 0; // conta quantas vezes saiu da delegacia depois do loop
 global.msg = "";
 global.msg_timer = 0;
 global.notebook = [];

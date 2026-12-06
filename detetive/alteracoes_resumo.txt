@@ -1,0 +1,83 @@
+================================================================================
+ALTERAÇÕES REALIZADAS NO PROJETO "LAZAROS" - VIAGEM NO TEMPO
+================================================================================
+
+1. ARQUIVO: objects/obj_clock/Create_0.gml
+   LINHA 16: global.station_returned = 0;  // Controle de retorno à delegacia
+   LINHA 17: global.time_loop_flash = 0;   // Efeito de clarão
+
+2. ARQUIVO: objects/obj_clock/Step_0.gml
+   LINHAS 78-81: NOVO - Apagar caderno no primeiro loop
+     if (global.loop == 1) {
+         global.notebook = [];
+     }
+   
+   LINHAS 85-94: Retorno à delegacia no primeiro loop
+     if (global.loop == 1 && !global.station_returned) {
+         global.time_loop_flash = 1;
+         global.station_returned = true;
+         global.station_active = true;
+         station_start();
+     }
+   
+   LINHAS 97-106: Efeito clarão e teletransporte
+     if (global.time_loop_flash > 0) {
+         global.time_loop_flash--;
+         if (global.time_loop_flash == 0) {
+             // Teleporta jogador para delegacia
+             global.station_returned = true;
+             global.station_active = true;
+             station_start();
+             if (instance_exists(obj_player)) {
+                 obj_player.x = 120;
+                 obj_player.y = 350;
+                 obj_player.depth = -y;
+             }
+             global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
+         }
+     }
+
+3. ARQUIVO: objects/obj_player/Step_0.gml
+   LINHAS 48-55: Mensagem de Déjà Vu ao sair da delegacia
+     if (door_hint == 2) {
+         if (global.station_returned && global.loop >= 1) {
+             global.msg = "Já sei disso. Parece que já vivi este momento antes...";
+         } else {
+             global.msg = "Trancada. Ninguém atende.";
+         }
+         global.msg_timer = 120;
+     }
+
+================================================================================
+RESUMO DO FLUXO DE JOGO:
+================================================================================
+
+[Jogo Normal]
+  ↓ (24h se passam)
+[Loop 1 inicia]
+  ↓ Efeito "clarão" (1 step)
+  ↓ Lazaros teleportado automaticamente para delegacia (x=120, y=350)
+  ↓ Mensagem: "Amanheceu de novo. Loop 1: alguma coisa na cidade mudou."
+  ↓ Policial Ramos fala sobre o caso novamente
+  ↓ Jogador pressiona E para sair da delegacia
+  ↓ APARECE: "Já sei disso. Parece que já vivi este momento antes..." (Lazaros pensando)
+  ↓ Jogador sai para a praça
+  ↓ Caderno está LIMPO (pistas apagadas - ainda não aconteceram nesse loop)
+
+================================================================================
+ARQUIVOS ALTERADOS:
+================================================================================
+1. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Create_0.gml
+2. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Step_0.gml
+3. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_player\Step_0.gml
+
+================================================================================
+INSTRUÇÕES DE TESTE:
+================================================================================
+1. Execute no GameMaker 2026.1
+2. Jogue normalmente até completar 24h de jogo
+3. Após o loop reiniciar, Lazaros retornará à delegacia sozinho
+4. Ao pressionar E para sair da delegacia, aparecerá o pensamento do Lazaros sobre o déjà vu
+5. O caderno será limpo automaticamente no novo loop
+6. O jogador deverá coletar as pistas novamente do zero
+================================================================================
