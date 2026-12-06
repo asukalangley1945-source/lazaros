@@ -71,6 +71,23 @@ function station_talk() {
         ];
     }
     dialog_start("Policial Ramos", _lines, -1);
+    global.dlg_port_fn = station_portrait_pol;     // retrato dele na caixa de conversa
+}
+
+// Busto do policial para a caixa de diálogo (chamado pelo dialog_draw em x=66, y=516)
+function station_portrait_pol(_x, _y) {
+    var _px = 9;                                   // tamanho do "pixel" do retrato
+    for (var r = 0; r < 16; r++) {                 // 16 linhas: cabeça e ombros
+        var _line = global.st_body_pol[r];
+        for (var c = 1; c <= string_length(_line); c++) {
+            var _ch = string_char_at(_line, c);
+            if (_ch == ".") continue;
+            draw_set_color(global.st_pal_pol[$ _ch]);
+            var _bx = _x + 2 + (c - 1) * _px;
+            var _by = _y + 16 + r * _px;           // encosta embaixo da moldura
+            draw_rectangle(_bx, _by, _bx + _px - 1, _by + _px - 1, false);
+        }
+    }
 }
 
 // ---------- lógica ----------
@@ -85,9 +102,15 @@ function station_step() {
     }
     if (global.st_in_dlg) {
         global.st_in_dlg = false;
+        // só conta como "ouviu o caso" se chegou à última fala (Esc no meio não vale)
         if (!global.st_briefed) {
-            global.st_briefed = true;
-            array_push(global.notebook, global.st_note);   // o caso vai para o caderno
+            if (global.dlg_i >= array_length(global.dlg_lines) - 1) {
+                global.st_briefed = true;
+                array_push(global.notebook, global.st_note);   // o caso vai para o caderno
+            } else {
+                global.st_hint = "Ouça o policial até o fim.";
+                global.st_hint_t = 150;
+            }
         }
     }
 
@@ -278,7 +301,7 @@ function station_draw() {
     draw_set_color(_orange);
     draw_text(16, 16, "Delegacia");
     draw_set_color(_pale);
-    draw_text(16, 38, "A / D ou setas: andar     E: falar / usar a porta");
+    draw_text(16, 38, "A / D ou setas: andar     E: falar / usar a porta     Tab: caderno");
     draw_text(16, 60, global.st_briefed ? "Objetivo: sair pela porta e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
 
     if (global.st_state == 1 && !global.dlg_open) {

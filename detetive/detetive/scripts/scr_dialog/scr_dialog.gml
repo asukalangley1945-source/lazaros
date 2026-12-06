@@ -8,6 +8,7 @@ function dialog_init() {
     global.dlg_char = 0;      // quantas letras já apareceram (efeito de máquina de escrever)
     global.dlg_name = "";
     global.dlg_spr = -1;      // sprite do retrato (ou -1)
+    global.dlg_port_fn = -1;  // função que desenha o retrato (para quem não tem sprite) ou -1
     global.dlg_wait = 0;      // ignora cliques logo após abrir
 }
 
@@ -18,6 +19,7 @@ function dialog_start(_name, _lines, _spr) {
     global.dlg_i = 0;
     global.dlg_char = 0;
     global.dlg_spr = _spr;
+    global.dlg_port_fn = -1;  // quem quiser retrato próprio define isto depois do dialog_start
     global.dlg_wait = 3;
 }
 
@@ -70,9 +72,21 @@ function dialog_draw() {
     draw_set_valign(fa_middle);
     draw_text(174, 486, global.dlg_name);
 
-    // retrato (sprite 16x32, origem embaixo no centro)
-    if (global.dlg_spr != -1) {
-        draw_sprite_ext(global.dlg_spr, 0, 150, 680, 5, 5, 0, c_white, 1);
+    // retrato em moldura à esquerda (estilo Stardew Valley): busto do personagem
+    // com sprite: recorta a metade de cima (cabeça e ombros) do 1º quadro e amplia 10x
+    // sem sprite: global.dlg_port_fn(x, y) desenha o busto (ex.: station_portrait_pol)
+    var _has_port = is_callable(global.dlg_port_fn) || (global.dlg_spr != -1);
+    if (_has_port) {
+        draw_set_color(_pale);
+        draw_rectangle(60, 512, 232, 680, false);
+        draw_set_color(make_color_rgb(84, 100, 88));
+        draw_rectangle(63, 515, 229, 677, false);
+        gpu_set_texfilter(false);
+        if (is_callable(global.dlg_port_fn)) {
+            global.dlg_port_fn(66, 516);
+        } else {
+            draw_sprite_part_ext(global.dlg_spr, 0, 0, 0, 16, 16, 66, 516, 10, 10, c_white, 1);
+        }
     }
 
     // texto
