@@ -46,8 +46,12 @@ if (keyboard_check_pressed(ord("E"))) {
     if (door_hint == 1) {
         interior_enter();
     } else if (door_hint == 2) {
-        // Se voltou da primeira volta temporal: mensagem de déjà vu
-        if (global.station_returned && global.loop >= 1) {
+        // Conta saída da delegacia após o loop temporal
+        if (global.station_returned) {
+            global.delegation_exit_count += 1;
+        }
+        // Primeira saída: mensagem normal, Segunda saída: déjà vu
+        if (global.delegation_exit_count >= 2) {
             global.msg = "Já sei disso. Parece que já vivi este momento antes...";
         } else {
             global.msg = "Trancada. Ninguém atende.";
