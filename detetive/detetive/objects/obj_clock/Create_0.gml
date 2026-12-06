@@ -13,6 +13,7 @@ if (global.spr_tiles == -1) {
 global.hora = 6 * 60;
 global.dia = 1;
 global.loop = 0;
+global.station_returned = 0;
 global.msg = "";
 global.msg_timer = 0;
 global.notebook = [];
