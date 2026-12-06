@@ -1,4 +1,10 @@
 // ===== obj_clock: EVENTO STEP =====
+// Delegacia (início do jogo): só ela responde
+if (global.station_active) {
+    station_step();
+    exit;
+}
+
 // Perseguição: só ela responde
 if (global.chase_active) {
     chase_step();

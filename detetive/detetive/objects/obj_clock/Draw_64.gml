@@ -1,4 +1,10 @@
 // ===== obj_clock: EVENTO DRAW GUI =====
+// Delegacia: desenha só a cena lateral
+if (global.station_active) {
+    station_draw();
+    exit;
+}
+
 // Perseguição: desenha só a cena lateral
 if (global.chase_active) {
     chase_draw();

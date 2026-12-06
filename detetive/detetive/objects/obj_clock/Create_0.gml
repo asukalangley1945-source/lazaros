@@ -27,6 +27,7 @@ interior_init();     // investigação dentro da casa (scr_interior)
 notebook_init();     // caderno em pixel art (scr_notebook)
 dialog_init();       // caixa de diálogo (scr_dialog)
 chase_init();        // perseguição em vista lateral (scr_chase)
+station_init();      // delegacia (scr_station)
 
 // 10 minutos reais = 18 horas de jogo (06:00 até 24:00)
 minutos_por_passo = (18 * 60) / (10 * 60 * game_get_speed(gamespeed_fps));
@@ -74,3 +75,6 @@ instance_create_layer(18 * 16 + 8, 22 * 16 + 15, "Instances", obj_npc, { npc_id:
 
 // O encapuzado: depois da perseguição, observa de longe atrás de uma árvore e some se alguém se aproxima
 instance_create_layer(-1000, -1000, "Instances", obj_npc, { npc_id: "assassino", npc_name: "Assassino" });
+
+// O jogo começa na delegacia (scr_station); ao sair dela o Lazaros aparece na praça
+station_start();

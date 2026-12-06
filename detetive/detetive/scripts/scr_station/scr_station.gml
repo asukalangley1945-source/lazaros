@@ -1,0 +1,304 @@
+// ===== scr_station: a delegacia (cena inicial do jogo, em vista lateral) =====
+// O jogo começa aqui: Lazaros anda com A/D ou setas, fala com o policial (E)
+// e sai pela porta da esquerda (E) para a praça.
+// Reaproveita personagens e móveis do scr_chase (chase_r, chase_lamp, chase_door...).
+// Quem chama: obj_clock (Create: station_init + station_start, Step: station_step, Draw GUI: station_draw).
+
+#macro ST_FEET 206     // altura dos pés (mesmo chão do corredor da perseguição)
+#macro ST_OFF -150     // a cena sobe na tela para a caixa de diálogo não cobrir os personagens
+#macro ST_POL 300      // posição do policial
+#macro ST_DOOR 56      // posição da porta da rua
+#macro ST_MAXX 236     // limite à direita do Lazaros (fica na frente da mesa)
+
+function station_init() {
+    global.station_active = false;
+    global.st_surf = -1;
+    global.st_note = "O caso: um homem foi encontrado morto na casa azul, ao lado da praça, ontem às 21h07. O relógio da sala parou na hora exata. Falar com os moradores da praça e examinar a casa.";
+
+    // Policial: mesmo molde do Lazaros (18 colunas), boné e farda azul
+    global.st_body_pol = [
+        "......KKKKKK......", "....KKKKKKKKKK....", "...KKKkkkkKKKKK...", "...KKKKKKKKKKKK...", "...KKKKKkkkkkkk...",
+        "...KKKKKSSSSSSS...", "...KKKKKSSSSESS...", "...KKKKsSSSSESSS..", "....KKKsSSMMMMM...", ".....KsSSSSSSSS...",
+        "......sssSSSSS....", ".......ssSS.......", ".....CCCCWWW......", "....CCcccCCWT.....", "...CCCccCCCCT.....",
+        "...CCCccdCCGT.....", "...CCCccdCCCC.....", "...CCCccdCCCC.....", "...CCCCcdCCCC.....", "...CCCCSSCCCC.....",
+        "...CCCCSSCCCC....."];
+    global.st_pal_pol = {
+        K: make_color_rgb(30, 38, 74),    k: make_color_rgb(214, 178, 62),
+        S: make_color_rgb(214, 164, 124), s: make_color_rgb(184, 134, 100), E: make_color_rgb(26, 28, 25),
+        M: make_color_rgb(64, 42, 30),
+        C: make_color_rgb(38, 56, 102),   c: make_color_rgb(62, 84, 134),   d: make_color_rgb(26, 36, 68),
+        W: make_color_rgb(226, 230, 214), T: make_color_rgb(20, 22, 30),    G: make_color_rgb(232, 198, 84),
+        P: make_color_rgb(32, 44, 80),    p: make_color_rgb(22, 28, 54),    B: make_color_rgb(14, 14, 16)
+    };
+}
+
+function station_start() {
+    global.station_active = true;
+    global.st_state = 0;           // 0 = entrada, 1 = livre, 2 = saindo
+    global.st_t = 0;
+    global.st_px = 110;
+    global.st_face = 1;
+    global.st_anim = 0;
+    global.st_moving = false;
+    global.st_briefed = false;     // já conversou com o policial?
+    global.st_in_dlg = false;
+    global.st_near_pol = false;
+    global.st_near_door = false;
+    global.st_hint = "";
+    global.st_hint_t = 0;
+}
+
+function station_finish() {
+    global.station_active = false;
+    global.msg = "Lazaros sai da delegacia. A praça está logo à frente.";
+    global.msg_timer = 240;
+}
+
+function station_talk() {
+    var _lines;
+    if (!global.st_briefed) {
+        _lines = [
+            "Bom dia, detetive Lazaros. Chegou na hora: temos um assassinato.",
+            "Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
+            "O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
+            "Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
+            "E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
+        ];
+    } else {
+        _lines = [
+            "A casa azul fica ao lado da praça, é só sair pela porta e seguir em frente.",
+            "Fale com os moradores e examine tudo. Qualquer detalhe pode ser a chave."
+        ];
+    }
+    dialog_start("Policial Ramos", _lines, -1);
+}
+
+// ---------- lógica ----------
+function station_step() {
+    global.st_t += 1;
+
+    // conversa aberta: só ela responde
+    if (global.dlg_open) {
+        dialog_step();
+        global.st_in_dlg = true;
+        return;
+    }
+    if (global.st_in_dlg) {
+        global.st_in_dlg = false;
+        if (!global.st_briefed) {
+            global.st_briefed = true;
+            array_push(global.notebook, global.st_note);   // o caso vai para o caderno
+        }
+    }
+
+    if (global.st_hint_t > 0) global.st_hint_t -= 1;
+
+    if (global.st_state == 0) {
+        if (global.st_t >= 40) global.st_state = 1;
+        return;
+    }
+    if (global.st_state == 2) {
+        if (global.st_t >= 30) station_finish();
+        return;
+    }
+
+    var _h = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
+    global.st_moving = (_h != 0);
+    if (_h != 0) {
+        global.st_face = _h;
+        global.st_anim += 0.2;
+    }
+    global.st_px = clamp(global.st_px + _h * 1.6, 34, ST_MAXX);
+
+    global.st_near_pol = (global.st_px > ST_MAXX - 40);
+    global.st_near_door = (global.st_px < ST_DOOR + 34);
+
+    if (keyboard_check_pressed(ord("E"))) {
+        if (global.st_near_pol) {
+            station_talk();
+        } else if (global.st_near_door) {
+            if (global.st_briefed) {
+                global.st_state = 2;
+                global.st_t = 0;
+            } else {
+                global.st_hint = "Antes de sair, fale com o policial.";
+                global.st_hint_t = 150;
+            }
+        }
+    }
+}
+
+// ---------- desenho (surface 426x240, ampliada 3x sem suavizar) ----------
+function station_rows(_rows, _pal, _left, _top, _flip) {
+    for (var r = 0; r < array_length(_rows); r++) {
+        var _line = _rows[r];
+        var _n = string_length(_line);
+        for (var c = 1; c <= _n; c++) {
+            var _ch = string_char_at(_line, c);
+            if (_ch == ".") continue;
+            draw_set_color(_pal[$ _ch]);
+            var _cc = _flip ? (_n - c + 1) : c;
+            var _x = _left + (_cc - 1) * CH_U;
+            var _y = _top + r * CH_U;
+            draw_rectangle(_x, _y, _x + CH_U - 1, _y + CH_U - 1, false);
+        }
+    }
+}
+
+function station_char(_x, _body, _pal, _pose, _flip) {
+    var _sx = floor(_x);
+    draw_set_color(c_black);
+    draw_set_alpha(0.35);
+    draw_ellipse(_sx - 18, ST_FEET - 3, _sx + 18, ST_FEET + 3, false);
+    draw_set_alpha(1);
+    var _bob = (_pose == "meio") ? 2 : 0;
+    var _left = _sx - 9 * CH_U;
+    var _top = ST_FEET - 31 * CH_U;
+    station_rows(_body, _pal, _left, _top - _bob, _flip);
+    station_rows(global.ch_legs[$ _pose], _pal, _left, _top + 21 * CH_U, _flip);
+}
+
+function station_draw() {
+    global.ch_cx = 0;     // câmera parada (os móveis do corredor usam ch_cx)
+    if (!surface_exists(global.st_surf)) global.st_surf = surface_create(426, 240);
+    surface_set_target(global.st_surf);
+    draw_clear_alpha(c_black, 1);
+    draw_set_alpha(1);
+
+    // parede, faixa de azulejo e chão
+    chase_r(0, 0, 426, 240, make_color_rgb(76, 92, 106));
+    for (var wx = 0; wx < 426; wx += 28) chase_r(wx, 0, wx + 2, 194, make_color_rgb(88, 104, 118));
+    chase_r(0, 150, 426, 194, make_color_rgb(60, 86, 84));
+    chase_r(0, 150, 426, 153, make_color_rgb(104, 128, 120));
+    for (var tx = 0; tx < 426; tx += 18) chase_r(tx, 153, tx + 1, 194, make_color_rgb(50, 74, 72));
+    chase_r(0, 194, 426, 240, make_color_rgb(54, 50, 56));
+    for (var fx = 0; fx < 426; fx += 32) chase_r(fx, 194, fx + 1, 240, make_color_rgb(70, 66, 72));
+    chase_r(0, 194, 426, 197, make_color_rgb(112, 84, 60));
+
+    // porta da rua e placa de saída
+    chase_door(ST_DOOR, false);
+    chase_r(ST_DOOR - 18, 68, ST_DOOR + 18, 80, make_color_rgb(30, 120, 70));
+    chase_r(ST_DOOR - 12, 73, ST_DOOR + 6, 75, make_color_rgb(226, 240, 220));
+    chase_r(ST_DOOR + 2, 71, ST_DOOR + 6, 77, make_color_rgb(226, 240, 220));
+
+    // quadro de pistas (cortiça, papéis e fios vermelhos)
+    var _paper = make_color_rgb(228, 220, 190);
+    chase_r(96, 64, 196, 134, make_color_rgb(96, 64, 38));
+    chase_r(99, 67, 193, 131, make_color_rgb(150, 108, 66));
+    chase_r(106, 74, 126, 94, _paper);
+    chase_r(134, 72, 152, 86, _paper);
+    chase_r(160, 76, 184, 98, make_color_rgb(70, 100, 170));
+    chase_r(162, 78, 182, 96, make_color_rgb(226, 240, 250));
+    chase_r(108, 104, 130, 124, _paper);
+    chase_r(142, 100, 162, 122, _paper);
+    chase_r(168, 108, 186, 124, _paper);
+    draw_set_color(make_color_rgb(170, 40, 48));
+    draw_line_width(116, 84, 143, 79, 1);
+    draw_line_width(143, 79, 172, 87, 1);
+    draw_line_width(172, 87, 152, 111, 1);
+    draw_line_width(152, 111, 119, 114, 1);
+    draw_line_width(152, 111, 177, 116, 1);
+    chase_r(114, 82, 118, 86, make_color_rgb(200, 40, 48));
+    chase_r(141, 77, 145, 81, make_color_rgb(200, 40, 48));
+    chase_r(170, 85, 174, 89, make_color_rgb(200, 40, 48));
+    chase_r(150, 109, 154, 113, make_color_rgb(200, 40, 48));
+
+    // arquivos
+    for (var ai = 0; ai < 3; ai++) {
+        var _ay = 118 + ai * 26;
+        chase_r(208, _ay, 246, _ay + 24, make_color_rgb(104, 110, 116));
+        chase_r(208, _ay, 246, _ay + 2, make_color_rgb(140, 146, 150));
+        chase_r(220, _ay + 9, 234, _ay + 12, make_color_rgb(40, 44, 48));
+        chase_r(222, _ay + 4, 232, _ay + 7, make_color_rgb(226, 220, 190));
+    }
+
+    // planta
+    chase_r(386, 176, 402, 194, make_color_rgb(150, 82, 56));
+    chase_r(384, 174, 404, 178, make_color_rgb(176, 100, 66));
+    chase_r(378, 150, 388, 176, make_color_rgb(54, 110, 66));
+    chase_r(392, 140, 400, 176, make_color_rgb(70, 130, 78));
+    chase_r(402, 156, 412, 176, make_color_rgb(54, 110, 66));
+
+    // luminárias
+    chase_lamp(120);
+    chase_lamp(330);
+
+    // policial atrás da mesa (olhando para o Lazaros)
+    station_char(ST_POL, global.st_body_pol, global.st_pal_pol, "parado", true);
+
+    // mesa do policial (na frente do policial)
+    chase_r(262, 166, 352, 206, make_color_rgb(92, 58, 34));
+    chase_r(258, 162, 356, 168, make_color_rgb(136, 92, 52));
+    chase_r(266, 172, 348, 202, make_color_rgb(78, 48, 28));
+    chase_r(304, 172, 306, 202, make_color_rgb(60, 36, 22));
+    chase_r(284, 182, 296, 186, make_color_rgb(200, 160, 70));
+    chase_r(316, 182, 328, 186, make_color_rgb(200, 160, 70));
+    chase_r(268, 156, 288, 162, make_color_rgb(228, 220, 190));
+    chase_r(272, 153, 290, 157, make_color_rgb(210, 202, 172));
+    chase_r(336, 152, 344, 162, make_color_rgb(204, 204, 200));
+    chase_r(337, 152, 343, 155, make_color_rgb(60, 36, 24));
+    chase_r(296, 162, 312, 166, make_color_rgb(226, 190, 80));
+
+    // Lazaros
+    var _poses = ["passoA", "meio", "passoB", "meio"];
+    var _pose = global.st_moving ? _poses[floor(global.st_anim) mod 4] : "parado";
+    station_char(global.st_px, global.ch_body_laz, global.ch_pal_laz, _pose, global.st_face < 0);
+
+    // vinheta
+    draw_set_color(c_black);
+    for (var v = 0; v < 8; v++) {
+        draw_set_alpha(0.45 * (1 - v / 8));
+        draw_rectangle(v * 4, 0, v * 4 + 3, 240, false);
+        draw_rectangle(425 - v * 4 - 3, 0, 425 - v * 4, 240, false);
+    }
+    draw_set_alpha(1);
+
+    // entrada e saída: escurece
+    var _fade = 0;
+    if (global.st_state == 0) _fade = max(0, 1 - global.st_t / 40);
+    if (global.st_state == 2) _fade = global.st_t / 30;
+    if (_fade > 0) {
+        draw_set_color(c_black);
+        draw_set_alpha(_fade);
+        draw_rectangle(0, 0, 426, 240, false);
+        draw_set_alpha(1);
+    }
+    surface_reset_target();
+
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, 1278, 720, false);
+    gpu_set_texfilter(false);
+    draw_surface_ext(global.st_surf, 0, ST_OFF, 3, 3, 0, c_white, 1);
+
+    // ---------- interface (texto em resolução normal) ----------
+    var _orange = make_color_rgb(217, 119, 47);
+    var _pale = make_color_rgb(217, 227, 184);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(_orange);
+    draw_text(16, 16, "Delegacia");
+    draw_set_color(_pale);
+    draw_text(16, 38, "A / D ou setas: andar     E: falar / usar a porta");
+    draw_text(16, 60, global.st_briefed ? "Objetivo: sair pela porta e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
+
+    if (global.st_state == 1 && !global.dlg_open) {
+        draw_set_halign(fa_center);
+        draw_set_color(c_white);
+        if (global.st_near_pol) draw_text(ST_POL * 3, 150, "E: falar com o policial");
+        else if (global.st_near_door) draw_text(ST_DOOR * 3, 90, global.st_briefed ? "E: sair da delegacia" : "E: sair");
+        draw_set_halign(fa_left);
+    }
+    if (global.st_hint_t > 0) {
+        draw_set_color(make_color_rgb(26, 28, 25));
+        draw_set_alpha(0.9);
+        draw_rectangle(340, 540, 938, 600, false);
+        draw_set_alpha(1);
+        draw_set_color(_pale);
+        draw_set_halign(fa_center);
+        draw_text(639, 562, global.st_hint);
+        draw_set_halign(fa_left);
+    }
+    if (global.dlg_open) dialog_draw();
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+}

@@ -1,6 +1,6 @@
 // ===== obj_player: EVENTO STEP =====
 // Dentro da casa ou lendo o caderno o jogador fica parado
-if (global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active) {
+if (global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active) {
     image_speed = 0;
     exit;
 }
