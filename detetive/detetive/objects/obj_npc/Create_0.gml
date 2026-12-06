@@ -5,19 +5,12 @@ if (!variable_instance_exists(id, "npc_id")) npc_id = "joao";
 if (!variable_instance_exists(id, "npc_name")) npc_name = "João";
 
 facing = "down";
-is_watcher = (npc_id == "encapuzado");   // o vigia atrás da árvore não conversa nem bloqueia o caminho
+is_watcher = (npc_id == "assassino");   // o vigia atrás da árvore não conversa nem bloqueia o caminho
 watch_alpha = 0;
 watch_fading = false;
 watch_gone = -1;      // loop em que ele já sumiu
-watch_trees = [];     // posições atrás das árvores (T e P) onde ele pode ficar
-if (is_watcher && instance_exists(obj_background)) {
-    for (var _wy = 0; _wy < global.map_h; _wy++) {
-        for (var _wx = 3; _wx < 44; _wx++) {
-            var _wc = string_char_at(obj_background.props[_wy], _wx + 1);
-            if (_wc == "T" || _wc == "P") array_push(watch_trees, { x: _wx * 16 + 46, y: (_wy + 1) * 16 - 3 });
-        }
-    }
-}
+// Lugar do vigia: atrás da árvore laranja do canto esquerdo (tile 1, 10), um pouco para a direita do tronco
+watch_trees = [ { x: 1 * 16 + 46, y: 11 * 16 - 3 } ];
 told_loop = -1;     // último loop em que o jogador ouviu o depoimento
 old_story = "";     // o que ele contou antes da perseguição (vazio se nunca contou)
 forgot_loop = -1;   // último loop em que ele já mostrou que esqueceu

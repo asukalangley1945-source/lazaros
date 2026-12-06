@@ -73,4 +73,4 @@ instance_create_layer(36 * 16 + 8, 12 * 16 + 15, "Instances", obj_npc, { npc_id:
 instance_create_layer(18 * 16 + 8, 22 * 16 + 15, "Instances", obj_npc, { npc_id: "pedro", npc_name: "Pedro" });
 
 // O encapuzado: depois da perseguição, observa de longe atrás de uma árvore e some se alguém se aproxima
-instance_create_layer(-1000, -1000, "Instances", obj_npc, { npc_id: "encapuzado", npc_name: "Encapuzado" });
+instance_create_layer(-1000, -1000, "Instances", obj_npc, { npc_id: "assassino", npc_name: "Assassino" });
