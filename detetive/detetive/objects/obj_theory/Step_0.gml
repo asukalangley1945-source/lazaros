@@ -50,6 +50,10 @@ if (global.theory_mode == 0) {
             }
         }
         
+        // Depois da perseguição o culpado é o encapuzado de cachecol vermelho, não alguém desta lista
+        if (global.chase_done) {
+            global.msg = "Ninguem da lista usa cachecol vermelho. Lazaros hesita: falta descobrir quem e o encapuzado.";
+        } else
         // Verificar se o numero de contradicoes totais >= minimo do suspeito
         if (global.theory_contradiction_count >= _suspect.min_contradictions) {
             // Acusacao bem-sucedida!

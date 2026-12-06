@@ -86,6 +86,17 @@ for (var i = 0; i < array_length(global.theory_suspects); i++) {
 // Instruções
 draw_text(10, _suspect_y + 10, "Setas: Navegar  E: Acusar  T: Fechar");
 
+// Pistas-chave do assassino (aparecem depois da perseguição)
+if (global.chase_done) {
+    var _ky = _suspect_y + 36;
+    draw_set_color(make_color_rgb(217, 119, 47));
+    draw_text(10, _ky, "PISTAS DO ENCAPUZADO");
+    draw_set_color(c_white);
+    draw_text(10, _ky + 14, global.scarf_found ? "- Cachecol vermelho (João lembrou)" : "- ? (fale com o João depois da perseguição)");
+    draw_text(10, _ky + 28, variable_struct_exists(global.c2_found, "porta") ? "- Fio vermelho preso na porta" : "- ? (compare a casa com o caderno)");
+    draw_text(10, _ky + 42, variable_struct_exists(global.c2_found, "relogio") ? "- Relógio mudou para 21h02" : "- ?");
+}
+
 // Restaurar surface alvo
 surface_reset_target();
 

@@ -55,6 +55,7 @@ talk_after = function() {
         var _c = npc_confront_data(old_story != "");
         if (!scarf_noted) {
             scarf_noted = true;
+            global.scarf_found = true;
             array_push(global.notebook, _c.summary);
         }
         dialog_start(npc_name, _c.lines, _spr);

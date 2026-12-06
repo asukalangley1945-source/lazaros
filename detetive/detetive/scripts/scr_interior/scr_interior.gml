@@ -21,6 +21,7 @@ function interior_init() {
     global.c2_count = 0;
     global.c2_total = 4;
     global.case2_done = false;
+    global.scarf_found = false;   // João lembrou do cachecol vermelho
     global.c2_texts = {
         relogio: "O relógio agora marca 21h02. No meu caderno ele estava parado às 21h07.",
         porta:   "Há um fio vermelho preso na maçaneta. É do cachecol. Ele passou por aqui.",
