@@ -8,7 +8,7 @@ if (is_watcher) {
         watch_fading = false;
     } else {
         if (x < 0) {
-            var _t = watch_trees[(global.loop * 7 + 3) mod array_length(watch_trees)];
+            var _t = watch_trees[(global.loop * 3 + 1) mod array_length(watch_trees)];
             x = _t.x;
             y = _t.y;
             depth = -y;     // y um pouco acima da base da árvore: ele fica atrás dela
