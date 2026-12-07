@@ -118,9 +118,12 @@ if (global.hora >= 24 * 60) {
 }
 if (global.msg_timer > 0) global.msg_timer--;
 
-// Câmera segue o jogador
+// Câmera segue o jogador com suavização (aproxima aos poucos do alvo)
 if (instance_exists(obj_player)) {
-    var _cx = clamp(floor(obj_player.x - 213), 0, room_width - 426);
-    var _cy = clamp(floor(obj_player.y - 130), 0, room_height - 240);
-    camera_set_view_pos(cam, _cx, _cy);
+    var _cx = clamp(obj_player.x - 213, 0, room_width - 426);
+    var _cy = clamp(obj_player.y - 130, 0, room_height - 240);
+    cam_x += (_cx - cam_x) * 0.22;
+    cam_y += (_cy - cam_y) * 0.22;
+    // round(): o mundo não pode ser desenhado em posição fracionada (pixel art)
+    camera_set_view_pos(cam, round(cam_x), round(cam_y));
 }

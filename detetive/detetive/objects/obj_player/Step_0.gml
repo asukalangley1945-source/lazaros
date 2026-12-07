@@ -2,6 +2,8 @@
 // Dentro da casa ou lendo o caderno o jogador fica parado
 if (global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active) {
     image_speed = 0;
+    vel_x = 0;
+    vel_y = 0;
     exit;
 }
 
@@ -11,10 +13,16 @@ var _moving = (_h != 0 || _v != 0);
 
 if (_h != 0 && _v != 0) { _h *= 0.7071; _v *= 0.7071; }
 
+// Aceleração: a velocidade se aproxima do alvo aos poucos (não arranca nem para de repente)
+vel_x += (_h * spd - vel_x) * 0.22;
+vel_y += (_v * spd - vel_y) * 0.22;
+if (abs(vel_x) < 0.03) vel_x = 0;
+if (abs(vel_y) < 0.03) vel_y = 0;
+
 // Move um eixo de cada vez, respeitando as colisões do mapa
-var _nx = x + _h * spd;
+var _nx = x + vel_x;
 if (world_feet_free(_nx, y)) x = _nx;
-var _ny = y + _v * spd;
+var _ny = y + vel_y;
 if (world_feet_free(x, _ny)) y = _ny;
 
 depth = -y;   // quem está mais abaixo aparece na frente
@@ -32,7 +40,9 @@ if (has_sprites) {
         case "left":  sprite_index = spr_left;  break;
         case "right": sprite_index = spr_right; break;
     }
-    image_speed = _moving ? 1 : 0;
+    // A animação acompanha a velocidade real (não congela no meio do arranque)
+    var _rapidez = min(1, point_distance(0, 0, vel_x, vel_y) / spd);
+    image_speed = _moving ? (0.35 + 0.65 * _rapidez) : 0;
     if (!_moving) image_index = 0;
 }
 

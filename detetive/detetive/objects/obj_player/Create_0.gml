@@ -1,5 +1,7 @@
 // ===== obj_player (Lazaros): EVENTO CREATE =====
 spd = 1.2;
+vel_x = 0;   // velocidade atual: sobe e desce aos poucos, para o movimento ficar fluido
+vel_y = 0;
 facing = "down";
 
 // Sprites 16x32 (origem: Bottom Center). Sem eles, desenha um boneco provisório.
