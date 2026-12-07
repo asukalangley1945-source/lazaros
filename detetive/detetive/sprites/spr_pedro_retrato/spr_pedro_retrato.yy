@@ -12,19 +12,19 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"de7fbb27-9eac-4f4c-b270-1b9c85d0251d","name":"de7fbb27-9eac-4f4c-b270-1b9c85d0251d","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"4885778d-151e-40e3-82c5-1154370e84be","name":"4885778d-151e-40e3-82c5-1154370e84be","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"ad8c8257-9704-426d-a004-0bb17a09eaac","name":"ad8c8257-9704-426d-a004-0bb17a09eaac","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"ba25f356-a977-4806-9856-568f766ee6be","name":"ba25f356-a977-4806-9856-568f766ee6be","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"9199d33a-ad5a-4338-9bdb-73eea3b6bfc2","name":"9199d33a-ad5a-4338-9bdb-73eea3b6bfc2","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"b39702ca-8240-4632-b2da-8ee28d9de946","name":"b39702ca-8240-4632-b2da-8ee28d9de946","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
+    {"$GMSpriteFrame":"v1","%Name":"7a19fbec-51d9-555e-82a5-2e3586fcfbd9","name":"7a19fbec-51d9-555e-82a5-2e3586fcfbd9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1dc8dc9d-51bf-5cc0-a10b-4d76096f83bf","name":"1dc8dc9d-51bf-5cc0-a10b-4d76096f83bf","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"b4c9cf80-1413-5a54-a9bd-3d7934297ac7","name":"b4c9cf80-1413-5a54-a9bd-3d7934297ac7","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"31a0f88a-e1ee-5458-b3be-edd1ecb531fa","name":"31a0f88a-e1ee-5458-b3be-edd1ecb531fa","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"160dcb08-8f29-5b0e-95a5-23c116f2153a","name":"160dcb08-8f29-5b0e-95a5-23c116f2153a","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"8a9c6525-e5f0-512e-8edc-9ce0b02c5c42","name":"8a9c6525-e5f0-512e-8edc-9ce0b02c5c42","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
   ],
   "gridX":0,
   "gridY":0,
   "height":241,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"f7128d82-8acd-42f8-9ae1-cf12f548acf5","blendMode":0,"displayName":"default","isLocked":false,"name":"f7128d82-8acd-42f8-9ae1-cf12f548acf5","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}
+    {"$GMImageLayer":"","%Name":"b0525e4e-2e75-524b-a860-7f138d938c13","blendMode":0,"displayName":"default","isLocked":false,"name":"b0525e4e-2e75-524b-a860-7f138d938c13","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}
   ],
   "name":"spr_pedro_retrato",
   "nineSlice":null,
@@ -64,23 +64,23 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"de7fbb27-9eac-4f4c-b270-1b9c85d0251d","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"59bf9b05-a649-4c7d-a351-5e699a955ff3","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7a19fbec-51d9-555e-82a5-2e3586fcfbd9","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"b6195385-c68f-5d97-8e59-056d81496a6b","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"4885778d-151e-40e3-82c5-1154370e84be","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"bce931ef-b193-4537-a1d3-7c7715fbcc43","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1dc8dc9d-51bf-5cc0-a10b-4d76096f83bf","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a10aee69-ff7f-5f8d-80cf-2301da3b5fd2","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ad8c8257-9704-426d-a004-0bb17a09eaac","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"7ef29a9f-7bc4-4564-8e88-d936a989cbd7","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b4c9cf80-1413-5a54-a9bd-3d7934297ac7","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"6521c4e6-62ba-5cb0-a4d7-69323ca6d68e","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"ba25f356-a977-4806-9856-568f766ee6be","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"a38857a7-9bc9-414b-8ba0-7bafa8b52fd0","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"31a0f88a-e1ee-5458-b3be-edd1ecb531fa","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"c9661ab8-c765-5032-8b57-554635b94fe5","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9199d33a-ad5a-4338-9bdb-73eea3b6bfc2","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"78a655eb-558e-4bb8-9484-d968429429fb","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"160dcb08-8f29-5b0e-95a5-23c116f2153a","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"382f1be4-f612-5e73-946f-a80599ddba56","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"b39702ca-8240-4632-b2da-8ee28d9de946","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"46ed27f0-4950-43cc-8987-8424f2ebddd4","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"8a9c6525-e5f0-512e-8edc-9ce0b02c5c42","path":"sprites/spr_pedro_retrato/spr_pedro_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"b9e3f975-504b-5d62-a170-57730a863365","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

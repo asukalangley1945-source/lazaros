@@ -12,19 +12,19 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"bc039035-5f3e-4b26-bcd0-31f605141212","name":"bc039035-5f3e-4b26-bcd0-31f605141212","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"13e331d6-84e7-4f61-9eed-f828334e14db","name":"13e331d6-84e7-4f61-9eed-f828334e14db","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"7ab6bd0f-826f-4ee0-a4e5-af5c70cbb81f","name":"7ab6bd0f-826f-4ee0-a4e5-af5c70cbb81f","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"d2ded9a6-6455-42fb-a8c6-1c7b2a7715cf","name":"d2ded9a6-6455-42fb-a8c6-1c7b2a7715cf","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"6089e170-903e-45c3-9bd8-4015641ddac6","name":"6089e170-903e-45c3-9bd8-4015641ddac6","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"5e209e9b-188b-4cd1-a7c4-11711e29f289","name":"5e209e9b-188b-4cd1-a7c4-11711e29f289","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
+    {"$GMSpriteFrame":"v1","%Name":"41e52a08-2bff-5212-ad90-c27c9e82faff","name":"41e52a08-2bff-5212-ad90-c27c9e82faff","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"7a714adc-0d47-5d19-9e37-6b7b0976b66a","name":"7a714adc-0d47-5d19-9e37-6b7b0976b66a","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1fd0544a-00dd-583a-8c87-810b6cd37527","name":"1fd0544a-00dd-583a-8c87-810b6cd37527","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"4fe18955-1e5e-5369-9675-6480b2de87b9","name":"4fe18955-1e5e-5369-9675-6480b2de87b9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"3e9919ff-144a-5507-a4c1-6c07d6209cfb","name":"3e9919ff-144a-5507-a4c1-6c07d6209cfb","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"7db35ca6-d5b9-5a1b-bb93-48c633ace329","name":"7db35ca6-d5b9-5a1b-bb93-48c633ace329","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
   ],
   "gridX":0,
   "gridY":0,
   "height":241,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"f572c760-c421-4e04-9c0d-aefc40551f88","blendMode":0,"displayName":"default","isLocked":false,"name":"f572c760-c421-4e04-9c0d-aefc40551f88","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}
+    {"$GMImageLayer":"","%Name":"b2330e6d-29d9-5277-b6d2-2e2a86107334","blendMode":0,"displayName":"default","isLocked":false,"name":"b2330e6d-29d9-5277-b6d2-2e2a86107334","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}
   ],
   "name":"spr_vizinha_retrato",
   "nineSlice":null,
@@ -64,23 +64,23 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"bc039035-5f3e-4b26-bcd0-31f605141212","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"7c060572-0d74-425b-99ad-747334050904","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"41e52a08-2bff-5212-ad90-c27c9e82faff","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"5e8fd616-a03b-5f5d-88b4-29101c130752","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"13e331d6-84e7-4f61-9eed-f828334e14db","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"a66fcdf2-dec7-4203-962e-d3ea4eb714be","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7a714adc-0d47-5d19-9e37-6b7b0976b66a","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"035489c7-1b8a-5120-8e94-460960d9a1d5","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7ab6bd0f-826f-4ee0-a4e5-af5c70cbb81f","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"15c7be59-8ddf-4228-aafe-8770eb83ff9b","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1fd0544a-00dd-583a-8c87-810b6cd37527","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"ea16609c-f413-5567-a673-b5cf0e6bc650","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"d2ded9a6-6455-42fb-a8c6-1c7b2a7715cf","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"7c8d42bc-78b0-4ae2-8ca0-15c36bc365f4","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"4fe18955-1e5e-5369-9675-6480b2de87b9","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"f551f661-6ad5-506c-9346-7f7737c8145a","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"6089e170-903e-45c3-9bd8-4015641ddac6","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"29af2745-322d-4255-940c-3e6154a0d9c0","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"3e9919ff-144a-5507-a4c1-6c07d6209cfb","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a18f860e-46eb-54b6-bbf5-f755efc2e29b","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"5e209e9b-188b-4cd1-a7c4-11711e29f289","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"e1fa9cd1-baa6-469b-aa10-cd286244b51d","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"7db35ca6-d5b9-5a1b-bb93-48c633ace329","path":"sprites/spr_vizinha_retrato/spr_vizinha_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"81f9d357-d02b-528d-bee1-a4baf9b14094","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

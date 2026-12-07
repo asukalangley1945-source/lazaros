@@ -19,6 +19,11 @@ SPR_W, SPR_H = 239, 241
 NQ = 6
 
 
+def _uuid(*partes):
+    """UUID fixo (uuid5) para o mesmo nome -- regerar nao reescreve os arquivos."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, 'spr_retrato/' + '/'.join(partes)))
+
+
 def yy_sprite(nome, quadros, camada):
     """Monta o texto do .yy de um sprite com 6 quadros e 1 camada."""
     frames = ',\n'.join(
@@ -34,7 +39,7 @@ def yy_sprite(nome, quadros, camada):
         '"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},\n'
         '              },"Disabled":false,"id":"%s","IsCreationKey":false,"Key":%d.0,"Length":1.0,'
         '"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}'
-        % (q, nome, nome, uuid.uuid4(), i) for i, q in enumerate(quadros))
+        % (q, nome, nome, _uuid(nome, 'key', str(i)), i) for i, q in enumerate(quadros))
     return '''{
   "$GMSprite":"v2",
   "%%Name":"%(nome)s",
@@ -127,10 +132,10 @@ def main():
                 caminho = os.path.join(pasta, arq)
                 shutil.rmtree(caminho) if os.path.isdir(caminho) else os.remove(caminho)
         folha = Image.open(os.path.join(IA, '%s.png' % nome)).convert('RGBA')
-        camada = str(uuid.uuid4())                 # uma unica camada para todos os quadros
+        camada = _uuid(nome, 'camada')      # uma unica camada para todos os quadros
         quadros = []
         for i in range(NQ):
-            q = str(uuid.uuid4())
+            q = _uuid(nome, 'quadro', str(i))
             quadro = folha.crop((i * SPR_W, 0, (i + 1) * SPR_W, SPR_H))
             quadro.save(os.path.join(pasta, '%s.png' % q))
             lugar = os.path.join(pasta, 'layers', q)
