@@ -8,27 +8,62 @@ function dialog_init() {
     global.dlg_char = 0;      // quantas letras já apareceram (efeito de máquina de escrever)
     global.dlg_name = "";
     global.dlg_spr = -1;      // sprite do retrato (ou -1)
-    global.dlg_port_spr = -1; // sprite do retrato grande (spr_<id>_retrato) ou -1
+    global.dlg_port_spr = -1; // sprite do retrato (spr_port_<id>, 80x80) ou -1
     global.dlg_port_fn = -1;  // função que desenha o retrato (para quem não tem sprite) ou -1
     global.dlg_emos = [];     // expressão de cada fala (0 a 5) ou vazio
     global.dlg_wait = 0;      // ignora cliques logo após abrir
 }
 
-// _port_spr: sprite do retrato grande (spr_<id>_retrato, 6 quadros). Se não existir, fica -1
+// _port_spr: sprite do retrato (spr_port_<id>, 80x80, 6 quadros). Se não existir, fica -1
 // e o desenho cai no retrato pixelado (dlg_port_fn ou o busto do sprite do NPC).
-// _emos: expressao de cada fala (0 neutro, 1 feliz, 2 sério, 3 triste, 4 surpreso, 5 pensativo).
-// Pode ficar vazio; aí o retrato usa o primeiro quadro.
-function dialog_start(_name, _lines, _spr, _port_spr = -1, _emos = []) {
+// Etiquetas {emo} no texto: {emo:neutro} {emo:feliz} {emo:serio} {emo:triste}
+// {emo:surpreso} {emo:pensativo} (também aceita {serio} etc.) trocam o quadro do
+// retrato (0 a 5) a partir dali. A etiqueta não aparece no texto.
+function dialog_start(_name, _lines, _spr, _port_spr = -1) {
     global.dlg_open = true;
     global.dlg_name = _name;
-    global.dlg_lines = _lines;
+    global.dlg_lines = [];
+    global.dlg_emos = [];
+    for (var i = 0; i < array_length(_lines); i++) {
+        array_push(global.dlg_lines, dialog_limpa_emo(_lines[i]));
+        array_push(global.dlg_emos, dialog_emo_linha(_lines[i]));
+    }
     global.dlg_i = 0;
     global.dlg_char = 0;
     global.dlg_spr = _spr;
     global.dlg_port_spr = _port_spr;
     global.dlg_port_fn = -1;  // quem quiser retrato próprio define isto depois do dialog_start
-    global.dlg_emos = _emos;
     global.dlg_wait = 3;
+}
+
+// Tira as etiquetas {emo} da fala, deixando um espaco simples no lugar.
+// Aceita tanto {emo:serio} quanto {serio}.
+function dialog_limpa_emo(_texto) {
+    var _nomes = ["neutro", "feliz", "serio", "triste", "surpreso", "pensativo"];
+    var _saida = _texto;
+    for (var i = 0; i < array_length(_nomes); i++) {
+        var _et = string_lower(_nomes[i]);
+        _saida = string_replace_all(_saida, "{emo:" + _et + "}", " ");
+        _saida = string_replace_all(_saida, "{emo" + _et + "}", " ");
+        _saida = string_replace_all(_saida, "{" + _et + "}", " ");
+    }
+    return _saida;
+}
+
+// Qual o quadro do retrato para esta fala: a ultima etiqueta {emo} encontrada,
+// ou a da fala anterior se a fala nao trouxer nenhuma (a expressao se mantem).
+function dialog_emo_linha(_texto) {
+    var _nomes = ["neutro", "feliz", "serio", "triste", "surpreso", "pensativo"];
+    var _quadro = (array_length(global.dlg_emos) > 0)
+                ? global.dlg_emos[array_length(global.dlg_emos) - 1] : 0;
+    for (var i = 0; i < array_length(_nomes); i++) {
+        var _et = string_lower(_nomes[i]);
+        if (string_count("{emo" + _et + "}", _texto) > 0 || string_count("{emo:" + _et + "}", _texto) > 0
+        ||  string_count("{" + _et + "}", _texto) > 0) {
+            _quadro = i;
+        }
+    }
+    return clamp(_quadro, 0, 5);
 }
 
 function dialog_close() {
@@ -130,7 +165,7 @@ function dialog_draw() {
     draw_text_transformed(64 + _tw / 2, 474, global.dlg_name, _ns, _ns, 0);
 
     // retrato em moldura à esquerda: busto do personagem
-    // 1) spr_<id>_retrato (80x80) esticado na moldura, se o sprite existir
+    // 1) spr_port_<id> (80x80, 6 quadros) esticado na moldura, se o sprite existir
     // 2) senão, global.dlg_port_fn(x, y) desenha o busto (ex.: station_portrait_pol)
     // 3) senão, recorta a metade de cima do 1º quadro do sprite do NPC e amplia 10x
     var _has_port = (global.dlg_port_spr != -1) || is_callable(global.dlg_port_fn) || (global.dlg_spr != -1);
@@ -196,11 +231,10 @@ function dialog_draw() {
 function npc_forgot_data() {
     return {
         lines: [
-            "Boa noite. O senhor é detetive? Aconteceu alguma coisa?",
-            "Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
+            "{emo:neutro}Boa noite. O senhor é detetive? Aconteceu alguma coisa?",
+            "{emo:serio}Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
             "(Fale com ele de novo para mostrar o caderno.)"
         ],
-        emos: [0, 2, 0],
         summary: "João agora diz que ninguém correu e que não viu nada. Ele não se lembra de mim nem do que contou."
     };
 }
@@ -209,21 +243,17 @@ function npc_forgot_data() {
 function npc_confront_data(_ouviu) {
     var _lines = _ouviu
         ? [
-            "Lazaros abre o caderno e lê, palavra por palavra, o que João contou antes.",
-            "Essas palavras... parecem minhas. Mas eu nunca disse isso. Disse?"
+            "{emo:neutro}Lazaros abre o caderno e lê, palavra por palavra, o que João contou antes.",
+            "{emo:surpreso}Essas palavras... parecem minhas. Mas eu nunca disse isso. Disse?"
         ]
         : [
-            "Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
-            "Uma porta... Por que isso me dá um arrepio?"
+            "{emo:neutro}Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
+            "{emo:triste}Uma porta... Por que isso me dá um arrepio?"
         ];
-    var _emos = _ouviu ? [0, 4] : [0, 3];
-    array_push(_lines, "Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
-    array_push(_lines, "Lazaros anota. O assassino apagou quase tudo. Quase.");
-    array_push(_emos, 4);
-    array_push(_emos, 0);
+    array_push(_lines, "{emo:surpreso}Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
+    array_push(_lines, "{emo:neutro}Lazaros anota. O assassino apagou quase tudo. Quase.");
     return {
         lines: _lines,
-        emos: _emos,
         summary: "O passado foi reescrito, mas João ainda lembra de um cachecol vermelho. O mesmo do homem que persegui."
     };
 }
@@ -234,21 +264,19 @@ function npc_talk_data(_id, _loop) {
         if (_loop == 0) {
             return {
                 lines: [
-                    "Boa noite, detetive. Que coisa horrível aconteceu naquela casa.",
-                    "Eu estava aqui na praça. Vi alguém sair correndo da casa logo depois de uma porta bater forte.",
-                    "Não vi o rosto. Só sei que foram 21h06, eu olhei o relógio da barraca."
+                    "{emo:triste}Boa noite, detetive. Que coisa horrível aconteceu naquela casa.",
+                    "{emo:serio}Eu estava aqui na praça. Vi alguém sair correndo da casa logo depois de uma porta bater forte.",
+                    "{emo:neutro}Não vi o rosto. Só sei que foram 21h06, eu olhei o relógio da barraca."
                 ],
-                emos: [3, 2, 0],
                 summary: "João viu alguém sair correndo da casa às 21h06, logo depois de uma porta bater forte."
             };
         }
         return {
             lines: [
-                "Detetive... de novo? Tenho a sensação estranha de já ter contado isso.",
-                "Alguém saiu correndo da casa, isso eu sei. Mas agora acho que foram 21h02... ou foi 21h06?",
-                "E a porta... bateu duas vezes? Ou foi só uma? Minha cabeça está confusa."
+                "{emo:pensativo}Detetive... de novo? Tenho a sensação estranha de já ter contado isso.",
+                "{emo:surpreso}Alguém saiu correndo da casa, isso eu sei. Mas agora acho que foram 21h02... ou foi 21h06?",
+                "{emo:triste}E a porta... bateu duas vezes? Ou foi só uma? Minha cabeça está confusa."
             ],
-            emos: [5, 4, 3],
             summary: "João viu alguém sair correndo da casa às 21h02, e a porta bateu duas vezes. Ele mesmo duvida do horário."
         };
     }
@@ -256,19 +284,17 @@ function npc_talk_data(_id, _loop) {
         if (!global.chase_done) {
             return {
                 lines: [
-                    "Boa noite, detetive. Moro aqui ao lado.",
-                    "Ouvi uma porta bater com muita força às 21h06. Foi estranho, parecia um barulho que eu já conhecia."
+                    "{emo:neutro}Boa noite, detetive. Moro aqui ao lado.",
+                    "{emo:serio}Ouvi uma porta bater com muita força às 21h06. Foi estranho, parecia um barulho que eu já conhecia."
                 ],
-                emos: [0, 2],
                 summary: "A vizinha jura que ouviu uma porta bater forte às 21h06."
             };
         }
         return {
             lines: [
-                "Uma porta? Não ouvi nada, detetive. A rua ficou em silêncio a noite toda.",
-                "Só me lembro de ter sentido frio. Um frio estranho, de repente."
+                "{emo:serio}Uma porta? Não ouvi nada, detetive. A rua ficou em silêncio a noite toda.",
+                "{emo:triste}Só me lembro de ter sentido frio. Um frio estranho, de repente."
             ],
-            emos: [2, 3],
             summary: "A vizinha agora diz que não ouviu porta nenhuma e que a rua estava em silêncio."
         };
     }
@@ -276,19 +302,17 @@ function npc_talk_data(_id, _loop) {
         if (!global.chase_done) {
             return {
                 lines: [
-                    "Sou a Maria, tenho a banca de pães ali. Fechei às 20h30.",
-                    "Antes de ir, vi o João sentado na praça. Ele não saiu do banco o tempo todo."
+                    "{emo:neutro}Sou a Maria, tenho a banca de pães ali. Fechei às 20h30.",
+                    "{emo:serio}Antes de ir, vi o João sentado na praça. Ele não saiu do banco o tempo todo."
                 ],
-                emos: [0, 2],
                 summary: "Maria diz que João ficou sentado na praça o tempo todo."
             };
         }
         return {
             lines: [
-                "Ah, detetive. Estou com a cabeça pesada hoje.",
-                "O João? Acho que o vi se afastando da praça por uns minutos. Ou foi sonho? Eu fecho a banca sempre às 21h."
+                "{emo:triste}Ah, detetive. Estou com a cabeça pesada hoje.",
+                "{emo:pensativo}O João? Acho que o vi se afastando da praça por uns minutos. Ou foi sonho? Eu fecho a banca sempre às 21h."
             ],
-            emos: [3, 5],
             summary: "Maria agora acha que João se afastou da praça por uns minutos, e diz fechar a banca às 21h."
         };
     }
@@ -296,21 +320,19 @@ function npc_talk_data(_id, _loop) {
         if (!global.chase_done) {
             return {
                 lines: [
-                    "Pedro, ao seu dispor. Faço uns consertos pela vizinhança.",
-                    "Dois dias atrás troquei a bateria do relógio da sala daquela casa. O dono me pediu."
+                    "{emo:feliz}Pedro, ao seu dispor. Faço uns consertos pela vizinhança.",
+                    "{emo:neutro}Dois dias atrás troquei a bateria do relógio da sala daquela casa. O dono me pediu."
                 ],
-                emos: [1, 0],
                 summary: "Pedro diz que trocou a bateria do relógio da casa dois dias antes."
             };
         }
         return {
             lines: [
-                "Relógio? Eu nunca mexi em relógio nenhum, detetive. Só conserto cercas.",
-                "Por que todo mundo me pergunta coisas que não fazem sentido hoje?"
+                "{emo:serio}Relógio? Eu nunca mexi em relógio nenhum, detetive. Só conserto cercas.",
+                "{emo:triste}Por que todo mundo me pergunta coisas que não fazem sentido hoje?"
             ],
-            emos: [2, 3],
             summary: "Pedro agora nega ter mexido em qualquer relógio e diz que só conserta cercas."
         };
     }
-    return { lines: ["..."], emos: [0], summary: "" };
+    return { lines: ["..."], summary: "" };
 }

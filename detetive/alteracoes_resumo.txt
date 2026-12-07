@@ -194,7 +194,7 @@ ARQUIVOS ALTERADOS (caminhos a partir da raiz do repositório)
 8. detetive/alteracoes_resumo.txt
 
 ================================================================================
-PARTE 6 - RETRATOS COM 6 EXPRESSÕES (spr_<id>_retrato)
+PARTE 6 - RETRATOS COM 6 EXPRESSÕES (spr_port_<id>)
 ================================================================================
 
 Problema: a caixa de diálogo mostrava o busto do personagem num retrato grande.
@@ -210,15 +210,18 @@ Solução: retratos em pixel art (6 expressões: 0 neutro, 1 feliz, 2 sério,
   1434x241 (6 quadros de 239x241).
 - arte/gerador/montar_sprites_retratos.py: fatia a folha em 6 PNGs e escreve o
   .yy de cada sprite no projeto.
-- Sprites: spr_joao_retrato, spr_policial_retrato, spr_vizinha_retrato,
-  spr_maria_retrato e spr_pedro_retrato (sprites/spr_<id>_retrato/).
-- O .yy tem 1 camada e 6 quadros. Antes tinha 6 camadas e o GameMaker abria o
-  jogo com "File missing ... layers\<frame>\<layer>.png".
-- scr_dialog.gml: dialog_start ganhou o 5º argumento (expressoes) e o
-  dialog_draw escolhe o quadro da fala atual; global.dlg_emos guarda as
-  expressões da conversa. Sem retrato, o diálogo continua com o busto pixelado.
+- Sprites: spr_port_joao, spr_port_policial, spr_port_vizinha, spr_port_maria
+  e spr_port_pedro (sprites/spr_port_*/). São 80x80 com 6 quadros (um por
+  expressão) e 1 camada; antes o .yy tinha 6 camadas e o GameMaker abria o jogo
+  com "File missing ... layers\<frame>\<layer>.png".
+- A expressão vem de etiquetas no texto: {emo:neutro} {emo:feliz} {emo:serio}
+  {emo:triste} {emo:surpreso} {emo:pensativo} (também aceita {serio} etc.). A
+  etiqueta não aparece na fala; dialog_limpa_emo() tira e dialog_emo_linha()
+  escolhe o quadro (global.dlg_emos), que o dialog_draw usa na fala atual. Sem
+  etiqueta na fala, vale a da anterior. dialog_start agora só tem 4 argumentos.
 - Os NPCs passam a usar o retrato: obj_npc (npc_talk_data/npc_forgot_data/
-  npc_confront_data) e scr_station (station_talk).
+  npc_confront_data) e scr_station (station_talk). Sem retrato, o diálogo
+  continua com o busto pixelado.
 
 Detalhes do recorte (para regerar):
 - margem_escura: o topo acaba depois da primeira faixa escura que antecede o

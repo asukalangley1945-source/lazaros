@@ -1,10 +1,15 @@
-# Gera os retratos (80x80 pixels) usados na caixa de diálogo: spr_<id>_retrato.png
-# Uso: python3 gerar_retratos.py [pasta_de_saida]   (padrão: ../retratos)
-# No GameMaker, importe cada PNG como sprite com o mesmo nome do arquivo (sem .png).
+# Retratos da caixa de diálogo (80x80 pixels) -> spr_<id>_retrato.png
+# Uso: python3 gerar_retratos.py [pasta_de_saida]   (padrao: ../retratos)
+#
+# A pasta de saida recebe um PNG por personagem: spr_<id>_retrato.png.
+# Cada PNG e a FOLHA 3x2 das 6 expressoes (0 neutro, 1 feliz, 2 serio,
+# 3 triste, 4 surpreso, 5 pensativo).  Quem fatia em 6 quadros e escreve o .yy
+# do GameMaker e o montar_sprites_port.py (sprites/spr_port_<id>/).
 import sys, os, math
 from PIL import Image
 
 N = 80
+COLS, LINHAS = 3, 2          # folha 3x2 = 6 expressoes
 OUT = (34, 20, 16)
 BAYER = [[0, 2], [3, 1]]
 
@@ -58,42 +63,65 @@ class Cv:
             for x in range(x0, x1 + 1): s.put(x, y, col)
 
     def line(s, x0, y0, x1, y1, col):
-        n = max(abs(x1 - x0), abs(y1 - y0), 1)
+        n = int(max(abs(x1 - x0), abs(y1 - y0))) or 1
         for i in range(n + 1):
-            s.put(round(x0 + (x1 - x0) * i / n), round(y0 + (y1 - y0) * i / n), col)
+            t = i / n
+            s.put(int(x0 + (x1 - x0) * t), int(y0 + (y1 - y0) * t), col)
 
+# =========================================================================
+# cara base + as 6 expressoes
+# =========================================================================
 def jaw(dy): return 1 - 0.30 * max(0, dy) ** 2.2        # cabeça afina em direção ao queixo
 
-def face(c, skin, eye=(70, 100, 60), brow=(60, 40, 30), age=0, lip=(176, 96, 92), smile=1, wide=0):
+def cara(c, skin, eye=(70, 100, 60), brow=(60, 40, 30), lip=(176, 96, 92),
+         idade=0, largura=0, exp=0):
+    """exp: 0 neutro, 1 feliz, 2 serio, 3 triste, 4 surpreso, 5 pensativo."""
     # pescoço
     c.blob(40, 58, 8, 11, shade(skin, 0.86), light=(-0.3, -0.5))
     c.blob(40, 57, 8, 4, shade(skin, 0.72), light=(0, -1))          # sombra do queixo no pescoço
     # orelhas
     for sx in (-1, 1): c.blob(40 + sx * 16, 37, 3, 5, shade(skin, 0.95))
     # cabeça
-    c.blob(40, 35, 16 + wide, 20, skin, rxf=jaw)
+    c.blob(40, 35, 16 + largura, 20, skin, rxf=jaw)
     for sx in (-1, 1): c.blob(40 + sx * 10, 44, 4, 2, mix(skin, (210, 110, 100), 0.35), light=(0, -1))   # bochechas
+
+    y_baixo = [36, 35, 37, 36, 34, 36][exp]      # pálpebra inferior
+    y_alto  = [39, 40, 39, 39, 38, 39][exp]      # pálpebra superior
     # olhos
     for sx in (-1, 1):
         ex = 40 + sx * 8
-        c.rect(ex - 3, 36, ex + 3, 38, (240, 234, 224))
-        c.rect(ex - 1, 36, ex + 1, 38, eye)
-        c.put(ex, 37, (22, 16, 16)); c.put(ex - 1, 36, mix(eye, (255, 255, 255), 0.8))
-        c.rect(ex - 4, 35, ex + 3, 35, shade(skin, 0.42))             # pálpebra / cílios
-        c.put(ex - 4 if sx < 0 else ex + 4, 36, shade(skin, 0.66))
-        c.rect(ex - 3, 39, ex + 3, 39, shade(skin, 0.8))              # bolsa do olho
-        c.rect(ex - 4, 32, ex + 3, 32, brow); c.rect(ex - 3, 31, ex + 2, 31, brow)
-        c.put(ex + sx * 4, 33, brow)
+        c.rect(ex - 3, y_baixo, ex + 3, y_alto, (240, 234, 224))
+        c.rect(ex - 1, y_baixo, ex + 1, y_alto, eye)
+        c.put(ex, 37, (22, 16, 16)); c.put(ex - 1, y_baixo, mix(eye, (255, 255, 255), 0.8))
+        c.rect(ex - 4, y_baixo - 1, ex + 3, y_baixo - 1, shade(skin, 0.42))   # pálpebra / cílios
+        c.put(ex - 4 if sx < 0 else ex + 4, y_baixo + 1, shade(skin, 0.66))
+        c.rect(ex - 3, y_alto + 1, ex + 3, y_alto + 1, shade(skin, 0.8))      # bolsa do olho
+        # sobrancelha: baixa quando sério/triste, levantada quando surpreso
+        if exp in (2, 3):
+            c.line(ex - 5 if sx < 0 else ex + 5, 32, ex + 1 if sx < 0 else ex - 1, 33, brow)
+        elif exp == 4:
+            c.line(ex - 4, 30, ex + 4, 30, brow)
+        else:
+            c.line(ex - 4, 32, ex + 3, 32, brow); c.line(ex - 3, 31, ex + 2, 31, brow)
+            c.put(ex + sx * 4, 33, brow)
     # nariz
     c.rect(41, 38, 41, 43, shade(skin, 0.82)); c.rect(38, 44, 42, 44, shade(skin, 0.68))
     c.put(39, 43, shade(skin, 1.2)); c.put(40, 42, shade(skin, 1.15))
     c.put(38, 45, shade(skin, 0.6)); c.put(42, 45, shade(skin, 0.6))
-    # boca
-    c.rect(36, 50, 44, 50, shade(lip, 0.55)); c.rect(37, 51, 43, 51, lip); c.rect(38, 52, 42, 52, shade(lip, 1.15))
-    c.put(35, 50 - smile, shade(lip, 0.55)); c.put(45, 50 - smile, shade(lip, 0.55))
-    c.put(35, 51 - smile, shade(skin, 0.75)); c.put(45, 51 - smile, shade(skin, 0.75))
+
+    # boca: o sorriso cresce na felicidade, cai na tristeza; "o" no surpreso
+    if exp == 4:
+        c.rect(37, 49, 43, 51, shade(lip, 0.5))
+        c.blob(40, 50, 4, 3, shade(lip, 0.85))
+        c.rect(37, 48, 43, 48, shade(lip, 0.7))
+    else:
+        s = [0, 3, -1, -3, 2, 0][exp]
+        c.rect(36, 50, 44, 50, shade(lip, 0.55))
+        c.rect(37, 51, 43, 51, lip); c.rect(38, 52, 42, 52, shade(lip, 1.15))
+        c.put(35, 50 - s, shade(lip, 0.55)); c.put(45, 50 - s, shade(lip, 0.55))
+        c.put(35, 51 - s, shade(skin, 0.75)); c.put(45, 51 - s, shade(skin, 0.75))
     c.rect(38, 54, 42, 54, shade(skin, 0.86))                          # sombra do queixo
-    if age:                                                            # rugas
+    if idade:                                                         # rugas
         for ex in (33, 47):
             c.line(ex - 3, 41, ex - 2, 43, shade(skin, 0.72)); c.line(ex + 3, 41, ex + 2, 43, shade(skin, 0.72))
         c.rect(34, 27, 38, 27, shade(skin, 0.78)); c.rect(42, 27, 46, 27, shade(skin, 0.78))
@@ -123,86 +151,94 @@ def finish(c, bg1, bg2):
                     if 0 <= nx < N and 0 <= ny < N and sil[ny][nx]: out.putpixel((x, y), OUT); break
     return out
 
-def hair_cap(c, col, line_y=21, extra=0):
-    def keep(x, y): return y < line_y + 9 * (abs(x - 40) / 17.0) ** 2.0 + extra
-    c.blob(40, 30, 19, 18, col, keep=keep)
+# =========================================================================
+# personagens: cada funcao monta a FOLHA 3x2 (6 expressoes)
+# =========================================================================
+def folha(pinta, fundo):
+    """pinta(c, exp) desenha um unico retrato; aqui eles viram 6 na folha 3x2."""
+    out = Image.new('RGB', (N * COLS, N * LINHAS))
+    for exp in range(COLS * LINHAS):
+        c = Cv(); pinta(c, exp)
+        out.paste(finish(c, fundo, fundo), ((exp % COLS) * N, (exp // COLS) * N))
+    return out
 
-# ------------------------------------------------------------------ personagens
-def joao():
-    c = Cv(); skin = (205, 152, 112)
-    torso(c, (74, 112, 72))
-    c.poly([(30, 63), (40, 76), (50, 63), (46, 62), (40, 68), (34, 62)], (238, 228, 200))             # camisa
-    c.poly([(28, 64), (38, 79), (31, 79), (22, 70)], (60, 92, 58)); c.poly([(52, 64), (42, 79), (49, 79), (58, 70)], (60, 92, 58))
-    face(c, skin, eye=(86, 120, 70), brow=(206, 204, 198), age=1, smile=0)
-    c.blob(40, 47, 7, 3, (210, 208, 202))                                                               # bigode grisalho
-    c.rect(36, 49, 44, 49, shade(skin, 0.6))
-    for sx in (-1, 1): c.blob(40 + sx * 15, 30, 3, 9, (214, 212, 206))                                  # cabelo branco nas laterais
-    c.blob(40, 19, 28, 6, (118, 76, 44), light=(-0.3, -0.9))                                            # aba do chapéu
-    c.poly([(26, 18), (28, 6), (34, 3), (46, 3), (52, 6), (54, 18)], (122, 80, 46))                      # copa
-    c.rect(27, 12, 53, 15, (52, 34, 26)); c.rect(27, 12, 53, 12, (84, 58, 40))                           # faixa
-    c.blob(40, 20, 27, 3, (92, 58, 34), light=(0, 1))                                                    # sombra sob a aba
-    return finish(c, (128, 165, 142), (78, 108, 98))
+def joao(exp=0):
+    def pinta(c, e):
+        skin = (205, 152, 112)
+        torso(c, (74, 112, 72))
+        c.poly([(30, 63), (40, 76), (50, 63), (46, 62), (40, 68), (34, 62)], (238, 228, 200))             # camisa
+        c.poly([(28, 64), (38, 79), (31, 79), (22, 70)], (60, 92, 58)); c.poly([(52, 64), (42, 79), (49, 79), (58, 70)], (60, 92, 58))
+        cara(c, skin, eye=(86, 120, 70), brow=(206, 204, 198), idade=1, exp=e)
+        c.blob(40, 47, 7, 3, (210, 208, 202))                                                               # bigode grisalho
+        c.rect(36, 49, 44, 49, shade(skin, 0.6))
+        for sx in (-1, 1): c.blob(40 + sx * 15, 30, 3, 9, (214, 212, 206))                                  # cabelo branco nas laterais
+        c.blob(40, 19, 28, 6, (118, 76, 44), light=(-0.3, -0.9))                                            # aba do chapéu
+        c.poly([(26, 18), (28, 6), (34, 3), (46, 3), (52, 6), (54, 18)], (122, 80, 46))                      # copa
+        c.rect(27, 12, 53, 15, (52, 34, 26)); c.rect(27, 12, 53, 12, (84, 58, 40))                           # faixa
+        c.blob(40, 20, 27, 3, (92, 58, 34), light=(0, 1))                                                    # sombra sob a aba
+    return folha(pinta, (110, 132, 116))
 
-def policial():
-    c = Cv(); skin = (214, 164, 124)
-    torso(c, (38, 56, 102))
-    c.poly([(31, 62), (40, 75), (49, 62), (45, 61), (40, 66), (35, 61)], (226, 230, 214))              # camisa
-    c.poly([(38, 66), (42, 66), (43, 79), (37, 79)], (24, 28, 44))                                       # gravata
-    c.blob(16, 70, 8, 4, (214, 178, 62)); c.blob(64, 70, 8, 4, (214, 178, 62))                           # dragonas
-    c.blob(24, 74, 3, 3, (232, 198, 84))                                                                  # distintivo
-    face(c, skin, eye=(60, 70, 96), brow=(54, 36, 26), smile=0)
-    c.blob(40, 47, 8, 3, (64, 42, 30))                                                                    # bigode
-    c.rect(36, 49, 44, 49, shade(skin, 0.6))
-    for sx in (-1, 1): c.blob(40 + sx * 15, 31, 3, 7, (58, 40, 30))                                      # costeletas
-    c.blob(40, 15, 21, 11, (30, 38, 74), light=(-0.45, -0.8))                                            # boné
-    c.rect(22, 20, 58, 22, (20, 24, 44)); c.rect(22, 20, 58, 20, (46, 58, 108))                          # faixa
-    c.blob(40, 25, 24, 3, (14, 14, 22), light=(-0.2, -1))                                                # aba
-    c.blob(40, 15, 4, 4, (232, 198, 84)); c.put(40, 15, (255, 236, 150))                                 # distintivo do boné
-    return finish(c, (142, 168, 205), (92, 112, 150))
+def policial(exp=0):
+    def pinta(c, e):
+        skin = (214, 164, 124)
+        torso(c, (38, 56, 102))
+        c.poly([(31, 62), (40, 75), (49, 62), (45, 61), (40, 66), (35, 61)], (226, 230, 214))              # camisa
+        c.poly([(38, 66), (42, 66), (43, 79), (37, 79)], (24, 28, 44))                                       # gravata
+        c.blob(16, 70, 8, 4, (214, 178, 62)); c.blob(64, 70, 8, 4, (214, 178, 62))                           # dragonas
+        cara(c, skin, eye=(50, 66, 84), brow=(30, 34, 44), lip=(170, 110, 104), exp=e)
+        # boné azul-marinho
+        c.blob(40, 21, 20, 7, (28, 40, 74), light=(-0.3, -0.9))
+        c.blob(40, 24, 25, 3, (22, 30, 56), light=(0, 1))
+        c.rect(38, 21, 42, 21, (214, 178, 62))                                                               # distintivo
+        c.blob(40, 18, 12, 4, (36, 48, 90), light=(-0.4, -0.8))
+    return folha(pinta, (112, 118, 134))
 
-def vizinha():
-    c = Cv(); skin = (226, 180, 140)
-    torso(c, (124, 84, 132))
-    c.poly([(30, 62), (40, 74), (50, 62), (46, 61), (40, 66), (34, 61)], (240, 232, 214))
-    c.poly([(30, 63), (38, 79), (34, 79), (24, 68)], (232, 222, 190)); c.poly([(50, 63), (42, 79), (46, 79), (56, 68)], (232, 222, 190))
-    c.blob(32, 72, 2, 2, (200, 60, 70))                                                                   # broche
-    face(c, skin, eye=(90, 120, 150), brow=(176, 176, 172), age=1, smile=1)
-    hair_cap(c, (206, 206, 202), line_y=19, extra=1)
-    for sx in (-1, 1): c.blob(40 + sx * 15, 34, 3, 9, (196, 196, 192))
-    c.blob(40, 9, 8, 7, (210, 210, 206))                                                                  # coque
-    c.rect(36, 12, 44, 12, shade((206, 206, 202), 0.6))
-    for ex in (33, 47):                                                                                    # óculos
-        for a in range(0, 360, 20):
-            c.put(round(ex + 5 * math.cos(math.radians(a))), round(37 + 4 * math.sin(math.radians(a))), (214, 214, 206))
-    c.rect(38, 36, 42, 36, (214, 214, 206))
-    return finish(c, (156, 126, 176), (100, 80, 128))
+def vizinha(exp=0):
+    def pinta(c, e):
+        skin = (226, 180, 140)
+        torso(c, (120, 78, 140))
+        c.poly([(34, 63), (40, 72), (46, 63), (43, 62), (40, 66), (37, 62)], (196, 168, 208))              # gola
+        cara(c, skin, eye=(90, 74, 56), brow=(150, 140, 128), lip=(188, 92, 96), exp=e)
+        # coque grisalho
+        c.blob(40, 15, 9, 7, (200, 198, 192), light=(-0.4, -0.8))
+        c.blob(40, 19, 18, 5, (196, 194, 188), light=(-0.4, -0.9))
+        # óculos
+        for sx in (-1, 1):
+            c.rect(40 + sx * 8 - 5, 34, 40 + sx * 8 + 5, 34, (60, 48, 40))
+            c.rect(40 + sx * 8 - 5, 39, 40 + sx * 8 + 5, 39, (60, 48, 40))
+            c.rect(40 + sx * 8 - 5, 34, 40 + sx * 8 - 5, 39, (60, 48, 40))
+            c.rect(40 + sx * 8 + 5, 34, 40 + sx * 8 + 5, 39, (60, 48, 40))
+        c.rect(36, 36, 44, 36, (60, 48, 40))
+        c.blob(40, 60, 3, 2, (214, 178, 62))                                                                 # broche
+    return folha(pinta, (132, 104, 146))
 
-def maria():
-    c = Cv(); skin = (224, 172, 130)
-    c.blob(40, 44, 22, 32, (58, 36, 30), light=(-0.4, -0.8))                                              # cabelo comprido (atrás)
-    torso(c, (176, 52, 56))
-    c.poly([(28, 64), (40, 78), (52, 64), (48, 62), (40, 70), (32, 62)], shade(skin, 0.97))              # decote
-    c.line(31, 66, 40, 77, (232, 200, 90)); c.line(49, 66, 40, 77, (232, 200, 90)); c.put(40, 77, (255, 236, 150))
-    c.blob(17, 70, 5, 10, (58, 36, 30)); c.blob(63, 70, 5, 10, (58, 36, 30))                              # mechas na frente dos ombros
-    face(c, skin, eye=(70, 48, 36), brow=(40, 26, 22), smile=1, lip=(190, 70, 80))
-    hair_cap(c, (60, 38, 32), line_y=22)
-    for sx in (-1, 1): c.put(40 + sx * 16, 42, (232, 200, 90)); c.put(40 + sx * 16, 43, (255, 236, 150))  # brincos
-    return finish(c, (158, 182, 205), (108, 132, 160))
+def maria(exp=0):
+    def pinta(c, e):
+        skin = (222, 168, 128)
+        torso(c, (150, 44, 48))
+        c.poly([(33, 62), (40, 71), (47, 62), (44, 61), (40, 65), (36, 61)], (232, 208, 176))              # decote
+        cara(c, skin, eye=(70, 48, 36), brow=(40, 26, 22), lip=(190, 70, 80), exp=e)
+        # cabelo escuro comprido
+        c.blob(40, 20, 19, 12, (40, 28, 24), light=(-0.4, -0.8))
+        for sx in (-1, 1): c.blob(40 + sx * 18, 34, 4, 14, (40, 28, 24), light=(-0.5, -0.6))
+        c.blob(22, 40, 3, 8, (214, 178, 62)); c.blob(58, 40, 3, 8, (214, 178, 62))                          # brincos
+    return folha(pinta, (148, 108, 116))
 
-def pedro():
-    c = Cv(); skin = (192, 138, 102)
-    torso(c, (70, 106, 136))
-    c.poly([(30, 62), (40, 76), (50, 62), (46, 61), (40, 66), (34, 61)], (232, 222, 190))
-    c.poly([(26, 64), (37, 79), (28, 79), (20, 70)], (90, 70, 48)); c.poly([(54, 64), (43, 79), (52, 79), (60, 70)], (90, 70, 48))
-    face(c, skin, eye=(60, 44, 32), brow=(36, 26, 20), smile=1)
-    c.blob(40, 47, 9, 3, (42, 30, 24))                                                                    # bigode grosso
-    c.rect(37, 49, 43, 49, shade(skin, 0.6))
-    for sx in (-1, 1): c.blob(40 + sx * 15, 31, 3, 7, (44, 32, 26))
-    c.blob(40, 20, 29, 6, (222, 176, 60), light=(-0.3, -0.9))                                             # aba do chapéu
-    c.poly([(27, 19), (29, 7), (35, 4), (45, 4), (51, 7), (53, 19)], (214, 168, 52))
-    c.rect(28, 13, 52, 16, (150, 70, 40)); c.rect(28, 13, 52, 13, (186, 96, 56))
-    c.blob(40, 21, 28, 3, (150, 108, 30), light=(0, 1))
-    return finish(c, (122, 168, 160), (76, 116, 110))
+def pedro(exp=0):
+    def pinta(c, e):
+        skin = (216, 160, 116)
+        torso(c, (96, 72, 44))
+        c.poly([(32, 62), (40, 74), (48, 62), (44, 61), (40, 66), (36, 61)], (226, 200, 150))              # camisa
+        c.poly([(30, 62), (36, 79), (34, 79), (24, 70)], (74, 56, 32)); c.poly([(50, 62), (44, 79), (46, 79), (56, 70)], (74, 56, 32))  # colete
+        cara(c, skin, eye=(92, 70, 48), brow=(96, 64, 36), lip=(180, 116, 100), exp=e)
+        c.blob(40, 47, 9, 3, (78, 52, 28))                                                                   # bigode grosso
+        c.rect(37, 50, 43, 50, shade(skin, 0.6))
+        # chapéu amarelo
+        c.blob(40, 20, 26, 5, (214, 178, 62), light=(-0.3, -0.9))
+        c.poly([(28, 19), (30, 8), (36, 5), (44, 5), (50, 8), (52, 19)], (226, 192, 78))
+        c.rect(29, 13, 51, 16, (120, 84, 32))
+        c.blob(40, 21, 25, 2, (160, 122, 44), light=(0, 1))
+    return folha(pinta, (160, 150, 116))
 
 CHARS = {'joao': joao, 'policial': policial, 'vizinha': vizinha, 'maria': maria, 'pedro': pedro}
 
@@ -210,12 +246,12 @@ if __name__ == '__main__':
     root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'retratos')
     os.makedirs(root, exist_ok=True)
     contraste = {
-        'joao': (0.45, 0.68, 1.0, 1.25, 1.5),
-        'policial': (0.45, 0.68, 1.0, 1.25, 1.5),
-        'maria': (0.45, 0.68, 1.0, 1.25, 1.5),
-        'pedro': (0.45, 0.68, 1.0, 1.25, 1.5)
+        'joao': (0.40, 0.62, 1.0, 1.32, 1.62),
+        'policial': (0.40, 0.62, 1.0, 1.32, 1.62),
+        'maria': (0.40, 0.62, 1.0, 1.32, 1.62),
+        'pedro': (0.40, 0.62, 1.0, 1.32, 1.62)
     }
     for name, fn in CHARS.items():
         RAMP_FS = contraste.get(name, (0.52, 0.74, 1.0, 1.18, 1.36))
         fn().save(os.path.join(root, 'spr_%s_retrato.png' % name))
-    print('ok:', ', '.join(CHARS))
+    print('ok:', ', '.join(CHARS), '-> folhas 3x2 (6 expressoes) em', root)

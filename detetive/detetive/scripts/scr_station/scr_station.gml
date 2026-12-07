@@ -75,29 +75,27 @@ function station_notebook_has(_txt) {
 }
 
 function station_talk() {
-    var _lines, _emos;
+    var _lines;
     if (!global.st_briefed) {
         _lines = [
-            "Bom dia, detetive Lazaros. Chegou na hora: temos um assassinato.",
-            "Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
-            "O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
-            "Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
-            "E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
+            "{emo:serio}Bom dia, detetive Lazaros. Chegou na hora: temos um assassinato.",
+            "{emo:serio}Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
+            "{emo:serio}O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
+            "{emo:neutro}Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
+            "{emo:pensativo}E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
         ];
-        _emos = [2, 2, 2, 0, 5];
     } else {
         var _prog = global.chase_done
             ? "Até agora o senhor achou " + string(global.c2_count) + " de " + string(global.c2_total) + " mudanças na casa."
             : "Até agora o senhor achou " + string(global.clues_found) + " de " + string(global.total_clues) + " pistas.";
         _lines = [
-            "De volta, detetive? " + _prog,
-            "A casa azul fica ao lado da praça, é só sair pela porta e seguir em frente.",
-            "Fale com os moradores e examine tudo. Qualquer detalhe pode ser a chave."
+            "{emo:neutro}De volta, detetive? " + _prog,
+            "{emo:neutro}A casa azul fica ao lado da praça, é só sair pela porta e seguir em frente.",
+            "{emo:neutro}Fale com os moradores e examine tudo. Qualquer detalhe pode ser a chave."
         ];
-        _emos = [0, 0, 0];
     }
-    var _port = asset_get_index("spr_policial_retrato");
-    dialog_start("Policial Ramos", _lines, -1, _port, _emos);
+    var _port = asset_get_index("spr_port_policial");
+    dialog_start("Policial Ramos", _lines, -1, _port);
     if (_port == -1) global.dlg_port_fn = station_portrait_pol;   // sem o retrato importado, desenha o busto pixelado
 }
 
