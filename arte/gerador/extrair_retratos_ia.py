@@ -5,6 +5,7 @@
 # Entrada : arte/retratos_ia/folha_pixel_<id>.png  (grade 3x2)
 #           arte/retratos_ia/ref_joao_folha.png    (folha do João enviada pelo jogador)
 # Saída  : arte/retratos_ia/spr_<id>_retrato.png   (6 quadros lado a lado, 1434x241)
+import collections
 import os
 from PIL import Image, ImageDraw
 
@@ -35,11 +36,12 @@ def _grupos(lst):
     return g
 
 
-def margem_escura(cel):
+def margem_escura(cel, min_regiao=20):
     """Devolve (x0, y0, x1, y1) do miolo do painel, cortando a moldura escura.
 
-    A moldura aparece como linhas longas e escuras.  O miolo comeca depois do
-    primeiro grupo de linhas escuras e termina antes do ultimo grupo.
+    A moldura aparece como faixas longas e escuras.  O miolo comeca depois da
+    primeira faixa escura que antecede uma regiao clara (o interior do painel)
+    e termina antes da ultima faixa escura precedida por uma regiao clara.
     """
     w, h = cel.size
     px = cel.load()
@@ -49,27 +51,43 @@ def margem_escura(cel):
     cx = _grupos([x for x in range(w) if fc[x] > 0.72])
     x0 = max(cx[0]) + 2 if cx else 0
     x1 = min(cx[-1]) - 2 if cx else w
-    y0 = max(cy[0]) + 2 if cy else 0
-    y1 = min(cy[-1]) - 2 if cy else h
+    y0 = 0
+    for g in cy:
+        d = g[-1] + 1
+        if d < h and all(fl[y] < 0.72 for y in range(d, min(h, d + min_regiao))):
+            y0 = d
+            break
+    y1 = h
+    for g in reversed(cy):
+        a = g[0] - 1
+        if a >= 0 and all(fl[y] < 0.72 for y in range(max(0, a - min_regiao + 1), a + 1)):
+            y1 = g[0]
+            break
     if x1 - x0 < w * 0.5 or y1 - y0 < h * 0.5:      # moldura nao detectada
         x0, y0, x1, y1 = int(w * 0.10), int(h * 0.10), int(w * 0.90), int(h * 0.90)
     return x0, y0, x1, y1
 
 
-def fundo_transparente(cel):
-    """Deixa o fundo (cor dos cantos) transparente."""
+def fundo_transparente(cel, thresh=45):
+    """Deixa o fundo (cor dos cantos) transparente.
+
+    O flood fill parte dos quatro cantos e remove tudo que e contiguo a eles
+    com cor parecida -- o fundo claro do painel e tambem a moldura e o rodape,
+    que encostam nas bordas.  O personagem, cercado pelo proprio contorno,
+    nao e atingido.
+    """
     cel = cel.convert('RGB')
     tmp = cel.copy()
     w, h = tmp.size
     for c in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1)):
-        ImageDraw.floodfill(tmp, c, FUNDO, thresh=38)
+        ImageDraw.floodfill(tmp, c, FUNDO, thresh=thresh)
     rgba = cel.convert('RGBA')
     mask = tmp.load()
-    al = rgba.getchannel('A').load()
+    px = rgba.load()
     for y in range(h):
         for x in range(w):
             if mask[x, y] == FUNDO:
-                al[x, y] = 0
+                px[x, y] = (0, 0, 0, 0)
     return rgba
 
 
@@ -103,6 +121,85 @@ def apara_bordas(rgba, limiar=0.85, max_cortes=8):
     return rgba
 
 
+def fundo_cor(miolo, limiar=48):
+    """Remove o fundo pela cor dominante do painel (a moda) e pelas cores das
+    bordas laterais.
+
+    O flood fill das bordas nao alcanca o fundo quando a moldura tem cor
+    propria; por isso comparamos cada pixel com a cor mais frequente do
+    painel.  Painéis com dois fundos (ex.: creme em cima e piso azul embaixo)
+    tambem pedem as cores que aparecem com frequencia nas colunas das bordas.
+    O personagem, cercado pelo contorno, permanece.
+    """
+    import numpy as np
+    arr = np.asarray(miolo.convert('RGB')).astype(np.int32)
+    h, w, _ = arr.shape
+    q = (arr // 8 * 8).reshape(-1, 3)
+    cont = collections.Counter(map(tuple, q))
+    cores = [np.array(cont.most_common(1)[0][0], dtype=np.int32)]
+    bordas = []
+    for y in range(h):
+        for x in list(range(0, 3)) + list(range(w - 3, w)):
+            bordas.append(tuple((arr[y, x] // 8 * 8).tolist()))
+    cb = collections.Counter(bordas)
+    tot = sum(cb.values())
+    for c, n in cb.items():
+        if n / tot >= 0.06:
+            v = np.array(c, dtype=np.int32)
+            if all(np.abs(v - k).max() > 24 for k in cores):
+                cores.append(v)
+    rgba = miolo.convert('RGBA')
+    px = rgba.load()
+    for y in range(h):
+        for x in range(w):
+            for c in cores:
+                if np.sqrt(((arr[y, x] - c) ** 2).sum()) < limiar:
+                    px[x, y] = (0, 0, 0, 0)
+                    break
+    return rgba
+
+
+def limpa_residuos(rgba, min_frac=0.02):
+    """Remove pedacos soltos (restos de moldura/rodape) que sobraram do fundo.
+
+    Mantem o maior componente e os que tiverem ao menos min_frac do seu tamanho.
+    """
+    from collections import deque
+    w, h = rgba.size
+    px = rgba.load()
+    mask = [[px[x, y][3] > 40 for x in range(w)] for y in range(h)]
+    rot = [[0] * w for _ in range(h)]
+    comps = []
+    for y in range(h):
+        for x in range(w):
+            if mask[y][x] and rot[y][x] == 0:
+                n = len(comps) + 1
+                q = deque([(y, x)])
+                rot[y][x] = n
+                pts = []
+                while q:
+                    cy, cx = q.popleft()
+                    pts.append((cx, cy))
+                    for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        ny, nx = cy + dy, cx + dx
+                        if 0 <= ny < h and 0 <= nx < w and mask[ny][nx] and rot[ny][nx] == 0:
+                            rot[ny][nx] = n
+                            q.append((ny, nx))
+                comps.append(pts)
+    if not comps:
+        return rgba
+    comps.sort(key=len, reverse=True)
+    keep = set()
+    for i, pts in enumerate(comps):
+        if i == 0 or len(pts) >= min_frac * len(comps[0]):
+            keep.update(pts)
+    out = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    op = out.load()
+    for (x, y) in keep:
+        op[x, y] = px[x, y]
+    return out
+
+
 def ajusta(rgba):
     """Redimensiona para caber em SPR_W x SPR_H (mantendo proporcao) e centraliza."""
     bbox = rgba.getbbox()
@@ -128,7 +225,7 @@ def main():
             painel = folha.crop((c * pw, r * ph, (c + 1) * pw, (r + 1) * ph))
             x0, y0, x1, y1 = margem_escura(painel)
             miolo = painel.crop((x0, y0, x1, y1))
-            quadros.append(ajusta(apara_bordas(fundo_transparente(miolo))))
+            quadros.append(ajusta(apara_bordas(limpa_residuos(fundo_cor(miolo)))))
         folha_sprite = Image.new('RGBA', (SPR_W * nq, SPR_H), (0, 0, 0, 0))
         for i, q in enumerate(quadros):
             folha_sprite.paste(q, (i * SPR_W, 0))
