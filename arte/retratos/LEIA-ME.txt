@@ -12,8 +12,10 @@ embaixo):
   pedro                  -> arte/retratos_ia/ref_pedro_folha.png    (3 col x 2 lin)
   (antes era arte/retratos_ia/ref_folha_novos.png, com os tres juntos)
   joao                   -> arte/retratos_ia/ref_joao_folha.png   (1200x896)
-  vizinha                -> arte/retratos_ia/ref_vizinha_folha.png (gerada, 1536x1024)
+  vizinha                -> arte/retratos_ia/ref_vizinha_folha.png (gerada, 2374x1765,
+                           mesmo layout das outras: moldura escura e fundo bege)
   Recortadas por arte/gerador/extrair_retratos_rotulados.py.
+  (a folha antiga da vizinha, ref_vizinha_folha_antiga.png, ficou guardada)
 
 arte/gerador/gerar_retratos.py é o fallback procedural (saida em
 arte/retratos_procedural/); hoje nenhuma folha usa, mas serve se uma folha da IA
