@@ -75,7 +75,7 @@ function station_notebook_has(_txt) {
 }
 
 function station_talk() {
-    var _lines;
+    var _lines, _emos;
     if (!global.st_briefed) {
         _lines = [
             "Bom dia, detetive Lazaros. Chegou na hora: temos um assassinato.",
@@ -84,6 +84,7 @@ function station_talk() {
             "Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
             "E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
         ];
+        _emos = [2, 2, 2, 0, 5];
     } else {
         var _prog = global.chase_done
             ? "Até agora o senhor achou " + string(global.c2_count) + " de " + string(global.c2_total) + " mudanças na casa."
@@ -93,9 +94,10 @@ function station_talk() {
             "A casa azul fica ao lado da praça, é só sair pela porta e seguir em frente.",
             "Fale com os moradores e examine tudo. Qualquer detalhe pode ser a chave."
         ];
+        _emos = [0, 0, 0];
     }
     var _port = asset_get_index("spr_policial_retrato");
-    dialog_start("Policial Ramos", _lines, -1, _port);
+    dialog_start("Policial Ramos", _lines, -1, _port, _emos);
     if (_port == -1) global.dlg_port_fn = station_portrait_pol;   // sem o retrato importado, desenha o busto pixelado
 }
 

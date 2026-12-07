@@ -46,7 +46,7 @@ talk = function() {
         global.evidence_data[? npc_id] = _d.summary;
         old_story = _d.summary;
     }
-    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port);
+    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port, _d.emos);
 };
 
 
@@ -58,7 +58,7 @@ talk_after = function() {
         var _d = npc_forgot_data();
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
-        dialog_start(npc_name, _d.lines, _spr, spr_port);
+        dialog_start(npc_name, _d.lines, _spr, spr_port, _d.emos);
     } else {
         var _c = npc_confront_data(old_story != "");
         if (!scarf_noted) {
@@ -66,6 +66,6 @@ talk_after = function() {
             global.scarf_found = true;
             array_push(global.notebook, _c.summary);
         }
-        dialog_start(npc_name, _c.lines, _spr, spr_port);
+        dialog_start(npc_name, _c.lines, _spr, spr_port, _c.emos);
     }
 };

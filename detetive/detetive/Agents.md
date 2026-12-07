@@ -10,7 +10,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 2. Faça edições mínimas. Não reescreva arquivos inteiros e não mude o que não foi pedido.
 3. NÃO mexa em: sprites/, tilesets/, options/, rooms/Room1/Room1.yy, detetive.yyp, detetive.resource_order.
    Se a tarefa exigir um recurso novo (objeto, sprite, script, sala), pare e peça para eu criar pelo GameMaker. Não crie arquivos .yy à mão.
-   Exceções já autorizadas: o PNG do tileset (`sprites/spr_tiles/`) e as fontes (`fonts/`) com os `.yy` gerados por script (veja "Fontes" no fim do arquivo).
+   Exceções já autorizadas: o PNG do tileset (`sprites/spr_tiles/`), as fontes (`fonts/`) e os sprites de retrato (`sprites/spr_*_retrato/`) com os `.yy` gerados por script (veja "Fontes" e "Caixa de diálogo" no fim do arquivo).
 4. Antes de editar, leia os arquivos envolvidos. Depois de editar, releia e confira a sintaxe.
 5. Não invente funções do GameMaker. Se não tiver certeza que existe, diga.
 6. Termine sempre listando: arquivos alterados, o que mudou e como eu testo.
@@ -68,9 +68,10 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Para voltar à delegacia o jogador usa a porta virtual na entrada sul da praça (`door_hint == 3` no obj_player). Não existe objeto nem sprite novo para isso.
 
 ## Caixa de diálogo com retrato (scr_dialog)
-- `dialog_start(nome, linhas, sprite, retrato)`: `sprite` é o sprite do personagem (16x32) e `retrato` é o sprite grande da moldura (80x80, `spr_<id>_retrato`). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
-- `global.dlg_port_spr` guarda o sprite do retrato grande da conversa atual.
-- Os retratos 80x80 já estão no projeto como `spr_joao_retrato`, `spr_policial_retrato`, `spr_vizinha_retrato`, `spr_maria_retrato` e `spr_pedro_retrato` (sprites/spr_<id>_retrato/). O gerador fica em `arte/gerador/gerar_retratos.py` (a vizinha usa o contraste original, os outros usam um ramp mais forte). Se o sprite não existir, o diálogo continua funcionando com o retrato antigo.
+- `dialog_start(nome, linhas, sprite, retrato, expressoes)`: `sprite` é o sprite do personagem (16x32), `retrato` é o sprite grande da moldura (`spr_<id>_retrato`) e `expressoes` é um array com a expressão de cada fala (0 neutro, 1 feliz, 2 sério, 3 triste, 4 surpreso, 5 pensativo). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
+- `global.dlg_port_spr` guarda o sprite do retrato grande da conversa atual e `global.dlg_emos` as expressões da conversa.
+- Os retratos são 239x241 com **6 quadros** (um por expressão), um embaixo do outro na folha da IA. Estão no projeto como `spr_joao_retrato`, `spr_policial_retrato`, `spr_vizinha_retrato`, `spr_maria_retrato` e `spr_pedro_retrato` (sprites/spr_<id>_retrato/). O `dialog_draw` escolhe o quadro pela fala atual (`clamp(emos[i], 0, 5)`).
+- Para recriar: `arte/gerador/extrair_retratos_ia.py` recorta os paineis das folhas em `arte/retratos_ia/` e monta a folha 1434x241; `arte/gerador/montar_sprites_retratos.py` fatia em 6 PNGs e escreve o `.yy` de cada sprite. Se o sprite não existir, o diálogo continua funcionando com o retrato antigo.
 
 ## Fontes (fnt_jogo / fnt_jogo_peq)
 - O projeto não tinha fonte nenhuma, então o jogo usava a fonte padrão do GameMaker (só ASCII) e cortava `ã`, `ç`, `é`, `ó`. Agora tem duas fontes pixel art (Silkscreen, licença OFL) geradas por `arte/gerador/gerar_fonte.py`:
