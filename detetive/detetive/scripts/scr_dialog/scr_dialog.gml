@@ -10,12 +10,15 @@ function dialog_init() {
     global.dlg_spr = -1;      // sprite do retrato (ou -1)
     global.dlg_port_spr = -1; // sprite do retrato grande (spr_<id>_retrato) ou -1
     global.dlg_port_fn = -1;  // função que desenha o retrato (para quem não tem sprite) ou -1
+    global.dlg_emos = [];     // expressão de cada fala (0 a 5) ou vazio
     global.dlg_wait = 0;      // ignora cliques logo após abrir
 }
 
-// _port_spr: sprite do retrato grande (80x80, spr_<id>_retrato). Se não existir, fica -1
+// _port_spr: sprite do retrato grande (spr_<id>_retrato, 6 quadros). Se não existir, fica -1
 // e o desenho cai no retrato pixelado (dlg_port_fn ou o busto do sprite do NPC).
-function dialog_start(_name, _lines, _spr, _port_spr = -1) {
+// _emos: expressao de cada fala (0 neutro, 1 feliz, 2 sério, 3 triste, 4 surpreso, 5 pensativo).
+// Pode ficar vazio; aí o retrato usa o primeiro quadro.
+function dialog_start(_name, _lines, _spr, _port_spr = -1, _emos = []) {
     global.dlg_open = true;
     global.dlg_name = _name;
     global.dlg_lines = _lines;
@@ -24,6 +27,7 @@ function dialog_start(_name, _lines, _spr, _port_spr = -1) {
     global.dlg_spr = _spr;
     global.dlg_port_spr = _port_spr;
     global.dlg_port_fn = -1;  // quem quiser retrato próprio define isto depois do dialog_start
+    global.dlg_emos = _emos;
     global.dlg_wait = 3;
 }
 
@@ -137,7 +141,12 @@ function dialog_draw() {
         draw_rectangle(63, 515, 229, 677, false);
         gpu_set_texfilter(false);
         if (global.dlg_port_spr != -1) {
-            draw_sprite_stretched_ext(global.dlg_port_spr, 0, 66, 516, 160, 160, c_white, 1);
+            // o retrato tem 6 quadros (um por expressao); a fala atual escolhe o quadro
+            var _quadro = 0;
+            if (array_length(global.dlg_emos) > global.dlg_i) {
+                _quadro = clamp(global.dlg_emos[global.dlg_i], 0, 5);
+            }
+            draw_sprite_stretched_ext(global.dlg_port_spr, _quadro, 66, 516, 160, 160, c_white, 1);
         } else if (is_callable(global.dlg_port_fn)) {
             global.dlg_port_fn(66, 516);
         } else {
@@ -191,6 +200,7 @@ function npc_forgot_data() {
             "Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
             "(Fale com ele de novo para mostrar o caderno.)"
         ],
+        emos: [0, 2, 0],
         summary: "João agora diz que ninguém correu e que não viu nada. Ele não se lembra de mim nem do que contou."
     };
 }
@@ -206,10 +216,14 @@ function npc_confront_data(_ouviu) {
             "Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
             "Uma porta... Por que isso me dá um arrepio?"
         ];
+    var _emos = _ouviu ? [0, 4] : [0, 3];
     array_push(_lines, "Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
     array_push(_lines, "Lazaros anota. O assassino apagou quase tudo. Quase.");
+    array_push(_emos, 4);
+    array_push(_emos, 0);
     return {
         lines: _lines,
+        emos: _emos,
         summary: "O passado foi reescrito, mas João ainda lembra de um cachecol vermelho. O mesmo do homem que persegui."
     };
 }
@@ -224,6 +238,7 @@ function npc_talk_data(_id, _loop) {
                     "Eu estava aqui na praça. Vi alguém sair correndo da casa logo depois de uma porta bater forte.",
                     "Não vi o rosto. Só sei que foram 21h06, eu olhei o relógio da barraca."
                 ],
+                emos: [3, 2, 0],
                 summary: "João viu alguém sair correndo da casa às 21h06, logo depois de uma porta bater forte."
             };
         }
@@ -233,6 +248,7 @@ function npc_talk_data(_id, _loop) {
                 "Alguém saiu correndo da casa, isso eu sei. Mas agora acho que foram 21h02... ou foi 21h06?",
                 "E a porta... bateu duas vezes? Ou foi só uma? Minha cabeça está confusa."
             ],
+            emos: [5, 4, 3],
             summary: "João viu alguém sair correndo da casa às 21h02, e a porta bateu duas vezes. Ele mesmo duvida do horário."
         };
     }
@@ -243,6 +259,7 @@ function npc_talk_data(_id, _loop) {
                     "Boa noite, detetive. Moro aqui ao lado.",
                     "Ouvi uma porta bater com muita força às 21h06. Foi estranho, parecia um barulho que eu já conhecia."
                 ],
+                emos: [0, 2],
                 summary: "A vizinha jura que ouviu uma porta bater forte às 21h06."
             };
         }
@@ -251,6 +268,7 @@ function npc_talk_data(_id, _loop) {
                 "Uma porta? Não ouvi nada, detetive. A rua ficou em silêncio a noite toda.",
                 "Só me lembro de ter sentido frio. Um frio estranho, de repente."
             ],
+            emos: [2, 3],
             summary: "A vizinha agora diz que não ouviu porta nenhuma e que a rua estava em silêncio."
         };
     }
@@ -261,6 +279,7 @@ function npc_talk_data(_id, _loop) {
                     "Sou a Maria, tenho a banca de pães ali. Fechei às 20h30.",
                     "Antes de ir, vi o João sentado na praça. Ele não saiu do banco o tempo todo."
                 ],
+                emos: [0, 2],
                 summary: "Maria diz que João ficou sentado na praça o tempo todo."
             };
         }
@@ -269,6 +288,7 @@ function npc_talk_data(_id, _loop) {
                 "Ah, detetive. Estou com a cabeça pesada hoje.",
                 "O João? Acho que o vi se afastando da praça por uns minutos. Ou foi sonho? Eu fecho a banca sempre às 21h."
             ],
+            emos: [3, 5],
             summary: "Maria agora acha que João se afastou da praça por uns minutos, e diz fechar a banca às 21h."
         };
     }
@@ -279,6 +299,7 @@ function npc_talk_data(_id, _loop) {
                     "Pedro, ao seu dispor. Faço uns consertos pela vizinhança.",
                     "Dois dias atrás troquei a bateria do relógio da sala daquela casa. O dono me pediu."
                 ],
+                emos: [1, 0],
                 summary: "Pedro diz que trocou a bateria do relógio da casa dois dias antes."
             };
         }
@@ -287,8 +308,9 @@ function npc_talk_data(_id, _loop) {
                 "Relógio? Eu nunca mexi em relógio nenhum, detetive. Só conserto cercas.",
                 "Por que todo mundo me pergunta coisas que não fazem sentido hoje?"
             ],
+            emos: [2, 3],
             summary: "Pedro agora nega ter mexido em qualquer relógio e diz que só conserta cercas."
         };
     }
-    return { lines: ["..."], summary: "" };
+    return { lines: ["..."], emos: [0], summary: "" };
 }
