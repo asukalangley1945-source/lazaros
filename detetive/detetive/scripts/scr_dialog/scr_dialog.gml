@@ -8,17 +8,21 @@ function dialog_init() {
     global.dlg_char = 0;      // quantas letras já apareceram (efeito de máquina de escrever)
     global.dlg_name = "";
     global.dlg_spr = -1;      // sprite do retrato (ou -1)
+    global.dlg_port_spr = -1; // sprite do retrato grande (spr_<id>_retrato) ou -1
     global.dlg_port_fn = -1;  // função que desenha o retrato (para quem não tem sprite) ou -1
     global.dlg_wait = 0;      // ignora cliques logo após abrir
 }
 
-function dialog_start(_name, _lines, _spr) {
+// _port_spr: sprite do retrato grande (80x80, spr_<id>_retrato). Se não existir, fica -1
+// e o desenho cai no retrato pixelado (dlg_port_fn ou o busto do sprite do NPC).
+function dialog_start(_name, _lines, _spr, _port_spr = -1) {
     global.dlg_open = true;
     global.dlg_name = _name;
     global.dlg_lines = _lines;
     global.dlg_i = 0;
     global.dlg_char = 0;
     global.dlg_spr = _spr;
+    global.dlg_port_spr = _port_spr;
     global.dlg_port_fn = -1;  // quem quiser retrato próprio define isto depois do dialog_start
     global.dlg_wait = 3;
 }
@@ -72,17 +76,20 @@ function dialog_draw() {
     draw_set_valign(fa_middle);
     draw_text(174, 486, global.dlg_name);
 
-    // retrato em moldura à esquerda (estilo Stardew Valley): busto do personagem
-    // com sprite: recorta a metade de cima (cabeça e ombros) do 1º quadro e amplia 10x
-    // sem sprite: global.dlg_port_fn(x, y) desenha o busto (ex.: station_portrait_pol)
-    var _has_port = is_callable(global.dlg_port_fn) || (global.dlg_spr != -1);
+    // retrato em moldura à esquerda: busto do personagem
+    // 1) spr_<id>_retrato (80x80) esticado na moldura, se o sprite existir
+    // 2) senão, global.dlg_port_fn(x, y) desenha o busto (ex.: station_portrait_pol)
+    // 3) senão, recorta a metade de cima do 1º quadro do sprite do NPC e amplia 10x
+    var _has_port = (global.dlg_port_spr != -1) || is_callable(global.dlg_port_fn) || (global.dlg_spr != -1);
     if (_has_port) {
         draw_set_color(_pale);
         draw_rectangle(60, 512, 232, 680, false);
         draw_set_color(make_color_rgb(84, 100, 88));
         draw_rectangle(63, 515, 229, 677, false);
         gpu_set_texfilter(false);
-        if (is_callable(global.dlg_port_fn)) {
+        if (global.dlg_port_spr != -1) {
+            draw_sprite_stretched_ext(global.dlg_port_spr, 0, 66, 516, 160, 160, c_white, 1);
+        } else if (is_callable(global.dlg_port_fn)) {
             global.dlg_port_fn(66, 516);
         } else {
             draw_sprite_part_ext(global.dlg_spr, 0, 0, 0, 16, 16, 66, 516, 10, 10, c_white, 1);

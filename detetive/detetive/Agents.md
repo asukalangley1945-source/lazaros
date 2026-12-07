@@ -65,5 +65,6 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Para voltar à delegacia o jogador usa a porta virtual na entrada sul da praça (`door_hint == 3` no obj_player). Não existe objeto nem sprite novo para isso.
 
 ## Caixa de diálogo com retrato (scr_dialog)
-- `dialog_start(nome, linhas, sprite)`: se `sprite` for diferente de -1, a moldura da esquerda mostra o busto (metade de cima do 1º quadro, ampliado 10x).
-- Quem não tem sprite define `global.dlg_port_fn = minha_funcao;` logo depois do `dialog_start`. A função recebe (x, y) e desenha o busto na moldura (ex.: `station_portrait_pol`). O `dialog_start` zera essa variável.
+- `dialog_start(nome, linhas, sprite, retrato)`: `sprite` é o sprite do personagem (16x32) e `retrato` é o sprite grande da moldura (80x80, `spr_<id>_retrato`). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
+- `global.dlg_port_spr` guarda o sprite do retrato grande da conversa atual.
+- Os retratos 80x80 já estão no projeto como `spr_joao_retrato`, `spr_policial_retrato`, `spr_vizinha_retrato`, `spr_maria_retrato` e `spr_pedro_retrato` (sprites/spr_<id>_retrato/). O gerador fica em `arte/gerador/gerar_retratos.py` (a vizinha usa o contraste original, os outros usam um ramp mais forte). Se o sprite não existir, o diálogo continua funcionando com o retrato antigo.

@@ -21,6 +21,7 @@ spr_u = asset_get_index("spr_" + npc_id + "_up");
 spr_l = asset_get_index("spr_" + npc_id + "_left");
 spr_r = asset_get_index("spr_" + npc_id + "_right");
 has_sprites = (spr_d != -1 && spr_u != -1 && spr_l != -1 && spr_r != -1);
+spr_port = asset_get_index("spr_" + npc_id + "_retrato");   // retrato grande da caixa de diálogo (ou -1)
 
 depth = -y;
 
@@ -45,7 +46,7 @@ talk = function() {
         global.evidence_data[? npc_id] = _d.summary;
         old_story = _d.summary;
     }
-    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1);
+    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port);
 };
 
 
@@ -57,7 +58,7 @@ talk_after = function() {
         var _d = npc_forgot_data();
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
-        dialog_start(npc_name, _d.lines, _spr);
+        dialog_start(npc_name, _d.lines, _spr, spr_port);
     } else {
         var _c = npc_confront_data(old_story != "");
         if (!scarf_noted) {
@@ -65,6 +66,6 @@ talk_after = function() {
             global.scarf_found = true;
             array_push(global.notebook, _c.summary);
         }
-        dialog_start(npc_name, _c.lines, _spr);
+        dialog_start(npc_name, _c.lines, _spr, spr_port);
     }
 };
