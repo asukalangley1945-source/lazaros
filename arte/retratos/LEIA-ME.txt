@@ -1,17 +1,29 @@
-Retratos grandes da caixa de diálogo (80x80 pixels), gerados por
+Retratos da caixa de diálogo (80x80 pixels), gerados por
 arte/gerador/gerar_retratos.py.
 
-Os cinco já estão dentro do projeto do GameMaker:
-  sprites/spr_joao_retrato
-  sprites/spr_policial_retrato
-  sprites/spr_vizinha_retrato
-  sprites/spr_maria_retrato
-  sprites/spr_pedro_retrato
+Cada PNG aqui (spr_<id>_retrato.png) é a FOLHA 3x2 das 6 expressões:
+  0 neutro, 1 feliz, 2 sério, 3 triste, 4 surpreso, 5 pensativo
+(3 na linha de cima, 3 na de baixo, 80x80 cada).
 
-O diálogo procura sozinho o sprite "spr_<npc_id>_retrato":
+Quem fatia a folha em 6 quadros e escreve o .yy do GameMaker é
+arte/gerador/montar_sprites_port.py.  Os cinco já estão dentro do projeto:
+  sprites/spr_port_joao
+  sprites/spr_port_policial
+  sprites/spr_port_vizinha
+  sprites/spr_port_maria
+  sprites/spr_port_pedro
+
+O diálogo procura sozinho o sprite "spr_port_<npc_id>":
   - moradores da praça: obj_npc (npc_id = joao, vizinha, maria, pedro)
-  - policial Ramos: scr_station (spr_policial_retrato)
+  - policial Ramos: scr_station (spr_port_policial)
 Se o sprite não existir, o diálogo cai no retrato pixelado antigo (sem quebrar).
 
-Para regenerar as artes:  python3 arte/gerador/gerar_retratos.py arte/retratos
+A expressão vem de etiquetas no texto da fala (scr_dialog.gml):
+  {emo:neutro} {emo:feliz} {emo:serio} {emo:triste} {emo:surpreso} {emo:pensativo}
+(também aceita {serio} etc.). A etiqueta não aparece no texto; ela escolhe o
+quadro do retrato a partir dali. Sem etiqueta na fala, vale a da anterior.
+
+Para regenerar:
+  python3 arte/gerador/gerar_retratos.py arte/retratos
+  python3 arte/gerador/montar_sprites_port.py
 (Os PNGs aqui são a fonte; os do GameMaker são cópias.)

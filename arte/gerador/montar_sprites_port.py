@@ -1,0 +1,152 @@
+# Monta os retratos 80x80 (spr_port_<id>) com 6 quadros de expressao.
+# Entrada : arte/retratos_ia/spr_<id>_retrato.png  (1434x241 = 6 quadros de 239x241)
+# Saida   : arte/retratos/spr_port_<id>_<i>.png     (80x80, um por expressao)
+#           detetive/detetive/sprites/spr_port_<id>/ (1 camada + 6 quadros)
+#
+# O sprite usa UMA camada e 6 quadros (o GameMaker monta
+# layers/<quadro>/<camada>.png).  A ordem dos quadros e:
+#   0 neutro, 1 feliz, 2 serio, 3 triste, 4 surpreso, 5 pensativo
+import os, shutil, uuid
+from PIL import Image
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+IA = os.path.join(RAIZ, 'arte', 'retratos_ia')
+OUT = os.path.join(RAIZ, 'arte', 'retratos')
+PROJ = os.path.join(RAIZ, 'detetive', 'detetive')
+
+IDS = ['joao', 'policial', 'vizinha', 'maria', 'pedro']
+SPR_W, SPR_H = 80, 80
+NQ = 6
+
+
+def _uuid(*partes):
+    """UUID fixo (uuid5) para o mesmo nome -- regerar nao reescreve os arquivos."""
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, 'spr_port/' + '/'.join(partes)))
+
+
+def yy_sprite(nome, quadros, camada):
+    """Monta o texto do .yy de um sprite 80x80 com 6 quadros e 1 camada."""
+    frames = ',\n'.join(
+        '    {"$GMSpriteFrame":"v1","%%Name":"%s","name":"%s","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}'
+        % (q, q) for q in quadros)
+    layers = (
+        '    {"$GMImageLayer":"","%%Name":"%s","blendMode":0,"displayName":"default","isLocked":false,'
+        '"name":"%s","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}'
+        % (camada, camada))
+    keys = ',\n'.join(
+        '            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{\n'
+        '                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"%s","path":"sprites/%s/%s.yy",},'
+        '"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},\n'
+        '              },"Disabled":false,"id":"%s","IsCreationKey":false,"Key":%d.0,"Length":1.0,'
+        '"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}'
+        % (q, nome, nome, _uuid(nome, 'key', str(i)), i) for i, q in enumerate(quadros))
+    return '''{
+  "$GMSprite":"v2",
+  "%%Name":"%(nome)s",
+  "bboxMode":0,
+  "bbox_bottom":%(bb_b)s,
+  "bbox_left":0,
+  "bbox_right":%(bb_r)s,
+  "bbox_top":0,
+  "collisionKind":1,
+  "collisionTolerance":0,
+  "DynamicTexturePage":false,
+  "edgeFiltering":false,
+  "For3D":false,
+  "frames":[
+%(frames)s
+  ],
+  "gridX":0,
+  "gridY":0,
+  "height":%(h)s,
+  "HTile":false,
+  "layers":[
+%(layers)s
+  ],
+  "name":"%(nome)s",
+  "nineSlice":null,
+  "origin":0,
+  "parent":{
+    "name":"detetive",
+    "path":"detetive.yyp",
+  },
+  "preMultiplyAlpha":false,
+  "resourceType":"GMSprite",
+  "resourceVersion":"2.0",
+  "sequence":{
+    "$GMSequence":"v1",
+    "%%Name":"%(nome)s",
+    "autoRecord":true,
+    "backdropHeight":768,
+    "backdropImageOpacity":0.5,
+    "backdropImagePath":"",
+    "backdropWidth":1366,
+    "backdropXOffset":0.0,
+    "backdropYOffset":0.0,
+    "events":{"$KeyframeStore<MessageEventKeyframe>":"","Keyframes":[],"resourceType":"KeyframeStore<MessageEventKeyframe>","resourceVersion":"2.0",},
+    "eventStubScript":null,
+    "eventToFunction":{},
+    "length":%(nq)d.0,
+    "lockOrigin":false,
+    "moments":{"$KeyframeStore<MomentsEventKeyframe>":"","Keyframes":[],"resourceType":"KeyframeStore<MomentsEventKeyframe>","resourceVersion":"2.0",},
+    "name":"%(nome)s",
+    "playback":1,
+    "playbackSpeed":1.0,
+    "playbackSpeedType":0,
+    "resourceType":"GMSequence",
+    "resourceVersion":"2.0",
+    "showBackdrop":true,
+    "showBackdropImage":false,
+    "timeUnits":1,
+    "tracks":[
+      {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
+%(keys)s
+          ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
+    ],
+    "visibleRange":null,
+    "volume":1.0,
+    "xorigin":0,
+    "yorigin":0,
+  },
+  "swatchColours":null,
+  "swfPrecision":0.5,
+  "textureGroupId":{
+    "name":"Default",
+    "path":"texturegroups/Default",
+  },
+  "type":0,
+  "VTile":false,
+  "width":%(w)s,
+}''' % {'nome': nome, 'frames': frames, 'layers': layers, 'keys': keys,
+        'w': SPR_W, 'h': SPR_H, 'bb_r': SPR_W - 1, 'bb_b': SPR_H - 1, 'nq': NQ}
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    for _id in IDS:
+        nome = 'spr_port_%s' % _id
+        folha = Image.open(os.path.join(IA, 'spr_%s_retrato.png' % _id)).convert('RGBA')
+        pasta = os.path.join(PROJ, 'sprites', nome)
+        os.makedirs(pasta, exist_ok=True)
+        for arq in os.listdir(pasta):
+            if arq.endswith('.png') or arq == 'layers':
+                caminho = os.path.join(pasta, arq)
+                shutil.rmtree(caminho) if os.path.isdir(caminho) else os.remove(caminho)
+        camada = _uuid(nome, 'camada')
+        quadros = []
+        for i in range(NQ):
+            q = _uuid(nome, 'quadro', str(i))
+            quadro = folha.crop((i * 239, 0, (i + 1) * 239, 241)).resize((SPR_W, SPR_H), Image.LANCZOS)
+            quadro.save(os.path.join(OUT, '%s_%d.png' % (nome, i)))
+            quadro.save(os.path.join(pasta, '%s.png' % q))
+            lugar = os.path.join(pasta, 'layers', q)
+            os.makedirs(lugar, exist_ok=True)
+            quadro.save(os.path.join(lugar, '%s.png' % camada))
+            quadros.append(q)
+        with open(os.path.join(pasta, '%s.yy' % nome), 'w', encoding='utf-8') as f:
+            f.write(yy_sprite(nome, quadros, camada))
+        print('%-18s 80x80, 1 camada + 6 quadros -> %s' % (nome, pasta))
+
+
+if __name__ == '__main__':
+    main()

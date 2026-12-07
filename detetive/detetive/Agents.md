@@ -10,7 +10,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 2. Faça edições mínimas. Não reescreva arquivos inteiros e não mude o que não foi pedido.
 3. NÃO mexa em: sprites/, tilesets/, options/, rooms/Room1/Room1.yy, detetive.yyp, detetive.resource_order.
    Se a tarefa exigir um recurso novo (objeto, sprite, script, sala), pare e peça para eu criar pelo GameMaker. Não crie arquivos .yy à mão.
-   Exceções já autorizadas: o PNG do tileset (`sprites/spr_tiles/`), as fontes (`fonts/`) e os sprites de retrato (`sprites/spr_*_retrato/`) com os `.yy` gerados por script (veja "Fontes" e "Caixa de diálogo" no fim do arquivo).
+   Exceções já autorizadas: o PNG do tileset (`sprites/spr_tiles/`), as fontes (`fonts/`) e os sprites de retrato (`sprites/spr_port_*/`) com os `.yy` gerados por script (veja "Fontes" e "Caixa de diálogo" no fim do arquivo).
 4. Antes de editar, leia os arquivos envolvidos. Depois de editar, releia e confira a sintaxe.
 5. Não invente funções do GameMaker. Se não tiver certeza que existe, diga.
 6. Termine sempre listando: arquivos alterados, o que mudou e como eu testo.
@@ -68,11 +68,12 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Para voltar à delegacia o jogador usa a porta virtual na entrada sul da praça (`door_hint == 3` no obj_player). Não existe objeto nem sprite novo para isso.
 
 ## Caixa de diálogo com retrato (scr_dialog)
-- `dialog_start(nome, linhas, sprite, retrato, expressoes)`: `sprite` é o sprite do personagem (16x32), `retrato` é o sprite grande da moldura (`spr_<id>_retrato`) e `expressoes` é um array com a expressão de cada fala (0 neutro, 1 feliz, 2 sério, 3 triste, 4 surpreso, 5 pensativo). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
-- `global.dlg_port_spr` guarda o sprite do retrato grande da conversa atual e `global.dlg_emos` as expressões da conversa.
-- Os retratos são 239x241 com **6 quadros** (um por expressão), um ao lado do outro na folha 1434x241. Estão no projeto como `spr_joao_retrato`, `spr_policial_retrato`, `spr_vizinha_retrato`, `spr_maria_retrato` e `spr_pedro_retrato` (sprites/spr_<id>_retrato/). O `dialog_draw` escolhe o quadro pela fala atual (`clamp(emos[i], 0, 5)`).
+- `dialog_start(nome, linhas, sprite, retrato)`: `sprite` é o sprite do personagem (16x32) e `retrato` é o sprite da moldura (`spr_port_<id>`). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
+- A expressão do retrato vem de etiquetas no texto: `{emo:neutro}`, `{emo:feliz}`, `{emo:serio}`, `{emo:triste}`, `{emo:surpreso}`, `{emo:pensativo}` (também aceita `{serio}` etc.). A etiqueta não aparece no texto; ela escolhe o quadro do retrato (0 a 5) a partir dali. Se a fala não trouxer etiqueta, vale a da fala anterior. A fala é limpa por `dialog_limpa_emo()` e o quadro por `dialog_emo_linha()`.
+- `global.dlg_port_spr` guarda o sprite do retrato da conversa atual e `global.dlg_emos` os quadros de cada fala.
+- Os retratos são 80x80 com **6 quadros** (um por expressão). Estão no projeto como `spr_port_joao`, `spr_port_policial`, `spr_port_vizinha`, `spr_port_maria` e `spr_port_pedro` (sprites/spr_port_*/). O `dialog_draw` escolhe o quadro pela fala atual (`clamp(emos[i], 0, 5)`).
 - O `.yy` de cada retrato tem **1 camada e 6 quadros** (o GameMaker monta `layers/<quadro>/<camada>.png`; com 6 camadas ele procura 6 arquivos em cada quadro e dá "File missing").
-- Para recriar: `arte/gerador/extrair_retratos_ia.py` recorta os paineis das folhas em `arte/retratos_ia/` e monta a folha 1434x241; `arte/gerador/montar_sprites_retratos.py` fatia em 6 PNGs e escreve o `.yy` de cada sprite. Se o sprite não existir, o diálogo continua funcionando com o retrato antigo.
+- Para recriar: `arte/gerador/extrair_retratos_ia.py` recorta os paineis das folhas em `arte/retratos_ia/` e monta a folha 1434x241; `arte/gerador/montar_sprites_port.py` fatia em 6 PNGs 80x80 e escreve o `.yy` de cada sprite (o `montar_sprites_retratos.py` gerava os 239x241, que não ficam no projeto).
 - O recorte do painel (`margem_escura`) usa as faixas escuras: o topo acaba depois da primeira faixa escura que antecede o interior, e a base começa antes da última faixa escura precedida por uma região clara. O fundo (`fundo_cor`) sai pela cor dominante do painel **e** pelas cores frequentes das bordas laterais (pega o piso azul do Pedro); cores saturadas usam tolerância maior para levar a sombra junto.
 
 ## Fontes (fnt_jogo / fnt_jogo_peq)
