@@ -1,5 +1,6 @@
 // ===== obj_player: EVENTO DRAW =====
 // Desenha em posição inteira para os pixels não tremerem
+draw_set_font(fnt_jogo_peq);
 if (has_sprites) {
     draw_sprite_ext(sprite_index, image_index, floor(x), floor(y), 1, 1, 0, global.world_tint, 1);
 } else {

@@ -157,6 +157,30 @@ INSTRUÇÕES DE TESTE
    direto na praça).
 
 ================================================================================
+PARTE 5 - FONTE COM ACENTOS (fnt_jogo / fnt_jogo_peq)
+================================================================================
+
+Problema: o projeto não tinha fonte nenhuma. Todo draw_text usava a fonte
+padrão do GameMaker, que só cobre os caracteres 32-127 (ASCII). Por isso
+"ã", "ç", "é", "ó" etc. sumiam das falas, do caderno e dos painéis.
+
+Solução: duas fontes pixel art (Silkscreen, licença OFL) geradas por script.
+
+- fonts/fnt_jogo (16 px): a GUI de 1278x720 (diálogo, caderno, delegacia,
+  perseguição, casa). Setada no Draw_64 do obj_clock.
+- fonts/fnt_jogo_peq (10 px): o que é desenhado em coordenadas de room 426x240
+  (dicas de "E" do mundo e a tela de teoria). Setada em obj_clue, obj_npc,
+  obj_player e obj_theory.
+- Cada fonte é um atlas PNG + .yy com os glifos (x, y, w, h, shift, offset),
+  cobrindo 32-255 (Latin-1) mais travessão e aspas curvas.
+- Gerador: arte/gerador/gerar_fonte.py (lê arte/fontes/Silkscreen-Regular.ttf).
+- Validação: simulando recorte + offset + shift do atlas contra a renderização
+  direta do TTF, IoU 1.0 e largura de linha idêntica nas duas fontes.
+- Detalhe: notebook_open() seta a fonte antes de montar as páginas, porque
+  string_width (que quebra as linhas) usa a fonte da vez.
+- scr_station: o texto do topo ficou com espaçamento de 26 px (a fonte é maior).
+
+================================================================================
 ARQUIVOS ALTERADOS (caminhos a partir da raiz do repositório)
 ================================================================================
 

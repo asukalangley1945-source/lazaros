@@ -131,6 +131,8 @@ function notebook_spreads() {
 
 // ---------- controle ----------
 function notebook_open() {
+    // o caderno quebra as linhas com string_width, que usa a fonte da vez
+    draw_set_font(fnt_jogo);
     notebook_build();
     global.nb_open = true;
     global.nb_dir = 0;

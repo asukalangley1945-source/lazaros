@@ -3,6 +3,8 @@
 
 // Desativar interpolação para pixels nítidos
 draw_set_interpolation(false);
+// Fonte menor: a teoria e desenhada numa surface de 426x240 (a GUI tem 1278x720)
+draw_set_font(fnt_jogo_peq);
 
 // Se teoria nao aberta, nada a desenhar
 if (global.theory_mode == 0) exit;

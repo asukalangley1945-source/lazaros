@@ -1,4 +1,8 @@
 // ===== obj_clock: EVENTO DRAW GUI =====
+// Fonte do jogo (tem acentos: a~ c, e' o'); sem isto o GameMaker usa a fonte
+// padrao, que so cobre ASCII e corta os acentos.
+draw_set_font(fnt_jogo);
+
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();

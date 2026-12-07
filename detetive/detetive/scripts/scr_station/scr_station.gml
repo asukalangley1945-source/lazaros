@@ -327,8 +327,8 @@ function station_draw() {
     draw_set_color(_orange);
     draw_text(16, 16, "Delegacia");
     draw_set_color(_pale);
-    draw_text(16, 38, "A / D ou setas: andar     E: falar / usar a porta     Tab: caderno");
-    draw_text(16, 60, station_can_leave() ? "Objetivo: sair pela porta e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
+    draw_text(16, 42, "A / D ou setas: andar     E: falar / usar a porta     Tab: caderno");
+    draw_text(16, 68, station_can_leave() ? "Objetivo: sair pela porta e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
 
     if (global.st_state == 1 && !global.dlg_open) {
         draw_set_halign(fa_center);
