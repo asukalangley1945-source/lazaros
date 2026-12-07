@@ -181,6 +181,19 @@ Solução: duas fontes pixel art (Silkscreen, licença OFL) geradas por script.
 - scr_station: o texto do topo ficou com espaçamento de 26 px (a fonte é maior).
 
 ================================================================================
+ARQUIVOS ALTERADOS (caminhos a partir da raiz do repositório)
+================================================================================
+
+1. detetive/detetive/objects/obj_clock/Create_0.gml
+2. detetive/detetive/objects/obj_clock/Step_0.gml
+3. detetive/detetive/objects/obj_clock/Draw_64.gml
+4. detetive/detetive/objects/obj_player/Step_0.gml
+5. detetive/detetive/objects/obj_player/Draw_0.gml
+6. detetive/detetive/scripts/scr_station/scr_station.gml
+7. detetive/detetive/Agents.md
+8. detetive/alteracoes_resumo.txt
+
+================================================================================
 PARTE 6 - RETRATOS COM 6 EXPRESSÕES (spr_<id>_retrato)
 ================================================================================
 
@@ -217,19 +230,6 @@ Detalhes do recorte (para regerar):
 - limpa_residuos: guarda só o maior componente e os com pelo menos 2% dele.
 - Validação: cada quadro tem um único componente opaco grande (39-68% do
   quadro), ou seja, o personagem fica inteiro e sem pedaços soltos.
-
-================================================================================
-ARQUIVOS ALTERADOS (caminhos a partir da raiz do repositório)
-================================================================================
-
-1. detetive/detetive/objects/obj_clock/Create_0.gml
-2. detetive/detetive/objects/obj_clock/Step_0.gml
-3. detetive/detetive/objects/obj_clock/Draw_64.gml
-4. detetive/detetive/objects/obj_player/Step_0.gml
-5. detetive/detetive/objects/obj_player/Draw_0.gml
-6. detetive/detetive/scripts/scr_station/scr_station.gml
-7. detetive/detetive/Agents.md
-8. detetive/alteracoes_resumo.txt
 
 ================================================================================
 FIM DO RESUMO
