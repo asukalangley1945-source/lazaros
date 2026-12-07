@@ -10,6 +10,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 2. Faça edições mínimas. Não reescreva arquivos inteiros e não mude o que não foi pedido.
 3. NÃO mexa em: sprites/, tilesets/, options/, rooms/Room1/Room1.yy, detetive.yyp, detetive.resource_order.
    Se a tarefa exigir um recurso novo (objeto, sprite, script, sala), pare e peça para eu criar pelo GameMaker. Não crie arquivos .yy à mão.
+   Exceções já autorizadas: o PNG do tileset (`sprites/spr_tiles/`) e as fontes (`fonts/`) com os `.yy` gerados por script (veja "Fontes" no fim do arquivo).
 4. Antes de editar, leia os arquivos envolvidos. Depois de editar, releia e confira a sintaxe.
 5. Não invente funções do GameMaker. Se não tiver certeza que existe, diga.
 6. Termine sempre listando: arquivos alterados, o que mudou e como eu testo.
@@ -27,6 +28,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Referencie sprites criados por mim com `asset_get_index("nome")` quando não tiver certeza de que existem.
 - Em evento de um objeto, `x`, `y` e `depth` são do PRÓPRIO objeto. Para mexer em outro, use `obj_player.y`, não `y` (erro que já aconteceu: `obj_player.depth = -y` no obj_clock).
 - Quando um evento tem vários modos de tela (delegacia, perseguição, casa), cada modo faz `exit` no começo do Step e do Draw GUI. Se um efeito tem de aparecer em vários modos, chame a função dele em cada um (ex.: `loop_flash_draw()`).
+- A fonte padrão do GameMaker só tem os caracteres 32-127 (ASCII): `ã`, `ç`, `é`, `ó` e amigos somem. Todo evento de draw que desenha texto precisa de `draw_set_font` (ver "Fontes").
 
 ## Como o jogo está organizado
 - Tile de 16x16. Mapa de 48x32 tiles. Sala com 768x512.
@@ -69,3 +71,11 @@ Responda e comente o código em português do Brasil. Seja direto.
 - `dialog_start(nome, linhas, sprite, retrato)`: `sprite` é o sprite do personagem (16x32) e `retrato` é o sprite grande da moldura (80x80, `spr_<id>_retrato`). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
 - `global.dlg_port_spr` guarda o sprite do retrato grande da conversa atual.
 - Os retratos 80x80 já estão no projeto como `spr_joao_retrato`, `spr_policial_retrato`, `spr_vizinha_retrato`, `spr_maria_retrato` e `spr_pedro_retrato` (sprites/spr_<id>_retrato/). O gerador fica em `arte/gerador/gerar_retratos.py` (a vizinha usa o contraste original, os outros usam um ramp mais forte). Se o sprite não existir, o diálogo continua funcionando com o retrato antigo.
+
+## Fontes (fnt_jogo / fnt_jogo_peq)
+- O projeto não tinha fonte nenhuma, então o jogo usava a fonte padrão do GameMaker (só ASCII) e cortava `ã`, `ç`, `é`, `ó`. Agora tem duas fontes pixel art (Silkscreen, licença OFL) geradas por `arte/gerador/gerar_fonte.py`:
+  - `fnt_jogo` (16 px): a GUI inteira, de 1278x720. Setada no `Draw_64` do obj_clock, que cobre diálogo, caderno, delegacia, perseguição e casa.
+  - `fnt_jogo_peq` (10 px): o que é desenhado em coordenadas de room 426x240 — dicas do mundo (`obj_clue`, `obj_npc`, `obj_player`) e a tela de teoria (`obj_theory`).
+- Cada fonte é um atlas (`fonts/<nome>/<nome>.png`) mais um `.yy` com os glifos (x, y, w, h, shift, offset). O gerador lê o TTF de `arte/fontes/Silkscreen-Regular.ttf` e escreve os dois. Para mudar o tamanho, edite `FONTES` no gerador e rode de novo.
+- O `notebook_open()` seta `fnt_jogo` antes de montar as páginas, porque `string_width` usa a fonte da vez para quebrar as linhas.
+- Se um texto novo aparecer em algum draw, confira se o evento correspondente já tem o `draw_set_font` (esquecer isso faz o texto voltar para a fonte padrão, sem acentos).

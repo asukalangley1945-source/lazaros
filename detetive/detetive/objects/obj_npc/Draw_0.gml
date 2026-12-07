@@ -1,4 +1,5 @@
 // ===== obj_npc: EVENTO DRAW =====
+draw_set_font(fnt_jogo_peq);
 var _px = floor(x);
 var _py = floor(y);
 var _a = is_watcher ? watch_alpha : 1;

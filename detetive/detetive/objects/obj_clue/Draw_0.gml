@@ -1,5 +1,6 @@
 // ===== obj_clue: EVENTO DRAW =====
 // Usa o sprite spr_pista (64x64) reduzido para caber num tile; se não existir, desenha um círculo.
+draw_set_font(fnt_jogo_peq);
 var _spr = asset_get_index("spr_pista");
 var _cor = found ? make_color_rgb(110, 112, 104) : c_white;
 
