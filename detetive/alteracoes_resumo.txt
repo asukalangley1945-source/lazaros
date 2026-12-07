@@ -200,22 +200,27 @@ PARTE 6 - RETRATOS COM 6 EXPRESSÕES (spr_port_<id>)
 Problema: a caixa de diálogo mostrava o busto do personagem num retrato grande.
 Faltava o retrato de cada personagem, com uma imagem por expressão.
 
-Solução: retratos em pixel art (6 expressões: 0 neutro, 1 feliz, 2 sério,
-3 triste, 4 surpreso, 5 pensativo) gerados por IA e recortados por script.
+Solução: retratos 80x80 com 6 expressões, recortados das folhas rotuladas
+enviadas pelo jogador (0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso,
+5 raiva). Os rótulos da folha é que nomeiam as etiquetas.
 
-- Entrada: as folhas 3x2 em arte/retratos_ia/ (folha_pixel_<id>.png; o do João
-  é ref_joao_folha.png, enviado pelo jogador).
-- arte/gerador/extrair_retratos_ia.py: recorta o miolo de cada painel (corta a
-  moldura escura e o rodapé), deixa o fundo transparente e monta a folha
-  1434x241 (6 quadros de 239x241).
-- arte/gerador/montar_sprites_retratos.py: fatia a folha em 6 PNGs e escreve o
-  .yy de cada sprite no projeto.
+- Entrada: as folhas rotuladas em arte/retratos_ia/:
+  ref_joao_folha.png (1200x896, 3 col x 2 lin) e ref_folha_novos.png
+  (1376x768, 3 personagens x 2 col x 3 lin: maria, pedro, policial). A vizinha
+  não tem folha rotulada e ficou com o desenho procedural de fallback
+  (arte/gerador/gerar_retratos.py, saida em arte/retratos_procedural/).
+- arte/gerador/extrair_retratos_rotulados.py: acha os painéis por painel (não
+  caixas fixas), tira o fundo com flood fill a partir das bordas e monta a
+  folha 3x2 240x160 (arte/retratos/spr_<id>_retrato.png) na ordem dos rótulos.
+- arte/gerador/montar_sprites_port.py: fatia a folha em 6 PNGs 80x80 RGBA e
+  escreve o .yy de cada sprite no projeto.
 - Sprites: spr_port_joao, spr_port_policial, spr_port_vizinha, spr_port_maria
   e spr_port_pedro (sprites/spr_port_*/). São 80x80 com 6 quadros (um por
   expressão) e 1 camada; antes o .yy tinha 6 camadas e o GameMaker abria o jogo
   com "File missing ... layers\<frame>\<layer>.png".
-- A expressão vem de etiquetas no texto: {emo:neutro} {emo:feliz} {emo:serio}
-  {emo:triste} {emo:surpreso} {emo:pensativo} (também aceita {serio} etc.). A
+- A expressão vem de etiquetas no texto: {emo:neutro} {emo:feliz}
+  {emo:assustado} {emo:triste} {emo:surpreso} {emo:raiva} (também aceita
+  {assustado} etc.). A
   etiqueta não aparece na fala; dialog_limpa_emo() tira e dialog_emo_linha()
   escolhe o quadro (global.dlg_emos), que o dialog_draw usa na fala atual. Sem
   etiqueta na fala, vale a da anterior. dialog_start agora só tem 4 argumentos.
@@ -224,15 +229,17 @@ Solução: retratos em pixel art (6 expressões: 0 neutro, 1 feliz, 2 sério,
   continua com o busto pixelado.
 
 Detalhes do recorte (para regerar):
-- margem_escura: o topo acaba depois da primeira faixa escura que antecede o
-  interior; a base começa antes da última faixa escura precedida por uma
-  região clara. Corta a moldura e o rodapé sem cortar o personagem.
-- fundo_cor: remove a cor dominante do painel e as cores frequentes das bordas
-  laterais (o piso azul do Pedro). Cores saturadas usam tolerância maior para
-  levar a sombra do fundo junto.
-- limpa_residuos: guarda só o maior componente e os com pelo menos 2% dele.
-- Validação: cada quadro tem um único componente opaco grande (39-68% do
-  quadro), ou seja, o personagem fica inteiro e sem pedaços soltos.
+- paineis/_faixas: acham as faixas escuras da folha (colunas e linhas) e com
+  isso os limites de cada painel; nenhum corte usa caixa fixa por folha.
+- fundo_borda: pega as cores frequentes das bordas do painel (fundo claro) e
+  faz flood fill a partir delas, com tolerância 48 em cores quantizadas
+  (//8*8). É o que deixa o fundo transparente sem apagar o personagem.
+- ajusta: os painéis das folhas novas são maiores que 80x80 (ex.: 192x211,
+  371x345), então o quadro é encaixado em 80x80.
+- Validação: 5 sprites 80x80 RGBA, 1 camada, 6 quadros, 0 PNG faltando,
+  sequence.length=6; cada quadro tem 50-76% de pixels opacos (personagem
+  inteiro, sem fundo). A vizinha, por ser procedural, fica com o quadro todo
+  opaco.
 
 ================================================================================
 FIM DO RESUMO

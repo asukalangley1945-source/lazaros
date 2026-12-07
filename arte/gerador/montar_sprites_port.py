@@ -6,7 +6,7 @@
 #
 # O sprite usa UMA camada e 6 quadros (o GameMaker monta
 # layers/<quadro>/<camada>.png).  A ordem dos quadros e:
-#   0 neutro, 1 feliz, 2 serio, 3 triste, 4 surpreso, 5 pensativo
+#   0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva
 import os, shutil, uuid
 from PIL import Image
 
