@@ -1,6 +1,12 @@
 # Monta no projeto os sprites de retrato com 6 quadros (um por expressao).
 # Entrada : arte/retratos_ia/spr_<id>_retrato.png  (1434x241 = 6 quadros de 239x241)
 # Saida   : detetive/detetive/sprites/spr_<id>_retrato/<quadro>.png + .yy
+#
+# IMPORTANTE: o GameMaker monta o caminho de cada imagem como
+#   layers/<id do quadro>/<id da camada>.png
+# e, para um sprite com N camadas, espera N arquivos em CADA quadro.  Como cada
+# expressao e uma imagem unica, o sprite usa UMA unica camada e 6 quadros --
+# exatamente como os sprites 16x32 do projeto (spr_joao_down etc.).
 import os, shutil, uuid
 from PIL import Image
 
@@ -13,15 +19,15 @@ SPR_W, SPR_H = 239, 241
 NQ = 6
 
 
-def yy_sprite(nome, quadros, camadas):
-    """Monta o texto do .yy de um sprite com N quadros."""
+def yy_sprite(nome, quadros, camada):
+    """Monta o texto do .yy de um sprite com 6 quadros e 1 camada."""
     frames = ',\n'.join(
         '    {"$GMSpriteFrame":"v1","%%Name":"%s","name":"%s","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}'
         % (q, q) for q in quadros)
-    layers = ',\n'.join(
+    layers = (
         '    {"$GMImageLayer":"","%%Name":"%s","blendMode":0,"displayName":"default","isLocked":false,'
         '"name":"%s","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}'
-        % (c, c) for c in camadas)
+        % (camada, camada))
     keys = ',\n'.join(
         '            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{\n'
         '                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"%s","path":"sprites/%s/%s.yy",},'
@@ -121,20 +127,19 @@ def main():
                 caminho = os.path.join(pasta, arq)
                 shutil.rmtree(caminho) if os.path.isdir(caminho) else os.remove(caminho)
         folha = Image.open(os.path.join(IA, '%s.png' % nome)).convert('RGBA')
-        quadros, camadas = [], []
+        camada = str(uuid.uuid4())                 # uma unica camada para todos os quadros
+        quadros = []
         for i in range(NQ):
             q = str(uuid.uuid4())
-            c = str(uuid.uuid4())
             quadro = folha.crop((i * SPR_W, 0, (i + 1) * SPR_W, SPR_H))
             quadro.save(os.path.join(pasta, '%s.png' % q))
             lugar = os.path.join(pasta, 'layers', q)
             os.makedirs(lugar, exist_ok=True)
-            quadro.save(os.path.join(lugar, '%s.png' % c))
+            quadro.save(os.path.join(lugar, '%s.png' % camada))
             quadros.append(q)
-            camadas.append(c)
         with open(os.path.join(pasta, '%s.yy' % nome), 'w', encoding='utf-8') as f:
-            f.write(yy_sprite(nome, quadros, camadas))
-        print('%-22s 6 quadros -> %s' % (nome, pasta))
+            f.write(yy_sprite(nome, quadros, camada))
+        print('%-22s 1 camada + 6 quadros -> %s' % (nome, pasta))
 
 
 if __name__ == '__main__':

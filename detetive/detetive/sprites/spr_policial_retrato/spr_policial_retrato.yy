@@ -12,24 +12,19 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"9974561b-bda0-4bc9-a917-bd3a77fd5cbf","name":"9974561b-bda0-4bc9-a917-bd3a77fd5cbf","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"a7e9e165-22e1-429a-b55c-3ba63cc8c580","name":"a7e9e165-22e1-429a-b55c-3ba63cc8c580","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"d52540d2-449a-4a19-b7fc-2e876007adb9","name":"d52540d2-449a-4a19-b7fc-2e876007adb9","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"76d5b993-922e-4299-82f8-828e160a1f25","name":"76d5b993-922e-4299-82f8-828e160a1f25","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"33b4b45e-3b91-4742-a117-088af1b273ab","name":"33b4b45e-3b91-4742-a117-088af1b273ab","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"a6786d54-4b90-42a9-9e7e-2b7381b12af0","name":"a6786d54-4b90-42a9-9e7e-2b7381b12af0","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
+    {"$GMSpriteFrame":"v1","%Name":"e4242d5c-6eb0-4b45-9afe-e1c6f29e7264","name":"e4242d5c-6eb0-4b45-9afe-e1c6f29e7264","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"23e6feb0-c0a8-4e1e-8c21-817157a68e20","name":"23e6feb0-c0a8-4e1e-8c21-817157a68e20","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"566cdb6e-b894-4a50-b99e-4547f205d830","name":"566cdb6e-b894-4a50-b99e-4547f205d830","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"fbf2e068-8018-409e-89d2-7f1b1df83d60","name":"fbf2e068-8018-409e-89d2-7f1b1df83d60","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"cf985091-db38-4e41-a6c8-8d8bad2c7238","name":"cf985091-db38-4e41-a6c8-8d8bad2c7238","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"28ec7d14-7618-40d2-b1e0-dd00f5a831bb","name":"28ec7d14-7618-40d2-b1e0-dd00f5a831bb","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
   ],
   "gridX":0,
   "gridY":0,
   "height":241,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"72ac9755-ce48-4737-b078-069bfbaf13be","blendMode":0,"displayName":"default","isLocked":false,"name":"72ac9755-ce48-4737-b078-069bfbaf13be","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
-    {"$GMImageLayer":"","%Name":"331ba7a3-579b-4572-80b2-c85a6e94fa51","blendMode":0,"displayName":"default","isLocked":false,"name":"331ba7a3-579b-4572-80b2-c85a6e94fa51","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
-    {"$GMImageLayer":"","%Name":"02edce81-436c-406a-af5a-a76b401a385b","blendMode":0,"displayName":"default","isLocked":false,"name":"02edce81-436c-406a-af5a-a76b401a385b","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
-    {"$GMImageLayer":"","%Name":"d9f31b57-874e-486f-90a9-939cd0f90d82","blendMode":0,"displayName":"default","isLocked":false,"name":"d9f31b57-874e-486f-90a9-939cd0f90d82","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
-    {"$GMImageLayer":"","%Name":"dc556469-9f97-4d9e-9d5b-fb670222b96b","blendMode":0,"displayName":"default","isLocked":false,"name":"dc556469-9f97-4d9e-9d5b-fb670222b96b","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
-    {"$GMImageLayer":"","%Name":"fe24cf31-9688-4067-a0de-9457447ce0fc","blendMode":0,"displayName":"default","isLocked":false,"name":"fe24cf31-9688-4067-a0de-9457447ce0fc","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}
+    {"$GMImageLayer":"","%Name":"f081eefa-af8d-4075-bb44-18797fa68772","blendMode":0,"displayName":"default","isLocked":false,"name":"f081eefa-af8d-4075-bb44-18797fa68772","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,}
   ],
   "name":"spr_policial_retrato",
   "nineSlice":null,
@@ -51,22 +46,12 @@
     "backdropWidth":1366,
     "backdropXOffset":0.0,
     "backdropYOffset":0.0,
-    "events":{
-      "$KeyframeStore<MessageEventKeyframe>":"",
-      "Keyframes":[],
-      "resourceType":"KeyframeStore<MessageEventKeyframe>",
-      "resourceVersion":"2.0",
-    },
+    "events":{"$KeyframeStore<MessageEventKeyframe>":"","Keyframes":[],"resourceType":"KeyframeStore<MessageEventKeyframe>","resourceVersion":"2.0",},
     "eventStubScript":null,
     "eventToFunction":{},
     "length":6.0,
     "lockOrigin":false,
-    "moments":{
-      "$KeyframeStore<MomentsEventKeyframe>":"",
-      "Keyframes":[],
-      "resourceType":"KeyframeStore<MomentsEventKeyframe>",
-      "resourceVersion":"2.0",
-    },
+    "moments":{"$KeyframeStore<MomentsEventKeyframe>":"","Keyframes":[],"resourceType":"KeyframeStore<MomentsEventKeyframe>","resourceVersion":"2.0",},
     "name":"spr_policial_retrato",
     "playback":1,
     "playbackSpeed":1.0,
@@ -79,23 +64,23 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"9974561b-bda0-4bc9-a917-bd3a77fd5cbf","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"cec3ca55-a9d3-4e36-941d-3108f18ff16c","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"e4242d5c-6eb0-4b45-9afe-e1c6f29e7264","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"6b093eac-b7dd-45e7-b032-0a305dd61c78","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a7e9e165-22e1-429a-b55c-3ba63cc8c580","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"b62ff27f-6fd7-444b-be27-3abf75912e8c","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"23e6feb0-c0a8-4e1e-8c21-817157a68e20","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"bd24089c-687b-451d-85b3-50ed4584e30e","IsCreationKey":false,"Key":1.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"d52540d2-449a-4a19-b7fc-2e876007adb9","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"1c799d46-f2e0-4e69-9c80-5d3248959c06","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"566cdb6e-b894-4a50-b99e-4547f205d830","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"9446cf37-0768-4230-824e-8fac170f1029","IsCreationKey":false,"Key":2.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"76d5b993-922e-4299-82f8-828e160a1f25","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"fdc0c8d1-4587-4bf9-a8ce-149c8279800c","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"fbf2e068-8018-409e-89d2-7f1b1df83d60","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"fa75fc32-6f71-4457-85bd-ea05b8b280ce","IsCreationKey":false,"Key":3.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"33b4b45e-3b91-4742-a117-088af1b273ab","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"95b1ae08-ecc8-48f5-b567-dc05ec25efc2","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"cf985091-db38-4e41-a6c8-8d8bad2c7238","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"a1c2f30f-3433-47a8-8cd8-31ce00345822","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"a6786d54-4b90-42a9-9e7e-2b7381b12af0","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"b0482490-4bcd-4b63-9e73-622958019198","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"28ec7d14-7618-40d2-b1e0-dd00f5a831bb","path":"sprites/spr_policial_retrato/spr_policial_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"65ec93f6-e0fd-4e98-958f-d3a07bd4f5a0","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,
