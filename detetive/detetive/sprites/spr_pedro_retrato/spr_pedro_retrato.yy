@@ -2,9 +2,9 @@
   "$GMSprite":"v2",
   "%Name":"pedro",
   "bboxMode":0,
-  "bbox_bottom":79,
+  "bbox_bottom":240,
   "bbox_left":0,
-  "bbox_right":79,
+  "bbox_right":238,
   "bbox_top":0,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -16,7 +16,7 @@
   ],
   "gridX":0,
   "gridY":0,
-  "height":80,
+  "height":241,
   "HTile":false,
   "layers":[
     {"$GMImageLayer":"","%Name":"6b7a3806-f9bf-41bb-b6ea-39582ae568a1","blendMode":0,"displayName":"default","isLocked":false,"name":"6b7a3806-f9bf-41bb-b6ea-39582ae568a1","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
@@ -76,5 +76,5 @@
   },
   "type":0,
   "VTile":false,
-  "width":80,
+  "width":239,
 }
