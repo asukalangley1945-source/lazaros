@@ -30,11 +30,11 @@ Responda e comente o código em português do Brasil. Seja direto.
 
 ## Como o jogo está organizado
 - Tile de 16x16. Mapa de 48x32 tiles. Sala com 768x512.
-- Câmera: visão 426x240 mostrada em 1278x720 (zoom 3x), criada no obj_clock.
+- Câmera: visão 426x240 mostrada em 1278x720 (zoom 3x), criada no obj_clock. Segue o jogador com suavização (`cam_x`/`cam_y` perdem o atraso aos poucos), mas sempre em posição inteira (`round`) para o pixel art não tremular.
 - obj_clock: controlador. Cria o mundo, as pistas e o jogador. Cuida do relógio, dos loops, da câmera, do clarão do loop e da interface (Draw_64). Também escolhe qual "tela" responde: delegacia, perseguição, caderno, casa ou praça.
 - obj_background: mundo. Create guarda `ground` e `props` (strings, uma letra por tile) e `global.prop_defs`. Draw desenha os tiles visíveis.
 - obj_prop: árvores, casas, barracas etc. Criados pelo obj_background. `depth = -y`.
-- obj_player: Lazaros. Anda com setas/WASD, E examina. Colisão com `world_feet_free(x, y)`. `depth = -y`.
+- obj_player: Lazaros. Anda com setas/WASD, E examina. Colisão com `world_feet_free(x, y)`. `depth = -y`. A velocidade (`vel_x`/`vel_y`) vai do zero até `spd` aos poucos (0.22 por passo), então ele não arranca nem para de repente; a animação (`image_speed`) acompanha a velocidade real.
 - obj_npc: moradores da praça (npc_id e npc_name vêm do obj_clock). Sprites `spr_<npc_id>_down/up/left/right`. `talk()` abre a conversa.
 - obj_clue: pista examinável. Vem com `clue_key` e `clue_text` do obj_clock.
 - Scripts (cada um tem as funções chamadas pelo obj_clock):

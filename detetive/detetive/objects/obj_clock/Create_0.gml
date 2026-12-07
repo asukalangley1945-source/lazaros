@@ -69,6 +69,11 @@ if (_spawn_clues) for (var i = 0; i < array_length(_clues); i++) {
 // Jogador (começa na entrada sul da praça)
 instance_create_layer(global.spawn_x, global.spawn_y, "Instances", obj_player);
 
+// Câmera começa centralizada no jogador; a suavização fica no Step
+cam_x = clamp(global.spawn_x - 213, 0, room_width - 426);
+cam_y = clamp(global.spawn_y - 130, 0, room_height - 240);
+camera_set_view_pos(cam, round(cam_x), round(cam_y));
+
 // João, a testemunha da praça (tile 20, 15)
 instance_create_layer(20 * 16 + 8, 15 * 16 + 15, "Instances", obj_npc, { npc_id: "joao", npc_name: "João" });
 
