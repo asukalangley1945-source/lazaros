@@ -6,8 +6,8 @@
 #   ref_maria_folha.png     maria, grade 3 col x 2 lin
 #   ref_pedro_folha.png     pedro, grade 3 col x 2 lin
 #   ref_joao_folha.png      joao, grade 3 col x 2 lin
-#   ref_vizinha_folha.png   vizinha, grade 3 col x 2 lin (gerada; fundo claro e
-#                           liso, sem moldura escura -> paineis_gerada)
+#   ref_vizinha_folha.png   vizinha, grade 3 col x 2 lin (gerada; mesmo layout
+#                           das outras -- moldura escura e fundo bege)
 #
 # (a folha antiga ref_folha_novos.png tinha maria, pedro e policial juntos,
 #  2 col x 3 lin por personagem; foi trocada pelas tres folhas de cima)
@@ -221,30 +221,14 @@ def monta(quadros_folha, nome):
 def main():
     os.makedirs(OUT, exist_ok=True)
 
-    # tres folhas novas: um personagem por folha, grade 3 col x 2 lin
-    for nome in ['policial', 'maria', 'pedro']:
+    # cinco folhas rotuladas: um personagem por folha, grade 3 col x 2 lin
+    for nome in ['policial', 'maria', 'pedro', 'joao', 'vizinha']:
         img = Image.open(os.path.join(IA, 'ref_%s_folha.png' % nome)).convert('RGB')
         cols, lins = paineis(img)
         assert len(cols) == 3 and len(lins) == 2, (nome, cols, lins)
         qs = [quadro(img, (x0, y0, x1, y1))
               for (y0, y1) in lins for (x0, x1) in cols]
         monta(qs, nome)
-
-    # folha do João (3 colunas x 2 linhas)
-    img = Image.open(os.path.join(IA, 'ref_joao_folha.png')).convert('RGB')
-    cols, lins = paineis(img)
-    assert len(cols) == 3 and len(lins) == 2, (cols, lins)
-    qs = [quadro(img, (x0, y0, x1, y1)) for (y0, y1) in lins for (x0, x1) in cols]
-    monta(qs, 'joao')
-
-    # folha da vizinha (gerada por IA, 3 colunas x 2 linhas, mesmo roteiro de
-    # rótulos: FELIZ, TRISTE, ASSUSTADO, NEUTRO, SURPRESO, COM RAIVA)
-    img = Image.open(os.path.join(IA, 'ref_vizinha_folha.png')).convert('RGB')
-    cols, lins = paineis_gerada(img)
-    assert len(cols) == 3 and len(lins) == 2, (cols, lins)
-    qs = [quadro(img, (x0, y0, x1, y1), gerada=True)
-          for (y0, y1) in lins for (x0, x1) in cols]
-    monta(qs, 'vizinha')
 
 
 if __name__ == '__main__':

@@ -209,11 +209,11 @@ enviadas pelo jogador (0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso,
   ref_policial_folha.png, ref_maria_folha.png e ref_pedro_folha.png (uma por
   personagem, 3 col x 2 lin cada; substituem a antiga ref_folha_novos.png,
   que tinha os tres juntos em 2 col x 3 lin) e
-  ref_vizinha_folha.png (1536x1024, 3 col x 2 lin, gerada por IA no mesmo
-  roteiro de rótulos). A folha da vizinha usa paineis_gerada (fundo claro e
-  liso + faixas de rótulo) e, como cada painel traz uma moldura escura interna
-  colada no personagem, o recorte dela ainda passa por corta_moldura (maior
-  componente conexo de pixels claros, mean>200).
+  ref_vizinha_folha.png (2374x1765, 3 col x 2 lin, gerada por IA no mesmo
+  roteiro de rótulos e no mesmo layout das outras: moldura escura e fundo
+  bege). A vizinha deixou de ser caso especial: antes usava paineis_gerada +
+  corta_moldura (a folha antiga, salva como ref_vizinha_folha_antiga.png, tinha
+  fundo claro e uma moldura escura interna colada no personagem).
 - arte/gerador/extrair_retratos_rotulados.py: acha os painéis por painel (não
   caixas fixas), tira o fundo com flood fill a partir das bordas e monta a
   folha 3x2 240x160 (arte/retratos/spr_<id>_retrato.png) na ordem dos rótulos.
@@ -241,14 +241,15 @@ Detalhes do recorte (para regerar):
   (//8*8). É o que deixa o fundo transparente sem apagar o personagem.
 - ajusta: os painéis das folhas novas são maiores que 80x80 (ex.: 192x211,
   371x345), então o quadro é encaixado em 80x80.
-- corta_moldura: só para a folha gerada (vizinha). A moldura escura de cada
-  painel sobra nas bordas do retrato 80x80; corta_moldura pega a maior
-  componente conexa de pixels claros (mean>200) e devolve a caixa dela, que
-  é a área do personagem sem a moldura.
+- corta_moldura: ficou no script como recurso, mas nenhuma folha usa mais.
+  Servia para a folha gerada antiga (fundo claro + moldura escura interna
+  colada no personagem): pegava a maior componente conexa de pixels claros
+  (mean>200) e devolvia a caixa dela. As folhas atuais tem moldura escura e
+  fundo bege, como a do João, e o paineis resolve.
 - Validação: 5 sprites 80x80 RGBA, 1 camada, 6 quadros, 0 PNG faltando,
-  sequence.length=6; cada quadro tem 56-70% de pixels opacos (personagem
+  sequence.length=6; cada quadro tem 56-69% de pixels opacos (personagem
   inteiro, sem fundo). joao 56-58%, policial 59%, maria 68-69%,
-  pedro 62-63%, vizinha 68-70% (bbox x 4..74, bordas 25% de opacos).
+  pedro 62-63%, vizinha 57%.
 
 ================================================================================
 FIM DO RESUMO
