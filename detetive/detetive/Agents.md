@@ -77,5 +77,6 @@ Responda e comente o código em português do Brasil. Seja direto.
   - `fnt_jogo` (16 px): a GUI inteira, de 1278x720. Setada no `Draw_64` do obj_clock, que cobre diálogo, caderno, delegacia, perseguição e casa.
   - `fnt_jogo_peq` (10 px): o que é desenhado em coordenadas de room 426x240 — dicas do mundo (`obj_clue`, `obj_npc`, `obj_player`) e a tela de teoria (`obj_theory`).
 - Cada fonte é um atlas (`fonts/<nome>/<nome>.png`) mais um `.yy` com os glifos (x, y, w, h, shift, offset). O gerador lê o TTF de `arte/fontes/Silkscreen-Regular.ttf` e escreve os dois. Para mudar o tamanho, edite `FONTES` no gerador e rode de novo.
+- O atlas tem que ser **branco com alpha** (o GameMaker multiplica o RGB pela cor do texto). Se o fundo do recorte for preto opaco, cada letra ganha um retângulo preto atrás e texto escuro (como o nome do personagem) some.
 - O `notebook_open()` seta `fnt_jogo` antes de montar as páginas, porque `string_width` usa a fonte da vez para quebrar as linhas.
 - Se um texto novo aparecer em algum draw, confira se o evento correspondente já tem o `draw_set_font` (esquecer isso faz o texto voltar para a fonte padrão, sem acentos).
