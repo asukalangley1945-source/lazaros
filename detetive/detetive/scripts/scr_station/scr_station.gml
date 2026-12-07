@@ -94,8 +94,9 @@ function station_talk() {
             "Fale com os moradores e examine tudo. Qualquer detalhe pode ser a chave."
         ];
     }
-    dialog_start("Policial Ramos", _lines, -1);
-    global.dlg_port_fn = station_portrait_pol;     // retrato dele na caixa de conversa
+    var _port = asset_get_index("spr_policial_retrato");
+    dialog_start("Policial Ramos", _lines, -1, _port);
+    if (_port == -1) global.dlg_port_fn = station_portrait_pol;   // sem o retrato importado, desenha o busto pixelado
 }
 
 // Busto do policial para a caixa de diálogo (chamado pelo dialog_draw em x=66, y=516)

@@ -1,0 +1,17 @@
+Retratos grandes da caixa de diálogo (80x80 pixels), gerados por
+arte/gerador/gerar_retratos.py.
+
+Os cinco já estão dentro do projeto do GameMaker:
+  sprites/spr_joao_retrato
+  sprites/spr_policial_retrato
+  sprites/spr_vizinha_retrato
+  sprites/spr_maria_retrato
+  sprites/spr_pedro_retrato
+
+O diálogo procura sozinho o sprite "spr_<npc_id>_retrato":
+  - moradores da praça: obj_npc (npc_id = joao, vizinha, maria, pedro)
+  - policial Ramos: scr_station (spr_policial_retrato)
+Se o sprite não existir, o diálogo cai no retrato pixelado antigo (sem quebrar).
+
+Para regenerar as artes:  python3 arte/gerador/gerar_retratos.py arte/retratos
+(Os PNGs aqui são a fonte; os do GameMaker são cópias.)

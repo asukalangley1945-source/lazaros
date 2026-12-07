@@ -2,9 +2,9 @@
   "$GMSprite":"v2",
   "%Name":"spr_joao_retrato",
   "bboxMode":0,
-  "bbox_bottom":0,
+  "bbox_bottom":79,
   "bbox_left":0,
-  "bbox_right":0,
+  "bbox_right":79,
   "bbox_top":0,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -12,14 +12,14 @@
   "edgeFiltering":false,
   "For3D":false,
   "frames":[
-    {"$GMSpriteFrame":"v1","%Name":"681f701d-8ed3-4427-a9e3-733f7f268404","name":"681f701d-8ed3-4427-a9e3-733f7f268404","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"56d1d7de-6440-49fa-b4e4-2c3b44935c90","name":"56d1d7de-6440-49fa-b4e4-2c3b44935c90","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
   ],
   "gridX":0,
   "gridY":0,
-  "height":64,
+  "height":80,
   "HTile":false,
   "layers":[
-    {"$GMImageLayer":"","%Name":"bec896c3-0a8a-41db-97dd-88d0427bed06","blendMode":0,"displayName":"default","isLocked":false,"name":"bec896c3-0a8a-41db-97dd-88d0427bed06","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
+    {"$GMImageLayer":"","%Name":"f241a449-a5dd-4fa2-b8f5-47daf2c59aa5","blendMode":0,"displayName":"default","isLocked":false,"name":"f241a449-a5dd-4fa2-b8f5-47daf2c59aa5","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
   "name":"spr_joao_retrato",
   "nineSlice":null,
@@ -59,7 +59,7 @@
     },
     "name":"spr_joao_retrato",
     "playback":1,
-    "playbackSpeed":30.0,
+    "playbackSpeed":1.0,
     "playbackSpeedType":0,
     "resourceType":"GMSequence",
     "resourceVersion":"2.0",
@@ -69,8 +69,8 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"681f701d-8ed3-4427-a9e3-733f7f268404","path":"sprites/spr_joao_retrato/spr_joao_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"df513509-ad71-4554-87d4-6c6792ec7faf","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"56d1d7de-6440-49fa-b4e4-2c3b44935c90","path":"sprites/spr_joao_retrato/spr_joao_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"bad0b33a-3ef8-4ce8-bc46-d625283c2838","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,
@@ -86,5 +86,5 @@
   },
   "type":0,
   "VTile":false,
-  "width":64,
+  "width":80,
 }
