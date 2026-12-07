@@ -232,8 +232,7 @@ function npc_forgot_data() {
     return {
         lines: [
             "{emo:neutro}Boa noite. O senhor é detetive? Aconteceu alguma coisa?",
-            "{emo:raiva}Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
-            "(Fale com ele de novo para mostrar o caderno.)"
+            "{emo:raiva}Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada."
         ],
         summary: "João agora diz que ninguém correu e que não viu nada. Ele não se lembra de mim nem do que contou."
     };
