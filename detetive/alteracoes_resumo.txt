@@ -181,6 +181,44 @@ Solução: duas fontes pixel art (Silkscreen, licença OFL) geradas por script.
 - scr_station: o texto do topo ficou com espaçamento de 26 px (a fonte é maior).
 
 ================================================================================
+PARTE 6 - RETRATOS COM 6 EXPRESSÕES (spr_<id>_retrato)
+================================================================================
+
+Problema: a caixa de diálogo mostrava o busto do personagem num retrato grande.
+Faltava o retrato de cada personagem, com uma imagem por expressão.
+
+Solução: retratos em pixel art (6 expressões: 0 neutro, 1 feliz, 2 sério,
+3 triste, 4 surpreso, 5 pensativo) gerados por IA e recortados por script.
+
+- Entrada: as folhas 3x2 em arte/retratos_ia/ (folha_pixel_<id>.png; o do João
+  é ref_joao_folha.png, enviado pelo jogador).
+- arte/gerador/extrair_retratos_ia.py: recorta o miolo de cada painel (corta a
+  moldura escura e o rodapé), deixa o fundo transparente e monta a folha
+  1434x241 (6 quadros de 239x241).
+- arte/gerador/montar_sprites_retratos.py: fatia a folha em 6 PNGs e escreve o
+  .yy de cada sprite no projeto.
+- Sprites: spr_joao_retrato, spr_policial_retrato, spr_vizinha_retrato,
+  spr_maria_retrato e spr_pedro_retrato (sprites/spr_<id>_retrato/).
+- O .yy tem 1 camada e 6 quadros. Antes tinha 6 camadas e o GameMaker abria o
+  jogo com "File missing ... layers\<frame>\<layer>.png".
+- scr_dialog.gml: dialog_start ganhou o 5º argumento (expressoes) e o
+  dialog_draw escolhe o quadro da fala atual; global.dlg_emos guarda as
+  expressões da conversa. Sem retrato, o diálogo continua com o busto pixelado.
+- Os NPCs passam a usar o retrato: obj_npc (npc_talk_data/npc_forgot_data/
+  npc_confront_data) e scr_station (station_talk).
+
+Detalhes do recorte (para regerar):
+- margem_escura: o topo acaba depois da primeira faixa escura que antecede o
+  interior; a base começa antes da última faixa escura precedida por uma
+  região clara. Corta a moldura e o rodapé sem cortar o personagem.
+- fundo_cor: remove a cor dominante do painel e as cores frequentes das bordas
+  laterais (o piso azul do Pedro). Cores saturadas usam tolerância maior para
+  levar a sombra do fundo junto.
+- limpa_residuos: guarda só o maior componente e os com pelo menos 2% dele.
+- Validação: cada quadro tem um único componente opaco grande (39-68% do
+  quadro), ou seja, o personagem fica inteiro e sem pedaços soltos.
+
+================================================================================
 ARQUIVOS ALTERADOS (caminhos a partir da raiz do repositório)
 ================================================================================
 

@@ -144,16 +144,20 @@ def fundo_cor(miolo, limiar=48):
     cb = collections.Counter(bordas)
     tot = sum(cb.values())
     for c, n in cb.items():
-        if n / tot >= 0.06:
+        if n / tot >= 0.02:
             v = np.array(c, dtype=np.int32)
             if all(np.abs(v - k).max() > 24 for k in cores):
                 cores.append(v)
+    # cores neutras (fundo creme/branco) pedem tolerancia curta; cores saturadas
+    # (ex.: o piso azul do Pedro) tem sombra e gradiente, entao a tolerancia e
+    # maior para nao sobrar a borda escura do fundo.
+    toler = [(95 if int(c.max()) - int(c.min()) > 40 else limiar) for c in cores]
     rgba = miolo.convert('RGBA')
     px = rgba.load()
     for y in range(h):
         for x in range(w):
-            for c in cores:
-                if np.sqrt(((arr[y, x] - c) ** 2).sum()) < limiar:
+            for c, t in zip(cores, toler):
+                if np.sqrt(((arr[y, x] - c) ** 2).sum()) < t:
                     px[x, y] = (0, 0, 0, 0)
                     break
     return rgba
