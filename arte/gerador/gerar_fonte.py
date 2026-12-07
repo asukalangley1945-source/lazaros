@@ -94,6 +94,8 @@ def gerar(cfg):
 
         img = Image.new("L", (120, 120), 0)
         ImageDraw.Draw(img).text((60, 60), ch, font=font, fill=255, anchor="ls")
+        # pixel solido (fonte de pixel art nao pode ter borda cinza)
+        img = img.point(lambda p: 255 if p > 127 else 0)
         bb = img.getbbox()
         if bb is None:
             # espaco e nbsp: sem pixels, mas o GameMaker precisa do advance
@@ -106,10 +108,13 @@ def gerar(cfg):
             continue
         l, t, r, b = bb
         off = l - 60
-        atlas.paste(
-            img.crop((l, t, r, b)),
-            (cx + off, cy + baseline + (t - 60)),
-        )
+        # O atlas tem que ser branco com alpha: o GameMaker multiplica o RGB
+        # pela cor do texto. Se o fundo do recorte ficar preto opaco, cada
+        # letra ganha um retangulo preto atras (e texto escuro some).
+        crop = img.crop((l, t, r, b))
+        rgba = Image.new("RGBA", crop.size, (255, 255, 255, 0))
+        rgba.putalpha(crop)
+        atlas.alpha_composite(rgba, (cx + off, cy + baseline + (t - 60)))
         glyphs[str(code)] = {
             "character": code,
             "h": cell_h,
