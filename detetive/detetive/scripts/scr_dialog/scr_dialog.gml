@@ -53,28 +53,77 @@ function dialog_step() {
     }
 }
 
-function dialog_draw() {
-    var _ink = make_color_rgb(26, 28, 25);
-    var _pale = make_color_rgb(217, 227, 184);
-    var _orange = make_color_rgb(217, 119, 47);
+// Quebra o texto em linhas que cabem em _maxw pixels (levando em conta a escala do texto)
+function dialog_wrap(_text, _maxw, _scale) {
+    var _lines = [];
+    var _line = "";
+    var _words = string_split(_text, " ");
+    for (var i = 0; i < array_length(_words); i++) {
+        var _try = (_line == "") ? _words[i] : _line + " " + _words[i];
+        if (_line != "" && string_width(_try) * _scale > _maxw) {
+            array_push(_lines, _line);
+            _line = _words[i];
+        } else {
+            _line = _try;
+        }
+    }
+    if (_line != "") array_push(_lines, _line);
+    return _lines;
+}
 
-    draw_set_alpha(0.94);
+// Escolhe o maior tamanho de texto em que a fala inteira cabe na caixa
+function dialog_fit(_text) {
+    var _cands = [2, 1.75, 1.5, 1.25, 1];
+    var _res = undefined;
+    for (var k = 0; k < array_length(_cands); k++) {
+        var _s = _cands[k];
+        var _lines = dialog_wrap(_text, 930, _s);
+        var _h = array_length(_lines) * (string_height("A") * _s + 8);
+        _res = { s: _s, lines: _lines };
+        if (_h <= 150) break;
+    }
+    return _res;
+}
+
+function dialog_draw() {
+    var _ink = make_color_rgb(28, 32, 36);
+    var _pale = make_color_rgb(217, 227, 184);
+    var _orange = make_color_rgb(240, 160, 60);
+    var _dark = make_color_rgb(14, 15, 13);
+    var _line = make_color_rgb(84, 100, 88);
+
+    // sombra e caixa
+    draw_set_color(c_black);
+    draw_set_alpha(0.5);
+    draw_rectangle(48, 698, 1246, 706, false);
+    draw_set_alpha(0.97);
     draw_set_color(_ink);
     draw_rectangle(40, 490, 1238, 690, false);
     draw_set_alpha(1);
-    draw_set_color(_pale);   // moldura
+    // moldura dupla: linha clara por fora, linha fina por dentro
+    draw_set_color(_pale);
     draw_rectangle(40, 490, 1238, 494, false);
     draw_rectangle(40, 686, 1238, 690, false);
     draw_rectangle(40, 490, 44, 690, false);
     draw_rectangle(1234, 490, 1238, 690, false);
+    draw_set_color(_line);
+    draw_rectangle(52, 502, 1226, 504, false);
+    draw_rectangle(52, 676, 1226, 678, false);
+    draw_rectangle(52, 502, 54, 678, false);
+    draw_rectangle(1224, 502, 1226, 678, false);
 
-    // nome
+    // nome: etiqueta clara com letras escuras, maior e ajustada ao tamanho do nome
+    draw_set_font(fnt_jogo);
+    var _ns = 1.25;
+    var _tw = max(200, string_width(global.dlg_name) * _ns + 56);
+    draw_set_color(_pale);
+    draw_rectangle(64, 446, 64 + _tw, 500, false);
     draw_set_color(_orange);
-    draw_rectangle(64, 466, 284, 506, false);
-    draw_set_color(_ink);
+    draw_rectangle(68, 450, 64 + _tw - 4, 496, false);
+    draw_set_color(_dark);
     draw_set_halign(fa_center);
     draw_set_valign(fa_middle);
-    draw_text(174, 486, global.dlg_name);
+    draw_text_transformed(64 + _tw / 2, 474, global.dlg_name, _ns, _ns, 0);
 
     // retrato em moldura à esquerda: busto do personagem
     // 1) spr_<id>_retrato (80x80) esticado na moldura, se o sprite existir
@@ -84,7 +133,7 @@ function dialog_draw() {
     if (_has_port) {
         draw_set_color(_pale);
         draw_rectangle(60, 512, 232, 680, false);
-        draw_set_color(make_color_rgb(84, 100, 88));
+        draw_set_color(_line);
         draw_rectangle(63, 515, 229, 677, false);
         gpu_set_texfilter(false);
         if (global.dlg_port_spr != -1) {
@@ -96,19 +145,41 @@ function dialog_draw() {
         }
     }
 
-    // texto
+    // texto da fala: o maior tamanho que cabe, quebrado em linhas, letra por letra
+    draw_set_font(fnt_jogo);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     var _full = global.dlg_lines[global.dlg_i];
-    var _typed = string_copy(_full, 1, floor(global.dlg_char));
-    draw_set_color(_pale);
-    draw_text_ext(260, 520, _typed, 28, 940);
+    var _fit = dialog_fit(_full);
+    var _lh = string_height("A") * _fit.s + 8;
+    var _left = floor(global.dlg_char);
+    var _y = 518;
+    for (var i = 0; i < array_length(_fit.lines); i++) {
+        var _l = _fit.lines[i];
+        var _n = min(string_length(_l), _left);
+        if (_n > 0) {
+            var _part = string_copy(_l, 1, _n);
+            draw_set_color(_dark);                                           // sombra
+            draw_text_transformed(266, _y + 2, _part, _fit.s, _fit.s, 0);
+            draw_set_color(make_color_rgb(240, 245, 220));                   // texto
+            draw_text_transformed(264, _y, _part, _fit.s, _fit.s, 0);
+        }
+        _left -= string_length(_l) + 1;
+        _y += _lh;
+        if (_left <= 0) break;
+    }
 
-    draw_set_color(_orange);
-    draw_set_halign(fa_right);
+    // indicador piscando no canto: continuar ou fechar (só quando a fala terminou de aparecer)
     var _last = (global.dlg_i >= array_length(global.dlg_lines) - 1);
-    draw_text(1214, 656, _last ? "E: fechar" : "E: continuar");
+    var _done = (global.dlg_char >= string_length(_full));
+    if (_done && (floor(current_time / 400) mod 2) == 0) {
+        draw_set_color(_orange);
+        draw_set_halign(fa_right);
+        draw_set_valign(fa_middle);
+        draw_text(1208, 652, _last ? "E: fechar" : "E: continuar  >>");
+    }
     draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
     draw_set_color(c_white);
 }
 

@@ -324,11 +324,16 @@ function station_draw() {
     var _pale = make_color_rgb(217, 227, 184);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
-    draw_set_color(_orange);
-    draw_text(16, 16, "Delegacia");
-    draw_set_color(_pale);
-    draw_text(16, 42, "A / D ou setas: andar     E: falar / usar a porta     Tab: caderno");
-    draw_text(16, 68, station_can_leave() ? "Objetivo: sair pela porta e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
+    if (!global.dlg_open) {
+        // faixa preta embaixo da cena: título, controles e objetivo (não cobre a cena)
+        draw_set_font(fnt_jogo_peq);
+        draw_set_color(_orange);
+        draw_text(24, 596, "DELEGACIA");
+        draw_set_color(_pale);
+        draw_text(24, 626, "A / D ou setas: andar    E: falar / porta    Tab: caderno");
+        draw_text(24, 656, station_can_leave() ? "Objetivo: sair e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
+        draw_set_font(fnt_jogo);
+    }
 
     if (global.st_state == 1 && !global.dlg_open) {
         draw_set_halign(fa_center);
@@ -340,11 +345,11 @@ function station_draw() {
     if (global.st_hint_t > 0) {
         draw_set_color(make_color_rgb(26, 28, 25));
         draw_set_alpha(0.9);
-        draw_rectangle(340, 540, 938, 600, false);
+        draw_rectangle(300, 504, 978, 564, false);
         draw_set_alpha(1);
         draw_set_color(_pale);
         draw_set_halign(fa_center);
-        draw_text(639, 562, global.st_hint);
+        draw_text(639, 534, global.st_hint);
         draw_set_halign(fa_left);
     }
     if (global.dlg_open) dialog_draw();
