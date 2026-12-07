@@ -1,123 +1,173 @@
 ================================================================================
 ALTERAÇÕES REALIZADAS NO PROJETO "LAZAROS" - VIAGEM NO TEMPO
+(atualizado depois de revisar o código do repositório)
 ================================================================================
 
-1. ARQUIVO: objects/obj_clock/Create_0.gml
-   LINHA 16: global.station_returned = 0;  // Controle de retorno à delegacia
-   LINHA 17: global.time_loop_flash = 0;   // Efeito de clarão
-
-2. ARQUIVO: objects/obj_clock/Step_0.gml
-   LINHAS 78-84: NOVO - Reset total no primeiro loop (caderno, pistas e vizinha)
-     if (global.loop == 1) {
-         global.notebook = [];           // Caderno limpo (pistas ainda não aconteceram)
-         global.clues_found = 0;         // Contador de pistas zerado
-         global.int_talked = false;      // Vizinha: ainda não ouvida
-     }
-   
-   LINHAS 85-113: Retorno à delegacia no primeiro loop
-     if (global.loop == 1 && !global.station_returned) {
-         global.time_loop_flash = 1;
-         global.station_returned = true;
-         global.station_active = true;
-         station_start();
-     }
-   
-   LINHAS 97-109: Efeito clarão e teletransporte
-     if (global.time_loop_flash > 0) {
-         global.time_loop_flash--;
-         if (global.time_loop_flash == 0) {
-             global.station_returned = true;
-             global.station_active = true;
-             station_start();
-             if (instance_exists(obj_player)) {
-                 obj_player.x = 120;
-                 obj_player.y = 350;
-                 obj_player.depth = -y;
-             }
-             global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
-         }
-     }
-
-3. ARQUIVO: objects/obj_player/Step_0.gml
-   LINHAS 48-55: Mensagem de Déjà Vu ao sair da delegacia
-     if (door_hint == 2) {
-         if (global.station_returned && global.loop >= 1) {
-             global.msg = "Já sei disso. Parece que já vivi este momento antes...";
-         } else {
-             global.msg = "Trancada. Ninguém atende.";
-         }
-         global.msg_timer = 120;
-     }
-
-4. ARQUIVO: objects/obj_clock/Draw_64.gml
-   LINHA 34: REMVIDO - Removido tutorial do canto superior esquerdo
-     ANTES: draw_text(16, 36, "Setas ou WASD: andar    E: examinar/falar    Tab: caderno");
-     DEPOIS: (linha removida - agora só permanece o relógio no canto)
-   
-   LINHA 34 (agora): 
-     DEPOIS: draw_text(16, 36, "Loop: " + string(global.loop) + "    Pistas: " + string(global.clues_found) + "/" + string(global.total_clues));
-     ANTES: (também removido - agora só o relógio no canto superior esquerdo)
+STATUS: tudo abaixo foi escrito e conferido por leitura (chaves e parênteses
+balanceados), mas AINDA NÃO FOI TESTADO NO GAMEMAKER. Use as instruções de
+teste no fim do arquivo.
 
 ================================================================================
-FLUXO COMPLETO DO JOGO - DO INÍCIO AO LOOP 1:
+PARTE 1 - O QUE JÁ ESTAVA NO REPOSITÓRIO (conferido no código)
 ================================================================================
 
-[Jogo Normal]
-  ↓ (24h se passam)
-[Loop 1 inicia]
-  ↓ global.loop becomes 1
-  ↓ global.notebook = []              (caderno limpo - 0 pistas)
-  ↓ global.clues_found = 0            (0 de 6 pistas - aparece "Nada anotado")
-  ↓ global.int_talked = false         (vizinha: "ainda não ouvida")
-  ↓ Efeito "clarão" (1 step)
-  ↓ Lazaros teleportado automaticamente para delegacia (x=120, y=350)
-  ↓ Mensagem: "Amanheceu de novo. Loop 1: alguma coisa na cidade mudou."
-  ↓ Policial Ramos fala sobre o caso novamente
-  ↓ Jogador pressiona E para sair da delegacia
-  ↓ APARECE: "Já sei disso. Parece que já vivi este momento antes..." (Lazaros pensando)
-  ↓ Jogador sai para a praça
-  ↓ CADerno ABERTO: "Nada anotado ainda." (todas as pistas sumiram!)
-  ↓ Jogador precisa re-coletar e re-anotar todas as pistas do zero
+1. objects/obj_clock/Create_0.gml
+   - global.station_returned e global.time_loop_flash existiam, mas o clarão
+     não era desenhado em lugar nenhum.
+
+2. objects/obj_clock/Step_0.gml
+   - Reset do primeiro loop (caderno, pistas e vizinha): FUNCIONA, mantido.
+       if (global.loop == 1) { global.notebook = []; global.clues_found = 0;
+                               global.int_talked = false; }
+   - Retorno à delegacia: tinha problemas (ver parte 2).
+
+3. objects/obj_player/Step_0.gml
+   - A mensagem de déjà vu estava na porta TRANCADA da casa da direita, não na
+     saída da delegacia como o fluxo descrevia (ver parte 2).
+
+4. objects/obj_clock/Draw_64.gml
+   - Tutorial e linha "Loop/Pistas" removidos do canto superior esquerdo: OK.
+     Só o relógio permanece na praça.
 
 ================================================================================
-RESUMO DE TODAS AS MECÂNICAS IMPLEMENTADAS:
+PARTE 2 - O QUE FALTAVA / ESTAVA ERRADO, E O QUE FOI FEITO
 ================================================================================
 
-| Recurso                              | Arquivo                          | Status |
-|--------------------------------------|----------------------------------|--------|
-| Teleporte automático para delegacia  | obj_clock/Step_0.gml             | ✅ Pronto|
-| Efeito clarão antes do teleporte     | obj_clock/Step_0.gml             | ✅ Pronto|
-| Caderno limpo no Loop 1              | obj_clock/Step_0.gml (linhas 78-84)| ✅ Pronto|
-| Contador de pistas resetado          | obj_clock/Step_0.gml (linha 82)  | ✅ Pronto|
-| Vizinha resetada ("ainda não ouvida")| obj_clock/Step_0.gml (linha 83)  | ✅ Pronto|
-| Déjà Vu na saída da delegacia        | obj_player/Step_0.gml (linhas 49-55)| ✅ Pronto|
-| Comandos de tutorial removidos       | obj_clock/Draw_64.gml            | ✅ Pronto|
-| Interface de pistas removida         | obj_clock/Draw_64.gml            | ✅ Pronto|
-| Relógio dia/hora mantido             | obj_clock/Draw_64.gml            | ✅ Pronto|
+PROBLEMAS ENCONTRADOS
+  a) O "clarão" não existia: time_loop_flash valia 1 e era zerado no mesmo
+     quadro, e nada desenhava a tela branca.
+  b) Teleporte para x=120, y=350 (lugar qualquer do mapa) em vez do ponto onde o
+     Lazaros sempre aparece na praça (tile 24,26).
+  c) Bug: "obj_player.depth = -y" usava o y do obj_clock. Correto: -obj_player.y.
+  d) station_start() era chamada duas vezes no mesmo quadro e sobrava um
+     "else { global.msg_timer = 240; }" sem função.
+  e) Déjà vu na porta trancada: depois do loop 1 a porta da casa da direita
+     sempre dizia "Já sei disso...", em vez de "Trancada".
+  f) Tab não abria o caderno na delegacia (a dica na tela dizia que sim).
+  g) Faltava a mecânica pedida: VOLTAR À DELEGACIA durante o dia.
+  h) A cada volta o policial obrigava a ouvir tudo de novo e a anotação do caso
+     entrava duplicada no caderno.
+
+CORREÇÕES E NOVIDADES
+1. objects/obj_clock/Create_0.gml
+   - global.station_returned = false; global.time_loop_flash = 0 (quadros do clarão).
+   - NOVO: global.spawn_x / global.spawn_y (entrada sul da praça, tile 24,26).
+   - O jogador agora é criado em global.spawn_x / spawn_y.
+
+2. objects/obj_clock/Step_0.gml
+   - NOVO no topo: clarão do loop. time_loop_flash conta de 60 a 0. Quando chega a
+     30 (tela toda branca): station_start(), modo "loop", Lazaros no spawn.
+   - Delegacia: Tab abre o caderno (depois da entrada, sem conversa aberta).
+   - Fim do dia: o código antigo do retorno foi trocado por um disparo simples
+     (station_returned = true; time_loop_flash = 60). Só no loop 1, uma vez.
+   - Mantido o reset de caderno/pistas/vizinha do loop 1.
+
+3. objects/obj_clock/Draw_64.gml
+   - NOVO: loop_flash_draw() por cima de tudo (na praça e na delegacia) e o caderno
+     desenhado sobre a delegacia.
+
+4. objects/obj_player/Step_0.gml
+   - Porta trancada voltou a dizer sempre "Trancada. Ninguém atende.".
+   - NOVO: door_hint == 3 perto de spawn_x/spawn_y (entrada sul da praça).
+     Apertar E chama station_start() com modo "volta".
+
+5. objects/obj_player/Draw_0.gml
+   - NOVO: dica "E: voltar à delegacia" para door_hint == 3.
+
+6. scripts/scr_station/scr_station.gml
+   - NOVO: global.st_mode ("inicio", "loop", "volta") e global.st_brief_loop.
+   - station_start(): st_briefed = (st_brief_loop == loop). Quem já ouviu o caso
+     neste loop não precisa ouvir de novo.
+   - station_finish(): mensagem por modo. "loop" mostra o déjà vu
+     "Já sei disso. Parece que já vivi este momento antes...".
+   - station_can_leave(): "volta" sempre pode sair; os outros modos só depois de
+     ouvir o policial.
+   - station_notebook_has(): evita anotação do caso duplicada no caderno.
+   - station_talk(): na volta, o Ramos diz quantas pistas (ou mudanças, no Caso 2)
+     o Lazaros já achou.
+   - NOVO: loop_flash_draw() (tela branca do clarão).
 
 ================================================================================
-INSTRUÇÕES DE TESTE:
+FLUXO COMPLETO DO JOGO
 ================================================================================
 
-1. Execute no GameMaker 2026.1
-2. Jogue normalmente até completar 24h de jogo
-3. Após o loop reiniciar, Lazaros retornará à delegacia sozinho
-4. Ao pressionar E para sair da delegacia, aparecerá o pensamento do Lazaros:
-   "Já sei disso. Parece que já vivi este momento antes..."
-5. O caderno estará LIMPO (global.notebook = [])
-6. As pistas aparecerão como "0 de 6" ou "Nada anotado ainda"
-7. A vizinha aparecerá como "ainda não ouvida"
-8. O jogador deverá coletar as pistas novamente do zero
-9. Os comandos A/D, setas, E, Tab NÃO aparecerão mais no canto superior esquerdo
+[Início do jogo]
+  ↓ Delegacia (modo "inicio"): Lazaros ouve o policial Ramos
+  ↓ Sai pela porta e aparece na entrada sul da praça
+[Praça / casa]
+  ↓ Caso 1 na casa; ao fechar o caso começa a perseguição
+  ↓ O assassino escapa; o dia termina e global.loop vira 1
+[Loop 1]
+  ↓ Caderno limpo, contador de pistas em 0, vizinha "ainda não ouvida"
+  ↓ Clarão branco (60 quadros); no auge o Lazaros acorda na delegacia (modo "loop")
+  ↓ Ramos explica o caso de novo; o caso volta a ser anotado no caderno
+  ↓ Ao sair: "Já sei disso. Parece que já vivi este momento antes..."
+  ↓ Lazaros reaparece na entrada sul da praça
+[Durante o dia, quando quiser]
+  ↓ Perto da entrada sul da praça: "E: voltar à delegacia" (modo "volta")
+  ↓ O tempo para; Ramos resume o andamento; pode sair quando quiser
+  ↓ Ao sair: "Lazaros volta para a praça."
 
 ================================================================================
-ARQUIVOS ALTERADOS:
+RESUMO DAS MECÂNICAS
 ================================================================================
 
-1. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Create_0.gml
-2. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Step_0.gml
-3. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_player\Step_0.gml
-4. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Draw_64.gml
+| Recurso                                  | Arquivo                       | Status        |
+|------------------------------------------|-------------------------------|---------------|
+| Caderno limpo no loop 1                  | obj_clock/Step_0.gml          | Já existia    |
+| Contador de pistas e vizinha resetados   | obj_clock/Step_0.gml          | Já existia    |
+| Tutorial removido do canto da tela       | obj_clock/Draw_64.gml         | Já existia    |
+| Clarão branco antes de voltar            | Step_0, Draw_64, scr_station  | Novo (corrigido) |
+| Retorno automático no loop 1 (1 vez)     | obj_clock/Step_0.gml          | Corrigido     |
+| Lazaros reaparece no ponto certo         | Create_0, Step_0              | Corrigido     |
+| Déjà vu ao sair da delegacia             | scr_station.gml               | Corrigido     |
+| Porta trancada normal de novo            | obj_player/Step_0.gml         | Corrigido     |
+| Tab abre o caderno na delegacia          | obj_clock Step_0 e Draw_64    | Corrigido     |
+| Voltar à delegacia durante o dia         | obj_player Step_0/Draw_0, scr_station | Novo   |
+| Resumo do andamento pelo policial        | scr_station.gml               | Novo          |
+| Sem anotação do caso duplicada           | scr_station.gml               | Novo          |
+
+================================================================================
+ATENÇÃO (decisão de projeto, não mexi)
+================================================================================
+
+O reset do loop 1 apaga o caderno. Só que o Caso 2 (scr_interior) diz
+"Compare a sala com o caderno (Tab)" e o texto das mudanças cita o que estava
+anotado no Caso 1 (ex.: "No meu caderno ele estava parado às 21h07"). Com o
+caderno vazio, essa comparação não tem o que comparar. Se isso não for a ideia,
+tire o bloco "if (global.loop == 1) { global.notebook = []; ... }" do
+obj_clock/Step_0.gml.
+
+================================================================================
+INSTRUÇÕES DE TESTE
+================================================================================
+
+1. Rode no GameMaker 2026.1: o jogo abre na delegacia. Tab só funciona depois
+   da entrada (fade).
+2. Fale com o Ramos até o fim e aperte Tab: o caso deve estar no caderno.
+3. Saia pela porta: você aparece na praça, perto da entrada sul.
+4. Ainda perto da entrada sul, aparece "E: voltar à delegacia". Aperte E: o tempo
+   para, o Ramos resume as pistas e a porta abre sem precisar ouvir tudo de novo.
+5. Saia: mensagem "Lazaros volta para a praça." e o relógio volta a correr.
+6. Faça o Caso 1 e a perseguição. Quando o dia reiniciar: clarão branco, o Lazaros
+   acorda na delegacia, caderno vazio, Ramos explica de novo.
+7. Ao sair: "Já sei disso. Parece que já vivi este momento antes...". A porta
+   trancada da casa da direita continua dizendo "Trancada. Ninguém atende.".
+8. Confira que o clarão só acontece uma vez (nos loops seguintes o dia reinicia
+   direto na praça).
+
+================================================================================
+ARQUIVOS ALTERADOS (caminhos a partir da raiz do repositório)
+================================================================================
+
+1. detetive/detetive/objects/obj_clock/Create_0.gml
+2. detetive/detetive/objects/obj_clock/Step_0.gml
+3. detetive/detetive/objects/obj_clock/Draw_64.gml
+4. detetive/detetive/objects/obj_player/Step_0.gml
+5. detetive/detetive/objects/obj_player/Draw_0.gml
+6. detetive/detetive/scripts/scr_station/scr_station.gml
+7. detetive/detetive/Agents.md
+8. detetive/alteracoes_resumo.txt
 
 ================================================================================
 FIM DO RESUMO

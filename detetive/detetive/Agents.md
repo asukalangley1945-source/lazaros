@@ -25,17 +25,45 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Struct com chave variável: `minha_struct[$ chave]`. Array: `array_push`, `array_length`.
 - Não sobrescreva variáveis internas: direction, speed, sprite_index (como var), x, y, depth (só atribuir depth está ok).
 - Referencie sprites criados por mim com `asset_get_index("nome")` quando não tiver certeza de que existem.
+- Em evento de um objeto, `x`, `y` e `depth` são do PRÓPRIO objeto. Para mexer em outro, use `obj_player.y`, não `y` (erro que já aconteceu: `obj_player.depth = -y` no obj_clock).
+- Quando um evento tem vários modos de tela (delegacia, perseguição, casa), cada modo faz `exit` no começo do Step e do Draw GUI. Se um efeito tem de aparecer em vários modos, chame a função dele em cada um (ex.: `loop_flash_draw()`).
 
 ## Como o jogo está organizado
 - Tile de 16x16. Mapa de 48x32 tiles. Sala com 768x512.
 - Câmera: visão 426x240 mostrada em 1278x720 (zoom 3x), criada no obj_clock.
-- obj_clock: controlador. Cria o mundo, as pistas e o jogador. Cuida do relógio, dos loops, da câmera e da interface (Draw_64).
+- obj_clock: controlador. Cria o mundo, as pistas e o jogador. Cuida do relógio, dos loops, da câmera, do clarão do loop e da interface (Draw_64). Também escolhe qual "tela" responde: delegacia, perseguição, caderno, casa ou praça.
 - obj_background: mundo. Create guarda `ground` e `props` (strings, uma letra por tile) e `global.prop_defs`. Draw desenha os tiles visíveis.
 - obj_prop: árvores, casas, barracas etc. Criados pelo obj_background. `depth = -y`.
 - obj_player: Lazaros. Anda com setas/WASD, E examina. Colisão com `world_feet_free(x, y)`. `depth = -y`.
+- obj_npc: moradores da praça (npc_id e npc_name vêm do obj_clock). Sprites `spr_<npc_id>_down/up/left/right`. `talk()` abre a conversa.
 - obj_clue: pista examinável. Vem com `clue_key` e `clue_text` do obj_clock.
-- scr_world: funções `world_hash`, `world_solid`, `world_feet_free`.
-- Sprites: spr_tiles (256x256, tiles na linha de cima, props abaixo), spr_lazaros_down/up/left/right (16x32, 4 quadros, origem embaixo no centro).
-- Globais: global.hora (minutos desde 00:00), global.dia, global.loop, global.msg, global.msg_timer, global.notebook, global.solid, global.map_w, global.map_h, global.world_tint, global.spr_tiles, global.prop_defs.
+- Scripts (cada um tem as funções chamadas pelo obj_clock):
+  - scr_world: `world_hash`, `world_solid`, `world_feet_free`.
+  - scr_interior: investigação dentro da casa (Caso 1 e Caso 2).
+  - scr_notebook: caderno em pixel art (`global.notebook` é um array de textos).
+  - scr_dialog: caixa de diálogo com retrato (veja abaixo) e as falas dos NPCs (`npc_talk_data`).
+  - scr_chase: perseguição em vista lateral (começa ao fechar o Caso 1). Também tem os móveis e personagens grandes que a delegacia reaproveita (`chase_r`, `chase_lamp`, `chase_door`, `CH_U`).
+  - scr_station: delegacia em vista lateral (veja abaixo).
+- Sprites: spr_tiles (256x256, tiles na linha de cima, props abaixo), spr_lazaros_down/up/left/right (16x32, 4 quadros, origem embaixo no centro), e o mesmo molde para vizinha, maria, pedro e encapuzado (arte gerada por arte/gerador/gerar_personagens.py).
+- Globais: global.hora (minutos desde 00:00), global.dia, global.loop, global.msg, global.msg_timer, global.notebook, global.solid, global.map_w, global.map_h, global.world_tint, global.spr_tiles, global.prop_defs, global.chase_active, global.chase_done, global.station_active, global.station_returned, global.time_loop_flash, global.spawn_x, global.spawn_y.
 - Ordenação por Y: todo objeto que fica "em pé" no cenário usa `depth = -y`.
 - Paleta: verde-acinzentado, laranja (217,119,47), roxo, preto (26,28,25), creme (217,227,184).
+
+## Fluxo do jogo
+1. O jogo começa na delegacia (modo "inicio"). O Lazaros ouve o policial Ramos e sai pela porta: aparece na praça, na entrada sul (`global.spawn_x/spawn_y`).
+2. Praça: conversa com os moradores e entra na casa da esquerda (Caso 1). Ao fechar o Caso 1 começa a perseguição (`chase_start`).
+3. Fim da perseguição: `chase_finish` leva a hora a 24:00, o dia reinicia e `global.loop` vira 1.
+4. Loop 1: o caderno e os contadores de pista são zerados e acontece o clarão (`global.time_loop_flash`, 60 quadros). No auge do clarão o Lazaros acorda na delegacia (modo "loop"). Ramos explica o caso de novo. Ao sair aparece o pensamento "Já sei disso...". Isso acontece uma vez só (`global.station_returned`).
+5. Em qualquer momento do dia o Lazaros pode voltar à delegacia: perto da entrada sul da praça aparece "E: voltar à delegacia" (modo "volta"). O tempo para enquanto ele está lá.
+6. Caso 2: a sala da casa foi reescrita e o Lazaros compara com o caderno.
+
+## Delegacia (scr_station)
+- Cena lateral desenhada num surface 426x240 ampliado 3x, no mesmo estilo da perseguição. Funções: `station_init`, `station_start`, `station_step`, `station_draw`, `station_finish`, `station_talk`, `station_portrait_pol`, `station_can_leave`, `loop_flash_draw`.
+- `global.st_mode`: "inicio", "loop" ou "volta". Quem chama `station_start()` define o modo logo depois (o padrão é "inicio"). O modo muda a mensagem de saída e se a porta exige ouvir o policial (só "inicio" e "loop" exigem).
+- `global.st_brief_loop`: loop em que o Ramos já explicou o caso. Em loop novo ele explica de novo. A anotação do caso só entra no caderno se ainda não estiver lá.
+- Quando a delegacia está ativa, o obj_player não anda e o relógio não corre. Tab abre o caderno depois da entrada.
+- Para voltar à delegacia o jogador usa a porta virtual na entrada sul da praça (`door_hint == 3` no obj_player). Não existe objeto nem sprite novo para isso.
+
+## Caixa de diálogo com retrato (scr_dialog)
+- `dialog_start(nome, linhas, sprite)`: se `sprite` for diferente de -1, a moldura da esquerda mostra o busto (metade de cima do 1º quadro, ampliado 10x).
+- Quem não tem sprite define `global.dlg_port_fn = minha_funcao;` logo depois do `dialog_start`. A função recebe (x, y) e desenha o busto na moldura (ex.: `station_portrait_pol`). O `dialog_start` zera essa variável.

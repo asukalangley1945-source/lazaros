@@ -40,19 +40,18 @@ if (has_sprites) {
 door_hint = 0;
 if (abs(x - (11 * 16 + 48)) < 20 && y >= 11 * 16 && y < 11 * 16 + 28) door_hint = 1;        // casa da esquerda: abre
 else if (abs(x - (30 * 16 + 48)) < 20 && y >= 11 * 16 && y < 11 * 16 + 28) door_hint = 2;   // casa da direita: trancada
+else if (point_distance(x, y, global.spawn_x, global.spawn_y) < 22) door_hint = 3;           // entrada sul da praça: volta para a delegacia
 
 // Examinar / entrar (E)
 if (keyboard_check_pressed(ord("E"))) {
     if (door_hint == 1) {
         interior_enter();
     } else if (door_hint == 2) {
-        // Se já voltou do loop temporal: mostrar mensagem de déjà vu do Lazaros
-        if (global.station_returned && global.loop >= 1) {
-            global.msg = "Já sei disso. Parece que já vivi este momento antes...";
-        } else {
-            global.msg = "Trancada. Ninguém atende.";
-        }
+        global.msg = "Trancada. Ninguém atende.";
         global.msg_timer = 120;
+    } else if (door_hint == 3) {
+        station_start();               // volta para a delegacia (o tempo para enquanto ele está lá)
+        global.st_mode = "volta";
     } else if (instance_exists(obj_npc) && point_distance(x, y, instance_nearest(x, y, obj_npc).x, instance_nearest(x, y, obj_npc).y) < 28) {
         instance_nearest(x, y, obj_npc).talk();
     } else {

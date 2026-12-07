@@ -2,6 +2,8 @@
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();
+    if (global.nb_open) notebook_draw();
+    loop_flash_draw();
     exit;
 }
 
@@ -48,4 +50,7 @@ if (global.dlg_open) dialog_draw();
 
 // Caderno (Tab abre e fecha)
 if (global.nb_open) notebook_draw();
+
+// Clarão do loop (por cima de tudo)
+loop_flash_draw();
 draw_set_color(c_white);

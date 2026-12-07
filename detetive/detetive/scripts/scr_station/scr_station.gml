@@ -3,6 +3,8 @@
 // e sai pela porta da esquerda (E) para a praça.
 // Reaproveita personagens e móveis do scr_chase (chase_r, chase_lamp, chase_door...).
 // Quem chama: obj_clock (Create: station_init + station_start, Step: station_step, Draw GUI: station_draw).
+// Três jeitos de chegar aqui (global.st_mode): "inicio" (começo do jogo), "loop" (clarão do 1º loop)
+// e "volta" (o Lazaros aperta E na entrada sul da praça, obj_player).
 
 #macro ST_FEET 206     // altura dos pés (mesmo chão do corredor da perseguição)
 #macro ST_OFF -150     // a cena sobe na tela para a caixa de diálogo não cobrir os personagens
@@ -13,6 +15,8 @@
 function station_init() {
     global.station_active = false;
     global.st_surf = -1;
+    global.st_mode = "inicio";     // "inicio", "loop" ou "volta" (quem chama station_start define depois)
+    global.st_brief_loop = -1;     // em que loop o policial já explicou o caso
     global.st_note = "O caso: um homem foi encontrado morto na casa azul, ao lado da praça, ontem às 21h07. O relógio da sala parou na hora exata. Falar com os moradores da praça e examinar a casa.";
 
     // Policial: mesmo molde do Lazaros (18 colunas), boné e farda azul
@@ -40,7 +44,8 @@ function station_start() {
     global.st_face = 1;
     global.st_anim = 0;
     global.st_moving = false;
-    global.st_briefed = false;     // já conversou com o policial?
+    global.st_mode = "inicio";
+    global.st_briefed = (global.st_brief_loop == global.loop);   // já ouviu o caso neste loop?
     global.st_in_dlg = false;
     global.st_near_pol = false;
     global.st_near_door = false;
@@ -50,8 +55,23 @@ function station_start() {
 
 function station_finish() {
     global.station_active = false;
-    global.msg = "Lazaros sai da delegacia. A praça está logo à frente.";
+    if (global.st_mode == "loop") global.msg = "Já sei disso. Parece que já vivi este momento antes...";
+    else if (global.st_mode == "volta") global.msg = "Lazaros volta para a praça.";
+    else global.msg = "Lazaros sai da delegacia. A praça está logo à frente.";
     global.msg_timer = 240;
+}
+
+// Pode sair pela porta? (depois de ouvir o caso; quem volta no meio do dia sai quando quiser)
+function station_can_leave() {
+    return global.st_briefed || global.st_mode == "volta";
+}
+
+// Já existe essa anotação no caderno?
+function station_notebook_has(_txt) {
+    for (var n = 0; n < array_length(global.notebook); n++) {
+        if (global.notebook[n] == _txt) return true;
+    }
+    return false;
 }
 
 function station_talk() {
@@ -65,7 +85,11 @@ function station_talk() {
             "E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
         ];
     } else {
+        var _prog = global.chase_done
+            ? "Até agora o senhor achou " + string(global.c2_count) + " de " + string(global.c2_total) + " mudanças na casa."
+            : "Até agora o senhor achou " + string(global.clues_found) + " de " + string(global.total_clues) + " pistas.";
         _lines = [
+            "De volta, detetive? " + _prog,
             "A casa azul fica ao lado da praça, é só sair pela porta e seguir em frente.",
             "Fale com os moradores e examine tudo. Qualquer detalhe pode ser a chave."
         ];
@@ -106,7 +130,8 @@ function station_step() {
         if (!global.st_briefed) {
             if (global.dlg_i >= array_length(global.dlg_lines) - 1) {
                 global.st_briefed = true;
-                array_push(global.notebook, global.st_note);   // o caso vai para o caderno
+                global.st_brief_loop = global.loop;
+                if (!station_notebook_has(global.st_note)) array_push(global.notebook, global.st_note);   // o caso vai para o caderno
             } else {
                 global.st_hint = "Ouça o policial até o fim.";
                 global.st_hint_t = 150;
@@ -140,7 +165,7 @@ function station_step() {
         if (global.st_near_pol) {
             station_talk();
         } else if (global.st_near_door) {
-            if (global.st_briefed) {
+            if (station_can_leave()) {
                 global.st_state = 2;
                 global.st_t = 0;
             } else {
@@ -302,13 +327,13 @@ function station_draw() {
     draw_text(16, 16, "Delegacia");
     draw_set_color(_pale);
     draw_text(16, 38, "A / D ou setas: andar     E: falar / usar a porta     Tab: caderno");
-    draw_text(16, 60, global.st_briefed ? "Objetivo: sair pela porta e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
+    draw_text(16, 60, station_can_leave() ? "Objetivo: sair pela porta e investigar a casa azul, ao lado da praça." : "Objetivo: falar com o policial.");
 
     if (global.st_state == 1 && !global.dlg_open) {
         draw_set_halign(fa_center);
         draw_set_color(c_white);
         if (global.st_near_pol) draw_text(ST_POL * 3, 150, "E: falar com o policial");
-        else if (global.st_near_door) draw_text(ST_DOOR * 3, 90, global.st_briefed ? "E: sair da delegacia" : "E: sair");
+        else if (global.st_near_door) draw_text(ST_DOOR * 3, 90, station_can_leave() ? "E: sair da delegacia" : "E: sair");
         draw_set_halign(fa_left);
     }
     if (global.st_hint_t > 0) {
@@ -323,5 +348,17 @@ function station_draw() {
     }
     if (global.dlg_open) dialog_draw();
     draw_set_color(c_white);
+    draw_set_alpha(1);
+}
+
+// Clarão do loop: vai a branco e clareia de novo (global.time_loop_flash conta de 60 até 0)
+// Chamada no fim do Draw GUI do obj_clock, por cima de tudo.
+function loop_flash_draw() {
+    var _f = global.time_loop_flash;
+    if (_f <= 0) return;
+    var _a = (_f > 30) ? (60 - _f) / 30 : _f / 30;
+    draw_set_color(c_white);
+    draw_set_alpha(clamp(_a, 0, 1));
+    draw_rectangle(0, 0, 1278, 720, false);
     draw_set_alpha(1);
 }

@@ -16,6 +16,9 @@ if (has_sprites) {
 if (door_hint > 0) {
     draw_set_color(c_white);
     draw_set_halign(fa_center);
-    draw_text_transformed(floor(x), floor(y) - 40, (door_hint == 1) ? "E: entrar" : "E: trancada", 0.4, 0.4, 0);
+    var _dica = "E: trancada";
+    if (door_hint == 1) _dica = "E: entrar";
+    else if (door_hint == 3) _dica = "E: voltar à delegacia";
+    draw_text_transformed(floor(x), floor(y) - 40, _dica, 0.4, 0.4, 0);
     draw_set_halign(fa_left);
 }

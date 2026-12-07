@@ -13,8 +13,10 @@ if (global.spr_tiles == -1) {
 global.hora = 6 * 60;
 global.dia = 1;
 global.loop = 0;
-global.station_returned = 0;
-global.time_loop_flash = 0; // 0 = nenhum, 1 = clarão, 2 = ja voltou
+global.station_returned = false;   // o retorno automático à delegacia (1º loop) já aconteceu?
+global.time_loop_flash = 0;        // quadros restantes do clarão do loop (0 = sem clarão)
+global.spawn_x = 24 * 16 + 8;      // entrada sul da praça: onde o Lazaros aparece ao sair da delegacia
+global.spawn_y = 26 * 16 + 15;     // (e onde ele aperta E para voltar à delegacia)
 global.msg = "";
 global.msg_timer = 0;
 global.notebook = [];
@@ -65,7 +67,7 @@ if (_spawn_clues) for (var i = 0; i < array_length(_clues); i++) {
 }
 
 // Jogador (começa na entrada sul da praça)
-instance_create_layer(24 * 16 + 8, 26 * 16 + 15, "Instances", obj_player);
+instance_create_layer(global.spawn_x, global.spawn_y, "Instances", obj_player);
 
 // João, a testemunha da praça (tile 20, 15)
 instance_create_layer(20 * 16 + 8, 15 * 16 + 15, "Instances", obj_npc, { npc_id: "joao", npc_name: "João" });

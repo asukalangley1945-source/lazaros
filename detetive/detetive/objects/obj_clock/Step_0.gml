@@ -1,6 +1,31 @@
 // ===== obj_clock: EVENTO STEP =====
-// Delegacia (início do jogo): só ela responde
+// Clarão do loop: a tela vai a branco e o Lazaros acorda na delegacia (time_loop_flash: 60 -> 0)
+if (global.time_loop_flash > 0) {
+    global.time_loop_flash--;
+    if (global.time_loop_flash == 30) {
+        // auge do clarão: troca a cena por baixo do branco
+        station_start();
+        global.st_mode = "loop";
+        global.st_state = 1;           // sem o escurecer da entrada: o branco some e a delegacia aparece
+        if (instance_exists(obj_player)) {
+            obj_player.x = global.spawn_x;
+            obj_player.y = global.spawn_y;
+            obj_player.depth = -obj_player.y;
+        }
+    }
+    exit;
+}
+
+// Delegacia (início do jogo e retornos): só ela responde; Tab abre o caderno depois que o Lazaros pode andar
 if (global.station_active) {
+    if (global.nb_open) {
+        notebook_step();
+        exit;
+    }
+    if (keyboard_check_pressed(vk_tab) && global.st_state == 1 && !global.dlg_open) {
+        notebook_open();
+        exit;
+    }
     station_step();
     exit;
 }
@@ -85,34 +110,10 @@ if (global.hora >= 24 * 60) {
     global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
     global.msg_timer = 240;
     
-    // Primeiro loop: retornar à delegacia após a perseguição (apenas uma vez)
+    // Primeiro loop (logo depois da perseguição): o clarão leva o Lazaros de volta à delegacia, só uma vez
     if (global.loop == 1 && !global.station_returned) {
-        // Efeito de clarão antes de voltar à delegacia
-        global.time_loop_flash = 1;
         global.station_returned = true;
-        global.station_active = true;
-        station_start();
-        // Não teleporta imediatamente - deixa o jogador terminar o que está fazendo
-        // O teleporta ocorrerá no Step seguinte quando time_loop_flash decrementar
-    }
-    // Fecha o bloco do if (global.hora >= 24*60)
-    // Efeito de "clarão" antes de voltar à delegacia
-    if (global.time_loop_flash > 0) {
-        global.time_loop_flash--;
-        if (global.time_loop_flash == 0) {
-            // Teletransporta para a delegacia
-            global.station_returned = true;
-            global.station_active = true;
-            station_start();
-            if (instance_exists(obj_player)) {
-                obj_player.x = 120;
-                obj_player.y = 350;
-                obj_player.depth = -y;
-            }
-            global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
-        }
-    } else {
-        global.msg_timer = 240;
+        global.time_loop_flash = 60;   // 30 quadros escurecendo para branco + 30 clareando (a troca é no Step, no topo)
     }
 }
 if (global.msg_timer > 0) global.msg_timer--;
