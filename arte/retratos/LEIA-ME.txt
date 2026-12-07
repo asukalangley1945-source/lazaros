@@ -7,7 +7,10 @@ Cada PNG spr_<id>_retrato.png aqui é a FOLHA 3x2 das 6 expressões:
 De onde vem a arte (todas as folhas têm os rótulos FELIZ, TRISTE, ASSUSTADO,
 NEUTRO, SURPRESO, COM RAIVA, lidos da esquerda para a direita, em cima e depois
 embaixo):
-  maria, pedro, policial -> arte/retratos_ia/ref_folha_novos.png  (1376x768)
+  policial               -> arte/retratos_ia/ref_policial_folha.png (3 col x 2 lin)
+  maria                  -> arte/retratos_ia/ref_maria_folha.png    (3 col x 2 lin)
+  pedro                  -> arte/retratos_ia/ref_pedro_folha.png    (3 col x 2 lin)
+  (antes era arte/retratos_ia/ref_folha_novos.png, com os tres juntos)
   joao                   -> arte/retratos_ia/ref_joao_folha.png   (1200x896)
   vizinha                -> arte/retratos_ia/ref_vizinha_folha.png (gerada, 1536x1024)
   Recortadas por arte/gerador/extrair_retratos_rotulados.py.
