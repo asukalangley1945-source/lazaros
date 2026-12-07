@@ -4,13 +4,17 @@ Cada PNG spr_<id>_retrato.png aqui é a FOLHA 3x2 das 6 expressões:
   0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva
 (3 na linha de cima, 3 na de baixo, 80x80 cada).
 
-De onde vem a arte:
-  maria, pedro, policial, joao -> folhas rotuladas enviadas pelo jogador
-      arte/retratos_ia/ref_folha_novos.png  (1376x768)
-      arte/retratos_ia/ref_joao_folha.png   (1200x896)
-      recortadas por arte/gerador/extrair_retratos_rotulados.py
-  vizinha -> não tem folha rotulada; ficou com o desenho procedural de
-      arte/gerador/gerar_retratos.py (saida em arte/retratos_procedural/)
+De onde vem a arte (todas as folhas têm os rótulos FELIZ, TRISTE, ASSUSTADO,
+NEUTRO, SURPRESO, COM RAIVA, lidos da esquerda para a direita, em cima e depois
+embaixo):
+  maria, pedro, policial -> arte/retratos_ia/ref_folha_novos.png  (1376x768)
+  joao                   -> arte/retratos_ia/ref_joao_folha.png   (1200x896)
+  vizinha                -> arte/retratos_ia/ref_vizinha_folha.png (gerada, 1536x1024)
+  Recortadas por arte/gerador/extrair_retratos_rotulados.py.
+
+arte/gerador/gerar_retratos.py é o fallback procedural (saida em
+arte/retratos_procedural/); hoje nenhuma folha usa, mas serve se uma folha da IA
+não chegar.
 
 Quem fatia a folha em 6 quadros e escreve o .yy do GameMaker é
 arte/gerador/montar_sprites_port.py.  Os cinco já estão dentro do projeto:
