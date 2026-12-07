@@ -1,10 +1,14 @@
-# Retratos da caixa de diálogo (80x80 pixels) -> spr_<id>_retrato.png
-# Uso: python3 gerar_retratos.py [pasta_de_saida]   (padrao: ../retratos)
+# FALLBACK PROCEDURAL dos retratos (80x80) -> spr_<id>_retrato.png
+# Uso: python3 gerar_retratos.py [pasta_de_saida]   (padrao: ../retratos_procedural)
 #
-# A pasta de saida recebe um PNG por personagem: spr_<id>_retrato.png.
-# Cada PNG e a FOLHA 3x2 das 6 expressoes (0 neutro, 1 feliz, 2 serio,
-# 3 triste, 4 surpreso, 5 pensativo).  Quem fatia em 6 quadros e escreve o .yy
-# do GameMaker e o montar_sprites_port.py (sprites/spr_port_<id>/).
+# So e usado para personagem que ainda nao tem folha da IA (hoje: a vizinha).
+# A arte oficial vem de extrair_retratos_rotulados.py, que le as folhas rotuladas
+# e grava em arte/retratos/.  Nao rode isto por cima de arte/retratos/.
+#
+# Cada PNG e a FOLHA 3x2 das 6 expressoes (0 neutro, 1 feliz, 2 assustado,
+# 3 triste, 4 surpreso, 5 raiva).  Quem fatia em 6 quadros e escreve o .yy do
+# GameMaker e o montar_sprites_port.py (sprites/spr_port_<id>/).
+# A cara e desenhada por codigo (Cv), entao a arte fica mais simples que a da IA.
 import sys, os, math
 from PIL import Image
 
@@ -243,7 +247,7 @@ def pedro(exp=0):
 CHARS = {'joao': joao, 'policial': policial, 'vizinha': vizinha, 'maria': maria, 'pedro': pedro}
 
 if __name__ == '__main__':
-    root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'retratos')
+    root = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), '..', 'retratos_procedural')
     os.makedirs(root, exist_ok=True)
     contraste = {
         'joao': (0.40, 0.62, 1.0, 1.32, 1.62),

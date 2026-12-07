@@ -78,11 +78,11 @@ function station_talk() {
     var _lines;
     if (!global.st_briefed) {
         _lines = [
-            "{emo:serio}Bom dia, detetive Lazaros. Chegou na hora: temos um assassinato.",
-            "{emo:serio}Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
-            "{emo:serio}O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
+            "{emo:neutro}Bom dia, detetive Lazaros. Chegou na hora: temos um assassinato.",
+            "{emo:neutro}Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
+            "{emo:neutro}O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
             "{emo:neutro}Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
-            "{emo:pensativo}E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
+            "{emo:assustado}E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
         ];
     } else {
         var _prog = global.chase_done

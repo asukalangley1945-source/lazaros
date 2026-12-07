@@ -16,8 +16,8 @@ function dialog_init() {
 
 // _port_spr: sprite do retrato (spr_port_<id>, 80x80, 6 quadros). Se não existir, fica -1
 // e o desenho cai no retrato pixelado (dlg_port_fn ou o busto do sprite do NPC).
-// Etiquetas {emo} no texto: {emo:neutro} {emo:feliz} {emo:serio} {emo:triste}
-// {emo:surpreso} {emo:pensativo} (também aceita {serio} etc.) trocam o quadro do
+// Etiquetas {emo} no texto: {emo:neutro} {emo:feliz} {emo:assustado} {emo:triste}
+// {emo:surpreso} {emo:raiva} (também aceita {assustado} etc.) trocam o quadro do
 // retrato (0 a 5) a partir dali. A etiqueta não aparece no texto.
 function dialog_start(_name, _lines, _spr, _port_spr = -1) {
     global.dlg_open = true;
@@ -37,9 +37,9 @@ function dialog_start(_name, _lines, _spr, _port_spr = -1) {
 }
 
 // Tira as etiquetas {emo} da fala, deixando um espaco simples no lugar.
-// Aceita tanto {emo:serio} quanto {serio}.
+// Aceita tanto {emo:assustado} quanto {assustado}.
 function dialog_limpa_emo(_texto) {
-    var _nomes = ["neutro", "feliz", "serio", "triste", "surpreso", "pensativo"];
+    var _nomes = ["neutro", "feliz", "assustado", "triste", "surpreso", "raiva"];
     var _saida = _texto;
     for (var i = 0; i < array_length(_nomes); i++) {
         var _et = string_lower(_nomes[i]);
@@ -53,7 +53,7 @@ function dialog_limpa_emo(_texto) {
 // Qual o quadro do retrato para esta fala: a ultima etiqueta {emo} encontrada,
 // ou a da fala anterior se a fala nao trouxer nenhuma (a expressao se mantem).
 function dialog_emo_linha(_texto) {
-    var _nomes = ["neutro", "feliz", "serio", "triste", "surpreso", "pensativo"];
+    var _nomes = ["neutro", "feliz", "assustado", "triste", "surpreso", "raiva"];
     var _quadro = (array_length(global.dlg_emos) > 0)
                 ? global.dlg_emos[array_length(global.dlg_emos) - 1] : 0;
     for (var i = 0; i < array_length(_nomes); i++) {
@@ -232,7 +232,7 @@ function npc_forgot_data() {
     return {
         lines: [
             "{emo:neutro}Boa noite. O senhor é detetive? Aconteceu alguma coisa?",
-            "{emo:serio}Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
+            "{emo:raiva}Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
             "(Fale com ele de novo para mostrar o caderno.)"
         ],
         summary: "João agora diz que ninguém correu e que não viu nada. Ele não se lembra de mim nem do que contou."
@@ -248,7 +248,7 @@ function npc_confront_data(_ouviu) {
         ]
         : [
             "{emo:neutro}Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
-            "{emo:triste}Uma porta... Por que isso me dá um arrepio?"
+            "{emo:assustado}Uma porta... Por que isso me dá um arrepio?"
         ];
     array_push(_lines, "{emo:surpreso}Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
     array_push(_lines, "{emo:neutro}Lazaros anota. O assassino apagou quase tudo. Quase.");
@@ -265,7 +265,7 @@ function npc_talk_data(_id, _loop) {
             return {
                 lines: [
                     "{emo:triste}Boa noite, detetive. Que coisa horrível aconteceu naquela casa.",
-                    "{emo:serio}Eu estava aqui na praça. Vi alguém sair correndo da casa logo depois de uma porta bater forte.",
+                    "{emo:neutro}Eu estava aqui na praça. Vi alguém sair correndo da casa logo depois de uma porta bater forte.",
                     "{emo:neutro}Não vi o rosto. Só sei que foram 21h06, eu olhei o relógio da barraca."
                 ],
                 summary: "João viu alguém sair correndo da casa às 21h06, logo depois de uma porta bater forte."
@@ -273,7 +273,7 @@ function npc_talk_data(_id, _loop) {
         }
         return {
             lines: [
-                "{emo:pensativo}Detetive... de novo? Tenho a sensação estranha de já ter contado isso.",
+                "{emo:assustado}Detetive... de novo? Tenho a sensação estranha de já ter contado isso.",
                 "{emo:surpreso}Alguém saiu correndo da casa, isso eu sei. Mas agora acho que foram 21h02... ou foi 21h06?",
                 "{emo:triste}E a porta... bateu duas vezes? Ou foi só uma? Minha cabeça está confusa."
             ],
@@ -285,14 +285,14 @@ function npc_talk_data(_id, _loop) {
             return {
                 lines: [
                     "{emo:neutro}Boa noite, detetive. Moro aqui ao lado.",
-                    "{emo:serio}Ouvi uma porta bater com muita força às 21h06. Foi estranho, parecia um barulho que eu já conhecia."
+                    "{emo:assustado}Ouvi uma porta bater com muita força às 21h06. Foi estranho, parecia um barulho que eu já conhecia."
                 ],
                 summary: "A vizinha jura que ouviu uma porta bater forte às 21h06."
             };
         }
         return {
             lines: [
-                "{emo:serio}Uma porta? Não ouvi nada, detetive. A rua ficou em silêncio a noite toda.",
+                "{emo:raiva}Uma porta? Não ouvi nada, detetive. A rua ficou em silêncio a noite toda.",
                 "{emo:triste}Só me lembro de ter sentido frio. Um frio estranho, de repente."
             ],
             summary: "A vizinha agora diz que não ouviu porta nenhuma e que a rua estava em silêncio."
@@ -303,7 +303,7 @@ function npc_talk_data(_id, _loop) {
             return {
                 lines: [
                     "{emo:neutro}Sou a Maria, tenho a banca de pães ali. Fechei às 20h30.",
-                    "{emo:serio}Antes de ir, vi o João sentado na praça. Ele não saiu do banco o tempo todo."
+                    "{emo:neutro}Antes de ir, vi o João sentado na praça. Ele não saiu do banco o tempo todo."
                 ],
                 summary: "Maria diz que João ficou sentado na praça o tempo todo."
             };
@@ -311,7 +311,7 @@ function npc_talk_data(_id, _loop) {
         return {
             lines: [
                 "{emo:triste}Ah, detetive. Estou com a cabeça pesada hoje.",
-                "{emo:pensativo}O João? Acho que o vi se afastando da praça por uns minutos. Ou foi sonho? Eu fecho a banca sempre às 21h."
+                "{emo:assustado}O João? Acho que o vi se afastando da praça por uns minutos. Ou foi sonho? Eu fecho a banca sempre às 21h."
             ],
             summary: "Maria agora acha que João se afastou da praça por uns minutos, e diz fechar a banca às 21h."
         };
@@ -328,7 +328,7 @@ function npc_talk_data(_id, _loop) {
         }
         return {
             lines: [
-                "{emo:serio}Relógio? Eu nunca mexi em relógio nenhum, detetive. Só conserto cercas.",
+                "{emo:raiva}Relógio? Eu nunca mexi em relógio nenhum, detetive. Só conserto cercas.",
                 "{emo:triste}Por que todo mundo me pergunta coisas que não fazem sentido hoje?"
             ],
             summary: "Pedro agora nega ter mexido em qualquer relógio e diz que só conserta cercas."
