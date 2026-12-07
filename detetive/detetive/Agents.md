@@ -45,6 +45,7 @@ Responda e comente o código em português do Brasil. Seja direto.
   - scr_chase: perseguição em vista lateral (começa ao fechar o Caso 1). Também tem os móveis e personagens grandes que a delegacia reaproveita (`chase_r`, `chase_lamp`, `chase_door`, `CH_U`).
   - scr_station: delegacia em vista lateral (veja abaixo).
 - Sprites: spr_tiles (256x256, tiles na linha de cima, props abaixo), spr_lazaros_down/up/left/right (16x32, 4 quadros, origem embaixo no centro), e o mesmo molde para vizinha, maria, pedro e encapuzado (arte gerada por arte/gerador/gerar_personagens.py).
+- O spr_tiles foi remasterizado por `arte/gerador/gerar_tileset.py`, que mantém o layout 256x256 (chão na linha de cima, props abaixo) e gera o PNG novo mais a prévia da praça em `arte/tileset/`. Para aplicar: rodar o gerador e copiar `arte/tileset/spr_tiles_novo.png` para o frame e para a layer do `sprites/spr_tiles/`.
 - Globais: global.hora (minutos desde 00:00), global.dia, global.loop, global.msg, global.msg_timer, global.notebook, global.solid, global.map_w, global.map_h, global.world_tint, global.spr_tiles, global.prop_defs, global.chase_active, global.chase_done, global.station_active, global.station_returned, global.time_loop_flash, global.spawn_x, global.spawn_y.
 - Ordenação por Y: todo objeto que fica "em pé" no cenário usa `depth = -y`.
 - Paleta: verde-acinzentado, laranja (217,119,47), roxo, preto (26,28,25), creme (217,227,184).
