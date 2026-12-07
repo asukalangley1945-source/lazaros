@@ -1,6 +1,6 @@
 {
   "$GMSprite":"v2",
-  "%Name":"joao",
+  "%Name":"spr_joao_retrato",
   "bboxMode":0,
   "bbox_bottom":240,
   "bbox_left":0,
@@ -21,7 +21,7 @@
   "layers":[
     {"$GMImageLayer":"","%Name":"f241a449-a5dd-4fa2-b8f5-47daf2c59aa5","blendMode":0,"displayName":"default","isLocked":false,"name":"f241a449-a5dd-4fa2-b8f5-47daf2c59aa5","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
   ],
-  "name":"joao",
+  "name":"spr_joao_retrato",
   "nineSlice":null,
   "origin":0,
   "parent":{
@@ -33,7 +33,7 @@
   "resourceVersion":"2.0",
   "sequence":{
     "$GMSequence":"v1",
-    "%Name":"joao",
+    "%Name":"spr_joao_retrato",
     "autoRecord":true,
     "backdropHeight":768,
     "backdropImageOpacity":0.5,
@@ -47,7 +47,7 @@
     "length":1.0,
     "lockOrigin":false,
     "moments":{"$KeyframeStore<MomentsEventKeyframe>":"","Keyframes":[],"resourceType":"KeyframeStore<MomentsEventKeyframe>","resourceVersion":"2.0",},
-    "name":"joao",
+    "name":"spr_joao_retrato",
     "playback":1,
     "playbackSpeed":1.0,
     "playbackSpeedType":0,
@@ -59,7 +59,7 @@
     "tracks":[
       {"$GMSpriteFramesTrack":"","builtinName":0,"events":[],"inheritsTrackColour":true,"interpolation":1,"isCreationTrack":false,"keyframes":{"$KeyframeStore<SpriteFrameKeyframe>":"","Keyframes":[
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
-                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"56d1d7de-6440-49fa-b4e4-2c3b44935c90","path":"sprites/joao/joao.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"56d1d7de-6440-49fa-b4e4-2c3b44935c90","path":"sprites/spr_joao_retrato/spr_joao_retrato.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
               },"Disabled":false,"id":"bad0b33a-3ef8-4ce8-bc46-d625283c2838","IsCreationKey":false,"Key":0.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
