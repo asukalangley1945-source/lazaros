@@ -21,6 +21,8 @@
   },
   "name":"detetive",
   "resources":[
+    {"id":{"name":"fnt_jogo_peq","path":"fonts/fnt_jogo_peq/fnt_jogo_peq.yy",},},
+    {"id":{"name":"fnt_jogo","path":"fonts/fnt_jogo/fnt_jogo.yy",},},
     {"id":{"name":"obj_background","path":"objects/obj_background/obj_background.yy",},},
     {"id":{"name":"obj_clock","path":"objects/obj_clock/obj_clock.yy",},},
     {"id":{"name":"obj_clue","path":"objects/obj_clue/obj_clue.yy",},},
@@ -63,8 +65,6 @@
     {"id":{"name":"Sprite21_3","path":"sprites/Sprite21_3/Sprite21_3.yy",},},
     {"id":{"name":"Sprite21_4","path":"sprites/Sprite21_4/Sprite21_4.yy",},},
     {"id":{"name":"TileSet1","path":"tilesets/TileSet1/TileSet1.yy",},},
-    {"id":{"name":"fnt_jogo","path":"fonts/fnt_jogo/fnt_jogo.yy",},},
-    {"id":{"name":"fnt_jogo_peq","path":"fonts/fnt_jogo_peq/fnt_jogo_peq.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
