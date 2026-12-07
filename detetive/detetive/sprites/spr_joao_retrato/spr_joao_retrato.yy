@@ -2,9 +2,9 @@
   "$GMSprite":"v2",
   "%Name":"spr_joao_retrato",
   "bboxMode":0,
-  "bbox_bottom":79,
+  "bbox_bottom":240,
   "bbox_left":0,
-  "bbox_right":79,
+  "bbox_right":238,
   "bbox_top":0,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -16,7 +16,7 @@
   ],
   "gridX":0,
   "gridY":0,
-  "height":80,
+  "height":241,
   "HTile":false,
   "layers":[
     {"$GMImageLayer":"","%Name":"f241a449-a5dd-4fa2-b8f5-47daf2c59aa5","blendMode":0,"displayName":"default","isLocked":false,"name":"f241a449-a5dd-4fa2-b8f5-47daf2c59aa5","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
@@ -86,5 +86,5 @@
   },
   "type":0,
   "VTile":false,
-  "width":80,
+  "width":239,
 }
