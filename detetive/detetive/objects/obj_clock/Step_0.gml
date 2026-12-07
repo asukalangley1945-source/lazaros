@@ -77,7 +77,10 @@ if (global.hora >= 24 * 60) {
     if (instance_exists(obj_background)) obj_background.set_loop(global.loop);
     // NOVO: Apagar caderno no primeiro loop (as pistas ainda não aconteceram nesse loop)
     if (global.loop == 1) {
+        // Resetar tudo para o novo loop: caderno, pistas e vizinha ouvida
         global.notebook = [];
+        global.clues_found = 0;
+        global.int_talked = false;
     }
     global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
     global.msg_timer = 240;

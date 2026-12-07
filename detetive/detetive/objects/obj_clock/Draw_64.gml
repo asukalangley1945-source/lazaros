@@ -31,7 +31,7 @@ draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_color(c_white);
 draw_text(16, 16, _txt);
-draw_text(16, 36, "Loop: " + string(global.loop) + "    Pistas: " + string(global.clues_found) + "/" + string(global.total_clues));
+
 
 // Mensagem na parte de baixo da tela
 if (global.msg_timer > 0) {

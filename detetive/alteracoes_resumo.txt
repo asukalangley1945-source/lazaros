@@ -7,12 +7,14 @@ ALTERAÇÕES REALIZADAS NO PROJETO "LAZAROS" - VIAGEM NO TEMPO
    LINHA 17: global.time_loop_flash = 0;   // Efeito de clarão
 
 2. ARQUIVO: objects/obj_clock/Step_0.gml
-   LINHAS 78-81: NOVO - Apagar caderno no primeiro loop
+   LINHAS 78-84: NOVO - Reset total no primeiro loop (caderno, pistas e vizinha)
      if (global.loop == 1) {
-         global.notebook = [];
+         global.notebook = [];           // Caderno limpo (pistas ainda não aconteceram)
+         global.clues_found = 0;         // Contador de pistas zerado
+         global.int_talked = false;      // Vizinha: ainda não ouvida
      }
    
-   LINHAS 85-94: Retorno à delegacia no primeiro loop
+   LINHAS 85-113: Retorno à delegacia no primeiro loop
      if (global.loop == 1 && !global.station_returned) {
          global.time_loop_flash = 1;
          global.station_returned = true;
@@ -20,11 +22,10 @@ ALTERAÇÕES REALIZADAS NO PROJETO "LAZAROS" - VIAGEM NO TEMPO
          station_start();
      }
    
-   LINHAS 97-106: Efeito clarão e teletransporte
+   LINHAS 97-109: Efeito clarão e teletransporte
      if (global.time_loop_flash > 0) {
          global.time_loop_flash--;
          if (global.time_loop_flash == 0) {
-             // Teleporta jogador para delegacia
              global.station_returned = true;
              global.station_active = true;
              station_start();
@@ -48,13 +49,26 @@ ALTERAÇÕES REALIZADAS NO PROJETO "LAZAROS" - VIAGEM NO TEMPO
          global.msg_timer = 120;
      }
 
+4. ARQUIVO: objects/obj_clock/Draw_64.gml
+   LINHA 34: REMVIDO - Removido tutorial do canto superior esquerdo
+     ANTES: draw_text(16, 36, "Setas ou WASD: andar    E: examinar/falar    Tab: caderno");
+     DEPOIS: (linha removida - agora só permanece o relógio no canto)
+   
+   LINHA 34 (agora): 
+     DEPOIS: draw_text(16, 36, "Loop: " + string(global.loop) + "    Pistas: " + string(global.clues_found) + "/" + string(global.total_clues));
+     ANTES: (também removido - agora só o relógio no canto superior esquerdo)
+
 ================================================================================
-RESUMO DO FLUXO DE JOGO:
+FLUXO COMPLETO DO JOGO - DO INÍCIO AO LOOP 1:
 ================================================================================
 
 [Jogo Normal]
   ↓ (24h se passam)
 [Loop 1 inicia]
+  ↓ global.loop becomes 1
+  ↓ global.notebook = []              (caderno limpo - 0 pistas)
+  ↓ global.clues_found = 0            (0 de 6 pistas - aparece "Nada anotado")
+  ↓ global.int_talked = false         (vizinha: "ainda não ouvida")
   ↓ Efeito "clarão" (1 step)
   ↓ Lazaros teleportado automaticamente para delegacia (x=120, y=350)
   ↓ Mensagem: "Amanheceu de novo. Loop 1: alguma coisa na cidade mudou."
@@ -62,22 +76,49 @@ RESUMO DO FLUXO DE JOGO:
   ↓ Jogador pressiona E para sair da delegacia
   ↓ APARECE: "Já sei disso. Parece que já vivi este momento antes..." (Lazaros pensando)
   ↓ Jogador sai para a praça
-  ↓ Caderno está LIMPO (pistas apagadas - ainda não aconteceram nesse loop)
+  ↓ CADerno ABERTO: "Nada anotado ainda." (todas as pistas sumiram!)
+  ↓ Jogador precisa re-coletar e re-anotar todas as pistas do zero
 
 ================================================================================
-ARQUIVOS ALTERADOS:
+RESUMO DE TODAS AS MECÂNICAS IMPLEMENTADAS:
 ================================================================================
-1. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Create_0.gml
-2. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Step_0.gml
-3. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_player\Step_0.gml
+
+| Recurso                              | Arquivo                          | Status |
+|--------------------------------------|----------------------------------|--------|
+| Teleporte automático para delegacia  | obj_clock/Step_0.gml             | ✅ Pronto|
+| Efeito clarão antes do teleporte     | obj_clock/Step_0.gml             | ✅ Pronto|
+| Caderno limpo no Loop 1              | obj_clock/Step_0.gml (linhas 78-84)| ✅ Pronto|
+| Contador de pistas resetado          | obj_clock/Step_0.gml (linha 82)  | ✅ Pronto|
+| Vizinha resetada ("ainda não ouvida")| obj_clock/Step_0.gml (linha 83)  | ✅ Pronto|
+| Déjà Vu na saída da delegacia        | obj_player/Step_0.gml (linhas 49-55)| ✅ Pronto|
+| Comandos de tutorial removidos       | obj_clock/Draw_64.gml            | ✅ Pronto|
+| Interface de pistas removida         | obj_clock/Draw_64.gml            | ✅ Pronto|
+| Relógio dia/hora mantido             | obj_clock/Draw_64.gml            | ✅ Pronto|
 
 ================================================================================
 INSTRUÇÕES DE TESTE:
 ================================================================================
+
 1. Execute no GameMaker 2026.1
 2. Jogue normalmente até completar 24h de jogo
 3. Após o loop reiniciar, Lazaros retornará à delegacia sozinho
-4. Ao pressionar E para sair da delegacia, aparecerá o pensamento do Lazaros sobre o déjà vu
-5. O caderno será limpo automaticamente no novo loop
-6. O jogador deverá coletar as pistas novamente do zero
+4. Ao pressionar E para sair da delegacia, aparecerá o pensamento do Lazaros:
+   "Já sei disso. Parece que já vivi este momento antes..."
+5. O caderno estará LIMPO (global.notebook = [])
+6. As pistas aparecerão como "0 de 6" ou "Nada anotado ainda"
+7. A vizinha aparecerá como "ainda não ouvida"
+8. O jogador deverá coletar as pistas novamente do zero
+9. Os comandos A/D, setas, E, Tab NÃO aparecerão mais no canto superior esquerdo
+
+================================================================================
+ARQUIVOS ALTERADOS:
+================================================================================
+
+1. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Create_0.gml
+2. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Step_0.gml
+3. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_player\Step_0.gml
+4. C:\Users\Usuario\Documents\GitHub\lazaros\detetive\detetive\objects\obj_clock\Draw_64.gml
+
+================================================================================
+FIM DO RESUMO
 ================================================================================
