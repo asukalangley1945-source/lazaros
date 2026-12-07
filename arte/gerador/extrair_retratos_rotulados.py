@@ -155,12 +155,51 @@ def ajusta(rgba, w=N, h=N):
     return tela
 
 
+def corta_moldura(miolo):
+    """Tira a moldura escura da folha gerada, ficando só o interior de fundo claro.
+
+    A folha gerada tem uma moldura escura em volta de cada painel; a caixa que
+    paineis_gerada devolve a inclui.  O fundo claro do painel e a maior regiao
+    clara (a margem branca do lado de fora da moldura e menor e esta separada
+    por ela), entao a caixa da moldura e trocada pela caixa dessa regiao.
+    """
+    a = np.asarray(miolo.convert('RGB')).astype(int)
+    claro = a.mean(axis=2) > 200
+    h, w = claro.shape
+    rot = np.zeros((h, w), bool)
+    melhor = None
+    for y in range(h):
+        for x in range(w):
+            if not claro[y, x] or rot[y, x]:
+                continue
+            dq = collections.deque([(y, x)])
+            rot[y, x] = True
+            xs, ys = [], []
+            while dq:
+                cy, cx = dq.popleft()
+                xs.append(cx); ys.append(cy)
+                for dy, dx in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    ny, nx = cy + dy, cx + dx
+                    if 0 <= ny < h and 0 <= nx < w and claro[ny, nx] and not rot[ny, nx]:
+                        rot[ny, nx] = True
+                        dq.append((ny, nx))
+            if melhor is None or len(xs) > melhor[0]:
+                melhor = (len(xs), min(xs), max(xs), min(ys), max(ys))
+    if melhor is None:
+        return miolo
+    _, x0, x1, y0, y1 = melhor
+    return miolo.crop((x0, y0, x1 + 1, y1 + 1))
+
+
 def quadro(img, box, gerada=False):
     # afasta 2 px das bordas: a faixa detectada inclui uma sombra/separador
     # cinza-medio, que senao vira a "cor de fundo" e o flood fill nao sai
     x0, y0, x1, y1 = box
-    m = 2
-    miolo = img.crop((x0 + m, y0 + m, x1 - m, y1 - m))
+    miolo = img.crop((x0, y0, x1, y1))
+    if gerada:
+        miolo = corta_moldura(miolo)
+    else:
+        miolo = miolo.crop((2, 2, miolo.width - 2, miolo.height - 2))
     return ajusta(limpa_residuos(fundo_borda(miolo, incluir_dominante=gerada)))
 
 
