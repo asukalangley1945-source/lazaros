@@ -12,7 +12,6 @@ watch_gone = -1;      // loop em que ele já sumiu
 // Lugar do vigia: atrás da árvore laranja do canto esquerdo (tile 1, 10), um pouco para a direita do tronco
 watch_trees = [ { x: 1 * 16 + 46, y: 11 * 16 - 3 } ];
 told_loop = -1;     // último loop em que o jogador ouviu o depoimento
-old_story = "";     // o que ele contou antes da perseguição (vazio se nunca contou)
 forgot_loop = -1;   // último loop em que ele já mostrou que esqueceu
 scarf_noted = false;
 
@@ -44,7 +43,6 @@ talk = function() {
         told_loop = global.loop;
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
-        old_story = _d.summary;
     }
     dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port);
 };
@@ -60,7 +58,7 @@ talk_after = function() {
         global.evidence_data[? npc_id] = _d.summary;
         dialog_start(npc_name, _d.lines, _spr, spr_port);
     } else {
-        var _c = npc_confront_data(old_story != "");
+        var _c = npc_confront_data(ds_map_exists(global.evidence_data, "vizinha"));
         if (!scarf_noted) {
             scarf_noted = true;
             global.scarf_found = true;
