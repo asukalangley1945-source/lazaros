@@ -35,7 +35,7 @@ A expressão vem de etiquetas no texto da fala (scr_dialog.gml):
 quadro do retrato a partir dali. Sem etiqueta na fala, vale a da anterior.
 
 Para regenerar:
-  python3 arte/gerador/extrair_retratos_rotulados.py   (folhas rotuladas)
-  python3 arte/gerador/gerar_retratos.py               (só a vizinha)
+  python3 arte/gerador/extrair_retratos_rotulados.py   (as 4 folhas, vizinha incluída)
   python3 arte/gerador/montar_sprites_port.py
+  (gerar_retratos.py é o fallback procedural; roda só se quiser a arte de volta)
 (Os PNGs aqui são a fonte; os do GameMaker são cópias.)
