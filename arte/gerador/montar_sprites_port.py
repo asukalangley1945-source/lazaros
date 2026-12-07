@@ -1,5 +1,6 @@
 # Monta os retratos 80x80 (spr_port_<id>) com 6 quadros de expressao.
-# Entrada : arte/retratos_ia/spr_<id>_retrato.png  (1434x241 = 6 quadros de 239x241)
+# Entrada : arte/retratos/spr_<id>_retrato.png  (240x160 = folha 3x2 de quadros 80x80)
+#           gerada por arte/gerador/gerar_retratos.py
 # Saida   : arte/retratos/spr_port_<id>_<i>.png     (80x80, um por expressao)
 #           detetive/detetive/sprites/spr_port_<id>/ (1 camada + 6 quadros)
 #
@@ -10,7 +11,6 @@ import os, shutil, uuid
 from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-IA = os.path.join(RAIZ, 'arte', 'retratos_ia')
 OUT = os.path.join(RAIZ, 'arte', 'retratos')
 PROJ = os.path.join(RAIZ, 'detetive', 'detetive')
 
@@ -125,7 +125,7 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for _id in IDS:
         nome = 'spr_port_%s' % _id
-        folha = Image.open(os.path.join(IA, 'spr_%s_retrato.png' % _id)).convert('RGBA')
+        folha = Image.open(os.path.join(OUT, 'spr_%s_retrato.png' % _id)).convert('RGBA')
         pasta = os.path.join(PROJ, 'sprites', nome)
         os.makedirs(pasta, exist_ok=True)
         for arq in os.listdir(pasta):
@@ -136,7 +136,8 @@ def main():
         quadros = []
         for i in range(NQ):
             q = _uuid(nome, 'quadro', str(i))
-            quadro = folha.crop((i * 239, 0, (i + 1) * 239, 241)).resize((SPR_W, SPR_H), Image.LANCZOS)
+            _cx = i % 3; _cy = i // 3
+            quadro = folha.crop((_cx * SPR_W, _cy * SPR_H, (_cx + 1) * SPR_W, (_cy + 1) * SPR_H))
             quadro.save(os.path.join(OUT, '%s_%d.png' % (nome, i)))
             quadro.save(os.path.join(pasta, '%s.png' % q))
             lugar = os.path.join(pasta, 'layers', q)
