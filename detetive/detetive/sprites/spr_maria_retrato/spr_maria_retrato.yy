@@ -2,9 +2,9 @@
   "$GMSprite":"v2",
   "%Name":"maria",
   "bboxMode":0,
-  "bbox_bottom":79,
+  "bbox_bottom":240,
   "bbox_left":0,
-  "bbox_right":79,
+  "bbox_right":238,
   "bbox_top":0,
   "collisionKind":1,
   "collisionTolerance":0,
@@ -16,7 +16,7 @@
   ],
   "gridX":0,
   "gridY":0,
-  "height":80,
+  "height":241,
   "HTile":false,
   "layers":[
     {"$GMImageLayer":"","%Name":"73ceddbf-f2d0-476e-9b95-363a8a3263bc","blendMode":0,"displayName":"default","isLocked":false,"name":"73ceddbf-f2d0-476e-9b95-363a8a3263bc","opacity":100.0,"resourceType":"GMImageLayer","resourceVersion":"2.0","visible":true,},
@@ -76,5 +76,5 @@
   },
   "type":0,
   "VTile":false,
-  "width":80,
+  "width":239,
 }
