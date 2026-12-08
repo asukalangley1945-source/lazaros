@@ -1015,7 +1015,7 @@ function mural_draw() {
             draw_set_color(_chalk);
             for (var g = 0; g < array_length(_lg); g++) { draw_text(_px + 14, _yy, _lg[g]); _yy += 15; }
         }
-    } else {
+    } else if (global.mu_aba == 3) {
         // --- M4: objeto de contexto (fio condutor do caso) ---
         draw_set_font(fnt_jogo);
         draw_set_color(_orange);
