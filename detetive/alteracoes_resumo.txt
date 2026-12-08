@@ -428,5 +428,30 @@ aparecem em audio_play_sound atraves de som_toca; enquanto a pasta sounds/ nao
 for importada no GameMaker, nada toca e nada quebra.
 
 ================================================================================
+PARTE 11 - SONS REGISTRADOS NO PROJETO (2026-12-08)
+================================================================================
+
+O jogador tentou importar a pasta sounds/ pelo GameMaker e nao deu certo (a IDE
+nao importa uma pasta inteira de uma vez). Entao os recursos foram montados por
+script, no mesmo padrao que ja foi usado para os sprites.
+
+- arte/gerador/montar_sons_yy.py (novo): para cada snd_<nome>.wav/.mp3 cria
+    sounds/snd_<nome>/snd_<nome>.<ext>
+    sounds/snd_<nome>/snd_<nome>.yy
+  e registra no detetive.yyp (pasta "Sounds" em Folders + uma entrada em
+  Resources por som). O .yy segue o formato "$GMSound":"v2" do GameMaker 2026
+  (conferido num projeto real): audioGroupId audiogroup_default, bitDepth 1,
+  channelFormat 0 (mono) / 1 (estereo, MP3), compression 0, duration lida do
+  WAV, sampleRate 44100, soundFile, volume 1.0, preload true.
+- detetive/detetive/folders/Sounds.yy (novo): a pasta "Sounds" da arvore.
+- detetive/detetive/detetive.yyp: 64 -> 156 recursos (92 sons), 0 arquivos
+  faltando. O script e idempotente (rodar de novo nao duplica).
+- Ordem dos scripts: preparar_sons.py (gera WAV/MP3 em sounds/) e depois
+  montar_sons_yy.py (empacota e registra).
+
+Validacao: 156 entradas no .yyp, todas com arquivo existente; 92 recursos
+"snd_"; nenhum .yy de som sem o arquivo de audio ao lado.
+
+================================================================================
 FIM DO RESUMO
 ================================================================================
