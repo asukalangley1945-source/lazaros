@@ -4,6 +4,7 @@ if (global.interior || global.nb_open || global.dlg_open || global.theory_mode !
     image_speed = 0;
     vel_x = 0;
     vel_y = 0;
+    passo_quadro = -1;
     exit;
 }
 
@@ -11,15 +12,22 @@ var _h = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_chec
 var _v = (keyboard_check(vk_down)  || keyboard_check(ord("S"))) - (keyboard_check(vk_up)   || keyboard_check(ord("W")));
 var _moving = (_h != 0 || _v != 0);
 
+// Diagonal não é mais lenta que o lado
 if (_h != 0 && _v != 0) { _h *= 0.7071; _v *= 0.7071; }
 
-// Aceleração: a velocidade se aproxima do alvo aos poucos (não arranca nem para de repente)
-vel_x += (_h * spd - vel_x) * 0.22;
-vel_y += (_v * spd - vel_y) * 0.22;
-if (abs(vel_x) < 0.03) vel_x = 0;
-if (abs(vel_y) < 0.03) vel_y = 0;
+// Aceleração: chega na velocidade do alvo aos poucos; sem botão, freia mais firme
+if (_moving) {
+    vel_x += (_h * spd - vel_x) * acel;
+    vel_y += (_v * spd - vel_y) * acel;
+} else {
+    vel_x *= freio;
+    vel_y *= freio;
+    if (abs(vel_x) < 0.02) vel_x = 0;
+    if (abs(vel_y) < 0.02) vel_y = 0;
+}
 
 // Move um eixo de cada vez, respeitando as colisões do mapa
+// (por eixo, para ele deslizar ao longo da parede em vez de parar seco)
 var _nx = x + vel_x;
 if (world_feet_free(_nx, y)) x = _nx;
 var _ny = y + vel_y;
@@ -27,11 +35,9 @@ if (world_feet_free(x, _ny)) y = _ny;
 
 depth = -y;   // quem está mais abaixo aparece na frente
 
-// Direção
-if (_v > 0) facing = "down";
-else if (_v < 0) facing = "up";
-else if (_h < 0) facing = "left";
-else if (_h > 0) facing = "right";
+// Direção: segue o movimento real (não só a tecla), para o sprite não trocar no ar
+if (abs(vel_x) > abs(vel_y)) facing = (vel_x > 0) ? "right" : "left";
+else if (abs(vel_y) > 0.05)  facing = (vel_y > 0) ? "down" : "up";
 
 if (has_sprites) {
     switch (facing) {
@@ -42,18 +48,26 @@ if (has_sprites) {
     }
     // A animação acompanha a velocidade real (não congela no meio do arranque)
     var _rapidez = min(1, point_distance(0, 0, vel_x, vel_y) / spd);
-    image_speed = _moving ? (0.35 + 0.65 * _rapidez) : 0;
+    image_speed = _moving ? (0.55 + 0.45 * _rapidez) : 0;
     if (!_moving) image_index = 0;
 }
 
-// Passos: um som a cada ~14 px andados, mudando com o chão (grama, pedra, terra)
-if (_moving) {
+// Passos: amarrados ao quadro do sprite (um pé no quadro 0, outro no 2),
+// assim o som sai junto com a animação. Sem sprite, caí no distância.
+if (has_sprites && _moving) {
+    var _q = floor(image_index) mod 4;
+    if (_q != passo_quadro) {
+        passo_quadro = _q;
+        if (_q == 0 || _q == 2) som_toca(som_passo_nome(), 0);
+    }
+} else if (!has_sprites && _moving) {
     passo_dist += point_distance(0, 0, vel_x, vel_y);
-    if (passo_dist >= 14) {
+    if (passo_dist >= 16) {
         passo_dist = 0;
         som_toca(som_passo_nome(), 0);
     }
 } else {
+    passo_quadro = -1;
     passo_dist = 0;
 }
 

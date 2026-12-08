@@ -477,5 +477,30 @@ pasta Sounds (ou apagar sounds/Sound1_1/Sound1_1.yy e a linha correspondente do
 detetive.yyp) e reabrir o projeto.
 
 ================================================================================
+PARTE 13 - MOVIMENTACAO DO PERSONAGEM (2026-12-08)
+================================================================================
+
+Três problemas no jeito antigo de andar: velocidade baixa para um mapa de
+1280x768, aceleracao simetrica (arrancava e freava igual, sensacao de gelatina)
+e o passo sonoro amarrado a distancia, fora de sincronia com o sprite.
+
+- obj_player/Create_0.gml: `spd` 1.2 -> 1.6; novos `acel = 0.28` e
+  `freio = 0.70`; novo `passo_quadro = -1`.
+- obj_player/Step_0.gml:
+    - com botao: `vel += (alvo - vel) * acel`. Sem botao: `vel *= freio` e zera
+      abaixo de 0.02 (para em ~6 passos, em vez de arrastar).
+    - a direcao (`facing`) agora segue a VELOCIDADE real, nao a tecla -- o sprite
+      nao troca no ar quando o jogador vira o comando.
+    - `image_speed = 0.55 + 0.45 * rapidez` (antes 0.35 + 0.65): a animacao
+      responde mais rapido no arranque.
+    - o passo sonoro sai nos QUADROS 0 e 2 do sprite (um pe em cada), entao o som
+      acompanha a animacao em vez de uma distancia fixa. Sem sprite, volta ao
+      criterio de distancia (16 px).
+    - o movimento continua eixo a eixo, entao ele desliza ao longo da parede.
+
+Para ajustar o feeling, e so mudar as tres constantes do Create: `spd` (o quao
+rapido), `acel` (o quao rapido arranca) e `freio` (o quao rapido para).
+
+================================================================================
 FIM DO RESUMO
 ================================================================================
