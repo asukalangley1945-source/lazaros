@@ -1336,7 +1336,7 @@ function interior_zoom_draw() {
     // recorte ampliado da cena
     gpu_set_texfilter(false);
     draw_surface_part_ext(global.int_full, _sx, _sy, _sw, _sh,
-                          INT_ZX, INT_ZY, INT_ZZ, INT_ZZ, c_white, _t);
+                          INT_ZX, INT_ZY, INT_ZZ, INT_ZZ, interior_noite_tint(), _t);
     // vinheta: as bordas da vista de perto afundam no escuro
     int_vinheta(INT_ZX, INT_ZY, INT_ZX + INT_ZW, INT_ZY + INT_ZH, 0.30 * _t);
 
@@ -1357,6 +1357,26 @@ function interior_zoom_draw() {
     draw_line(_mx + 6, _my, _mx + 14, _my);
     draw_line(_mx, _my - 14, _mx, _my - 6);
     draw_line(_mx, _my + 6, _mx, _my + 14);
+}
+
+// ---------- Noite Âmbar ----------
+// A casa recebe o mesmo frio da rua, só que mais leve: a vista de perto é onde
+// as pistas se leem, então o escuro não pode engolir o detalhe. A luz da
+// luminária continua quente por cima do frio.
+function interior_noite_tint() {
+    return make_color_rgb(168, 178, 198);
+}
+
+// Poça de luz quente no chão, sob a luminária (a cena já tem os cones de luz;
+// isto é o âmbar por cima do frio). Coordenadas de cena: (400, 370).
+function interior_noite_luz() {
+    var _f = 1 + 0.04 * sin(current_time / 200);
+    var _cx = INT_OX + 400, _cy = INT_OY + 370;
+    gpu_set_blendmode(bm_add);
+    draw_circle_colour(_cx, _cy, 150 * _f, make_color_rgb(60, 44, 12), c_black, false);
+    draw_circle_colour(_cx, _cy, 88 * _f, make_color_rgb(120, 84, 24), c_black, false);
+    draw_circle_colour(_cx, _cy, 40 * _f, make_color_rgb(190, 132, 36), c_black, false);
+    gpu_set_blendmode(bm_normal);
 }
 
 // Chamada pelo obj_clock no evento Draw GUI quando global.interior for true
@@ -1393,7 +1413,8 @@ function interior_draw() {
     //     e a grande 1:1, que alimenta a vista de perto) ---
     interior_pinta_cena();
     gpu_set_texfilter(false);   // sem suavizar: cada pixel do surface vira um bloco INT_PS x INT_PS
-    draw_surface_ext(global.int_surf, INT_OX, INT_OY, INT_PS, INT_PS, 0, c_white, 1);
+    draw_surface_ext(global.int_surf, INT_OX, INT_OY, INT_PS, INT_PS, 0, interior_noite_tint(), 1);
+    interior_noite_luz();   // o âmbar da luminária por cima do frio da noite
     int_vinheta(INT_OX, INT_OY, INT_OX + 800, INT_OY + 440, 0.18);   // as bordas afundam
     // moldura da cena
     draw_set_color(_sage);

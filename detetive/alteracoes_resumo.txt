@@ -2230,3 +2230,68 @@ LIMITACOES
   performance em maquinas fracas — da para desligar com F2.
 - A chuva e a nevoa sao por camera (desenhadas na area visivel).
 - Os specs de tileset e do Lazaros ficam para producao de arte posterior.
+
+================================================================================
+PARTE 52 — Noite Âmbar nas cenas laterais (delegacia, perseguição, casa)
+Data: 2026-12-08
+Arquivos: scripts/scr_chase/scr_chase.gml, scripts/scr_station/scr_station.gml,
+          scripts/scr_interior/scr_interior.gml
+================================================================================
+
+PEDIDO: "faz isso nas cenas que são na lateral também, tipo dentro da
+delegacia." A Fase 1 baixou a luz do mundo; as cenas lateral (delegacia e
+perseguição) e a casa continuavam com o tint antigo, mais claro. So codigo;
+nenhum asset foi tocado.
+
+1) Raio de luz da cena (o mesmo tint do mundo)
+   - As cenas lateral sao desenhadas numa surface 426x240 e ampliadas 3x.
+     O tint do mundo (luz_tint(global.loop)) passa a ser aplicado na hora de
+     ampliar: draw_surface_ext(..., chase_noite_tint(), 1).
+   - A casa (superficies int_surf e int_full) recebe um tint mais leve,
+     interior_noite_tint() = (168,178,198): a vista de perto e onde as pistas
+     se leem, entao o escuro nao pode engolir o detalhe.
+
+2)scr_chase.gml — tres funcoes novas
+   - chase_noite_tint(): devolve luz_tint(global.loop).
+   - chase_noite_luz(_x, _oy, _raio): tres aneis aditivos (halo, meio morno,
+     nucleo ambar) centrados na cabeca da luminaria; _f pulsa com current_time.
+   - chase_noite_rua(_x, _oy): luz fria da rua na porta fechada — faixa
+     estreitando para baixo + poca no chao. Contraste frio/quente.
+   - chase_draw(): tint na surface + poca em cada luminaria do corredor
+     (a cada 230, raio 100) e na luminaria da porta do fim (raio 90).
+
+3) scr_station.gml
+   - station_draw(): tint na surface + poca nas duas luminarias (120 e 330,
+     raio 120) + luz fria da rua na porta da rua (ST_DOOR).
+
+4) scr_interior.gml
+   - interior_noite_tint() e interior_noite_luz(): poca de luz quente no chao,
+     sob a luminaria da sala (cena 400,370), por cima do frio.
+   - interior_draw(): tint na superficie + poca; interior_zoom_draw(): tint no
+     recorte ampliado.
+
+5) Medicao (render por script, preview_delegacia_noite.png)
+   - delegacia sem tint: mediana 89,6
+   - delegacia com tint + pocas: mediana 54,6  60% escuro  3,4% claro
+     11,3% quente
+   - referencia Tails Noir: mediana 31,8–47,2, 64–72% escuro, 1–3% claro
+   - granulado (F2) e letterbox (F3) ja eram globais (luz_gui_draw) e valem
+     para estas cenas sem mudanca.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes nos .gml: 0.
+- Parser de if/else: 0 else orfao.
+- Nenhuma funcao nova duplicada; chamadas so para funcoes definidas no repo.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES
+- O tint e applied na surface inteira, personagens inclusos: o Lazaros e o
+  policial ficam mais escuros (o mesmo comportamento do mundo, que usa
+  actor_tint). Quem estiver sob uma poca de luminaria e esta mais visivel.
+- A poca da delegacia e fixa nas duas luminarias; o personagem que anda entre
+  elas nao carrega luz.
+- A casa recebeu um tint mais leve de propósito (condicao de legibilidade das
+  pistas). Se quiser a casa tao escura quanto a rua, basta trocar a cor em
+  interior_noite_tint().
+- O render de validacao e aproximado: ele emula os chase_r da delegacia, entao
+  personagens, porta e quadros entraram so como area vazia.

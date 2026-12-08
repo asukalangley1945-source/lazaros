@@ -236,6 +236,47 @@ function chase_glow(_x, _y) {
     gpu_set_blendmode(bm_normal);
 }
 
+// ---------- Noite Âmbar nas cenas laterais ----------
+// O mundo recebe o tint no tileset (luz_tint); as cenas laterais são desenhadas
+// numa surface 426x240 e ampliadas 3x, então o mesmo tint é aplicado na hora de
+// ampliar. Por cima, as luminárias ganham poças de luz quente: o âmbar continua
+// sendo a cor da cena, contra a noite fria.
+function chase_noite_tint() {
+    return luz_tint(global.loop);
+}
+
+// Poça de luz quente sob uma luminária. _x em coordenadas de arte; _oy é o
+// deslocamento vertical da surface na tela (ST_OFF na delegacia, 0 na fuga).
+// Três anéis: o halo grande e quase invisível, o meio morno e o núcleo âmbar.
+function chase_noite_luz(_x, _oy, _raio) {
+    var _sx = floor(_x - global.ch_cx) * 3;
+    var _sy = 87 * 3 + _oy;
+    if (_sx < -_raio * 3 || _sx > 1278 + _raio * 3) return;
+    var _f = 1 + 0.05 * sin(current_time / 170 + _x);
+    gpu_set_blendmode(bm_add);
+    draw_circle_colour(_sx, _sy, _raio * 3 * _f, make_color_rgb(60, 44, 12), c_black, false);
+    draw_circle_colour(_sx, _sy, _raio * 1.75 * _f, make_color_rgb(120, 84, 24), c_black, false);
+    draw_circle_colour(_sx, _sy, _raio * 0.85 * _f, make_color_rgb(190, 132, 36), c_black, false);
+    gpu_set_blendmode(bm_normal);
+}
+
+// Luz fria da rua entrando pela porta fechada (contraste com o ambar de dentro)
+function chase_noite_rua(_x, _oy) {
+    var _sx = floor(_x - global.ch_cx) * 3;
+    if (_sx < -120 || _sx > 1278 + 120) return;
+    var _top = 87 * 3 + _oy;      // topo da porta
+    var _bot = 194 * 3 + _oy;     // base da porta
+    gpu_set_blendmode(bm_add);
+    draw_set_color(make_color_rgb(66, 88, 132));   // noite fria da rua
+    for (var i = 0; i < 6; i++) {
+        draw_set_alpha(0.10 * (1 - i / 6));
+        draw_rectangle(_sx - 84 + i * 6, _top + i * 6, _sx + 84 - i * 6, _bot, false);
+    }
+    draw_circle_colour(_sx, _bot, 120, make_color_rgb(40, 56, 92), c_black, false);
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+}
+
 function chase_lamp(_x) {
     chase_r(_x - 6, 102, _x + 6, 117, make_color_rgb(128, 96, 36));
     chase_r(_x - 2, 93, _x + 2, 114, make_color_rgb(212, 166, 50));
@@ -436,7 +477,11 @@ function chase_draw() {
 
     surface_reset_target();
     gpu_set_texfilter(false);
-    draw_surface_ext(global.ch_surf, 0, 0, 3, 3, 0, c_white, 1);
+    draw_surface_ext(global.ch_surf, 0, 0, 3, 3, 0, chase_noite_tint(), 1);
+
+    // Noite Âmbar: cada luminária do corredor ganha uma poça de luz quente
+    for (var _luz = 150; _luz < CH_LEN - 150; _luz += 230) chase_noite_luz(_luz, 0, 100);
+    chase_noite_luz(CH_DOOR - 55, 0, 90);
 
     // ---------- interface (texto em resolução normal) ----------
     var _orange = make_color_rgb(217, 119, 47);
