@@ -17,7 +17,8 @@ CHARS={
  'seuze':dict(skin=C(226,178,138),hair=C(198,198,192),hair2=C(152,152,148),top=C(122,88,58),top2=C(92,66,42),trim=C(232,222,190),
     legs=C(58,52,48),shoe=C(40,32,28),skirt=None,hat=None,glasses=False,mustache=True,scarf=None,cloak=None,face=True),
  'nina':dict(skin=C(234,190,150),hair=C(120,78,44),hair2=C(88,56,30),top=C(238,200,90),top2=C(214,172,66),trim=C(196,60,60),
-    legs=C(238,238,232),shoe=C(150,60,60),skirt=C(238,200,90),hat=None,glasses=False,long=True,mustache=False,scarf=None,cloak=None,face=True),
+    legs=C(238,238,232),shoe=C(150,60,60),skirt=C(238,200,90),hat=None,glasses=False,long=True,mustache=False,scarf=None,cloak=None,face=True,
+    _perna=4,_tronco=6,_cab=11),
  'cosme':dict(skin=C(196,146,108),hair=C(40,32,28),hair2=C(26,20,16),top=C(96,124,168),top2=C(72,96,134),trim=C(232,222,190),
     legs=C(52,58,72),shoe=C(40,32,28),skirt=None,hat=C(58,86,140),glasses=False,mustache=False,scarf=None,cloak=None,face=True),
  'ritinha':dict(skin=C(226,178,138),hair=C(206,206,200),hair2=C(160,160,156),top=C(96,132,84),top2=C(74,104,66),trim=C(232,222,190),
@@ -35,6 +36,17 @@ def build(cfg,d,f):
     bob=-1 if f in(1,3) else 0
     cloak=cfg['cloak']
     top,top2=cfg['top'],cfg['top2']
+    # --- proporcoes do corpo (adulto por padrao) ---
+    # _perna/_tronco/_cab deixam o boneco mais baixinho e com a cabeca maior,
+    # para os moradores criancas (e.g. a Nina). Os adultos usam o padrao.
+    perna_h=cfg.get('_perna',8)
+    tronco_h=cfg.get('_tronco',11)
+    cab=cfg.get('_cab',11)
+    base=30
+    perna_topo=base-perna_h+1
+    tronco_base=perna_topo-1
+    saia_topo=tronco_base
+    saia_base=base-3
     # --- pernas / saia / capa ---
     lraise=(f==1); rraise=(f==3)
     if side:
@@ -44,54 +56,54 @@ def build(cfg,d,f):
             pass
         back=(7+sp*-1+0, ) # unused
         # perna de trás e da frente
-        rc(5-sp,23,7-sp,28,shade(cfg['legs'],0.8)); rc(5-sp,29,8-sp,30,cfg['shoe'])
-        rc(8+sp,23,10+sp,28,cfg['legs']);           rc(8+sp,29,11+sp,30,cfg['shoe'])
+        rc(5-sp,perna_topo,7-sp,base-2,shade(cfg['legs'],0.8)); rc(5-sp,base-1,8-sp,base,cfg['shoe'])
+        rc(8+sp,perna_topo,10+sp,base-2,cfg['legs']);           rc(8+sp,base-1,11+sp,base,cfg['shoe'])
     else:
         ly=lambda r:(1 if r else 0)
-        rc(4,23,7,28-ly(lraise),cfg['legs']); rc(4,29-ly(lraise),7,30-ly(lraise),cfg['shoe'])
-        rc(8,23,11,28-ly(rraise),shade(cfg['legs'],0.85)); rc(8,29-ly(rraise),11,30-ly(rraise),cfg['shoe'])
-        px(7,23,shade(cfg['legs'],0.6)); px(8,23,shade(cfg['legs'],0.6))
+        rc(4,perna_topo,7,base-2-ly(lraise),cfg['legs']); rc(4,base-1-ly(lraise),7,base-ly(lraise),cfg['shoe'])
+        rc(8,perna_topo,11,base-2-ly(rraise),shade(cfg['legs'],0.85)); rc(8,base-1-ly(rraise),11,base-ly(rraise),cfg['shoe'])
+        px(7,perna_topo,shade(cfg['legs'],0.6)); px(8,perna_topo,shade(cfg['legs'],0.6))
     if cfg['skirt']:
         sk=cfg['skirt']
         x0,x1=(3,12) if not side else (4,11)
-        rc(x0,22,x1,27,sk); rc(x0,26,x1,27,shade(sk,0.8))
+        rc(x0,saia_topo,x1,saia_base,sk); rc(x0,saia_base-1,x1,saia_base,shade(sk,0.8))
     if cloak:
         x0,x1=(2,13) if not side else (3,12)
-        for y in range(22,30):
-            w=(y-22)//3
-            rc(x0-w//2 if not side else x0-w//3,y,x1+w//2 if not side else x1+w//3,y,cloak if y<28 else shade(cloak,0.7))
-        rc(x0,23,x1,23,shade(cloak,0.9))
-        for y in range(24,30,2): px((x0+x1)//2,y,shade(cloak,0.75))
+        for y in range(saia_topo,base):
+            w=(y-saia_topo)//3
+            rc(x0-w//2 if not side else x0-w//3,y,x1+w//2 if not side else x1+w//3,y,cloak if y<base-2 else shade(cloak,0.7))
+        rc(x0,saia_topo+1,x1,saia_topo+1,shade(cloak,0.9))
+        for y in range(saia_topo+2,base,2): px((x0+x1)//2,y,shade(cloak,0.75))
     # --- tronco ---
-    ty=12+bob
+    ty=tronco_base-tronco_h+1+bob
     if side: bx0,bx1=4,11
     else: bx0,bx1=2,13
-    rc(bx0,ty,bx1,22,top)
-    rc(bx0,ty+5,bx1,22,top) 
+    rc(bx0,ty,bx1,tronco_base,top)
+    rc(bx0,ty+5,bx1,tronco_base,top) 
     if d=='down':
         rc(bx0+2,ty,bx1-2,ty,shade(top,1.15))
         if cfg['trim']: rc(7,ty,8,ty+4,cfg['trim'])
-        if cfg.get('vest'): rc(bx0+1,ty+1,5,22,cfg['vest']); rc(10,ty+1,bx1-1,22,cfg['vest']); rc(6,ty+1,9,22,cfg['trim'] if cfg['trim'] else top)
+        if cfg.get('vest'): rc(bx0+1,ty+1,5,tronco_base,cfg['vest']); rc(10,ty+1,bx1-1,tronco_base,cfg['vest']); rc(6,ty+1,9,tronco_base,cfg['trim'] if cfg['trim'] else top)
         if cfg['scarf']:
             rc(3,ty,12,ty+2,cfg['scarf']); rc(9,ty+3,11,ty+6,cfg['scarf']); rc(9,ty+6,10,ty+8,shade(cfg['scarf'],0.75))
     elif d=='up':
         rc(bx0+3,ty+1,bx1-3,ty+8,shade(top,1.12))
         if cfg['scarf']: rc(3,ty,12,ty+2,cfg['scarf'])
-        if cfg.get('vest'): rc(bx0+1,ty+2,bx1-1,22,shade(cfg['vest'],0.9)); rc(bx0+3,ty+2,bx1-3,ty+6,cfg['vest'])
+        if cfg.get('vest'): rc(bx0+1,ty+2,bx1-1,tronco_base,shade(cfg['vest'],0.9)); rc(bx0+3,ty+2,bx1-3,ty+6,cfg['vest'])
     else:
-        rc(bx0,ty+6,bx1,22,shade(top,0.9))
+        rc(bx0,ty+6,bx1,tronco_base,shade(top,0.9))
         if cfg['scarf']:
             rc(4,ty,11,ty+2,cfg['scarf']); rc(9,ty+3,11,ty+8,cfg['scarf']); rc(10,ty+8,11,ty+9,shade(cfg['scarf'],0.75))
-        if cfg.get('vest'): rc(5,ty+1,9,22,cfg['vest'])
+        if cfg.get('vest'): rc(5,ty+1,9,tronco_base,cfg['vest'])
     # braços
     if not side:
-        rc(2,ty+1,3,19,top2); rc(12,ty+1,13,19,top2)
+        rc(2,ty+1,3,tronco_base-3,top2); rc(12,ty+1,13,tronco_base-3,top2)
         hs=cfg['skin'] or shade(top,0.6)
-        rc(2,20,3,21,hs); rc(12,20,13,21,hs)
+        rc(2,tronco_base-2,3,tronco_base-1,hs); rc(12,tronco_base-2,13,tronco_base-1,hs)
     else:
-        rc(6,ty+1,9,19,top2); rc(6,20,9,21,cfg['skin'] or shade(top,0.6))
+        rc(6,ty+1,9,tronco_base-3,top2); rc(6,tronco_base-2,9,tronco_base-1,cfg['skin'] or shade(top,0.6))
     # --- cabeça ---
-    hy=2+bob
+    hy=ty-(cab-1)
     skin=cfg['skin']
     if not cfg['face']:                   # capuz vazio
         hood=cfg['cloak']
