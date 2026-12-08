@@ -232,23 +232,23 @@ function npc_forgot_data() {
     return {
         lines: [
             "{emo:neutro}Boa noite. O senhor é detetive? Aconteceu alguma coisa?",
-            "{emo:raiva}Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada.",
-            "(Fale com ele de novo para mostrar o caderno.)"
+            "{emo:raiva}Alguém correndo? Ninguém correu. Passei a noite toda aqui na praça e não vi nada."
         ],
         summary: "João agora diz que ninguém correu e que não viu nada. Ele não se lembra de mim nem do que contou."
     };
 }
 
-// _ouviu: o jogador anotou o depoimento antigo do João?
-function npc_confront_data(_ouviu) {
-    var _lines = _ouviu
+// _vizinha: o jogador conversou com a vizinha da praça? (global.evidence_data[? "vizinha"])
+// O relato dela só entra em jogo se ela foi ouvida; senão o confronto cai no do próprio João.
+function npc_confront_data(_vizinha) {
+    var _lines = _vizinha
         ? [
-            "{emo:neutro}Lazaros abre o caderno e lê, palavra por palavra, o que João contou antes.",
-            "{emo:surpreso}Essas palavras... parecem minhas. Mas eu nunca disse isso. Disse?"
-        ]
-        : [
             "{emo:neutro}Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
             "{emo:assustado}Uma porta... Por que isso me dá um arrepio?"
+        ]
+        : [
+            "{emo:neutro}Lazaros abre o caderno e lê, palavra por palavra, o que João contou antes.",
+            "{emo:surpreso}Essas palavras... parecem minhas. Mas eu nunca disse isso. Disse?"
         ];
     array_push(_lines, "{emo:surpreso}Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
     array_push(_lines, "{emo:neutro}Lazaros anota. O assassino apagou quase tudo. Quase.");
