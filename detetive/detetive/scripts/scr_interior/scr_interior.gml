@@ -266,6 +266,7 @@ function interior_init() {
         ink:      make_color_rgb(26, 28, 25),
         pale:     make_color_rgb(217, 227, 184),
         chalk:    make_color_rgb(241, 239, 226),
+        papel:    make_color_rgb(230, 224, 196),
         mad_esc:  make_color_rgb(76, 48, 30),
         mad_med:  make_color_rgb(120, 76, 44),
         mad_clar: make_color_rgb(150, 100, 60),
