@@ -1,0 +1,121 @@
+Sons separados para o jogo (nome do recurso no GameMaker = snd_<nome>)
+========================================================================
+
+
+[mundo]
+  FEETMisc_STEP-Boots on Generic Ground 1_HY_PC-001.wav -> snd_passo_chao             0.13s
+  FEETMisc_STEP-Boots on Concrete_HY_PC-001.wav -> snd_passo_concreto         0.14s
+  FEETMisc_STEP-Hard Step_HY_PC-001.wav -> snd_passo_duro             0.15s
+  FEETMisc_STEP-Boots on Sand_HY_PC-001.wav -> snd_passo_areia            0.11s
+  FEETMisc_STEP-Boots on Grass_HY_PC-001.wav -> snd_passo_grama            0.24s
+  FEETMisc_STEP-Sandals on Ground_HY_PC-001.wav -> snd_passo_sandalia         0.20s
+  FEETMisc_STEP-Boots on Metal_HY_PC-001.wav -> snd_passo_metal            0.11s
+
+[interface]
+  UIClick_INTERFACE-Strong Click 1_HY_PC-001.wav -> snd_clique                 0.25s
+  UIClick_INTERFACE-Positive Click_HY_PC-001.wav -> snd_clique_positivo        0.23s
+  UIClick_INTERFACE-Metallic Click_HY_PC-001.wav -> snd_clique_metalico        0.16s
+  UIClick_INTERFACE-Rattling Click_HY_PC-001.wav -> snd_clique_rattling        0.30s
+  UIMisc_INTERFACE-Denied_HY_PC-001.wav -> snd_negado                 0.52s
+  UIMisc_INTERFACE-Lock_HY_PC-001.wav -> snd_trancado               0.21s
+  UIMisc_INTERFACE-Zap Select_HY_PC-001.wav -> snd_selecao                0.15s
+  DSGNTonl_INTERFACE-Tonal Click_HY_PC-001.wav -> snd_clique_tonal           0.23s
+
+[item]
+  DSGNTonl_USABLE-Generic Item_HY_PC-001.wav -> snd_item                   0.75s
+  DSGNTonl_USABLE-Coin Toss_HY_PC-001.wav -> snd_moeda                  1.08s
+  DSGNTonl_USABLE-Metallic Item_HY_PC-001.wav -> snd_item_metalico          0.48s
+  DSGNMisc_USABLE-Weird Item_HY_PC-001.wav -> snd_item_estranho          0.80s
+
+[luta]
+  DSGNMisc_MELEE-Sword Slash_HY_PC-001.wav -> snd_espada_corte           0.44s
+  FGHTImpt_MELEE-Swish Hit_HY_PC-001.wav -> snd_espada_swish           0.28s
+  FGHTImpt_HIT-Smack_HY_PC-001.wav   -> snd_batida                 0.18s
+  DSGNMisc_HIT-Hit Rattle_HY_PC-001.wav -> snd_batida_rattle          0.32s
+  DSGNMisc_HIT-Hit Noise_HY_PC-001.wav -> snd_batida_seca            0.46s
+  DSGNMisc_SKILL IMPACT-Critical Strike_HY_PC-001.wav -> snd_golpe_critico          1.39s
+  DSGNTonl_SKILL IMPACT-Sparkly Star_HY_PC-001.wav -> snd_estrela                0.54s
+  DSGNTonl_SKILL RELEASE-Ricochet 1_HY_PC-001.wav -> snd_ricochete              0.52s
+  DSGNTonl_SKILL IMPACT-Deflected Hit_HY_PC-001.wav -> snd_desviou                0.51s
+  DSGNMisc_SKILL IMPACT-Energy Dissipate_HY_PC-001.wav -> snd_energia                0.52s
+  DSGNMisc_SKILL IMPACT-Pebbles_HY_PC-001.wav -> snd_pedrinhas              0.38s
+  DSGNMisc_CAST-Mecha Vibration_HY_PC-001.wav -> snd_vibracao               0.69s
+  DSGNSynth_BUFF-Turn Locked_HY_PC-001.wav -> snd_travado                1.24s
+
+[movimento]
+  WHSH_MOVEMENT-Simple Whoosh_HY_PC-001.wav -> snd_whoosh                 0.18s
+  WHSH_MOVEMENT-Wind Sweep Swish_HY_PC-001.wav -> snd_whoosh_vento           0.89s
+  WHSH_MOVEMENT-Sand Swipe_HY_PC-001.wav -> snd_whoosh_areia           0.71s
+  WHSH_MOVEMENT-Phase Sweeps_HY_PC-001.wav -> snd_whoosh_fase            1.78s
+  DSGNMisc_MOVEMENT-Whoosh Sweep_HY_PC-001.wav -> snd_whoosh_sweep           0.64s
+  DSGNMisc_MOVEMENT-Toon Fall_HY_PC-001.wav -> snd_queda                  0.85s
+  DSGNTonl_MOVEMENT-Retro Jump_HY_PC-001.wav -> snd_pulo                   0.24s
+  DSGNMisc_MOVEMENT-Retro Jump_HY_PC-001.wav -> snd_pulo_retro             0.34s
+  DSGNMisc_MOVEMENT-Slow Motion Jump_HY_PC-001.wav -> snd_pulo_lento             1.71s
+  DSGNImpt_EXPLOSION-Thud_HY_PC-001.wav -> snd_thud                   0.64s
+
+[outros]
+  DSGNMisc_SKILL IMPACT-Glassy Sprites_HY_PC-001.wav -> snd_vidro                  0.61s
+  DSGNSynth_BUFF-Mecha Lock In_HY_PC-001.wav -> snd_mecha_lock             0.64s
+
+[cena]
+  01_chest_open_1.wav                -> snd_bau_abre               0.18s
+  01_chest_open_2.wav                -> snd_bau_abre_2             0.16s
+  02_chest_close_1.wav               -> snd_bau_fecha              0.22s
+  02_chest_close_2.wav               -> snd_bau_fecha_2            0.13s
+  03_crate_open_1.wav                -> snd_caixa_abre             0.30s
+  03_crate_open_2.wav                -> snd_caixa_abre_2           0.24s
+  04_sack_open_1.wav                 -> snd_saco_abre              0.34s
+  04_sack_open_2.wav                 -> snd_saco_abre_2            0.37s
+  05_door_open_1.mp3                 -> snd_porta_abre             mp3
+  05_door_open_2.mp3                 -> snd_porta_abre_2           mp3
+  06_door_close_1.mp3                -> snd_porta_fecha            mp3
+  06_door_close_2.mp3                -> snd_porta_fecha_2          mp3
+
+[mundo]
+  16_human_walk_stone_1.wav          -> snd_passo_pedra            0.09s
+  16_human_walk_stone_2.wav          -> snd_passo_pedra_2          0.09s
+  16_human_walk_stone_3.wav          -> snd_passo_pedra_3          0.11s
+
+[movimento]
+  12_human_jump_1.wav                -> snd_pulo_pedra             0.31s
+  12_human_jump_2.wav                -> snd_pulo_pedra_2           0.24s
+  13_human_jump_land_1.wav           -> snd_pousa_pedra            0.18s
+  13_human_jump_land_2.wav           -> snd_pousa_pedra_2          0.14s
+  15_human_dash_1.wav                -> snd_corrida                0.28s
+  15_human_dash_2.wav                -> snd_corrida_2              0.27s
+
+[luta]
+  11_human_damage_1.wav              -> snd_dano                   0.16s
+  11_human_damage_2.wav              -> snd_dano_2                 0.21s
+  14_human_death_spin.wav            -> snd_morte                  1.24s
+  26_sword_hit_1.wav                 -> snd_espada_acerta          0.22s
+  26_sword_hit_2.wav                 -> snd_espada_acerta_2        0.17s
+  26_sword_hit_3.wav                 -> snd_espada_acerta_3        0.16s
+  27_sword_miss_1.wav                -> snd_espada_errou           0.16s
+  27_sword_miss_2.wav                -> snd_espada_errou_2         0.67s
+  27_sword_miss_3.wav                -> snd_espada_errou_3         0.16s
+  07_human_atk_sword_1.wav           -> snd_espada_ataque          0.14s
+  07_human_atk_sword_2.wav           -> snd_espada_ataque_2        0.17s
+  08_human_charge_1.wav              -> snd_investida              0.42s
+  08_human_charge_2.wav              -> snd_investida_2            0.59s
+  10_human_special_atk_1.wav         -> snd_golpe_especial         0.52s
+  10_human_special_atk_2.wav         -> snd_golpe_especial_2       0.48s
+  21_orc_damage_1.wav                -> snd_dano_orc               0.23s
+  21_orc_damage_2.wav                -> snd_dano_orc_2             0.22s
+
+[movimento]
+  22_orc_jump_1.wav                  -> snd_pulo_orc               0.43s
+  22_orc_jump_2.wav                  -> snd_pulo_orc_2             0.38s
+  23_orc_jump_land.wav               -> snd_pousa_orc              0.14s
+
+[mundo]
+  25_orc_walk_stone_1.wav            -> snd_passo_orc              0.18s
+  25_orc_walk_stone_2.wav            -> snd_passo_orc_2            0.10s
+  25_orc_walk_stone_3.wav            -> snd_passo_orc_3            0.11s
+
+[luta]
+  17_orc_atk_sword_1.wav             -> snd_espada_orc             0.34s
+  17_orc_atk_sword_2.wav             -> snd_espada_orc_2           0.38s
+  18_orc_charge.wav                  -> snd_investida_orc          0.46s
+  20_orc_special_atk.wav             -> snd_golpe_especial_orc     0.48s

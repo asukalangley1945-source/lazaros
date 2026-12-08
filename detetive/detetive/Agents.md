@@ -81,6 +81,12 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Lote 1 (2026-12-07): `seuze` (Seu Zé, 55, bigode grisalho, jaqueta marrom, dono do boteco), `nina` (menina de 10, tranças com laço vermelho, vestido amarelo), `cosme` (carteiro, 45, boné azul, sacola de cartas) e `ritinha` (Dona Ritinha, 62, coque grisalho, chapéu de palha, óculos, florista).
 - As falas dos quatro ficam em `npc_talk_data` (scr_dialog): loop 0 diz uma coisa, nos loops seguintes elas mudam -- é isso que alimenta o contador de contradições (`global.evidence_prev` compara o resumo de cada NPC entre um loop e outro).
 
+## Sons (sounds/)
+- `detetive/detetive/sounds/` tem os sons separados para o jogo, com nome de identificador GML (`snd_passo_chao`, `snd_clique`, `snd_porta_abre`, `snd_espada_acerta`...). São mono 44,1 kHz 16 bits, com o silêncio aparado. O mapa original -> novo nome está em `sounds/LEIA.txt`.
+- Quem gerou: `arte/gerador/preparar_sons.py`, que lê `detetive/Sons 1` e `detetive/Sons 2` (do disco ou de `origin/main`). Rodar de novo não muda os bytes.
+- **Ainda falta importar**: o GameMaker não vê a pasta enquanto ela não for importada (botão direito em Sounds -> Create -> Import). O `.yyp` só ganha as entradas depois disso. Nenhum `audio_play_sound` foi escrito no código ainda.
+- Para usar: `audio_play_sound(snd_passo_chao, 0, false);`. Para variar sem repetir, sorteie entre as variantes (`snd_passo_pedra`, `_2`, `_3`) no Create/Step e não use `random()` no Draw.
+
 ## Fontes (fnt_jogo / fnt_jogo_peq)
 - O projeto não tinha fonte nenhuma, então o jogo usava a fonte padrão do GameMaker (só ASCII) e cortava `ã`, `ç`, `é`, `ó`. Agora tem duas fontes pixel art (Silkscreen, licença OFL) geradas por `arte/gerador/gerar_fonte.py`:
   - `fnt_jogo` (16 px): a GUI inteira, de 1278x720. Setada no `Draw_64` do obj_clock, que cobre diálogo, caderno, delegacia, perseguição e casa.

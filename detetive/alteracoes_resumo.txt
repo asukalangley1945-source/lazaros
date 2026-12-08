@@ -309,5 +309,58 @@ camada, 6 quadros), 64 recursos no detetive.yyp sem arquivo faltando, mapas
 ground/props 48 linhas x 80 colunas.
 
 ================================================================================
+PARTE 8 - SONS SEPARADOS (2026-12-08)
+================================================================================
+
+O jogador commiteou duas pastas de audio: `detetive/Sons 1` (2100 WAV 96 kHz
+24 bits, 3,9 GB -- pacote generico de fantasia: explosao, magia, mecha) e
+`detetive/Sons 2` (62 arquivos 44,1 kHz, 15,8 MB -- acao: porta, bau, espada,
+dano, pulo, passos). As duas pastas estavam FORA do projeto (o .yyp fica em
+`detetive/detetive/`), entao o GameMaker nao via nada.
+
+O que este commit faz: separa o que presta para o jogo em
+`detetive/detetive/sounds/`, com nome de identificador valido no GML.
+
+- arte/gerador/preparar_sons.py (novo): le os arquivos de `detetive/Sons 1` e
+  `detetive/Sons 2` (do disco, ou de `origin/main` via `git show` quando a
+  pasta nao existe nesta branch) e grava:
+    - mono, 44100 Hz, 16 bits (WAV) -- GameMaker importa sem problema;
+    - silencio do comeco/fim aparado (envelope com limiar de 6% do pico);
+    - pico normalizado em ~0.9 (ganho limitado a 8x para nao explodir ruido);
+    - nome `snd_<nome>.wav`, sem espaco/acento/hifen (identificador GML valido).
+  Os 4 MP3 das portas (`05_door_open_*`, `06_door_close_*`) sao copiados com
+  nome limpo, porque nao ha decodificador de MP3 neste ambiente; o GameMaker
+  importa MP3 normalmente.
+- `detetive/detetive/sounds/`: 89 WAV + 4 MP3 = ~6 MB (contra 3,9 GB do original).
+  - mundo: snd_passo_chao, snd_passo_concreto, snd_passo_duro, snd_passo_areia,
+    snd_passo_grama, snd_passo_sandalia, snd_passo_metal, snd_passo_pedra(1-3),
+    snd_passo_orc(1-3)
+  - interface: snd_clique, snd_clique_positivo, snd_clique_metalico,
+    snd_clique_rattling, snd_clique_tonal, snd_negado, snd_selecao, snd_trancado
+  - item: snd_item, snd_item_metalico, snd_item_estranho, snd_moeda
+  - cena: snd_bau_abre(1-2), snd_bau_fecha(1-2), snd_caixa_abre(1-2),
+    snd_saco_abre(1-2), snd_porta_abre(1-2), snd_porta_fecha(1-2)
+  - luta: snd_espada_corte, snd_espada_swish, snd_espada_acerta(1-3),
+    snd_espada_errou(1-3), snd_espada_ataque(1-2), snd_espada_orc(1-2),
+    snd_batida, snd_batida_rattle, snd_batida_seca, snd_golpe_critico,
+    snd_golpe_especial(1-2), snd_golpe_especial_orc, snd_investida(1-2),
+    snd_investida_orc, snd_dano(1-2), snd_dano_orc(1-2), snd_morte,
+    snd_estrela, snd_ricochete, snd_desviou, snd_energia, snd_pedrinhas,
+    snd_vibracao, snd_travado
+  - movimento: snd_whoosh, snd_whoosh_vento, snd_whoosh_areia, snd_whoosh_fase,
+    snd_whoosh_sweep, snd_queda, snd_pulo, snd_pulo_retro, snd_pulo_lento,
+    snd_pulo_pedra(1-2), snd_pulo_orc(1-2), snd_pousa_pedra(1-2),
+    snd_pousa_orc, snd_corrida(1-2), snd_thud
+  - outros: snd_vidro, snd_mecha_lock
+- `detetive/detetive/sounds/LEIA.txt`: mapa original -> novo nome, com duracao.
+- O script e idempotente (rodar de novo gera os mesmos bytes).
+
+PENDENTE (nao feito, porque a regra do Agents.md proibe criar .yy a mao):
+  importar a pasta no GameMaker (botao direito em Sounds -> Create -> Import, ou
+  arrastar os arquivos). Ai o `.yyp` ganha as entradas e da para usar
+  `audio_play_sound(snd_passo_chao, 0, false)`. Os arquivos de audio em si NUNCA
+  foram ligados no codigo do jogo.
+
+================================================================================
 FIM DO RESUMO
 ================================================================================
