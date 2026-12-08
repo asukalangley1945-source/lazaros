@@ -326,7 +326,12 @@ function station_draw() {
     draw_set_color(c_black);
     draw_rectangle(0, 0, 1278, 720, false);
     gpu_set_texfilter(false);
-    draw_surface_ext(global.st_surf, 0, ST_OFF, 3, 3, 0, c_white, 1);
+    draw_surface_ext(global.st_surf, 0, ST_OFF, 3, 3, 0, chase_noite_tint(), 1);
+
+    // Noite Âmbar: poças de luz quente nas duas luminárias e luz fria da rua na porta
+    chase_noite_luz(120, ST_OFF, 120);
+    chase_noite_luz(330, ST_OFF, 120);
+    chase_noite_rua(ST_DOOR, ST_OFF);
 
     // ---------- interface (texto em resolução normal) ----------
     var _orange = make_color_rgb(217, 119, 47);
