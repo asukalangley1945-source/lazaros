@@ -89,8 +89,9 @@ for (var i = 0; i < array_length(global.theory_suspects); i++) {
 draw_text(10, _suspect_y + 10, "Setas: Navegar  E: Acusar  T: Fechar");
 
 // Restaurar surface alvo
-var _prev_target = surface_get_target();
-surface_set_target(_prev_target);
+// (surface_set_target(surface_get_target()) nao reseta: ele empilha de novo na
+// pilha de alvos e sobra superficie pendente -> "Unbalanced surface stack")
+surface_reset_target();
 
 // Desenhar a surface na tela com zoom 3x (inteiro!)
 draw_surface_ext(global.surface_theory, 0, 0, 3, 3, 0, c_white, 1);

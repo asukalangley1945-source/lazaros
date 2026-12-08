@@ -3,6 +3,12 @@
 // padrao, que so cobre ASCII e corta os acentos.
 draw_set_font(fnt_jogo);
 
+// Menu principal: por cima de tudo (o mundo fica lá, escurecido, esperando)
+if (global.me_open) {
+    menu_draw();
+    exit;
+}
+
 // Animação da porta: por cima de tudo (o mundo já foi desenhado)
 if (global.porta_active) {
     porta_draw();
