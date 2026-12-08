@@ -39,6 +39,8 @@
     {"id":{"name":"scr_world","path":"scripts/scr_world/scr_world.yy",},},
     {"id":{"name":"Sound1_1","path":"sounds/Sound1_1/Sound1_1.yy",},},
     {"id":{"name":"Sound1","path":"sounds/Sound1/Sound1.yy",},},
+    {"id":{"name":"Sound3","path":"sounds/Sound3/Sound3.yy",},},
+    {"id":{"name":"Walk_stone_sound","path":"sounds/Walk_stone_sound/Walk_stone_sound.yy",},},
     {"id":{"name":"spr_assassino_down","path":"sprites/spr_assassino_down/spr_assassino_down.yy",},},
     {"id":{"name":"spr_assassino_left","path":"sprites/spr_assassino_left/spr_assassino_left.yy",},},
     {"id":{"name":"spr_assassino_right","path":"sprites/spr_assassino_right/spr_assassino_right.yy",},},
