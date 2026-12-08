@@ -623,5 +623,32 @@ passo por quadro foi mantido e o sfx_passos continuo removido (os dois tocavam
 juntos, dobrando o som).
 
 ================================================================================
+PARTE 17 - MENU PRINCIPAL E PILHA DE SURFACES (2026-12-08)
+================================================================================
+
+MENU (scr_menu, novo; registrado no .yyp, 12 scripts)
+- O jogo abre no menu: titulo "L A Z A R O S", subtitulo, o Lazaros em pixel
+  art e tres opcoes: Novo Jogo, Como Jogar e Sair.
+- Navegacao: setas ou W/S escolhem, Enter/Espaco confirma; mouse clica na
+  opcao. "Como Jogar" abre uma pagina de controles (Enter/Esc volta).
+  "Sair" chama game_end().
+- "Novo Jogo" fecha o menu e chama station_start() (a delegacia, como antes).
+- Enquanto o menu esta aberto o jogo inteiro espera: obj_clock/Step chama
+  menu_step() e sai; obj_clock/Draw GUI chama menu_draw() e sai; obj_player
+  tambem para (global.me_open).
+- Estado: global.me_open, global.me_tela (0 menu, 1 ajuda), global.me_sel.
+
+CORRECAO DO ERRO "Unbalanced surface stack ... {1}"
+- surface_set_target() empilha um alvo; surface_reset_target() desempilha. Cada
+  set precisa do seu reset (no mesmo frame).
+- scr_interior interior_pinta_cena: pintava as DUAS surfaces com um so reset,
+  sobrava 1 alvo na pilha. Agora: set/reset da pequena, set/reset da grande.
+- obj_theory/Draw_0.gml: o "restore" usava surface_set_target(surface_get_target()),
+  que nao reseta nada (empilha de novo). Trocado por surface_reset_target().
+
+Para testar: abrir o jogo (deve aparecer o menu), escolher "Novo Jogo" (cai na
+delegacia), entrar na casa e examinar um objeto (era onde sobrava alvo).
+
+================================================================================
 FIM DO RESUMO
 ================================================================================

@@ -38,6 +38,7 @@
     {"id":{"name":"scr_evidence","path":"scripts/scr_evidence/scr_evidence.yy",},},
     {"id":{"name":"scr_interior","path":"scripts/scr_interior/scr_interior.yy",},},
     {"id":{"name":"scr_interrogate","path":"scripts/scr_interrogate/scr_interrogate.yy",},},
+    {"id":{"name":"scr_menu","path":"scripts/scr_menu/scr_menu.yy",},},
     {"id":{"name":"scr_mural","path":"scripts/scr_mural/scr_mural.yy",},},
     {"id":{"name":"scr_notebook","path":"scripts/scr_notebook/scr_notebook.yy",},},
     {"id":{"name":"scr_station","path":"scripts/scr_station/scr_station.yy",},},
