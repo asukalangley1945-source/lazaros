@@ -16,6 +16,12 @@ if (global.time_loop_flash > 0) {
     exit;
 }
 
+// Animação da porta (entrando na casa do crime): só ela responde, o tempo para
+if (global.porta_active) {
+    porta_step();
+    exit;
+}
+
 // Delegacia (início do jogo e retornos): só ela responde; Tab abre o caderno depois que o Lazaros pode andar
 if (global.station_active) {
     if (global.nb_open) {

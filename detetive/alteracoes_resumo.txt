@@ -362,5 +362,36 @@ PENDENTE (nao feito, porque a regra do Agents.md proibe criar .yy a mao):
   foram ligados no codigo do jogo.
 
 ================================================================================
+PARTE 9 - ANIMAÇÃO DA PORTA AO ENTRAR NA CASA DO CRIME (2026-12-08)
+================================================================================
+
+Antes, apertar E na porta da casa da esquerda abria a investigação na mesma
+horа (`interior_enter()` direto no obj_player). Agora existe uma transição.
+
+- scr_interior.gml: novas `porta_init`, `porta_start`, `porta_step`, `porta_draw`
+  e o helper `porta_rect`. A cena e desenhada num surface 426x240 ampliado 3x
+  (o mesmo padrao da delegacia e da perseguicao), sem sprite novo:
+    1) a fachada surge por cima do mundo (fade-in de 18 quadros);
+    2) a folha da porta abre em 60 quadros, encostada na dobradiça esquerda;
+    3) a luz quente de dentro vaza pelo vão e cai no chão (48 quadros);
+    4) o Lazaros (spr_lazaros_right, 4 quadros, 2x) anda da esquerda ate a porta
+       e some ao entrar (56 quadros);
+    5) a tela escurece (26 quadros) e o `interior_enter()` abre a sala.
+  Duracao total: 150 quadros (~2,5 s a 60 fps).
+- scr_interior.gml: `porta_start` toca `snd_porta_abre` se o recurso ja tiver
+  sido importado (`asset_get_index` devolve -1 enquanto nao existe, e o jogo
+  continua sem som — nao quebra).
+- obj_player/Step_0.gml: `door_hint == 1` agora chama `porta_start()` em vez de
+  `interior_enter()`; `global.porta_active` entrou na lista de parada do Step.
+- obj_clock/Create_0.gml: `porta_init()`.
+- obj_clock/Step_0.gml: `if (global.porta_active) { porta_step(); exit; }` —
+  o tempo para durante a transição.
+- obj_clock/Draw_64.gml: `if (global.porta_active) { porta_draw(); exit; }` —
+  a porta e desenhada por cima do mundo e da HUD.
+
+Validacao: chaves/parenteses balanceados nos cinco arquivos; a casa do crime
+e a da esquerda da praca (tile 20, 14), cujo `door_hint == 1`.
+
+================================================================================
 FIM DO RESUMO
 ================================================================================

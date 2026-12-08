@@ -365,3 +365,137 @@ function interior_draw() {
     draw_set_color(c_white);
     draw_set_alpha(1);
 }
+
+// ---------- animação da porta (transição ao entrar na casa do crime) ----------
+// Desenhada num surface 426x240 ampliado 3x (o mesmo padrão da delegacia e da
+// perseguição). Quem chama: obj_player (porta_start), obj_clock (Step: porta_step,
+// Draw GUI: porta_draw). A casa do crime é a da esquerda da praça (door_hint == 1).
+#macro PORTA_DUR 150      // duração total da transição, em quadros
+#macro PORTA_SX  426
+#macro PORTA_SY  240
+#macro PORTA_VAO_X0 191   // vão da porta no surface
+#macro PORTA_VAO_X1 235
+#macro PORTA_VAO_Y0 74
+#macro PORTA_VAO_Y1 150
+
+function porta_init() {
+    global.porta_active = false;
+    global.porta_t = 0;
+    global.porta_surf = -1;
+    global.porta_spr = asset_get_index("spr_lazaros_right");
+    global.porta_som = asset_get_index("snd_porta_abre");   // -1 se ainda não importou o som
+}
+
+// O jogador apertou E na porta da casa do crime
+function porta_start() {
+    global.porta_active = true;
+    global.porta_t = 0;
+    if (global.porta_som != -1) audio_play_sound(global.porta_som, 0, false);
+}
+
+function porta_step() {
+    global.porta_t += 1;
+    if (global.porta_t >= PORTA_DUR) {
+        global.porta_active = false;
+        interior_enter();
+    }
+}
+
+// Retângulo em pixels do surface (1 unidade = 3 px na tela)
+function porta_rect(_x, _y, _w, _h, _col) {
+    draw_set_color(_col);
+    draw_rectangle(round(_x), round(_y), round(_x + _w), round(_y + _h), false);
+}
+
+function porta_draw() {
+    var _t = global.porta_t;
+    var _fade_in  = clamp(_t / 18, 0, 1);          // a fachada surge por cima do mundo
+    var _abre     = clamp((_t - 10) / 60, 0, 1);   // a folha abrindo
+    var _luz      = clamp((_t - 14) / 48, 0, 1);   // a luz de dentro vazando
+    var _anda     = clamp((_t - 56) / 56, 0, 1);   // o Lazaros andando até a porta
+    var _fade_out = clamp((_t - 116) / 26, 0, 1);  // escurece para a investigação
+
+    var _ink     = make_color_rgb(26, 28, 25);
+    var _parede  = make_color_rgb(58, 48, 62);
+    var _topo    = make_color_rgb(44, 36, 48);
+    var _chao    = make_color_rgb(34, 30, 38);
+    var _batente = make_color_rgb(40, 28, 22);
+    var _folha   = make_color_rgb(110, 78, 48);
+    var _folha2  = make_color_rgb(70, 48, 30);
+    var _quente  = make_color_rgb(255, 198, 96);
+    var _quente2 = make_color_rgb(224, 106, 38);
+
+    if (!surface_exists(global.porta_surf)) global.porta_surf = surface_create(PORTA_SX, PORTA_SY);
+    surface_set_target(global.porta_surf);
+    draw_clear_alpha(c_black, 1);
+
+    // parede, rodapé e chão
+    porta_rect(0, 0, PORTA_SX, PORTA_SY, _parede);
+    porta_rect(0, 0, PORTA_SX, 12, _topo);
+    porta_rect(0, PORTA_VAO_Y1, PORTA_SX, PORTA_SY - PORTA_VAO_Y1, _chao);
+
+    // luz derramada no chão (cresce com a porta abrindo)
+    var _lg = 24 + 62 * _luz;
+    porta_rect(PORTA_VAO_X0 + 22 - _lg, PORTA_VAO_Y1, _lg * 2, 3,
+               merge_color(_chao, _quente2, _luz));
+    porta_rect(PORTA_VAO_X0 + 22 - _lg * 0.6, PORTA_VAO_Y1 + 3, _lg * 1.2, 3,
+               merge_color(_chao, _quente, _luz * 0.8));
+
+    // batente
+    porta_rect(PORTA_VAO_X0 - 7, PORTA_VAO_Y0 - 8,
+               (PORTA_VAO_X1 - PORTA_VAO_X0) + 14, (PORTA_VAO_Y1 - PORTA_VAO_Y0) + 8, _batente);
+    porta_rect(PORTA_VAO_X0 - 7, PORTA_VAO_Y0 - 8,
+               (PORTA_VAO_X1 - PORTA_VAO_X0) + 14, 3, _ink);
+
+    // vão (o fundo escuro da casa)
+    porta_rect(PORTA_VAO_X0, PORTA_VAO_Y0,
+               PORTA_VAO_X1 - PORTA_VAO_X0, PORTA_VAO_Y1 - PORTA_VAO_Y0,
+               make_color_rgb(52, 30, 18));
+
+    // a luz de dentro, entrando pelo vão que a folha deixou
+    var _folha_w = (PORTA_VAO_X1 - PORTA_VAO_X0) * (1 - _abre) + 7 * _abre;
+    var _lx0 = PORTA_VAO_X0 + _folha_w;
+    var _lw  = PORTA_VAO_X1 - _lx0;
+    if (_lw > 0.5) {
+        porta_rect(_lx0, PORTA_VAO_Y0, _lw, PORTA_VAO_Y1 - PORTA_VAO_Y0,
+                   merge_color(_quente2, _quente, _luz));
+        porta_rect(_lx0 + 1, PORTA_VAO_Y0 + 8, max(1, _lw - 2),
+                   (PORTA_VAO_Y1 - PORTA_VAO_Y0) - 16,
+                   merge_color(_quente, _quente2, _luz));
+    }
+
+    // folha da porta (encolhe para a esquerda: a dobradiça é no lado esquerdo)
+    porta_rect(PORTA_VAO_X0, PORTA_VAO_Y0, _folha_w, PORTA_VAO_Y1 - PORTA_VAO_Y0,
+               merge_color(_folha, _folha2, _abre));
+    porta_rect(PORTA_VAO_X0, PORTA_VAO_Y0, _folha_w, 3,
+               merge_color(_folha2, _ink, _abre * 0.6));                       // sombra de cima
+    porta_rect(PORTA_VAO_X0 + _folha_w - 2, PORTA_VAO_Y0 + 4, 2,
+               (PORTA_VAO_Y1 - PORTA_VAO_Y0) - 8, _ink);                       // lateral da folha
+    if (_folha_w > 9) porta_rect(PORTA_VAO_X0 + _folha_w - 6, 116, 3, 3,
+                                 make_color_rgb(232, 198, 84));                // maçaneta
+
+    // o Lazaros andando até a porta (some ao entrar)
+    if (_anda > 0 && _anda < 1) {
+        var _lx = 58 + (214 - 58) * _anda;
+        var _alpha = 1;
+        if (_anda > 0.9) _alpha = 1 - (_anda - 0.9) / 0.1;   // some ao passar pela porta
+        porta_rect(_lx - 14, PORTA_VAO_Y1 - 2, 28, 3, make_color_rgb(22, 20, 26));   // sombra
+        if (global.porta_spr != -1) {
+            draw_set_alpha(_alpha);
+            draw_sprite_ext(global.porta_spr, floor(_t / 7) mod 4,
+                            _lx, PORTA_VAO_Y1, 2, 2, 0, c_white, _alpha);
+            draw_set_alpha(1);
+        }
+    }
+
+    surface_reset_target();
+
+    // a fachada por cima do mundo (surge devagar) e o escuro final
+    gpu_set_texfilter(false);
+    draw_surface_ext(global.porta_surf, 0, 0, 3, 3, 0, c_white, _fade_in);
+    draw_set_color(c_black);
+    draw_set_alpha(_fade_out);
+    draw_rectangle(0, 0, 1278, 720, false);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}

@@ -28,6 +28,7 @@ global.theory_contradiction_count = 0;
 // Teoria: instancia criada no Step Event para garantir que obj_theory ja existe
 global.theory_obj = noone;
 interior_init();     // investigação dentro da casa (scr_interior)
+porta_init();        // animação da porta ao entrar na casa do crime (scr_interior)
 notebook_init();     // caderno em pixel art (scr_notebook)
 dialog_init();       // caixa de diálogo (scr_dialog)
 chase_init();        // perseguição em vista lateral (scr_chase)

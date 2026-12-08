@@ -1,6 +1,6 @@
 // ===== obj_player: EVENTO STEP =====
 // Dentro da casa ou lendo o caderno o jogador fica parado
-if (global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active) {
+if (global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active) {
     image_speed = 0;
     vel_x = 0;
     vel_y = 0;
@@ -55,7 +55,7 @@ else if (point_distance(x, y, global.spawn_x, global.spawn_y) < 22) door_hint = 
 // Examinar / entrar (E)
 if (keyboard_check_pressed(ord("E"))) {
     if (door_hint == 1) {
-        interior_enter();
+        porta_start();          // animação da porta abrindo antes de entrar na casa
     } else if (door_hint == 2) {
         global.msg = "Trancada. Ninguém atende.";
         global.msg_timer = 120;

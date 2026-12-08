@@ -3,6 +3,12 @@
 // padrao, que so cobre ASCII e corta os acentos.
 draw_set_font(fnt_jogo);
 
+// Animação da porta: por cima de tudo (o mundo já foi desenhado)
+if (global.porta_active) {
+    porta_draw();
+    exit;
+}
+
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();

@@ -67,6 +67,12 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Quando a delegacia está ativa, o obj_player não anda e o relógio não corre. Tab abre o caderno depois da entrada.
 - Para voltar à delegacia o jogador usa a porta virtual na entrada sul da praça (`door_hint == 3` no obj_player). Não existe objeto nem sprite novo para isso.
 
+## Porta da casa do crime (scr_interior)
+- Ao apertar E na porta da casa da esquerda da praça, o jogo roda uma transição curta (`porta_start` -> `porta_step` -> `porta_draw`, em `scr_interior`) antes de abrir a investigação: a fachada surge por cima do mundo, a folha da porta abre (a luz quente de dentro vaza pelo vão e pelo chão), o Lazaros anda até a porta e entra, a tela escurece e o `interior_enter()` abre a sala. Dura 150 quadros (~2,5 s).
+- `global.porta_active` faz o `obj_clock` parar o tempo (Step: `porta_step` e `exit`) e o `obj_player` ficar parado. O `obj_clock` desenha a porta no Draw GUI por cima de tudo.
+- Tudo é desenhado num surface 426x240 ampliado 3x (`porta_rect`), sem sprite novo.
+- Toca `snd_porta_abre` se o recurso já tiver sido importado (`asset_get_index` devolve -1 enquanto não existe, e o jogo segue sem som).
+
 ## Caixa de diálogo com retrato (scr_dialog)
 - `dialog_start(nome, linhas, sprite, retrato)`: `sprite` é o sprite do personagem (16x32) e `retrato` é o sprite da moldura (`spr_port_<id>`). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
 - A expressão do retrato vem de etiquetas no texto: `{emo:neutro}`, `{emo:feliz}`, `{emo:assustado}`, `{emo:triste}`, `{emo:surpreso}`, `{emo:raiva}` (também aceita `{assustado}` etc.). A etiqueta não aparece no texto; ela escolhe o quadro do retrato (0 a 5) a partir dali. Se a fala não trouxer etiqueta, vale a da fala anterior. A fala é limpa por `dialog_limpa_emo()` e o quadro por `dialog_emo_linha()`.
