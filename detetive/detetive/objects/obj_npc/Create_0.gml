@@ -51,7 +51,7 @@ talk = function() {
 };
 
 
-// 1ª conversa do loop: ele esqueceu. 2ª: Lazaros mostra o caderno e sobra o cachecol.
+// 1ª conversa do loop: ele esqueceu. 2ª: Lazaros repete o que ouviu e sobra o cachecol.
 talk_after = function() {
     var _spr = has_sprites ? spr_d : -1;
     if (forgot_loop != global.loop) {

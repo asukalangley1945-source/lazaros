@@ -28,7 +28,7 @@ function interior_init() {
     global.case2_done = false;
     global.scarf_found = false;   // João lembrou do cachecol vermelho
     global.c2_texts = {
-        relogio: "O relógio agora marca 21h02. No meu caderno ele estava parado às 21h07.",
+        relogio: "O relógio agora marca 21h02. Pelo que eu lembro, estava parado às 21h07.",
         porta:   "Há um fio vermelho preso na maçaneta. É do cachecol. Ele passou por aqui.",
         xicara:  "A xícara sumiu. Sobrou só a marca redonda na mesa, como se nunca tivesse existido chá.",
         chao:    "Os riscos no chão sumiram. Ele voltou para limpar o que tinha deixado passar."
@@ -111,7 +111,7 @@ function interior_enter() {
     global.int_fb = "";
     global.int_zoom = false;
     global.int_say = "Lazaros entra na sala. Tudo está arrumado demais. Vai ter que procurar nos detalhes.";
-    if (global.chase_done) global.int_say = "Lazaros entra na sala e para. Não é a mesma sala que está no caderno.";
+    if (global.chase_done) global.int_say = "Lazaros entra na sala e para. Não é a mesma sala que ele lembra.";
 }
 
 function interior_exit() {
@@ -191,7 +191,7 @@ function interior_zoom_centro(_c, _etapa) {
 // Abre a vista de perto de um objeto
 function interior_zoom_open(_c) {
     if (array_length(interior_pontos(_c)) == 0) {
-        global.int_say = "Igual ao que está no caderno. Ele não mexeu aqui.";
+        global.int_say = "Igual ao que eu lembro. Ele não mexeu aqui.";
         som_toca("snd_clique_tonal");
         return;
     }
@@ -554,7 +554,7 @@ function interior_draw() {
     draw_text(20, 22, global.chase_done ? "Lazaros — Caso 2: A sala reescrita" : "Lazaros — Caso 1: A sala limpa");
     draw_set_color(_pale);
     draw_text(20, 48, global.chase_done
-        ? "Compare a sala com o caderno (Tab). Clique no que mudou, e também no lugar do que sumiu."
+        ? "Compare a sala com o que você lembra (mural: M). Clique no que mudou, e também no lugar do que sumiu."
         : "Clique num objeto para examinar de perto. A pista está num detalhe: varra a vista com o mouse.");
 
     // --- cena: pintada nas duas superfícies (a pequena, que aparece na tela,

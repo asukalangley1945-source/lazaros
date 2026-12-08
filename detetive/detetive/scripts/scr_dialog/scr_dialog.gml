@@ -21,7 +21,7 @@ function dialog_init() {
 // Etiquetas {emo} no texto: {emo:neutro} {emo:feliz} {emo:assustado} {emo:triste}
 // {emo:surpreso} {emo:raiva} (também aceita {assustado} etc.) trocam o quadro do
 // retrato (0 a 5) a partir dali. A etiqueta não aparece no texto.
-// _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural/caderno)
+// _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural)
 function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
     global.dlg_open = true;
     global.dlg_name = _name;
@@ -262,11 +262,11 @@ function npc_forgot_data() {
 function npc_confront_data(_vizinha) {
     var _lines = _vizinha
         ? [
-            "{emo:neutro}Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
+            "{emo:neutro}Lazaros fecha os olhos e repete, palavra por palavra, o relato da vizinha sobre a porta batendo às 21h06.",
             "{emo:assustado}Uma porta... Por que isso me dá um arrepio?"
         ]
         : [
-            "{emo:neutro}Lazaros abre o caderno e lê, palavra por palavra, o que João contou antes.",
+            "{emo:neutro}Lazaros repete, palavra por palavra, o que João contou antes.",
             "{emo:surpreso}Essas palavras... parecem minhas. Mas eu nunca disse isso. Disse?"
         ];
     array_push(_lines, "{emo:surpreso}Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
