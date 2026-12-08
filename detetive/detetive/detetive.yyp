@@ -197,10 +197,10 @@
     {"id":{"name":"scr_save","path":"scripts/scr_save/scr_save.yy",},},
     {"id":{"name":"scr_replay","path":"scripts/scr_replay/scr_replay.yy",},},
     {"id":{"name":"snd_badalo","path":"sounds/snd_badalo/snd_badalo.yy",},},
-  ],
     {"id":{"name":"snd_fumo","path":"sounds/snd_fumo/snd_fumo.yy",},},
     {"id":{"name":"snd_poeira","path":"sounds/snd_poeira/snd_poeira.yy",},},
     {"id":{"name":"snd_tique","path":"sounds/snd_tique/snd_tique.yy",},},
+  ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",
   "RoomOrderNodes":[
