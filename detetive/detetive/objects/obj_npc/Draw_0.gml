@@ -12,7 +12,7 @@ if (has_sprites) {
         case "left":  _spr = spr_l; break;
         case "right": _spr = spr_r; break;
     }
-    draw_sprite_ext(_spr, 0, _px, _py, 1, 1, 0, global.world_tint, _a);
+    draw_sprite_ext(_spr, 0, _px, _py, 1, 1, 0, global.actor_tint, _a);
 } else {
     // boneco provisório se os sprites não existirem
     draw_set_alpha(_a);

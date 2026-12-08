@@ -27,3 +27,6 @@ for (var ty = _y0; ty <= _y1; ty++) {
 
 // M8 — os bilhetes não aparecem mais no chão (pedido: "tire os bilhetes do chão").
 // A leitura por proximidade (E) continua; para voltar o papel, chame nb_desenha().
+
+// Noite Âmbar: luz dos postes, poças, névoa e chuva (scr_luz, tudo por código)
+luz_desenha();
