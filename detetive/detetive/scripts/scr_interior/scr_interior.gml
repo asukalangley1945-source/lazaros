@@ -836,11 +836,14 @@ function int_v(_key) {
 // Trapézio com o topo deslocado em _dx (o quadro torto)
 function int_quad(_x0, _y0, _x1, _y1, _dx, _col) {
     var _f = global.int_f;
+    var _ax = round((_x0 + _dx) / _f), _ay = round(_y0 / _f);
+    var _bx = round((_x1 + _dx) / _f), _by = round(_y1 / _f);
+    var _cx = round(_x1 / _f), _cy = round(_y1 / _f);
+    var _dx2 = round(_x0 / _f), _dy2 = round(_y0 / _f);
     draw_set_color(_col);
-    draw_polygon(round((_x0 + _dx) / _f), round(_y0 / _f),
-                 round((_x1 + _dx) / _f), round(_y1 / _f),
-                 round(_x1 / _f), round(_y1 / _f),
-                 round(_x0 / _f), round(_y0 / _f));
+    // duas triangulos: o quadro torto (draw_polygon nao existe no GML)
+    draw_triangle(_ax, _ay, _bx, _by, _cx, _cy, false);
+    draw_triangle(_ax, _ay, _cx, _cy, _dx2, _dy2, false);
 }
 
 // 0 = sala, 1 = cozinha, 2 = corredor

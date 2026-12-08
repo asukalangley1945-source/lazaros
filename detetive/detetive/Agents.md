@@ -239,3 +239,9 @@ Responda e comente o código em português do Brasil. Seja direto.
 - As 6 pistas da sala e a fala da vizinha foram reescritas (Fase 5).
 - Prévia: `detetive/preview_cenas.png` (artefato, não é recurso do jogo).
 - Limitação: os 12 itens de cozinha/corredor não contam para o total de 6 pistas (a mecânica de pistas continua sendo a da sala).
+
+## Correção — `draw_polygon` não existe no GML
+- Erro de runtime no Draw do `obj_clock`: `Variable obj_clock.draw_polygon(...) not set before reading it`, em `int_quad` (linha 840).
+- Causa: `draw_polygon` não é builtin do GML; o nome foi resolvido como variável do objeto.
+- `int_quad()` agora usa dois `draw_triangle(..., false)` para o trapézio do quadro torto.
+- Verificado que todas as demais chamadas de `scr_interior.gml` são builtins válidas do GML.
