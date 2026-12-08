@@ -12,10 +12,11 @@
 #macro CS_W 426
 #macro CS_H 240
 #macro CS_Z 3
+#macro CS_OFF -150
 #macro CS_FEET 206
 #macro CS_MAX_X 392
 #macro CS_MIN_X 22
-#macro CS_SPR 3      // ampliação do sprite 16x32
+#macro CS_SPR 2      // mesma escala do personagem na delegacia
 #macro CS_RUA_FIM 1120
 
 // ============================================================================
@@ -654,7 +655,7 @@ function casa_draw() {
     draw_set_color(c_black);
     draw_rectangle(0, 0, 1278, 720, false);
     gpu_set_texfilter(false);
-    draw_surface_ext(global.cs_surf, 0, 0, CS_Z, CS_Z, 0, c_white, 1);
+    draw_surface_ext(global.cs_surf, 0, CS_OFF, CS_Z, CS_Z, 0, c_white, 1);
 
     if (global.prologo.cena == "quarto") casa_luz_tela();
     casa_draw_ui();
@@ -957,9 +958,9 @@ function casa_draw_personagem() {
     if (global.cs_fase == 0) {
         // deitado: o cobertor e a cabeça
         draw_set_color(global.cs_tec2);
-        draw_rectangle(_x - 18, _y - 12, _x + 18, _y + 4, false);
+        draw_rectangle(_x - 18, _y - 24, _x + 18, _y - 8, false);
         draw_set_color(global.cs_tinta);
-        draw_rectangle(_x - 14, _y - 16, _x - 4, _y - 8, false);
+        draw_rectangle(_x - 14, _y - 29, _x - 4, _y - 19, false);
         return;
     }
 
@@ -971,6 +972,7 @@ function casa_draw_personagem() {
 
     // sentado: o corpo sobe dos pés até a altura de pé
     var _h = floor(32 * (0.55 + 0.45 * global.cs_pe));
+    var _altura = _h * CS_SPR;
     var _spr = global.cs_spr_down;
     if (global.cs_dir == "left")  _spr = global.cs_spr_left;
     else if (global.cs_dir == "right") _spr = global.cs_spr_right;
@@ -978,7 +980,8 @@ function casa_draw_personagem() {
     if (_spr == -1) _spr = asset_get_index("spr_lazaros_down");   // -1: o jogo não quebra
 
     var _img = global.cs_moving ? floor(global.cs_anim) mod 4 : 0;
-    draw_sprite_part_ext(_spr, _img, 0, 0, 16, _h, _x - 8, _y - _h, 1, 1, c_white, 1);
+    draw_sprite_part_ext(_spr, _img, 0, 0, 16, _h,
+        _x - 8 * CS_SPR, _y - _altura, CS_SPR, CS_SPR, c_white, 1);
 }
 
 // grade de "pixels" 2x2 (como station_rows, sem flip)
@@ -1006,7 +1009,7 @@ function casa_luz_tela() {
     gpu_set_blendmode(bm_add);
     draw_set_alpha(0.06 + 0.14 * _l);
     draw_set_color(make_color_rgb(196, 190, 152));
-    draw_circle(_sx, 196 * CS_Z, 150, false);
+    draw_circle(_sx, 196 * CS_Z + CS_OFF, 150, false);
     gpu_set_blendmode(bm_normal);
     draw_set_alpha(1);
 }
@@ -1030,43 +1033,43 @@ function casa_draw_ui() {
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
 
-    // O relógio usa o mesmo tempo de jogo do restante da cidade.
     var _hora = floor(global.hora / 60);
     var _min = floor(global.hora mod 60);
-    draw_set_font(fnt_jogo_peq);
-    draw_set_alpha(0.55);
-    draw_set_color(global.cs_pale);
-    draw_text(24, 16, ((_hora < 10) ? "0" : "") + string(_hora) + ":" + ((_min < 10) ? "0" : "") + string(_min));
-    draw_set_alpha(0.35);
-    draw_text(24, 32, casa_nome_cena());
+    var _relogio = ((_hora < 10) ? "0" : "") + string(_hora)
+        + ":" + ((_min < 10) ? "0" : "") + string(_min);
+    var _rua = (_p.cena == "rua");
+
+    // Faixa inferior e hierarquia iguais às cenas laterais da delegacia.
+    draw_set_color(global.cs_tinta);
+    draw_set_alpha(0.92);
+    draw_rectangle(0, CS_OFF + CS_H * CS_Z, 1278, 720, false);
     draw_set_alpha(1);
+    draw_set_font(fnt_jogo_peq);
+    draw_set_color(global.cs_orange);
+    draw_text(24, 588, casa_nome_cena() + "    " + _relogio);
+    draw_set_color(global.cs_pale);
+    draw_text(24, 618, _rua
+        ? "A / D ou setas: caminhar    E: observar / entrar    F9: salvar"
+        : "A / D ou setas: andar    E: interagir    F9: salvar");
 
-    // fala / comentário interno
-    if (_p.msg_t > 0) {
-        draw_set_color(global.cs_tinta);
-        draw_set_alpha(0.85);
-        draw_rectangle(40, 596, 1238, 678, false);
-        draw_set_alpha(1);
-        draw_set_color(global.cs_pale);
-        draw_set_font(fnt_jogo);
-        draw_text_ext(56, 608, _p.msg, 22, 1180);
-    }
+    // Comentário contextual ou próximo passo, sem cobrir a cena.
+    draw_set_font(fnt_jogo);
+    draw_set_color(global.cs_pale);
+    var _linha = _p.msg_t > 0 ? _p.msg
+        : (_rua ? "Siga a rua até a delegacia."
+                : "Explore a casa no seu ritmo. A porta da sala leva à rua.");
+    draw_text_ext(24, 648, _linha, 22, 1220);
 
-    // dica de ação
+    // Dica contextual junto ao personagem.
     if (_p.hint_t > 0 && _p.msg_t <= 0) {
         draw_set_halign(fa_center);
         draw_set_color(c_white);
         draw_set_font(fnt_jogo_peq);
-        draw_text(639, 556, _p.hint);
-        draw_set_halign(fa_left);
-    }
-    if (global.prologo.cena == "rua") {
-        draw_set_halign(fa_center);
-        draw_set_font(fnt_jogo_peq);
-        draw_set_alpha(0.45);
-        draw_set_color(global.cs_pale);
-        draw_text(639, 692, "A / D ou setas: caminhar    E: observar / entrar");
-        draw_set_alpha(1);
+        var _x = (global.cs_x - (_rua ? global.cs_cam_x : 0)) * CS_Z;
+        var _altura = (global.cs_fase == 0) ? 21 * CS_Z
+            : floor(32 * (0.55 + 0.45 * global.cs_pe)) * CS_SPR * CS_Z;
+        var _y = CS_FEET * CS_Z + CS_OFF - _altura - 20;
+        draw_text(_x, _y, _p.hint);
         draw_set_halign(fa_left);
     }
     draw_set_color(c_white);
