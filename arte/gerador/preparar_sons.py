@@ -2,9 +2,11 @@
 # -*- coding: utf-8 -*-
 """Separa os sons que o jogo vai usar e deixa com nome valido no GML.
 
-Entrada: as pastas `detetive/Sons 1` e `detetive/Sons 2` (commitadas no `main`).
-Como elas nao estao nesta branch, o script le os arquivos direto do git
-(`git show origin/main:<caminho>`). Se a pasta existir no disco, usa o disco.
+Entrada: as pastas `detetive/Sons 1` e `detetive/Sons 2`, com os pacotes
+originais de som. Elas foram RETIRADAS do Git (cerca de 3,9 GB de WAV que nao
+eram recursos do jogo e nao tocavam). Para re-gerar os sons, baixe os pacotes
+e recrie as pastas no disco; o script le o disco e, se um dia as pastas
+voltarem ao git, tenta `git show origin/main:<caminho>`.
 
 Saida: `detetive/detetive/sounds/snd_<nome>.wav`
   - mono, 44100 Hz, 16 bits (GameMaker importa sem problema)
@@ -236,6 +238,9 @@ def converte(nome, blob, destino):
 
 
 def main():
+    print("Sons que tocam no jogo estao em detetive/detetive/sounds/ (gerados).")
+    print("As pastas 'Sons 1'/'Sons 2' (pacotes originais, ~3,9 GB) sao ignoradas")
+    print("no Git; se faltar arquivo, baixe os pacotes e recrie as pastas.\n")
     os.makedirs(DEST, exist_ok=True)
     mapa = []
     for origem, nome, grupo in S1:
