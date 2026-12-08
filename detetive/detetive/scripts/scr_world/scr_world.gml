@@ -44,13 +44,14 @@ function som_toca_varios(_nomes, _prioridade = 0) {
 }
 
 // Passo do Lazaros: o som muda com o chão que ele está pisando.
-// `global.ground[ty][tx]` usa ',' grama, 'r' rua de pedra, '#' pedra da praça,
-// '.' terra. Retorna o nome do recurso (ou "" se não houver som).
+// `global.ground[ty]` é uma STRING (uma letra por tile): ',' grama, 'r' rua de
+// pedra, '#' pedra da praça, '.' terra. Por isso o acesso é string_char_at.
+// Retorna o nome do recurso do som.
 function som_passo_nome() {
     var _tx = x div 16;
     var _ty = y div 16;
     if (_tx < 0 || _ty < 0 || _tx >= global.map_w || _ty >= global.map_h) return "snd_passo_chao";
-    var _g = global.ground[_ty][_tx];
+    var _g = string_char_at(global.ground[_ty], _tx + 1);
     if (_g == ",") return "snd_passo_grama";
     if (_g == "r") return "snd_passo_pedra";
     if (_g == ".") return "snd_passo_concreto";

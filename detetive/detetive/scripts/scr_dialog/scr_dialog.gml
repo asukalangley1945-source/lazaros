@@ -12,6 +12,7 @@ function dialog_init() {
     global.dlg_port_fn = -1;  // função que desenha o retrato (para quem não tem sprite) ou -1
     global.dlg_emos = [];     // expressão de cada fala (0 a 5) ou vazio
     global.dlg_wait = 0;      // ignora cliques logo após abrir
+    global.dlg_voz_em = 0;    // em que letra o último "bip" da fala foi tocado
 }
 
 // _port_spr: sprite do retrato (spr_port_<id>, 80x80, 6 quadros). Se não existir, fica -1
@@ -76,7 +77,14 @@ function dialog_step() {
 
     var _full = global.dlg_lines[global.dlg_i];
     var _len = string_length(_full);
-    if (global.dlg_char < _len) global.dlg_char += 0.8;
+    if (global.dlg_char < _len) {
+        global.dlg_char += 0.8;
+        // o "bip" da fala: um blip a cada 2 letras, com uma das três vozes
+        if (floor(global.dlg_char) >= global.dlg_voz_em + 2) {
+            global.dlg_voz_em = floor(global.dlg_char);
+            som_toca_varios(["snd_voz", "snd_voz2", "snd_voz3"]);
+        }
+    }
 
     var _adv = keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space)
             || keyboard_check_pressed(vk_enter) || mouse_check_button_pressed(mb_left);
@@ -84,10 +92,12 @@ function dialog_step() {
 
     if (global.dlg_char < _len) {
         global.dlg_char = _len;            // 1º aperto: mostra a fala inteira
+        global.dlg_voz_em = 0;
         som_toca("snd_clique");
     } else if (global.dlg_i < array_length(global.dlg_lines) - 1) {
         global.dlg_i += 1;                 // próxima fala
         global.dlg_char = 0;
+        global.dlg_voz_em = 0;
         som_toca("snd_clique");
     } else {
         som_toca("snd_clique_tonal");

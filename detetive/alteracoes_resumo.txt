@@ -453,5 +453,29 @@ Validacao: 156 entradas no .yyp, todas com arquivo existente; 92 recursos
 "snd_"; nenhum .yy de som sem o arquivo de audio ao lado.
 
 ================================================================================
+PARTE 12 - SOM DE FALA E BUG DO PASSO (2026-12-08)
+================================================================================
+
+- arte/gerador/gerar_sons_voz.py (novo): gera snd_voz, snd_voz2 e snd_voz3, os
+  "bips" da caixa de diálogo (blip quadrado curto de 8 bits, 42-55 ms, três
+  alturas). Roda montar_sons_yy.py depois para empacotar e registrar.
+- scr_dialog.gml: um bip a cada 2 letras enquanto a fala é escrita
+  (`global.dlg_voz_em` guarda a letra do último bip; `dialog_init` zera). Avançar
+  a fala mostra o clique normal; fechar continua em `snd_clique_tonal`.
+- scr_world.gml: BUG CORRIGIDO em `som_passo_nome()`. `global.ground[ty]` é uma
+  STRING (uma letra por tile) e o código usava `global.ground[_ty][_tx]`, que não
+  funciona em GML. Agora usa `string_char_at(global.ground[_ty], _tx + 1)`. Sem
+  isso o passo não trocava com o chão (e podia dar erro).
+- .yyp: 156 -> 159 recursos (95 sons).
+
+ATENCAO (erro do GameMaker na máquina do jogador): "Failed to convert audio file
+'Sound1_1' - source file .../sounds/Sound1_1 does not exist". Esse recurso NAO
+existe no repositório (procurei em todas as branches e no histórico inteiro). É
+um recurso sobrando no projeto local, e ele derruba a conversão de áudio — por
+isso o jogo ficou sem som. Solução: no GameMaker, deletar o recurso Sound1_1 da
+pasta Sounds (ou apagar sounds/Sound1_1/Sound1_1.yy e a linha correspondente do
+detetive.yyp) e reabrir o projeto.
+
+================================================================================
 FIM DO RESUMO
 ================================================================================
