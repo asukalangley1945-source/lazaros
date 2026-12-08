@@ -156,8 +156,11 @@ for (var ty = 0; ty < global.map_h; ty++) {
     }
 }
 
-// Chame ao mudar de loop: o mundo ganha um tom mais estranho
+// Fontes de luz do mundo (postes e casas) — scr_luz
+luz_monta(props);
+
+// Chame ao mudar de loop: o mundo ganha um tom mais estranho (scr_luz)
 set_loop = function(_n) {
     current_loop = clamp(_n, 0, 99);
-    global.world_tint = merge_color(c_white, make_color_rgb(160, 150, 230), clamp(current_loop * 0.12, 0, 0.5));
+    global.world_tint = luz_tint(current_loop);
 };

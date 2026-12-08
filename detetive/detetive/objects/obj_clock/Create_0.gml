@@ -33,6 +33,7 @@ porta_init();        // animação da porta ao entrar na casa do crime (scr_inte
 notebook_init();     // caderno em pixel art (scr_notebook)
 dialog_init();       // caixa de diálogo (scr_dialog)
 audio_init();        // sons (scr_audio)
+luz_init();          // Noite Âmbar: luz, clima e textura do mundo (scr_luz)
 chase_init();        // perseguição em vista lateral (scr_chase)
 station_init();      // delegacia (scr_station)
 ev_init();           // evidencias, relacoes e memoria do detetive (scr_evidence)

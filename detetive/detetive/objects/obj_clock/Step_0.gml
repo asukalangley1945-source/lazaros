@@ -11,6 +11,18 @@ if (keyboard_check_pressed(vk_f9)) {
     else { global.msg = "Nao foi possivel salvar."; global.msg_timer = 240; }
 }
 
+// F2/F3: liga e desliga o granulado e as barras cinematograficas (scr_luz)
+if (keyboard_check_pressed(vk_f2)) {
+    global.op_grain = !global.op_grain;
+    global.msg = global.op_grain ? "Granulado: ligado." : "Granulado: desligado.";
+    global.msg_timer = 120;
+}
+if (keyboard_check_pressed(vk_f3)) {
+    global.op_letterbox = !global.op_letterbox;
+    global.msg = global.op_letterbox ? "Barras cinematograficas: ligadas." : "Barras cinematograficas: desligadas.";
+    global.msg_timer = 120;
+}
+
 // Clarão do loop: a tela vai a branco e o Lazaros acorda na delegacia (time_loop_flash: 60 -> 0)
 if (global.time_loop_flash > 0) {
     global.time_loop_flash--;

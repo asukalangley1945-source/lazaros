@@ -6,12 +6,14 @@ draw_set_font(fnt_jogo);
 // Menu principal: por cima de tudo (o mundo fica lá, escurecido, esperando)
 if (global.me_open) {
     menu_draw();
+    luz_gui_draw();
     exit;
 }
 
 // Animação da porta: por cima de tudo (o mundo já foi desenhado)
 if (global.porta_active) {
     porta_draw();
+    luz_gui_draw();
     exit;
 }
 
@@ -19,6 +21,7 @@ if (global.porta_active) {
 if (global.mu_open) {
     mural_draw();
     loop_flash_draw();
+    luz_gui_draw();
     exit;
 }
 
@@ -27,12 +30,14 @@ if (global.station_active) {
     station_draw();
     if (global.nb_open) notebook_draw();
     loop_flash_draw();
+    luz_gui_draw();
     exit;
 }
 
 // Perseguição: desenha só a cena lateral
 if (global.chase_active) {
     chase_draw();
+    luz_gui_draw();
     exit;
 }
 
@@ -40,6 +45,7 @@ if (global.chase_active) {
 if (global.interior) {
     interior_draw();
     if (global.nb_open) notebook_draw();
+    luz_gui_draw();
     exit;
 }
 
@@ -79,4 +85,7 @@ if (global.nb_open) notebook_draw();
 
 // Clarão do loop (por cima de tudo)
 loop_flash_draw();
+
+// Noite Âmbar: granulado sutil + barras cinematográficas (scr_luz)
+luz_gui_draw();
 draw_set_color(c_white);

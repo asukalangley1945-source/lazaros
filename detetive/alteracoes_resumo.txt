@@ -2166,3 +2166,67 @@ PEDIDO: "tire os bilhetes do chão" (escolha do usuario: so o visual).
 TESTES
 - Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
 - Parser de if/else: 0 else orfao.
+
+================================================================================
+PARTE 51 — Fase 1 (mundo): Noite Âmbar por código
+Data: 2026-12-08
+Arquivos: scripts/scr_luz/scr_luz.gml (novo), detetive.yyp,
+          obj_background/Create_0.gml, obj_background/Draw_0.gml,
+          obj_prop/Draw_0.gml, obj_player/Draw_0.gml, obj_npc/Draw_0.gml,
+          obj_clock/Create_0.gml, obj_clock/Step_0.gml, obj_clock/Draw_64.gml
+================================================================================
+
+PROPOSTA APROVADA: "Noite Âmbar" — sombras frias + pontos de luz âmbar.
+Prioridade 1 confirmada: mundo e ambientes investigaveis. So codigo; os
+assets originais nao foram tocados.
+
+1) Novo script scr_luz
+   - luz_init(): global.op_grain (F2), global.op_letterbox (F3),
+     global.world_tint = luz_tint(loop), global.actor_tint (personagens: luar).
+   - luz_tint(_loop): noite fria (124,134,164); cada loop desloca o tom
+     (1 fechado, 2 quente, 3+ escuro) — substitui o antigo tint roxo.
+   - luz_monta(_props): levanta os postes (L) e as casas (H) do mapa.
+   - luz_piscina(): 8 circulos concentricos em bm_add (luz no chao).
+   - luz_poca(): reflexo alongado da luz no chao molhado.
+   - luz_desenha(): luz dos postes + 2 pocas cada, nevoa baixa (3 faixas que
+     deslizam), chuva fina (70 gotas, posicao por current_time, sem estado).
+   - luz_prop_brilho(): poste aceso (halo no topo) e janelas acesas nas casas,
+     desenhadas DEPOIS do sprite do prop.
+   - luz_grain(): 100 pontos a cada quadro, alpha 0.02–0.05 (sutil).
+   - luz_cinema(): barras de 54 px so em dialogo, perseguicao e inspecao de
+     perto (global.int_zoom) — nao ficam permanentes na exploracao.
+   - luz_gui_draw(): grain + cinema.
+
+2) Ligacoes
+   - obj_clock Create: luz_init().
+   - obj_background Create: luz_monta(props); set_loop usa luz_tint.
+   - obj_background Draw: luz_desenha() depois dos tiles.
+   - obj_prop Draw: luz_prop_brilho(kind, x, y).
+   - obj_player/obj_npc: usam global.actor_tint (personagens mais legiveis).
+   - obj_clock Draw GUI: luz_gui_draw() em todas as cenas.
+   - obj_clock Step: F2 liga/desliga granulado, F3 liga/desliga letterbox.
+
+3) Medicao (render por script, preview_mundo_noite.png)
+   - mundo antes:  lum media 89,7  mediana 91,1  24% escuro   2% claro
+   - mundo depois: lum media 57,2  mediana 49,1  76% escuro   7% claro
+   - referencia Tails Noir: mediana 31,8–47,2, 64–72% escuro
+   - o mapa de luminancia 8x8 passou de 74–107 (uniforme) para faixas claras
+     nas ruas com poste e escuro no resto.
+
+4) Specs entregues (documentos, nenhum asset produzido)
+   - detetive/spec_tileset_noturno.md  (paleta de 36 cores, layout, tiles)
+   - detetive/spec_sprite_lazaros.md   (silhueta, paleta, 4 direcoes, retrato)
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes nos .gml: 0.
+- Parser de if/else: 0 else orfao.
+- Todas as chamadas de scr_luz sem definicao no repo sao builtins do GML.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES
+- A luz do poste e desenhada atras dos props/personagens (o char sob um poste
+  nao recebe a luz quente). Solucao futura: camada de luz separada.
+- O granulado usa draw_point (100 por quadro); em excesso pode custar
+  performance em maquinas fracas — da para desligar com F2.
+- A chuva e a nevoa sao por camera (desenhadas na area visivel).
+- Os specs de tileset e do Lazaros ficam para producao de arte posterior.

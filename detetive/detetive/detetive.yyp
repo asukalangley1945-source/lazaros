@@ -40,6 +40,7 @@
     {"id":{"name":"scr_interior","path":"scripts/scr_interior/scr_interior.yy",},},
     {"id":{"name":"scr_interrogate","path":"scripts/scr_interrogate/scr_interrogate.yy",},},
     {"id":{"name":"scr_loop","path":"scripts/scr_loop/scr_loop.yy",},},
+    {"id":{"name":"scr_luz","path":"scripts/scr_luz/scr_luz.yy",},},
     {"id":{"name":"scr_menu","path":"scripts/scr_menu/scr_menu.yy",},},
     {"id":{"name":"scr_mural","path":"scripts/scr_mural/scr_mural.yy",},},
     {"id":{"name":"scr_notebook","path":"scripts/scr_notebook/scr_notebook.yy",},},

@@ -256,3 +256,11 @@ Responda e comente o código em português do Brasil. Seja direto.
 - `obj_player` (Draw) não mostra mais o aviso "E: bilhete".
 - A leitura por proximidade (E) continua (`nb_note_proximo`/`nb_note_ler` no Step de `obj_player`); o texto entra no caderno.
 - `nb_desenha()` segue definido em `scr_notebook.gml`, sem chamada — para reativar o papel, basta chamá-lo no Draw do `obj_background`.
+
+## Fase 1 (mundo) — Noite Âmbar por código
+- Novo `scr_luz`: `luz_init` (F2 granulado, F3 letterbox), `luz_tint(_loop)` (noite fria; cada loop desloca o tom — substitui o tint roxo), `luz_monta(_props)`, `luz_piscina`, `luz_poca`, `luz_desenha` (luz dos postes + poças + névoa + chuva), `luz_prop_brilho` (poste aceso e janelas das casas, depois do sprite do prop), `luz_grain`, `luz_cinema` (barras de 54 px só em diálogo/perseguição/inspeção), `luz_gui_draw`.
+- `global.actor_tint` (personagens, mais claros que o mundo) usado por `obj_player`/`obj_npc`.
+- `obj_background` Create chama `luz_monta(props)` e `set_loop` usa `luz_tint`; Draw chama `luz_desenha()`.
+- `obj_clock` Draw GUI chama `luz_gui_draw()` em todas as cenas; Step trata F2/F3.
+- Specs: `detetive/spec_tileset_noturno.md`, `detetive/spec_sprite_lazaros.md`.
+- Medição: mundo antes mediana 91,1 / 24% escuro; depois 49,1 / 76% escuro (referência 31,8–47,2 / 64–72%).
