@@ -55,6 +55,7 @@ function station_start() {
 
 function station_finish() {
     global.station_active = false;
+    som_toca("snd_porta_fecha");
     if (global.st_mode == "loop") global.msg = "Já sei disso. Parece que já vivi este momento antes...";
     else if (global.st_mode == "volta") global.msg = "Lazaros volta para a praça.";
     else global.msg = "Lazaros sai da delegacia. A praça está logo à frente.";
@@ -169,9 +170,11 @@ function station_step() {
             if (station_can_leave()) {
                 global.st_state = 2;
                 global.st_t = 0;
+                som_toca("snd_porta_abre");          // a porta da delegacia
             } else {
                 global.st_hint = "Antes de sair, fale com o policial.";
                 global.st_hint_t = 150;
+                som_toca("snd_negado");
             }
         }
     }

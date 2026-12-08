@@ -72,7 +72,7 @@ function dialog_close() {
 
 function dialog_step() {
     if (global.dlg_wait > 0) { global.dlg_wait--; return; }
-    if (keyboard_check_pressed(vk_escape)) { dialog_close(); return; }
+    if (keyboard_check_pressed(vk_escape)) { som_toca("snd_clique_tonal"); dialog_close(); return; }
 
     var _full = global.dlg_lines[global.dlg_i];
     var _len = string_length(_full);
@@ -84,10 +84,13 @@ function dialog_step() {
 
     if (global.dlg_char < _len) {
         global.dlg_char = _len;            // 1º aperto: mostra a fala inteira
+        som_toca("snd_clique");
     } else if (global.dlg_i < array_length(global.dlg_lines) - 1) {
         global.dlg_i += 1;                 // próxima fala
         global.dlg_char = 0;
+        som_toca("snd_clique");
     } else {
+        som_toca("snd_clique_tonal");
         dialog_close();                    // acabou
     }
 }

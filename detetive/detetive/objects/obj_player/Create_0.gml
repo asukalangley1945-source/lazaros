@@ -16,3 +16,4 @@ if (has_sprites) {
 }
 depth = -y;
 door_hint = 0;   // 1 = perto da porta que abre, 2 = perto da porta trancada
+passo_dist = 0;  // distância andada desde o último passo (som)

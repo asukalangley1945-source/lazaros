@@ -12,8 +12,10 @@ examine = function() {
         // Atualiza/registra esta evidência no mapa global
         global.evidence_data[? clue_key] = clue_text;
         global.msg = "PISTA: " + clue_text;
+        som_toca_varios(["snd_item", "snd_item_metalico"]);   // anotar a pista
     } else {
         global.msg = "Já anotado: " + clue_text;
+        som_toca("snd_clique_tonal");
     }
     global.msg_timer = 300;
 };

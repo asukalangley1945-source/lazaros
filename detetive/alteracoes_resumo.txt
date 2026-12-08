@@ -393,5 +393,40 @@ Validacao: chaves/parenteses balanceados nos cinco arquivos; a casa do crime
 e a da esquerda da praca (tile 20, 14), cujo `door_hint == 1`.
 
 ================================================================================
+PARTE 10 - SONS LIGADOS NO JOGO (2026-12-08)
+================================================================================
+
+Agora o jogo toca os sons separados na PARTE 8. Todos passam por um helper,
+para o jogo continuar compilando enquanto a pasta sounds/ nao foi importada.
+
+- scr_world.gml: `som_toca(nome, prioridade, loop)` e
+  `som_toca_varios(nomes, prioridade)`. Usam `asset_get_index`: se o recurso
+  nao existe, devolve -1 e NAO toca nada (em vez de dar erro de compilacao).
+  `som_passo_nome()` devolve o som de passo conforme o tile sob o jogador
+  (',' grama, 'r' rua de pedra, '.' terra, resto chao).
+- obj_player/Create_0.gml: `passo_dist = 0`.
+- obj_player/Step_0.gml: um passo a cada ~14 px andados, com o som do chao
+  (parado zera o contador); porta trancada toca `snd_trancado`/`snd_negado`;
+  voltar a delegacia toca `snd_porta_abre`.
+- scr_dialog.gml: clique ao mostrar a fala inteira e ao avancar (`snd_clique`);
+  fechar toca `snd_clique_tonal`.
+- scr_notebook.gml: abrir (`snd_item`), fechar (`snd_clique_tonal`) e virar
+  pagina (`snd_clique`).
+- obj_clue/Create_0.gml (examine): anotar pista toca `snd_item` ou
+  `snd_item_metalico`; pista ja anotada toca `snd_clique_tonal`.
+- scr_chase.gml: pulo (`snd_pulo_pedra`), pouso (`snd_pousa_pedra`), corrida
+  (`snd_corrida` a cada 22 quadros correndo), tropeço (`snd_batida`/`snd_queda`)
+  e a fuga do assassino (`snd_porta_fecha`). `global.ch_som` criado no
+  `chase_init`.
+- scr_station.gml: sair pela porta (`snd_porta_abre`), tentar sair sem ouvir o
+  policial (`snd_negado`), `station_finish` (`snd_porta_fecha`).
+- scr_interior.gml: teoria certa (`snd_estrela`/`snd_moeda`), teoria errada
+  (`snd_negado`).
+
+Validacao: chaves/parenteses balanceados em todos os arquivos. Os sons so
+aparecem em audio_play_sound atraves de som_toca; enquanto a pasta sounds/ nao
+for importada no GameMaker, nada toca e nada quebra.
+
+================================================================================
 FIM DO RESUMO
 ================================================================================

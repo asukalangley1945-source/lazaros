@@ -141,11 +141,13 @@ function notebook_open() {
     if (array_length(global.notebook) > global.nb_seen) global.nb_spread = floor(global.nb_last_page / 2);
     global.nb_spread = clamp(global.nb_spread, 0, notebook_spreads() - 1);
     global.nb_seen = array_length(global.notebook);
+    som_toca("snd_item");            // abrir o caderno
 }
 
 function notebook_close() {
     global.nb_open = false;
     global.nb_dir = 0;
+    som_toca("snd_clique_tonal");
 }
 
 function notebook_flip(_dir) {
@@ -154,6 +156,7 @@ function notebook_flip(_dir) {
     if (_dest < 0 || _dest >= notebook_spreads()) return;
     global.nb_dir = _dir;
     global.nb_t = 0;
+    som_toca("snd_clique");          // virar a página
 }
 
 // Chamada todo frame pelo obj_clock enquanto o caderno está aberto

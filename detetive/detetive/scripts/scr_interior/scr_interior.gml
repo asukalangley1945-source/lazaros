@@ -137,7 +137,8 @@ function interior_step() {
             if (interior_hit(_gx, _gy, 40, _y0, 800, _y0 + 68)) {
                 var _th = global.int_theories[j];
                 global.int_fb = _th.f;
-                if (_th.ok) { global.int_stage = 2; global.case1_done = true; }
+                if (_th.ok) { global.int_stage = 2; global.case1_done = true; som_toca_varios(["snd_estrela", "snd_moeda"]); }
+                else som_toca("snd_negado");
                 return;
             }
         }

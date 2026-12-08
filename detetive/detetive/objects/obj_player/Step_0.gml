@@ -46,6 +46,17 @@ if (has_sprites) {
     if (!_moving) image_index = 0;
 }
 
+// Passos: um som a cada ~14 px andados, mudando com o chão (grama, pedra, terra)
+if (_moving) {
+    passo_dist += point_distance(0, 0, vel_x, vel_y);
+    if (passo_dist >= 14) {
+        passo_dist = 0;
+        som_toca(som_passo_nome(), 0);
+    }
+} else {
+    passo_dist = 0;
+}
+
 // Portas das casas (os pés do jogador logo abaixo da porta)
 door_hint = 0;
 if (abs(x - (20 * 16 + 48)) < 20 && y >= 14 * 16 && y < 14 * 16 + 28) door_hint = 1;        // casa da esquerda: abre
@@ -59,7 +70,9 @@ if (keyboard_check_pressed(ord("E"))) {
     } else if (door_hint == 2) {
         global.msg = "Trancada. Ninguém atende.";
         global.msg_timer = 120;
+        som_toca_varios(["snd_trancado", "snd_negado"]);   // porta dura, não abre
     } else if (door_hint == 3) {
+        som_toca("snd_porta_abre");
         station_start();               // volta para a delegacia (o tempo para enquanto ele está lá)
         global.st_mode = "volta";
     } else if (instance_exists(obj_npc) && point_distance(x, y, instance_nearest(x, y, obj_npc).x, instance_nearest(x, y, obj_npc).y) < 28) {

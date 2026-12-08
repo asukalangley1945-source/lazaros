@@ -92,6 +92,8 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Quem gerou: `arte/gerador/preparar_sons.py`, que lê `detetive/Sons 1` e `detetive/Sons 2` (do disco ou de `origin/main`). Rodar de novo não muda os bytes.
 - **Ainda falta importar**: o GameMaker não vê a pasta enquanto ela não for importada (botão direito em Sounds -> Create -> Import). O `.yyp` só ganha as entradas depois disso. Nenhum `audio_play_sound` foi escrito no código ainda.
 - Para usar: `audio_play_sound(snd_passo_chao, 0, false);`. Para variar sem repetir, sorteie entre as variantes (`snd_passo_pedra`, `_2`, `_3`) no Create/Step e não use `random()` no Draw.
+- **Sempre chame por `som_toca("snd_...")`** (scr_world), nunca pelo identificador direto. O helper usa `asset_get_index` e devolve -1 se a pasta ainda não foi importada no GameMaker — assim o jogo compila e roda sem som em vez de quebrar. `som_toca_varios` escolhe uma variação entre as que existem. `som_passo_nome()` devolve o som de passo conforme o tile (`x`/`y` do jogador; só funciona chamado do obj_player).
+- Sons já ligados: passos no mundo (obj_player), porta da casa (porta_start), porta trancada e entrada/saída da delegacia (obj_player/scr_station), diálogo (avançar/fechar), caderno (abrir/fechar/virar), pista anotada (obj_clue), perseguição (pulo, pouso, corrida, tropeço, fuga) e teoria certa/errada (scr_interior).
 
 ## Fontes (fnt_jogo / fnt_jogo_peq)
 - O projeto não tinha fonte nenhuma, então o jogo usava a fonte padrão do GameMaker (só ASCII) e cortava `ã`, `ç`, `é`, `ó`. Agora tem duas fontes pixel art (Silkscreen, licença OFL) geradas por `arte/gerador/gerar_fonte.py`:

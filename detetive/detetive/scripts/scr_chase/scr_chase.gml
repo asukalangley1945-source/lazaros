@@ -38,6 +38,7 @@ function chase_start() {
     global.ch_anim = 0;
     global.ch_perto = false;       // Lazaros estava quase alcançando quando ele escapou?
     global.ch_kvis = true;
+    global.ch_som = 0;             // contador de passos da corrida
     global.ch_hit = [];
     for (var i = 0; i < array_length(global.ch_obs); i++) array_push(global.ch_hit, false);
 }
@@ -59,11 +60,19 @@ function chase_play() {
     global.ch_px = clamp(global.ch_px + _spd, 0, CH_LEN);
     if (_run) global.ch_anim += 0.22;
 
-    if (_jump && global.ch_pz <= 0 && global.ch_pvz <= 0) global.ch_pvz = 4;
+    if (_jump && global.ch_pz <= 0 && global.ch_pvz <= 0) { global.ch_pvz = 4; som_toca("snd_pulo_pedra"); }
     if (global.ch_pz > 0 || global.ch_pvz > 0) {
         global.ch_pz += global.ch_pvz;
         global.ch_pvz -= 0.2;
-        if (global.ch_pz <= 0) { global.ch_pz = 0; global.ch_pvz = 0; }
+        if (global.ch_pz <= 0) { global.ch_pz = 0; global.ch_pvz = 0; som_toca("snd_pousa_pedra"); }
+    }
+
+    // a corrida faz passo a cada tanto
+    if (_run) {
+        global.ch_som += 1;
+        if (global.ch_som >= 22) { global.ch_som = 0; som_toca("snd_corrida"); }
+    } else {
+        global.ch_som = 0;
     }
 
     // tropeçar nos obstáculos
@@ -73,6 +82,7 @@ function chase_play() {
             global.ch_hit[i] = true;
             global.ch_stumble = 40;
             global.ch_shake = 14;
+            som_toca_varios(["snd_batida", "snd_queda"]);   // o Lazaros se esbarra
         }
     }
 
@@ -100,6 +110,7 @@ function chase_play() {
         global.ch_kvis = false;
         global.ch_flash = 40;
         global.ch_shake = 10;
+        som_toca("snd_porta_fecha");   // ele escapa pela porta
     }
 }
 
