@@ -2093,3 +2093,37 @@ LIMITACOES / PENDENCIAS
   detalhes de ambiente (a mecanica de pistas continua sendo a da sala).
 - A vinheta e aproximada por molduras concentricas (sem gradiente real).
 - P2, P3, P15 seguem abertos. Sem commit/push.
+
+================================================================================
+PARTE 48 — CORRECAO: draw_polygon nao existe no GML (erro do obj_clock)
+Data: 2026-12-08
+Arquivo: detetive/detetive/scripts/scr_interior/scr_interior.gml
+================================================================================
+
+ERRO REPORTADO (IDE):
+  ERROR in action number 1 of Draw Event for object obj_clock:
+  Variable obj_clock.draw_polygon(100523, -2147483648) not set before reading it.
+   at gml_Script_int_quad (line 840)
+   gml_Object_obj_clock_Draw_64 (line 41) - interior_draw();
+
+CAUSA
+  draw_polygon nao e uma funcao do GML. O compilador resolveu o nome como uma
+  variavel do obj_clock e a chamada falhou em tempo de execucao, no Draw.
+
+CORRECAO
+  int_quad() agora desenha o quadro torto com dois draw_triangle(..., false):
+    triangulo 1: (x0+dx,y0) (x1+dx,y1) (x1,y1)
+    triangulo 2: (x0+dx,y0) (x1,y1)   (x0,y0)
+  Mesmo resultado visual (um trapezio com o topo deslocado).
+
+VERIFICACAO
+  grep: 0 ocorrencias de draw_polygon (so restou na linha de comentario).
+  Lista de todas as funcoes chamadas em scr_interior.gml sem definicao no repo:
+  todas sao builtins validas do GML (draw_triangle, draw_circle, draw_rectangle,
+  draw_line, draw_text*, draw_surface*, surface_*, audio_*, variable_*_exists,
+  clamp, lerp, round, floor, ceil, string*, array_*, make_color_rgb, merge_color,
+  gpu_set_texfilter, device_mouse_*_to_gui, mouse_check_button_pressed,
+  keyboard_check_pressed, is_undefined, asset_get_index).
+  Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
+  Parser de if/else: 0 else orfao.
+  Preview da sala regenerado (preview_casa_fase1.png) com o quadrado desenhado.
