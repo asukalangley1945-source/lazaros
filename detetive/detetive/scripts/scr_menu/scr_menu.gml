@@ -138,11 +138,13 @@ function menu_draw() {
     draw_text(639 - string_width(_sub) / 2, 226, _sub);
 
     // o Lazaros, em pixel art, embaixo do titulo
+    // (origem do sprite e a base centrada: em y=352 ele ocupa 256..352, sem
+    //  cobrir o titulo nem o subtitulo)
     draw_set_color(c_black);
     draw_set_alpha(0.35);
-    draw_ellipse(639 - 26, 348, 639 + 26, 360, false);
+    draw_ellipse(639 - 26, 352, 639 + 26, 364, false);
     draw_set_alpha(1);
-    draw_sprite_ext(spr_lazaros_down, 0, 639 - 24, 252, 3, 3, 0, c_white, 1);
+    draw_sprite_ext(spr_lazaros_down, 0, 639, 352, 3, 3, 0, c_white, 1);
 
     // opcoes
     var _ops = menu_opcoes();
