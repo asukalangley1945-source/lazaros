@@ -249,7 +249,7 @@ function menu_cena() {
     // a origem do sprite e a base centralizada: (936, 560) sao os pes
     draw_sprite_ext(spr_lazaros_down, 0, 936, 560, 4, 4, 0, make_color_rgb(10, 8, 6), 1);
     draw_set_alpha(0.35);
-    draw_sprite_ext(spr_lazaros_down, 0, 936, 562, 4, -4, 0, make_color_rgb(60, 45, 25), 1);
+    draw_sprite_ext(spr_assassino_down, 0, 936, 562, 4, -4, 0, make_color_rgb(60, 45, 25), 1);
     draw_set_alpha(1);
 
     // vinheta: as bordas afundam
@@ -334,7 +334,7 @@ function menu_draw() {
     draw_triangle(578, 195, 578, 207, 590, 201, false);
 
     // subtitulo
-    menu_texto(fnt_menu, "UM DETETIVE. UMA PRACA. UM LOOP.", 90, 222, _texto, 3,
+    menu_texto(fnt_menu, "sei lá", 90, 222, _texto, 3,
                make_color_rgb(8, 6, 3));
 
     // ---------- opcoes ----------
