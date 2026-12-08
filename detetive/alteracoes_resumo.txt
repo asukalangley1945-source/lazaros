@@ -502,5 +502,51 @@ Para ajustar o feeling, e so mudar as tres constantes do Create: `spd` (o quao
 rapido), `acel` (o quao rapido arranca) e `freio` (o quao rapido para).
 
 ================================================================================
+PARTE 14 - PROCURA MANUAL DE PISTAS (ESCAPE ROOM), 2026-12-08
+================================================================================
+
+Antes: passar o mouse já desenhava um contorno laranja em cima de cada pista e
+um clique entregava o texto inteiro. Era só apontar.
+
+Agora a procura é no detalhe, dentro da casa do crime:
+
+1) Cena normal sem destaque. O mouse só mostra "Examinar" quando há algo ali
+   (não diz o que é). Nada de contorno laranja.
+2) Clicou num objeto -> abre a VISTA DE PERTO: um recorte da cena ampliado 2,5x
+   (680x440 na tela), com o nome do objeto e a dica do que fazer. Esc afasta.
+3) A pista está num detalhe pequeno (raio ~13 na cena, ~32 px na tela). Clicou
+   no detalhe, anota. Clicou fora, "Nada demais aqui." -- tem que varrer.
+4) Alguns objetos pedem duas etapas: acertou o primeiro detalhe, o Lazaros fala
+   o que viu ("meio") e a vista se ajusta para o próximo detalhe.
+5) Objetos que parecem pista mas não são (quadro, estante, tapete): examinar dá
+   descrição e não anota. Recompensa procurar bem sem punir.
+
+Onde está cada detalhe (coordenadas da cena 800x440):
+  corpo   (196,318)-(422,434): pulso/mão (245,372) -> tronco (330,378)
+  janela  (52,62)-(238,228):   trinco (145,145) -> parapeito (190,218)
+  relógio (291,56)-(399,164):  ponteiro (345,90)  [1 etapa]
+  porta   (592,52)-(758,308):  maçaneta (722,190) -> riscos do piso (660,276)
+  xicara  (424,186)-(568,310): bordo (485,232)    [1 etapa]
+  chao    (436,372)-(606,432): marcas (520,388)   [1 etapa]
+
+Caso 2 (sala reescrita) usa os mesmos objetos com pontos próprios
+(`int_pontos2`): relogio 21h02, fio vermelho na maçaneta, marca da xícara na
+mesa, chão liso. Corpo e janela não mudaram: clicar neles diz "Igual ao que
+está no caderno."
+
+Como funciona por dentro (scr_interior):
+  - interior_pinta_cena() pinta a cena em DUAS superfícies: a pequena (267x147,
+    o visual de sempre, ampliada 3x) e a grande (800x440, 1:1), que é o que a
+    vista de perto recorta. As helpers de desenho (interior_rect/line/circle)
+    dividem por `global.int_f` (3 ou 1).
+  - interior_objeto_em(x, y) descobre o que está sob o clique (pistas primeiro,
+    decorativos depois).
+  - interior_zoom_open/click/close e interior_zoom_centro cuidam da vista.
+  - interior_registra(_c) anota no caderno (Caso 1) ou a mudança (Caso 2).
+
+Para ajustar: mude `pontos` (x, y, r) em `interior_init`, ou o zoom em
+`INT_ZZ` (2.5) e o tamanho da vista em `INT_ZW/INT_ZH`.
+
+================================================================================
 FIM DO RESUMO
 ================================================================================

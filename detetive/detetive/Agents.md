@@ -41,7 +41,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 - obj_clue: pista examinável. Vem com `clue_key` e `clue_text` do obj_clock.
 - Scripts (cada um tem as funções chamadas pelo obj_clock):
   - scr_world: `world_hash`, `world_solid`, `world_feet_free`.
-  - scr_interior: investigação dentro da casa (Caso 1 e Caso 2).
+  - scr_interior: investigação dentro da casa (Caso 1 e Caso 2). A procura é manual: clicou no objeto, abre a **vista de perto** (recorte ampliado 2,5x da cena, `interior_zoom_draw`), e a pista está num detalhe pequeno (`pontos`, raio ~13). Corpo, janela e porta têm duas etapas (`meio` fala entre elas). Existem também objetos que parecem pista mas não são (`int_decor`: quadro, estante, tapete). Nada de contorno laranja denunciando a pista: o mouse só mostra "Examinar".
   - scr_notebook: caderno em pixel art (`global.notebook` é um array de textos).
   - scr_dialog: caixa de diálogo com retrato (veja abaixo) e as falas dos NPCs (`npc_talk_data`).
   - scr_chase: perseguição em vista lateral (começa ao fechar o Caso 1). Também tem os móveis e personagens grandes que a delegacia reaproveita (`chase_r`, `chase_lamp`, `chase_door`, `CH_U`).
