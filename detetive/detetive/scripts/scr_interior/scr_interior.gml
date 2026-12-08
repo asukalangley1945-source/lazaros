@@ -78,14 +78,33 @@ function interior_init() {
           text: "Nenhuma pegada, nem do assassino, nem da vítima, nem de quem chamou a polícia. Alguém limpou o chão antes de qualquer um chegar." }
     ];
 
-    // Objetos que chamam a atenção mas não guardam pista: examinar dá trabalho e não anota
+    // Objetos que chamam a atenção mas não guardam pista: examinar dá trabalho e
+    // não anota. M9 — a leitura muda com o estado (Caso 2) e com o loop.
     global.int_decor = [
         { key: "quadro",  x0: 430, y0: 70,  x1: 560, y1: 190, nome: "O quadro",
-          texto: "Um quadro de paisagem, pendurado torto. Atrás dele, só parede." },
+          texto: "Um quadro de paisagem, pendurado torto. Atrás dele, só parede.",
+          texto2: "O quadro agora está pendurado direito. Alguém o endireitou — ou nunca o tirou do lugar.",
+          por_loop: [
+            "O rio da paisagem aparece duas vezes. Um rio não tem pressa.",
+            "A paisagem é da praça. A casa do crime está ao fundo.",
+            "O quadro está torto de novo. O loop o devolveu."
+          ] },
         { key: "estante", x0: 620, y0: 320, x1: 790, y1: 430, nome: "A estante",
-          texto: "Livros empoeirados, todos alinhados. Nada fora do lugar." },
+          texto: "Livros empoeirados, todos alinhados. Nada fora do lugar.",
+          texto2: "Os livros continuam alinhados, mas o pó sumiu de três prateleiras. Alguém folheou.",
+          por_loop: [
+            "Há uma anotação na margem: 'de novo não'.",
+            "Os livros foram trocados de lugar e depois postos de volta.",
+            "Uma página marcada fala do rio."
+          ] },
         { key: "tapete",  x0: 60,  y0: 330, x1: 180, y1: 430, nome: "O tapete",
-          texto: "Um tapete gasto. Debaixo dele, o chão está limpo demais." }
+          texto: "Um tapete gasto. Debaixo dele, o chão está limpo demais.",
+          texto2: "O tapete foi virado. A parte de baixo tem marcas de arrasto.",
+          por_loop: [
+            "O tapete está no mesmo lugar. Sempre esteve.",
+            "Há um vinco novo, como se tivesse sido dobrado à pressa.",
+            "O tapete some e volta. O loop o devolve."
+          ] }
     ];
 
     // Caso 2: onde estão os detalhes que mudaram (as outras áreas não têm ponto)
@@ -138,7 +157,8 @@ function interior_registra(_c) {
             global.c2_found[$ _c.key] = true;
             global.c2_count += 1;
             sfx(snd_pista);
-            array_push(global.notebook, _txt);
+            // o caderno e memoria (nao zera com o loop): nao anotar duas vezes
+            if (!lp_ja_anotado(_txt)) array_push(global.notebook, _txt);
             global.evidence_data[? _c.key] = _txt;
         }
         global.int_say = _txt;
@@ -149,11 +169,24 @@ function interior_registra(_c) {
         global.int_found[$ _c.key] = true;
         global.clues_found += 1;
         sfx(snd_pista);
-        array_push(global.notebook, _c.text);
+        // o caderno e memoria (nao zera com o loop): nao anotar duas vezes
+        if (!lp_ja_anotado(_c.text)) array_push(global.notebook, _c.text);
         global.evidence_data[? _c.key] = _c.text;
     }
     global.int_say = _c.text;
     som_toca_varios(["snd_item", "snd_item_metalico"]);
+}
+
+// M9 — a leitura do objeto decorativo muda com o estado (Caso 2) e com o loop.
+function int_decor_texto(_d) {
+    var _t = _d.texto;
+    if (global.chase_done && variable_struct_exists(_d, "texto2")) _t = _d.texto2;
+    if (global.loop >= 1 && variable_struct_exists(_d, "por_loop")) {
+        var _p = _d.por_loop;
+        _t += " " + _p[(global.loop - 1) mod array_length(_p)];
+    }
+    if (lp_diff().total > 0) _t += " (A casa mudou desde o loop anterior.)";
+    return _t;
 }
 
 // ---------- vista de perto ----------
@@ -330,7 +363,7 @@ function interior_step() {
         interior_zoom_open(_obj);
         return;
     }
-    global.int_say = _obj.texto;   // decorativo: não anota
+    global.int_say = int_decor_texto(_obj);   // decorativo: não anota (M9)
     som_toca("snd_clique_tonal");
 }
 

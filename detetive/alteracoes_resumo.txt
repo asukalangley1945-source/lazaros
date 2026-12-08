@@ -650,5 +650,1316 @@ Para testar: abrir o jogo (deve aparecer o menu), escolher "Novo Jogo" (cai na
 delegacia), entrar na casa e examinar um objeto (era onde sobrava alvo).
 
 ================================================================================
+PARTE 18 — F1: FUNDACAO DE DADOS / INTEGRACAO DOS LOOPS (2026-12-08)
+================================================================================
+
+Plano: detetive/planejamento_sistemas.md (Prompt 2). Esta e a Fase F1.
+
+NOVO SCRIPT scr_loop (registrado no .yyp, 13 scripts)
+- Funcoes: lp_init, lp_camadas, lp_monta_mundo, lp_reset_mundo, lp_novo,
+  lp_ja_anotado.
+- Tres camadas de estado:
+    MUNDO     evidence_data, evidence_prev, int_found, c2_found, clues_found,
+              c2_count, int_talked, case1_done, case2_done, world_tint, hora, dia
+              -> zera a cada loop.
+    MEMORIA   ev, ev_order, ev_links, ev_log, ev_trust, tl, notebook
+              (+ ev_props e mu_pos, que entram no F3) -> NUNCA zera.
+    PERMANENTE chase_done, station_returned, scarf_found -> NUNCA zera.
+- global.L = { n, historico: [ {n, tint} ] }.
+- lp_monta_mundo(): preenche evidence_data com o que a cidade DIZ no loop. Casa:
+  int_clues.text (Caso 1) ou c2_texts (Caso 2, so as 4 chaves que mudam);
+  moradores: npc_talk_data(id, loop).summary. O mundo existe antes do jogador
+  examinar -- evidence_data NAO e "o que ele viu".
+- lp_reset_mundo(): copia evidence_data -> evidence_prev, limpa evidence_data e
+  zera os contadores do mundo.
+- lp_novo(): detecta contradicoes (mundo que termina x loop anterior), registra
+  o loop no historico, reseta o mundo, monta o mundo seguinte, sobe dia/loop/
+  hora, aplica o tint e escreve o recado. A contracao tem prioridade sobre o
+  "Amanheceu de novo" (antes a mensagem de contracao era sobrescrita).
+- lp_ja_anotado(texto): o caderno e memoria, entao a mesma anotacao nao entra
+  duas vezes quando o mundo recomeca.
+
+MUDANCAS
+- obj_clock/Create_0.gml: lp_init() antes dos outros init; lp_monta_mundo() ao
+  final (cria o mundo do loop 0).
+- obj_clock/Step_0.gml: o bloco de fim do dia foi para lp_novo(). Os contadores
+  de contradicao e o "ds_map_copy(evidence_prev, ...)" que estavam ali moram
+  agora no scr_loop. O clarao do loop 1 continua no Step.
+- scr_interior/interior_registra: usa lp_ja_anotado antes de anotar.
+- obj_npc/Create_0.gml (talk e talk_after): usa lp_ja_anotado antes de anotar.
+- Agents.md: scr_loop documentado; fluxo do loop 1 corrigido (a memoria nao zera).
+- planejamento_sistemas.md: o plano do Prompt 2.
+
+CORRECAO DO GERADOR (arte/gerador/montar_scripts_yy.py)
+- O montar_scripts_yy.py inseria a entrada nova DEPOIS do "  ],\n" que fecha o
+  array "resources" do .yyp — o recurso ficava fora do array e o GameMaker nao
+  enxergava o script. Corrigido para inserir ANTES do colchete. Rodar de novo
+  nao duplica (idempotente) e as 13 entradas de script ficam dentro do array.
+
+PROBLEMAS CORRIGIDOS / EVITADOS
+- P5: case1_done/case2_done agora sao do mundo (reset por loop); o Caso 2 pode
+  ser concluido de novo no loop 2.
+- P6: o caderno, o mural e a confianca deixaram de ser apagados no loop 1; o
+  mundo e que zera.
+- A mensagem de contradicao do fim do dia nao e mais sobrescrita.
+- Antes o mundo acumulava entre loops; agora cada loop tem o seu mundo.
+
+PARA TESTAR (GameMaker)
+1. Abrir o jogo: deve rodar como antes (menu -> delegacia -> praca).
+2. Fechar o Caso 1 e deixar o dia acabar: no loop 1, o mural (M) e o caderno (Tab)
+   continuam com o conteudo do loop 0; "Pistas" volta a 0.
+3. O mural ja abre no loop 1 mostrando as contradicoes entre os dois mundos.
+4. Entrar na casa no loop 2: o botao "Fechar o caso" continua habilitado.
+5. Anotar a mesma pista em dois loops nao duplica a pagina do caderno.
+
+LIMITACOES (conhecidas, nao sao de F1)
+- obj_theory (P4) continua contando ds_map_exists(evidence_data, chave) como
+  prova; o mundo pre-montado faz esse contador marcar desde o primeiro dia.
+  Correcao prevista para F2.
+- A tela de teoria (T) so existe depois do primeiro fim de dia (P3).
+- Erro de runtime "Unbalanced surface stack" segue aberto (P15).
+- lp_camadas() ainda nao e chamada (reservada para o save, F7).
+
+================================================================================
+PARTE 19 — REVISÃO TÉCNICA DA F1 (PROMPT 4, 2026-12-08)
+================================================================================
+
+PROBLEMAS IDENTIFICADOS E CORRIGIDOS
+
+1) lp_novo montava o mundo com o número de loop ERRADO (bug real).
+   A ordem era: reset -> lp_monta_mundo() -> loop += 1. Como
+   npc_talk_data(id, loop) muda com o loop, o mundo do loop 1 era montado com
+   os depoimentos do loop 0: só a casa mudava (4 contradições em vez de 12).
+   Correção: o loop sobe ANTES de montar o mundo, e lp_monta_mundo ganhou o
+   parâmetro _loop (padrão: o loop atual). Simulação com os dados reais:
+   W0->W1 = 12 contradições (4 da casa + 8 moradores); W1->W2 = 0.
+
+2) O recado do fim do dia não falava das mudanças do mundo NOVO.
+   Usava as contradições do mundo que terminava; como no loop 0 o "anterior"
+   está vazio, o recado do loop 1 era "Amanheceu de novo..." sem mencionar as
+   12 mudanças (o mural mostrava, mas o aviso não). Correção: nova função
+   lp_diffs() aplicada ao mundo recém-montado; o recado agora é
+   "CONTRADIÇÃO em <chave>: a versão mudou entre os loops." quando há mudança.
+
+3) Regressão: o confronto do João usava o mundo no lugar da memória.
+   obj_npc/talk_after chamava npc_confront_data(ds_map_exists(evidence_data,
+   "vizinha")). Com o mundo pré-montado, isso passou a ser sempre verdadeiro:
+   o confronto repetia o relato da vizinha mesmo se o jogador nunca a tivesse
+   ouvido. Correção: npc_confront_data(ev_achada("vizinha")) — a memória diz
+   se ela foi ouvida de fato.
+
+4) lp_diffs() nova: conta as diferenças entre evidence_data e evidence_prev e
+   deixa a última chave em global.contradiction_key. É a semente do lp_diff do
+   F6 (que vai separar depoimento de evidência física).
+
+PROBLEMAS AINDA EXISTENTES (fora do âmbito da F1)
+- P4: obj_theory conta ds_map_exists(evidence_data, chave) como prova; o mundo
+  pré-montado faz esse contador marcar desde o primeiro dia. Correcao no F2.
+- P3: a tela de teoria (T) so existe depois do primeiro fim de dia.
+- P15: erro de runtime "Unbalanced surface stack" segue aberto.
+- lp_camadas() ainda nao e chamada (reservada para o save, F7).
+- Loops 2+ ficam iguais ao loop 1 (a narrativa so define dois estados).
+- lp_monta_mundo usa uma lista fixa de moradores; ao criar morador novo, tem que
+  incluir o id ali e no obj_clock/Create.
+
+ARQUIVOS AFETADOS PELA CORREÇÃO
+- scripts/scr_loop/scr_loop.gml (lp_monta_mundo, lp_diffs, lp_novo)
+- objects/obj_npc/Create_0.gml (talk_after)
+- Agents.md (lista de funções do scr_loop)
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: OK.
+- Simulação loop 0 -> 1 -> 2 com os dados reais do jogo: 12 -> 0 contradições,
+  recado "CONTRADIÇÃO" no loop 1 e "Amanheceu de novo" no loop 2.
+- Confirmação de que não há mais ds_map_exists(evidence_data, "vizinha").
+- Não foi possível compilar/executar (o sandbox não tem a IDE).
+
+NÍVEL DE CONFIANÇA
+- Médio-alto no código novo (lógica simples, sem superfície, sem desenho).
+- Validação é estática + simulação em Python dos dados; nada foi executado no
+  GameMaker. A integração com o loop 1 (clarão, delegacia, Caso 2) só pode ser
+  confirmada na IDE.
+
+================================================================================
+PARTE 20 — F2: DEDUCAO DE EVIDENCIAS (scr_deduction + obj_theory) (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Motor de deducao: o jogador propoe relacoes entre evidencias e o jogo
+  responde comparando com o que esta declarado nos dados (global.ev_rules),
+  sem palavras-chave e sem entregar a solucao.
+- obj_theory passa a usar o placar da deducao (provador real para a acusacao).
+
+O QUE FOI FEITO
+
+1) scripts/scr_deduction/scr_deduction.gml (novo) + .yy + registro no .yyp
+   (14 scripts no total). Funcoes:
+   - dd_propor(_a, _b, _tipo): propoe uma relacao. Devolve CONFIRMADA (ha
+     regra e o tipo coincide), CONTRADITA (ha regra e o tipo difere) ou
+     INCONCLUSIVO (nao ha regra). Guarda em global.ev_props. Uma proposicao
+     ja CONFIRMADA nao volta atras numa tentativa errada.
+   - dd_cadeia(_id): evidencias alcancaveis a partir de _id andando so por
+     proposicoes CONFIRMADAS. E a cadeia que o mural (F3) vai desenhar.
+   - dd_veredito(): placar { confirmadas, contraditas, inconclusivas,
+     anomalias, contradicoes }.
+   - dd_provas_do_suspeito(_s): quantas proposicoes CONFIRMADAS envolvem as
+     evidencias dele.
+   - dd_acusar(_s): exige _s.min_provas provas confirmadas; devolve
+     { ok, msg, provas }. O culpado de verdade (encapuzado de cachecol vermelho)
+     nao esta na lista de suspeitos -- o jogo nao entrega a solucao.
+
+2) scripts/scr_evidence/scr_evidence.gml
+   - ev_init() cria global.ev_props = [] (MEMORIA: nao zera no loop).
+   - Nova ev_relacao_declarada(_a, _b): devolve o tipo declarado entre duas
+     evidencias, ou "" se nao ha regra. E o que a deducao compara.
+
+3) objects/obj_theory/
+   - Create_0.gml: suspeitos com evidence_keys e min_provas; placar, selecao,
+     recado e timer.
+   - Step_0.gml: T fecha, setas/WASD navegam, E acusa (dd_acusar). Abre
+     automaticamente quando surgem contradicoes entre loops.
+   - Draw_64.gml: placar (CONFIRMADAS / CONTRADITAS / ANOMALIAS / contradicoes
+     entre loops) e, por suspeito, "(n/min_provas provas)" em vez da contagem
+     de presenca em evidence_data. Recado da acusacao.
+
+4) scripts/scr_loop/scr_loop.gml: comentario das camadas atualizado (ev_props
+   existe desde o F2; mu_pos entra no F3).
+
+5) Agents.md: scr_deduction documentado; MEMORIA do scr_loop inclui ev_props.
+
+PROBLEMA QUE RESOLVE
+- P4 (Prompt 1): a acusacao contava presenca (ds_map_exists em evidence_data),
+  e o mundo pre-montado fazia esse contador marcar desde o primeiro dia. Agora
+  a acusacao conta proposicoes de deducao CONFIRMADAS que envolvem as
+  evidencias do suspeito. Sem propor nada: 0 provas (simulado).
+
+INTEGRACOES
+- obj_theory Step/Draw chamam dd_veredito, dd_provas_do_suspeito e dd_acusar.
+- scr_deduction usa ev_relacao_declarada, ev_forca e global.ev_props.
+- obj_clock Step/Draw nao precisaram mudar (a abertura automatica roda no
+  proprio obj_theory).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes: OK nos 5 arquivos.
+- Chamadas sem definicao em scr_deduction e obj_theory: nenhuma (alem de
+  builtins e variaveis).
+- Simulacao em Python da logica com as 16 regras reais do caso: acusação com 0
+  propostas = 0 provas para os 3 suspeitos; 2 propostas confirmadas sobre o
+  relogio = Joao 2/2; propor tipo errado = CONTRADITA; propor de novo num par
+  ja confirmado = permanece CONFIRMADA.
+- .yyp: 14 scripts registrados, 1x cada; sem entradas duplicadas.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- Ainda nao ha interface que chame dd_propor: o mural (F3) e quem vai propor
+  relacoes. Por isso dd_propor/dd_cadeia existem mas ainda nao sao chamados
+  por nenhuma interface.
+- A tela de teoria so e instanciada no fim do dia (comportamento que ja
+  existia); P3 segue aberto.
+- P15 (Unbalanced surface stack) segue aberto; nada novo de surface foi
+  adicionado.
+- dd_acusar nao registra a acusacao no caderno nem no mural (F3/F4).
+- Loops 2+ continuam iguais ao loop 1.
+
+================================================================================
+PARTE 21 — REVISÃO TÉCNICA DA F2 (PROMPT 4, 2026-12-08)
+================================================================================
+
+ESCOPO: código, integração e regressão do scr_deduction + obj_theory.
+Sem novas funcionalidades.
+
+PROBLEMAS IDENTIFICADOS E CORRIGIDOS
+
+1) Variável morta em obj_theory/Create_0.gml.
+   global.theory_scroll_offset era criada e nunca lida (nenhum desenho usa
+   scroll). Removida. Não muda comportamento.
+
+2) dd_acusar: o ramo chase_done ignorava o placar de provas.
+   O objetivo da F2 era a acusação contar provas confirmadas; a mensagem do
+   ramo "depois da perseguição" (o único alcançável no fluxo atual) não
+   mostrava o placar. Correção: a mensagem passou a incluir
+   "As provas apontam para <suspeito> (n/min), mas ninguem da lista usa
+   cachecol vermelho...". Continua sem revelar o culpado.
+
+PROBLEMAS AINDA EXISTENTES (fora do âmbito da F2)
+- P2: objects/obj_theory/Draw_0.gml segue órfão (o .yy registra Create, Step e
+  Draw GUI 64; o Draw_0 não é executado). Não é da F2.
+- P3: a tela de teoria só é instanciada no fim do dia, então a acusação do
+  ramo "antes da perseguição" (_r >= min_provas) não é alcançável no fluxo
+  atual. É integração de loop (F6).
+- dd_propor/dd_cadeia ainda não têm interface: o mural (F3) é quem propõe.
+- dd_propor não valida se _tipo está entre os 6 tipos; a F3 só vai passar os 6.
+- global.theory_contradiction_count ficou obsoleta no obj_theory (o Draw_64
+  usa dd_veredito); mantida porque obj_clock/Create e lp_novo (F1) ainda a
+  usam.
+- P15 (Unbalanced surface stack) segue aberto; nada novo de surface na F2.
+- Loops 2+ continuam iguais ao loop 1.
+
+ARQUIVOS AFETADOS PELA CORREÇÃO
+- scripts/scr_deduction/scr_deduction.gml (dd_acusar)
+- objects/obj_theory/Create_0.gml (removida global.theory_scroll_offset)
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Confirmado que global.theory_scroll_offset não era lida em nenhum arquivo.
+- Simulação da lógica de dd_propor/dd_acusar com as 16 regras reais: inalterada
+  pelas correções (só texto e remoção de variável).
+- .yyp: 14 scripts, 1x cada, sem ",,".
+- Não foi possível compilar/executar (o sandbox não tem a IDE).
+
+NÍVEL DE CONFIANÇA
+- Médio-alto: as duas correções são triviais (remoção de variável não usada e
+  texto). Nenhum caminho novo de execução foi introduzido.
+- A validação segue estática + simulação; a integração real (mural propôr,
+  loop 1) só pode ser confirmada na IDE.
+
+================================================================================
+PARTE 22 — F3: MURAL (INVESTIGATION BOARD) (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Mural com papeis arrastaveis, tipo de relacao escolhido (6 tipos), cadeia
+  dd_cadeia visivel, contradicoes por loop e placar dd_veredito.
+- Corrigir P1: mu_msg_t nunca passava de 0, entao o recado nunca aparecia.
+
+O QUE FOI FEITO (scripts/scr_mural/scr_mural.gml)
+
+1) Papeis arrastaveis (global.mu_pos)
+   - global.mu_pos e um array de { x, y }, alinhado a ev_lista() (a lista segue
+     a ordem de definicao, entao uma evidencia nova entra no fim e os indices
+     nao mudam). mural_garante_pos() completa o que faltar; mural_papel(_i)
+     devolve a posicao arrastada, ou a grade fixa quando nao ha.
+   - No Step: clique num papel inicia o arraste (guarda o offset do cursor) e o
+     botao esquerdo segurado move, limitado a tela; soltar termina.
+   - O papel arrastado e usado tanto no desenho quanto nas linhas.
+
+2) Tipo de relacao (global.mu_tipos, global.mu_tipo)
+   - global.mu_tipos = [CONFIRMA, CONTRADIZ, RELACIONA, INCONCLUSIVO, TEMPORAL,
+     ANOMALIA]; global.mu_tipo e o indice. Faixa de 6 botoes (2 linhas de 3,
+     150x28) no rodape do painel.
+   - O botao "Ligar" virou "Propor": com uma evidencia selecionada, clicar em
+     "Propor" (ou tecla L) pede a segunda; o clique chama
+     dd_propor(a, b, mu_tipos[mu_tipo]) e o recado mostra CONFIRMADA /
+     CONTRADITA / INCONCLUSIVO sem revelar a relacao certa.
+   - "Desfazer" passou a remover a ultima proposicao (ou a ultima que envolve a
+     evidencia selecionada).
+
+3) Linhas e cadeia dd_cadeia
+   - As linhas do mural agora sao as proposicoes (global.ev_props), com cor por
+     estado: CONFIRMADA sage, CONTRADITA vermelho, INCONCLUSIVO slate.
+   - A cadeia dd_cadeia do papel selecionado e desenhada por cima em creme,
+     ligando as proposicoes CONFIRMADAS do grafo induzido, com um ponto no fim.
+
+4) Placar dd_veredito e contradicoes por loop
+   - Painel: "PLACAR DA DEDUCAO" (CONFIRMADAS / CONTRADITAS / INCONCLUSIVAS /
+     ANOMALIAS) e "CONTRADICOES (loop N: M)" com a lista de evidencias que
+     mudaram do loop anterior.
+   - Painel tambem lista as PROPOSICOES da evidencia selecionada (tipo e estado).
+
+5) P1 corrigido
+   - Nova mural_recado(_t): define global.mu_msg e global.mu_msg_t = 180.
+     Todos os avisos do mural passaram a usa-la; o recado e desenhado no rodape
+     (com truncamento) e some sozinho.
+
+INTEGRACOES
+- scr_mural chama dd_propor, dd_cadeia e dd_veredito (scr_deduction).
+- Usa ev_props (MEMORIA: nao zera no loop, ja esta em lp_memoria).
+- obj_clock nao precisou mudar (mural_init/open/step/draw continuam os mesmos).
+
+LAYOUT (1278x720, GUI)
+- Painel x770..1240, y100..570.
+- Faixa de tipos: x774..1236, y578..638 (2 linhas de 3 botoes de 150x28).
+- Acoes: y646..678 ("Linha do tempo", "Fechar (M)") e y684..716 ("Propor",
+  "Desfazer"); "< Mural" em x40..270, y688..716 (so na aba de timeline).
+- Recado x40, y650; aviso de modo x40, y672.
+- Verificado por script: nenhum botao se sobrepoem.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Chamadas sem definicao em scr_mural: nenhuma (so builtins e variaveis).
+- Layout: sobreposicao de botoes = nenhuma; painel termina em 570, faixa de
+  tipos comeca em 578.
+- Larguras dos rotulos medida na fonte fnt_jogo_peq: "INCONCLUSIVO" 89px cabe
+  no botao de 150px; os 6 tipos cabem.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- O mouse so arrasta com o botao esquerdo; tocar num papel tambem seleciona.
+- mu_pos nao e salvo (save/continuar e F7).
+- A cadeia e desenhada como o grafo induzido das proposicoes confirmadas, nao
+  como um caminho unico.
+- P2 (Draw_0.gml orfao), P3 (teoria so no fim do dia) e P15 (surface) seguem.
+- ev_links/ev_conecta/ev_desconecta continuam existindo, mas o mural nao os usa
+  mais (as linhas vem de ev_props).
+
+================================================================================
+PARTE 23 — REVISÃO TÉCNICA DA F3 (PROMPT 4, 2026-12-08)
+================================================================================
+
+ESCOPO: código, integração e regressão do mural (scr_mural). Sem novas
+funcionalidades.
+
+PROBLEMAS IDENTIFICADOS E CORRIGIDOS
+
+1) Tecla L sem seleção podia quebrar o jogo (bug real).
+   O botão "Propor" já verificava mu_sel < 0, mas a tecla L não. Com L ativado
+   sem seleção e um clique num papel, o código lia _lista[-1] (índice inválido).
+   Correção: a tecla L agora só entra no modo propor com mu_sel válido; senão
+   mostra "Escolha a primeira evidencia.".
+
+2) Clique no modo propor com seleção inválida (defesa).
+   Adicionada a mesma verificação no próprio clique (mu_sel fora da lista
+   cancela o modo), por segurança.
+
+3) Seção "RELACIONADA AO CASO" lia _lista[mu_sel] sem proteção.
+   Se mu_sel fosse -1/fora da lista, o desenho quebrava. Passou a usar
+   _sel_id = (mu_sel válido) ? _lista[mu_sel] : "".
+
+PROBLEMAS AINDA EXISTENTES (fora do âmbito da F3)
+- mu_pos não é salvo (save/continuar é F7).
+- A cadeia é o grafo induzido das proposições confirmadas, não um caminho
+  único.
+- P2 (Draw_0.gml órfão), P3 (teoria só no fim do dia) e P15 (surface) seguem.
+- ev_links/ev_conecta/ev_desconecta continuam existindo, mas o mural não os
+  usa mais (as linhas vêm de ev_props).
+- Loops 2+ continuam iguais ao loop 1.
+
+ARQUIVOS AFETADOS PELA CORREÇÃO
+- scripts/scr_mural/scr_mural.gml (tecla L, clique no modo propor, seção
+  RELACIONADA AO CASO)
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Revisão de todos os acessos a _lista[global.mu_sel] no desenho: agora com
+  proteção.
+- Layout e sobreposição de botões: re-verificados (nenhum conflito).
+- Não foi possível compilar/executar (o sandbox não tem a IDE).
+
+NÍVEL DE CONFIANÇA
+- Médio-alto: as correções são de proteção de índice e não mudam o fluxo
+  normal (o bug da tecla L só ocorria num caminho sem seleção).
+- Validação segue estática; o arraste e a proposta só podem ser confirmados na
+  IDE.
+
+================================================================================
+PARTE 24 — F4: INTERROGATORIO (contradiz, requer_conf, interrog_hit) (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Interrogatorio com contradicao declarada nos dados, confianca que
+  desbloqueia falas, hit-test local e feedback de abertura.
+- Corrigir P10 (acoplamento com scr_interior) e P14 (interrog_open em silêncio).
+
+O QUE FOI FEITO (scripts/scr_interrogate/scr_interrogate.gml)
+
+1) P10: hit-test local
+   - Nova interrog_hit(_x,_y,_x0,_y0,_x1,_y1). Todas as 6 chamadas de
+     interior_hit dentro de scr_interrogate foram trocadas. O interrogatorio
+     nao depende mais de scr_interior (interior_hit agora so existe la).
+
+2) contradiz(_npc, _ev)
+   - Devolve true se a evidencia contraria o relato do NPC. Nasce dos dados:
+     regra CONTRADIZ entre a evidencia e o relato do NPC (interrog_npc_ev faz
+     o mapa nome -> id: João->joao, Seu Zé->seuze, etc.) ou o campo
+     "contradiz" da propria resposta.
+   - No painel, a evidencia que contradiz ganha um "!" vermelho.
+
+3) requer_conf(_npc, _nivel) e falas com req
+   - requer_conf devolve ev_trust(_npc) >= _nivel.
+   - interrog_apresenta: se a resposta tem "req" e a confianca nao basta, o NPC
+     se recusa (fala de recusa) e o motivo vai para global.in_msg, desenhado no
+     painel ("confianca N, esta fala pede M").
+   - Respostas marcadas: Joao+nina (req 1, e a do cachecol), Pedro+corpo
+     (req 1), Nina+fio (req 1). A confianca sobe com as outras respostas
+     (ex.: Joao+relogio da +1), entao o jogador precisa trabalhar o NPC.
+
+4) P14: feedback da abertura
+   - interrog_open sem evidencias agora avisa "Ainda nao ha evidencias para
+     apresentar." (global.msg) em vez de voltar em silêncio.
+
+PROBLEMA ENCONTRADO E CORRIGIDO DURANTE A F4
+- interrog_draw usava _red sem declarar a cor (a funcao so declarava _ink,
+  _pale, _orange, _slate, _chalk). Adicionado
+  var _red = make_color_rgb(190, 46, 52).
+
+INTEGRACOES
+- contradiz usa ev_relacao_declarada (scr_evidence) e npc_ev_data.
+- requer_conf usa ev_trust/ev_confia (do proprio scr_interrogate).
+- obj_clock nao precisou mudar (interrog_init/open/step/draw continuam).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- interior_hit: 0 ocorrencias em scr_interrogate (so em scr_interior).
+- Simulacao em Python das 16 regras reais: contradiz("Seu Zé","xicara") =
+  true (regra xicara-seuze CONTRADIZ); contradiz("João","maria") = false;
+  requer_conf("João",1) false com trust 0 e true com trust 1.
+- Verificado que _red esta declarado em interrog_draw.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- O mapa interrog_npc_ev e fixo; ao criar NPC novo, incluir o nome ali.
+- As falas com req dependem de confiança que sobe por outras respostas; se um
+  NPC nao tiver resposta que some confiança, a fala fica presa para sempre
+  (hoje todos os marcados têm como subir).
+- contradiz nao distingue "o NPC mente" de "o relato e incompleto": usa o
+  que esta declarado nos dados.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 25 — REVISÃO TÉCNICA DA F4 (PROMPT 4, 2026-12-08)
+================================================================================
+
+ESCOPO: código, integração e regressão do interrogatorio. Sem novas
+funcionalidades.
+
+PROBLEMAS IDENTIFICADOS E CORRIGIDOS
+
+1) Navegação por setas podia dividir por zero (bug real, defesa).
+   interrog_step fazia (in_sel + 1) mod array_length(_lista). Se a lista
+   estivesse vazia, mod 0 quebra. Hoje o interrogatorio so abre com evidencia,
+   mas a navegação foi cercada por if (array_length(_lista) > 0).
+
+PROBLEMAS AINDA EXISTENTES (fora do âmbito da F4)
+- O painel do interrogatorio tem 11 linhas (34px) e fica sem scroll: se houver
+  mais evidencias achadas que isso (o Caso 2 pode chegar a ~18), as linhas
+  passam dos botoes e o hit-test das linhas cobre os botoes. Pre-existente;
+  corrigir seria adicionar scroll (nova funcionalidade).
+- O mapa interrog_npc_ev e fixo; NPC novo precisa ser incluido.
+- contradiz nao distingue "o NPC mente" de "o relato e incompleto".
+- P2, P3 e P15 seguem abertos.
+
+ARQUIVOS AFETADOS PELA CORREÇÃO
+- scripts/scr_interrogate/scr_interrogate.gml (guarda da navegação)
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Revisão dos acessos a in_sel e a _lista no arquivo: protegidos.
+- Simulacao de contradiz/requer_conf (16 regras reais) repetida: inalterada.
+- Não foi possível compilar/executar (o sandbox não tem a IDE).
+
+NÍVEL DE CONFIANÇA
+- Médio-alto: a correção é uma guarda de divisão; nada mudou no fluxo normal.
+
+================================================================================
+PARTE 26 — F5: LINHA DO TEMPO (7 campos, tl_filtra, ordenacao) (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Cada evento com 7 campos: horario, local, personagem, evidencia, origem, loop
+  e confiabilidade.
+- tl_filtra por personagem/local/loop.
+- Ordenacao sem O(n^2) por frame.
+
+O QUE FOI FEITO
+
+1) scripts/scr_timeline/scr_timeline.gml
+   - tl_add ganhou o campo "local" (ultimo parametro, default "") e o evento
+     tem os 7 campos: hora, local, person, ev, origem, loop, conf.
+   - Insercao ordenada por horario: busca binaria + array_insert (empate
+     preserva a ordem de insercao; horario -1 vai para o fim). A lista
+     global.tl fica sempre ordenada.
+   - tl_lista() agora devolve global.tl direto (O(1)); removido o bubble sort
+     O(n^2) que rodava a cada frame no mural.
+   - tl_filtra(_person, _local, _loop): vista filtrada ("" ou -1 = todos).
+   - tl_persons() e tl_locals(): valores distintos, para os seletores.
+   - tl_seed e tl_da_evidencia passam o local.
+
+2) scripts/scr_mural/scr_mural.gml (aba da linha do tempo)
+   - A lista usa tl_filtra com os filtros ativos (global.tl_f_person,
+     global.tl_f_local, global.tl_f_loop).
+   - Cada item mostra horario, descricao e os campos (conf, origem, local,
+     personagem, loop).
+   - Tres seletores no rodape do painel: Person / Local / Loop; clicar cicla
+     entre os valores e "todos" (mural_filtro_cicla/desenha).
+
+INTEGRACOES
+- scr_mural usa tl_filtra, tl_persons, tl_locals.
+- scr_interior/obj_npc/obj_clue nao mudaram (chamam tl_da_evidencia, que agora
+  preenche o local sozinho).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Simulacao em Python da insercao ordenada + filtros com os 5 eventos do seed
+  e um evento sem horario: ordem correta (sem horario por ultimo); filtros por
+  personagem, local e loop corretos.
+- Verificado que tl_add nao e chamado fora de scr_timeline, entao o campo
+  "local" nao quebra nenhuma chamada.
+- Layout da aba: lista (ate 12) + "Tab volta" + 3 seletores (150x30) dentro do
+  painel (y536..566), sem sobreposicao com os botoes de acao (y646+).
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- tl_lista devolve o array do jogo (sem copia): quem chamar nao deve modifica-lo
+  (o mural so le).
+- A lista da aba so mostra 12 itens; nao ha scroll.
+- Os filtros da linha do tempo nao sao salvos (F7).
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 27 — REVISÃO TÉCNICA DA F5 (PROMPT 4, 2026-12-08)
+================================================================================
+
+ESCOPO: código, integração e regressão da linha do tempo. Sem novas
+funcionalidades.
+
+PROBLEMAS IDENTIFICADOS E CORRIGIDOS
+
+1) Documentação do cabeçalho do scr_timeline estava errada: dizia que
+   scr_evidence/scr_interior/obj_npc chamam tl_add; na verdade chamam
+   tl_da_evidencia (o tl_add em si é chamado só dentro de scr_timeline).
+   Corrigido o cabeçalho.
+
+NENHUM BUG DE CÓDIGO NOVO ENCONTRADO
+- tl_add: inserção ordenada com busca binária conferida por simulação
+  (ordem por horário, horário -1 por último, empate estável).
+- tl_filtra: conferida por simulação (personagem, local e loop).
+- tl_lista: devolve global.tl direto, e nenhum chamador modifica a lista
+  (o mural passou a usar tl_filtra).
+- mural_filtro_cicla: sem divisão por zero; lista vazia volta para "todos".
+
+PROBLEMAS AINDA EXISTENTES (fora do âmbito da F5)
+- tl_lista devolve o array do jogo (sem cópia): quem chamar não deve modificá-lo
+  (documentado em Agents.md). Hoje nenhum chamador o usa.
+- A aba mostra só 12 itens, sem scroll.
+- Os filtros (person/local/loop) não são salvos (F7).
+- O interrogatório continua sem scroll (limitado a 11 linhas).
+- P2, P3, P15 seguem abertos.
+
+ARQUIVOS AFETADOS PELA CORREÇÃO
+- scripts/scr_timeline/scr_timeline.gml (cabeçalho)
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Simulação da inserção ordenada + filtros repetida após a correção: inalterada.
+- Verificado que tl_add não é chamado fora de scr_timeline.
+- Não foi possível compilar/executar (o sandbox não tem a IDE).
+
+NÍVEL DE CONFIANÇA
+- Alto no código da timeline (lógica simples, validada por simulação).
+- Médio na integração visual (layout da aba e seletores só podem ser
+  conferidos na IDE).
+
+================================================================================
+PARTE 28 — F6: INTEGRACAO DOS LOOPS (lp_diff, snapshot, P5) (2026-12-08)
+================================================================================
+
+OBJETIVO
+- lp_diff separa depoimento de evidencia fisica (P16).
+- lp_novo: snapshot -> L.anterior -> novo L.mundo -> reset do MUNDO -> tint,
+  mantendo a MEMORIA.
+- case1_done/case2_done na camada MUNDO (P5).
+
+O QUE FOI FEITO (scripts/scr_loop/scr_loop.gml)
+
+1) P16: lp_diff separa depoimento de evidencia fisica
+   - lp_e_depoimento(_k): a chave e um depoimento se global.ev[_k].categoria ==
+     "Testemunha"; caso contrario e evidencia fisica (corpo, janela, relogio,
+     porta, xicara, chao e as anomalias do Caso 2).
+   - lp_diff() devolve { total, depoimentos: [{chave,antes,agora}],
+     evidencias: [...] }, e deixa global.contradiction_key com a ultima chave.
+   - lp_diffs() passou a ser lp_diff().total (compativel com lp_novo e a tela
+     de teoria, que continuam somando o total).
+
+2) Snapshot e L.mundo
+   - global.L agora tem { n, historico, anterior, mundo }.
+   - lp_novo, antes de subir o loop, guarda em L.anterior um snapshot do mundo
+     que termina: { loop, tint, dia, diff }.
+   - Depois do reset e do mundo novo, L.mundo = { loop, tint }.
+
+3) lp_novo na ordem pedida
+   1. lp_diff() no mundo que termina (somado em theory_contradiction_count e
+      guardado no snapshot);
+   2. L.anterior = snapshot;
+   3. loop/dia sobem e o historico recebe o resumo;
+   4. lp_reset_mundo() + lp_monta_mundo() (a MEMORIA nao e tocada);
+   5. hora, set_loop (tint) e L.mundo;
+   6. recado com a separacao ("N depoimento(s) e M evidencia(s) fisica(s)").
+
+4) P5: case1_done e case2_done na camada MUNDO
+   - lp_mundo ja lista os dois e lp_reset_mundo() ja os zera; o cabecalho de
+     lp_reset_mundo agora explicita isso. Confirmado por leitura: nada os
+     recoloca em outra camada.
+
+INTEGRACOES
+- theory_contradiction_count (obj_clock/lp_novo) continua recebendo o total.
+- obj_background.set_loop segue o unico dono do tint; lp_novo so o chama.
+- O mural (F3) passou a usar lp_diff() na secao de contradicoes, mostrando
+  "N dep, M fis" e as chaves com [dep]/[fis] (antes usava ev_contradicoes, que
+  mistura os dois).
+- O mural e a timeline usam as evidencias (MEMORIA), que nao sao zeradas.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Simulacao de lp_diff com um mundo sintetico (2 depoimentos e 1 evidencia
+  mudados): total 3, listas separadas corretas, contradiction_key = ultima.
+- Confirmado que lp_diffs() devolve o mesmo total que lp_diff().total.
+- Confirmado que case1_done/case2_done estao em lp_mundo e sao zerados em
+  lp_reset_mundo.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- L.anterior guarda um resumo (loop/tint/dia/diff), nao uma copia do mapa; o
+  save/continuar (F7) pode querer mais.
+- O recado do loop agora diz a separacao, mas nao nomeia cada depoimento que
+  mudou (so o total e a ultima chave).
+- A tela de teoria ainda usa theory_contradiction_count (total), nao a
+  separacao; mostrar a separacao la e trabalho da F3/F6 da interface.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 29 — REVISÃO TÉCNICA DA F6 (PROMPT 4, 2026-12-08)
+================================================================================
+
+ESCOPO: código, integração e regressão da integração dos loops. Sem novas
+funcionalidades.
+
+PROBLEMAS IDENTIFICADOS E CORRIGIDOS
+
+1) A contagem de contradições ainda nascia de ev_contradicoes (que mistura
+   depoimento e evidência) em dois lugares, por isso o P16 só estava meio
+   corrigido:
+   - scr_evidence/ev_forca(): contradicoes passou a ser lp_diff().total.
+   - scr_notebook: a linha "Contradicoes entre loops" passou a usar
+     lp_diff().total.
+   Com isso, mural, caderno, dd_veredito e lp_novo usam a mesma fonte.
+
+2) Nenhum bug de código novo em scr_loop: lp_diff (separação), L.anterior /
+   L.mundo e a ordem de lp_novo foram conferidos por simulação e leitura.
+
+PROBLEMAS AINDA EXISTENTES (fora do âmbito da F6)
+- ev_contradicoes() ficou sem uso (só a definição permanece; é utilitária).
+- A tela de teoria mostra o total de contradições, não a separação dep/fis.
+- L.anterior guarda resumo, não cópia do mapa (F7 pode querer mais).
+- O recado do loop dá o total e a última chave, não cada item.
+- P2, P3, P15 seguem abertos.
+
+ARQUIVOS AFETADOS PELA CORREÇÃO
+- scripts/scr_evidence/scr_evidence.gml (ev_forca)
+- scripts/scr_notebook/scr_notebook.gml (linha de contradições)
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- Simulação de lp_diff repetida: separação correta (2 dep, 1 fis, total 3).
+- Confirmado que ev_forca e o caderno agora usam lp_diff().total.
+- Não foi possível compilar/executar (o sandbox não tem a IDE).
+
+NÍVEL DE CONFIANÇA
+- Alto: a correção é trocar a fonte de uma contagem; lp_diff já estava
+  validado. Nenhum caminho novo de execução.
+
+================================================================================
+PARTE 30 — F7: SAVE / CONTINUAR (scr_save) (2026-12-08)
+================================================================================
+
+OBJETIVO
+- scr_save com sv_gravar / sv_carregar / sv_existe.
+- Serializa MEM + L + contadores (e, para o "continuar" ser coerente, o MUNDO).
+- Menu habilita "Continuar" so se sv_existe(); arquivo corrompido desabilita.
+
+O QUE FOI FEITO
+
+1) scripts/scr_save/scr_save.gml (novo; 15 scripts no .yyp)
+   - sv_existe(): file_exists("lazaros_save.json").
+   - sv_gravar(): monta { ver, mem, L, contadores, mundo } e grava com
+     json_stringify. MEM = ev, ev_order, ev_links, ev_log, ev_trust, tl,
+     notebook, ev_props, mu_pos. Contadores = loop, dia, hora, clues_found,
+     c2_count, int_talked, case1_done, case2_done, chase_done,
+     station_returned, scarf_found, theory_contradiction_count, total_clues e
+     os flags de cena (station_active, interior, chase_active, dlg_open,
+     nb_open, theory_mode, mu_open, time_loop_flash, porta_active) + spawn e
+     posicao do jogador. MUNDO = evidence_data, evidence_prev, int_found,
+     c2_found.
+   - sv_carregar(): le o arquivo, json_parse, valida as chaves (mem/L/
+     contadores) e devolve false se faltar; converte de volta (sv_de) e
+     restaura evidence_data/evidence_prev como ds_map (sv_para_map).
+   - sv_limpo (ida): ds_map/ds_list -> struct/array; undefined -> 0.
+   - sv_de (volta): map/lista -> struct/array, recursivo.
+
+2) scripts/scr_menu/scr_menu.gml
+   - "Continuar" entre "Novo Jogo" e "Como Jogar".
+   - menu_op_off(_i): "Continuar" fica off sem save.
+   - menu_nav(_delta): pula as opcoes off.
+   - Clique/tecla numa opcao off e ignorado; o texto aparece cinza.
+   - menu_continuar(): sv_carregar(); se falhar, recado "save corrompido".
+   - Layout ajustado para 4 opcoes (366 + i*54, altura 48; ultima em 576,
+     moldura interna ate 594; rodape em 582).
+
+3) Onde grava
+   - F9 no obj_clock/Step (save manual, com recado).
+   - lp_novo() no fim do dia (save automatico).
+   - "Como Jogar" ganhou a linha do F9.
+
+RISCO E MITIGACAO (o usuario pediu para dizer claramente se nao for segura)
+- A serialização em si e segura no desenho: json_stringify/json_parse com
+  conversao de ds_map/lista, e a ida e volta foi validada por simulacao.
+- Porem NADA foi executado no GameMaker (o sandbox nao tem a IDE). Os pontos
+  que so podem ser confirmados na IDE: (a) json_stringify aceitar structs
+  aninhados como esperado; (b) json_parse devolver map ou struct no topo (o
+  codigo trata os dois); (c) variable_struct_get_names; (d) escrita no
+  working_directory.
+- Mitigacao: se o arquivo nao existir ou nao carregar, "Continuar" fica
+  desabilitado e sv_gravar() devolve false sem quebrar o jogo. Ou seja, no
+  pior caso o save nao funciona, mas o jogo continua jogavel.
+- Em HTML5/mobile, file_text_open_write nao existe; o save so funciona em
+  desktop (o projeto e desktop).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0
+  desbalanceados.
+- .yyp: 15 scripts, 1x cada, sem ",,".
+- Simulacao em Python da ida e volta (structs/dict -> JSON -> dict -> struct):
+  ev, ev_props, tl, L, contadores e mundo voltam identicos.
+- Simulacao de corrupcao: "{", "", "not json" falham no parse; "{\"x\":1}"
+  passa no parse mas e rejeitado pela validacao das chaves -> Continuar off.
+- Layout do menu: 4 opcoes dentro da moldura (ultima em 576 < 594).
+- Nao foi possivel compilar/executar.
+
+LIMITACOES / PENDENCIAS
+- Nao ha save por ponto de controle: grava no fim do dia e em F9.
+- O save nao guarda surfaces (int_surf, ch_surf, surface_theory): ao continuar,
+  elas sao recriadas nos desenhos; a cena atual e redesenhada.
+- Nao guarda o estado de animacao de dialogo (dlg_i/dlg_char), entao a fala
+  recomeça.
+- So funciona em desktop.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 31 — M1: CADERNO DE LOOPS (2026-12-08)
+================================================================================
+
+OBJETIVO
+- O caderno ganha uma secao por loop vivido: o Lazaros rele o que ja viveu
+  (MEMORIA), em vez de so ver um contador de contradicoes.
+
+O QUE FOI FEITO
+
+1) scripts/scr_loop/scr_loop.gml
+   - lp_init(): global.nb_loops = [] (MEMORIA: nao zera com o loop).
+   - lp_registra_loop(_d): monta { loop, dia, resumo, mudancas } e empilha.
+     mudancas = depoimentos + evidencias (separados por lp_diff).
+   - lp_novo(): chama lp_registra_loop(_d) no passo 5b, antes do recado e do
+     sv_gravar() (entao o save do fim do dia ja leva a secao).
+
+2) scripts/scr_notebook/scr_notebook.gml
+   - notebook_build(): apos a capa, uma secao "LOOP N" por ciclo, com o resumo
+     e cada mudanca (nome da evidencia: antes -> agora). As linhas sao
+     quebradas com notebook_wrap e a secao e paginada (_rows), como as
+     anotacoes, para nao estourar a pagina.
+
+3) scripts/scr_save/scr_save.gml
+   - mem.nb_loops gravado; na leitura, se a chave nao existir (save antigo),
+     global.nb_loops = [].
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao Python: 2 loops (2 dep + 1 fis; 3 dep + 2 fis) -> 2 paginas de
+  loops, nenhuma com mais de 12 linhas; conteudo completo; JSON ida e volta
+  identico.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- A secao de loops fica apos a capa; quando ha anotacao nova o caderno abre
+  nela (nb_seen), como antes.
+- Ainda nao guarda "bilhetes" (M8) nem teorias; e so o registro do ciclo.
+- Se um loop mudar muito, a secao ocupa varias paginas.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 32 — M2: CONFRONTO DE VERSOES (2026-12-08)
+================================================================================
+
+OBJETIVO
+- O mural ganha uma aba VERSOES que mostra o antes e o depois de cada mudanca
+  entre loops (depoimento e evidencia fisica), em vez de so o contador.
+
+O QUE FOI FEITO
+
+1) scripts/scr_mural/scr_mural.gml
+   - mu_aba agora tem 3 valores: 0 = mural, 1 = linha do tempo, 2 = versoes.
+   - global.mu_ver_sel: mudanca escolhida na aba (-1 = nenhuma).
+   - mural_ver_itens(): lp_diff() em ordem (depoimentos, depois evidencias).
+   - mural_ver_item(_i): retangulo do item (784, 148+22i, 1226, +18).
+   - Tab cicla 0 -> 1 -> 2 -> 0; na aba VERSOES, setas / W S navegam as
+     mudancas; nas outras, A/D navegam os papeis (como antes).
+   - Clique num item seleciona; o painel mostra ANTES/AGORA com dialog_wrap.
+   - Botoes: Versoes (770,646,903,678), Linha do tempo (908,646,1075,678),
+     Fechar (1080,646,1240,678); "< Mural" aparece nas abas 1 e 2.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Layout: lista com 10 itens (y148..364), detalhe (cabecalho y430, linhas ate
+  570), botoes dentro de 1278x720; item 0 (784,148,1226,166), item 9
+  (784,346,1226,364).
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- A lista mostra ate 10 mudancas; se houver mais, as demais ficam fora.
+- O detalhe desenha ate 8 linhas; texto longo e cortado pela quebra.
+- A aba 0 (mural) continua com o bloco "CONTRADICOES" (o contador); a aba 2 e
+  a leitura antes/depois.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 33 — M4: OBJETO DE CONTEXTO (CACHECOL) (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Reunir tudo o que cerca o cachecol (e futuros fios condutores) numa aba do
+  mural: relacoes declaradas e quem menciona.
+
+O QUE FOI FEITO
+
+1) scripts/scr_evidence/scr_evidence.gml
+   - ev_init(): global.ev_contextos = ["cachecol"].
+   - ev_contextos(): lista de fios condutores.
+   - ev_contexto_dados(_id): relacoes declaradas (ev_rules) com o outro e o
+     loop, e quem tem algo a dizer (npc_ev_data).
+
+2) scripts/scr_mural/scr_mural.gml
+   - mu_aba 3 = CONTEXTO; mu_ctx_sel = objeto escolhido.
+   - Tab cicla 0 -> 1 -> 2 -> 3 -> 0; setas / W S navegam os objetos na aba 3.
+   - mural_ctx_item(_i): retangulo do item (784, 148+20i, 1226, +18).
+   - Painel: lista de objetos; relacoes declaradas; quem menciona; dica de
+     confrontar (Q).
+   - Botoes: Versoes (770,646,887,678), Linha do tempo (889,646,1006,678),
+     Contexto (1008,646,1125,678), Fechar (1127,646,1240,678).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Layout: lista com 5 itens (y148..246), detalhe (cabecalho y300, itens ate
+  513), botoes 117/117/117/113 px.
+- Simulacao de ev_contexto_dados("cachecol"): relacoes nina [CONFIRMA] e fio
+  [RELACIONA]; mencoes Joao e Nina.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- So o cachecol e contexto por enquanto (lista declarada em ev_init).
+- A lista mostra ate 5 objetos; o detalhe, 6 relacoes e 5 mencoes.
+- "Quem menciona" usa npc_ev_data (respostas declaradas), nao busca por texto.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 34 — M5: CORRESPONDENCIAS DO CARTEIRO (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Cosme devolve cartas que o proprio Lazaros deixou em loops anteriores.
+
+O QUE FOI FEITO
+
+1) scripts/scr_dialog/scr_dialog.gml
+   - npc_carta_cosme(_loop): 6 textos cifrados (ciclam por loop); o _extra
+     depende de global.scarf_found. Devolve { lines, summary, carta }.
+   - npc_talk_data("cosme", loop>=1): passa a devolver a carta (antes era o
+     "esqueceu"). O summary muda por loop -> a contracao continua alimentada.
+
+2) objects/obj_npc/Create_0.gml
+   - talk(): se _d.carta existe e ainda nao esta no caderno, anota.
+
+3) scripts/scr_station/scr_station.gml
+   - station_talk(): em loop>=1, Ramos acrescenta uma fala com a carta
+     (o espelho do carteiro).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: loops 1..6 com textos distintos; 8 cartas no caderno em 8 loops;
+  scarf_found liga/desliga a frase extra.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- Os textos sao cifrados (nao entregam a solucao).
+- A partir do loop 6 os textos ciclam (loop 7 = loop 1).
+- Ramos so fala a carta se ja foi briefed e loop>=1.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 35 — M6: LINHA DO TEMPO DE PESSOAS (2026-12-08)
+================================================================================
+
+OBJETIVO
+- A aba da linha do tempo do mural ganha uma visao agrupada por pessoa,
+  mostrando onde cada um estava em cada horario e em cada loop.
+
+O QUE FOI FEITO
+
+1) scripts/scr_timeline/scr_timeline.gml
+   - tl_agenda_pessoa(_person, _local): agrupa os eventos por personagem.
+     Ignora o filtro de loop (a agenda e a visao dos dois lados do loop) e
+     respeita o filtro de local.
+
+2) scripts/scr_mural/scr_mural.gml
+   - global.mu_tl_modo (0 = lista corrida, 1 = agenda por pessoa).
+   - mural_tl_modo_botao(): [774, 506, 1236, 534] — geometria unica do botao.
+   - Clique no botao ou tecla G alterna (so na aba LINHA DO TEMPO).
+   - Desenho da aba: titulo, dica, lista (modo 0) ou grupos (modo 1), botao
+     alternador e os 3 seletores de filtro.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: 5 personas agrupadas; Maria com 2 eventos em loops -1 e 1;
+  filtro por local; 11 linhas (< 20); hit-test do botao sem colisao com os
+  filtros (536) nem com a lista (504).
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- Limite de 20 linhas na agenda (texto longo e truncado a 66 caracteres).
+- O filtro de loop nao se aplica na agenda (decisao de design).
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 36 — M8: BILHETES DO DETETIVE (2026-12-08)
+================================================================================
+
+OBJETIVO
+- O Lazaros deixa bilhetes para si mesmo em pontos da praca; ao passar e apertar
+  E, o texto entra no caderno. O conteudo muda com o loop e com o que ele sabe.
+
+O QUE FOI FEITO
+
+1) scripts/scr_notebook/scr_notebook.gml
+   - global.nb_notes (MEMORIA): [{ id, x, y, loop, texto, lido }].
+   - nb_notes_init/nb_note_slots/nb_note_texto/nb_notes_monta/nb_note_proximo/
+     nb_note_ler/nb_desenha.
+   - 3 pontos da praca (fonte, poco, banco), todos em tile livre e alcancavel.
+   - notebook_title: texto com "BILHETE" vira "Bilhete do Lazaros".
+
+2) scripts/scr_loop/scr_loop.gml
+   - "nb_notes" na camada MEMORIA (lp_memoria).
+   - lp_novo passo 5c: nb_notes_monta(global.loop).
+
+3) objects/obj_clock/Create_0.gml
+   - nb_notes_monta(global.loop) para o loop 0.
+
+4) objects/obj_player/Step_0.gml e Draw_0.gml
+   - E entrega o bilhete ao caderno; dica "E: bilhete" quando perto.
+
+5) objects/obj_background/Draw_0.gml
+   - nb_desenha(): os bilhetes ficam no chao, atras das pessoas.
+
+6) scripts/scr_save/scr_save.gml
+   - grava nb_notes; save antigo assume [].
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: 3 bilhetes por loop; texto muda por loop e por scarf_found/
+  chase_done; lido nao se repete; raio de 24 px; os 3 pontos em tiles livres.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- Os bilhetes ficam na praca (a casa continua com as pistas manuais).
+- O texto base cicla entre 3 frases (loop 4 repete a frase do loop 1).
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 37 — M10: CONFIANCA EM 3 EIXOS (2026-12-08)
+================================================================================
+
+OBJETIVO
+- A confianca de cada NPC deixa de ser um numero e passa a ter 3 eixos: medo,
+  respeito e cumplicidade. As falas e as abordagens dependem do eixo.
+
+O QUE FOI FEITO
+
+1) scripts/scr_interrogate/scr_interrogate.gml
+   - ev_trust: npc -> { medo, respeito, cumplicidade }. Le save antigo (numero)
+     e converte (o numero vira respeito).
+   - ev_eixo, ev_confia(_npc,_delta,_eixo), requer_conf(_npc,_nivel,_eixo).
+   - npc_ev_data: campo "eixo" em varias respostas (medo, respeito,
+     cumplicidade). Sem o campo, o padrao e "respeito".
+   - interrog_aborda(1|2): prometer (cumplicidade +1, medo -1) e pressionar
+     (medo +1, respeito -1), cada um com uma fala.
+   - interrog_btn(_i): 4 botoes (Apresentar / Prometer / Pressionar / Voltar).
+   - interrog_draw: os 3 eixos no cabecalho; teclas P e A.
+
+2) scripts/scr_save/scr_save.gml
+   - ev_trust ja era gravado; a forma muda (struct por NPC), a serializacao
+     (sv_limpo) ja cobre structs. Save antigo continua valido.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: migracao de numero antigo; clamp -5..5; apresentar evidencia por
+  eixo; prometer/pressionar; hit-test dos 4 botoes sem sobreposicao e dentro
+  do painel.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- Cada eixo tem ao menos uma fala (prometer/pressionar + respostas com eixo).
+- O eixo "medo" alto nao e "confianca": requer_conf default e "respeito".
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 38 — M13: COMPARADOR DE EVIDENCIAS (2026-12-08)
+================================================================================
+
+OBJETIVO
+- O mural ganha um modo "comparar" que mostra duas evidencias lado a lado pelos
+  campos (hora, local, origem, loop, confiabilidade), sem propor relacao.
+
+O QUE FOI FEITO
+
+1) scripts/scr_mural/scr_mural.gml
+   - global.mu_modo 2 = comparar; global.mu_cmp_a / mu_cmp_b.
+   - Tecla C ou botao "Comparar (C)" (280,688,520,716), so na aba 0.
+   - Clique nos papeis escolhe a 1a e a 2a evidencia (clicar de novo reinicia).
+   - mural_cmp_draw / mural_cmp_valor / mural_cmp_corta: painel comparativo.
+   - Campos: hora, local, personagem, categoria, origem, loop, confiabl.
+     (tl_conf do campo relevancia). Nao chama dd_propor.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: valores por campo (hora desconhecida, confiabilidade), mapeamento
+  hora/campo, fluxo de selecao (primeira/segunda/reinicio), hit-test dos botoes
+  sem sobreposicao e painel dentro dos limites.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- Confiabilidade deriva de relevanca (nao existe campo conf na evidencia).
+- A comparacao nao registra nada no caderno (e so leitura).
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 39 — M15: O TERCEIRO RELOGIO (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Um terceiro tempo, alem do relogio da casa (21h07) e do relogio da praca:
+  o tempo do loop. A timeline registra eventos do loop e há uma pista clara.
+
+O QUE FOI FEITO
+
+1) scripts/scr_loop/scr_loop.gml
+   - global.tercelho (MUNDO) = { loop, min, rotulo }; "tercelho" na camada MUNDO.
+   - lp_init cria o tercelho do loop 0; lp_novo recomeca (min 0).
+   - lp_tercelho_txt(): leitura do terceiro tempo (usada no recado).
+   - lp_novo passo 5d: tl_add("t_tercelho_<loop>", ...) e, do loop 1 em
+     diante, ev_achar("tercelho", loop).
+
+2) objects/obj_clock/Step_0.gml
+   - o tercelho avanca junto com global.hora.
+
+3) scripts/scr_evidence/scr_evidence.gml
+   - nova evidencia "tercelho" (O terceiro relogio, Pista, relevancia 5).
+
+4) scripts/scr_save/scr_save.gml
+   - grava tercelho na secao mundo; save antigo assume min 0.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: tercelho avanca e recomeca; 4 eventos de timeline com ids unicos;
+  ev_achar una vez (loop 1); texto; ida-e-volta do save.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- O terceiro tempo nao tem um mostrador proprio na tela (so no recado e na
+  timeline); a pista e a evidencia "tercelho".
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 40 — M3: REPLAY DE CENA (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Reviver uma cena ja vista para notar o que mudou — sem re-executar o
+  minigame. Leitura de dados, nao gameplay.
+
+O QUE FOI FEITO
+
+1) NOVO scripts/scr_replay/scr_replay.gml (+ .yy; gerador registrar no .yyp)
+   - rp_loop_anterior / rp_loop_atual / rp_tem_anterior.
+   - rp_casa_itens: cada objeto da casa com o texto de antes (evidence_prev)
+     e de agora (evidence_data).
+   - rp_mudadas, rp_item(_i), rp_desenha.
+
+2) scripts/scr_mural/scr_mural.gml
+   - mu_aba 4 = REPLAY; global.mu_rp_sel.
+   - Tab cicla 0->1->2->3->4->0; setas/W-S navegam; clique seleciona.
+   - mural_aba_botao(_i): 5 botoes (Versoes/Linha/Contexto/Replay/Fechar).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: itens com antes/agora; mudancas; geometria da lista e do detalhe;
+  ciclo de abas; hit-test dos 5 botoes sem sobreposicao.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- So a casa (dados simples); a perseguicao de fora do escopo.
+- No primeiro loop nao ha cena anterior (aviso no painel).
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 41 — M7: HIPOTESES CONCORRENTES (2026-12-08)
+================================================================================
+
+OBJETIVO
+- O jogador mantem mais de uma hipotese viva e ve quais evidencias a apoiam e
+  quais a contradizem. A tela de teoria (T) mostra o placar de cada uma.
+
+O QUE FOI FEITO
+
+1) scripts/scr_deduction/scr_deduction.gml
+   - dd_provas_de_chaves (base), dd_provas_do_suspeito, dd_provas_da_hipotese,
+     dd_contradicoes_da_hipotese, dd_acusar_hipotese.
+   - th_monta(): theory_suspects -> theory_hipoteses (+ hipotese "fora da lista").
+
+2) objects/obj_theory/Create_0.gml
+   - th_monta().
+
+3) objects/obj_theory/Step_0.gml
+   - navegacao e acusacao por theory_hipoteses / dd_acusar_hipotese.
+
+4) objects/obj_theory/Draw_64.gml
+   - lista H1..H4 com provas/min_provas e contradicoes.
+
+5) scripts/scr_loop/scr_loop.gml + scr_save.gml
+   - "theory_hipoteses" na MEMORIA; gravado e carregado (save antigo assume []).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: 4 hipoteses; provas por chave; contradicoes; acusar sem suspeito;
+  navegacao; layout (4 linhas cabem na surface 240).
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- As hipoteses sao derivadas dos suspeitos (nao ha entrada de texto do jogador).
+- A hipotese "fora da lista" nao pode ser acusada (o jogo nao entrega a solucao).
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 42 — M9: OBSERVACAO CONTEXTUAL (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Examinar o contexto (nao so o objeto) revela detalhes que so fazem sentido
+  com o que o jogador ja sabe. Cada observacao muda com o estado e com o loop.
+
+O QUE FOI FEITO
+
+1) scripts/scr_interior/scr_interior.gml
+   - int_decor: cada objeto ganhou texto2 (Caso 2) e por_loop (3 leituras).
+   - int_decor_texto(_d): base/texto2 conforme chase_done + por_loop
+     (loop-1 mod 3) se loop>=1 + aviso se lp_diff().total>0.
+   - interior_step usa int_decor_texto ao examinar decorativo.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: base, caso 2, variacao por loop (ciclica), aviso de mudanca.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- 3 objetos decorativos (quadro, estante, tapete); as pistas continuam manuais.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 43 — M11: SILENCIO COMO RESPOSTA (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Alguns NPCs nao respondem; o silencio e uma pista. O gatilho e declarado e
+  o caderno registra.
+
+O QUE FOI FEITO
+
+1) scripts/scr_interrogate/scr_interrogate.gml
+   - npc_ev_data: campo silencio/gatilho em tres respostas
+     (Seu Ze+cachecol com baixa_confianca e fallback; Nina+corpo; Maria+fio).
+   - interrog_apresenta: se calar, anota no caderno e em ev_log, avisa o
+     gatilho e abre o dialogo de recusa; senao, usa resumo2/lines2.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: gatilho baixa_confianca liga/desliga; gatilho evidencia sempre;
+  3 respostas com silencio; fallback.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- O silencio nao bloqueia o progresso (e uma pista, nao um muro).
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 44 — M12: O BADALADO (2026-12-08)
+================================================================================
+
+OBJETIVO
+- O relogio que badala as 21h07 (Ritinha) e uma pista auditiva; a badalada
+  marca o momento exato e muda entre loops.
+
+O QUE FOI FEITO
+
+1) NOVO som: sounds/snd_badalo/snd_badalo.wav (gerado: senos com harmonicos e
+   decaimento, 1,4 s, 44,1 kHz, 16-bit mono) + snd_badalo.yy + registro no .yyp.
+
+2) scripts/scr_timeline/scr_timeline.gml
+   - tl_badalo(_loop): registra t_badalo_<loop> e grava global.badaladas
+     (1 + loop mod 3). tl_badalo_som(_n) toca snd_badalo.
+
+3) objects/obj_clock/Step_0.gml
+   - ao cruzar 21h07, dispara a sequencia de badaladas (uma a cada 40 quadros).
+
+4) scripts/scr_loop/scr_loop.gml
+   - lp_init/lp_reset_mundo reiniciam badalou/badaladas; "badalou"/"badaladas"
+     na camada MUNDO.
+
+5) scripts/scr_dialog/scr_dialog.gml
+   - Ritinha (loop>=1) menciona a contagem e que ela mudou.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: 21h07 dispara; 1/2/3 badaladas por loop; evento de timeline por
+  loop; loop 3 volta a 1.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- O som e sintetizado (não é uma gravação de sino real).
+- O numero de badaladas é legível na timeline e na fala da Ritinha.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 45 — M14: MAPA DE MOVIMENTOS (2026-12-08)
+================================================================================
+
+OBJETIVO
+- Um mapa da praca com os movimentos dos moradores por horario/loop, para ver
+  alibis. A timeline por pessoa alimenta.
+
+O QUE FOI FEITO
+
+1) scripts/scr_world/scr_world.gml
+   - npc_pos_loop(_npc,_loop): 3 lugares por morador (ciclam por loop).
+   - npc_registra_pos(_loop): global.npc_pos_loop (MUNDO).
+
+2) scripts/scr_loop/scr_loop.gml
+   - lp_monta_mundo chama npc_registra_pos; lp_reset_mundo zera; "npc_pos_loop"
+     na camada MUNDO.
+
+3) scripts/scr_mural/scr_mural.gml
+   - mu_aba 5 = MAPA; mu_mapa_loop e mu_mapa_npc.
+   - mural_mapa_npcs/nome/desenha: mini-mapa 80x48 (4 px/tile) + pontos +
+     eventos da pessoa no loop.
+   - mural_aba_botao: 6 botoes; Tab cicla 0->5.
+
+4) scripts/scr_save/scr_save.gml
+   - grava/carrega npc_pos_loop (save antigo assume {}).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em todos os .gml: 0.
+- Simulacao: 3 lugares por morador (ciclico), registro por loop, geometria do
+  mini-mapa e dos 6 botoes, ciclo de abas, navegacao.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- As posicoes por loop sao uma tabela de dados (os NPCs nao se movem de fato).
+- O mini-mapa desenha o mapa inteiro (80x48), nao so a praca.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
 FIM DO RESUMO
 ================================================================================

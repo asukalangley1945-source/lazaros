@@ -12,7 +12,24 @@ function menu_init() {
 
 // As opcoes do menu, de cima para baixo
 function menu_opcoes() {
-    return ["Novo Jogo", "Como Jogar", "Sair"];
+    return ["Novo Jogo", "Continuar", "Como Jogar", "Sair"];
+}
+
+// "Continuar" so existe se houver save; arquivo corrompido tambem desabilita
+function menu_op_off(_i) {
+    return (menu_opcoes()[_i] == "Continuar") && !sv_existe();
+}
+
+// Navegacao que pula as opcoes desabilitadas
+function menu_nav(_delta) {
+    var _ops = menu_opcoes();
+    var _n = array_length(_ops);
+    var _i = global.me_sel;
+    for (var k = 0; k < _n; k++) {
+        _i = (_i + _delta + _n) mod _n;
+        if (!menu_op_off(_i)) break;
+    }
+    global.me_sel = _i;
 }
 
 // Abre o menu (e para o jogo enquanto ele estiver aberto)
@@ -26,9 +43,9 @@ function menu_hit(_x, _y, _x0, _y0, _x1, _y1) {
     return (_x >= _x0 && _x <= _x1 && _y >= _y0 && _y <= _y1);
 }
 
-// Retangulo da opcao _i (as tres tem o mesmo tamanho, uma embaixo da outra)
+// Retangulo da opcao _i (as quatro tem o mesmo tamanho, uma embaixo da outra)
 function menu_op_rect(_i) {
-    return [ 409, 380 + _i * 68, 409 + 460, 380 + _i * 68 + 54 ];
+    return [ 409, 366 + _i * 54, 409 + 460, 366 + _i * 54 + 48 ];
 }
 
 // "Novo Jogo": fecha o menu e comeca o dia na delegacia
@@ -37,6 +54,16 @@ function menu_novo_jogo() {
     station_start();
     global.msg = "Lazaros chega a delegacia. Mais um dia de servico.";
     global.msg_timer = 200;
+}
+
+// "Continuar": carrega o save (MEM + L + contadores + MUNDO) e volta ao jogo
+function menu_continuar() {
+    if (!sv_existe()) { global.msg = "Nenhum save encontrado."; global.msg_timer = 240; return; }
+    if (!sv_carregar()) { global.msg = "O save esta corrompido."; global.msg_timer = 240; return; }
+    global.me_open = false;
+    global.msg = "Save carregado. Loop " + string(global.loop) + ".";
+    global.msg_timer = 240;
+    // a posicao do jogador foi restaurada por sv_carregar()
 }
 
 // ---------- passo ----------
@@ -65,11 +92,11 @@ function menu_step() {
 
     // --- navegar ---
     if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) {
-        global.me_sel = (global.me_sel - 1 + _n) mod _n;
+        menu_nav(-1);
         som_toca("snd_clique");
     }
     if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) {
-        global.me_sel = (global.me_sel + 1) mod _n;
+        menu_nav(1);
         som_toca("snd_clique");
     }
 
@@ -82,11 +109,12 @@ function menu_step() {
             if (menu_hit(_gx, _gy, _r[0], _r[1], _r[2], _r[3])) { _escolha = i; break; }
         }
     }
-    if (_escolha < 0) return;
+    if (_escolha < 0 || menu_op_off(_escolha)) return;
 
     som_toca("snd_item");
     switch (_ops[_escolha]) {
         case "Novo Jogo":  menu_novo_jogo(); break;
+        case "Continuar":  menu_continuar(); break;
         case "Como Jogar": global.me_tela = 1; global.me_sel = 0; break;
         case "Sair":       game_end(); break;
     }
@@ -153,14 +181,16 @@ function menu_draw() {
         var _x0 = _r[0]; var _y0 = _r[1]; var _x1 = _r[2]; var _y1 = _r[3];
         var _sel = (i == global.me_sel);
         var _over = menu_hit(_gx, _gy, _x0, _y0, _x1, _y1);
+        var _off = menu_op_off(i);
         draw_set_color(_ink);
         draw_rectangle(_x0, _y0, _x1, _y1, false);
-        draw_set_color(_sel ? _orange : _sage);
+        draw_set_color(_sel && !_off ? _orange : _sage);
         draw_rectangle(_x0, _y0, _x0 + 6, _y1, false);
         draw_set_font(fnt_jogo_peq);
         draw_set_halign(fa_center);
         draw_set_valign(fa_middle);
-        draw_set_color((_sel || _over) ? _chalk : _pale);
+        if (_off) draw_set_color(make_color_rgb(120, 120, 120));
+        else draw_set_color((_sel || _over) ? _chalk : _pale);
         draw_text((_x0 + _x1) / 2, (_y0 + _y1) / 2 + 1, _ops[i]);
         draw_set_halign(fa_left);
         draw_set_valign(fa_top);
@@ -169,8 +199,8 @@ function menu_draw() {
     // rodape
     draw_set_font(fnt_jogo_peq);
     draw_set_color(_sage);
-    var _rod = "W/S ou setas: escolher   Enter: confirmar";
-    draw_text(639 - string_width(_rod) / 2, 578, _rod);
+    var _rod = "W/S ou setas: escolher   Enter: confirmar   F9: salvar";
+    draw_text(639 - string_width(_rod) / 2, 582, _rod);
 }
 
 // Tela "Como Jogar"
@@ -192,6 +222,7 @@ function menu_draw_ajuda(_ink, _pale, _orange, _chalk) {
         "Q ................... apresentar evidencia (numa conversa)",
         "T ................... teoria / acusar",
         "Mouse ............... varrer a casa em busca de pistas",
+        "F9 .................. salvar (o menu tem Continuar)",
         "Esc ................. voltar / fechar"
     ];
     draw_set_font(fnt_jogo_peq);

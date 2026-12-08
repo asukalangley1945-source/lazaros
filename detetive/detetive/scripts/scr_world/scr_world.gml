@@ -20,6 +20,39 @@ function world_feet_free(_cx, _cy) {
           || world_solid(_cx - 5, _cy - 5) || world_solid(_cx + 5, _cy - 5));
 }
 
+// ---------- M14: mapa de movimentos ----------
+// Posicao de cada morador por loop (tiles). Tres lugares que ciclam: o mapa
+// mostra onde cada um estava em cada ciclo, para cruzar com o que disse.
+function npc_pos_loop(_npc, _loop) {
+    var _vars = {
+        joao:    [[20, 15], [20, 10], [17, 13]],
+        vizinha: [[17, 12], [17, 7],  [14, 10]],
+        maria:   [[36, 12], [36, 7],  [33, 10]],
+        pedro:   [[18, 22], [18, 17], [15, 20]],
+        seuze:   [[52, 13], [52, 8],  [49, 11]],
+        nina:    [[44, 27], [44, 22], [41, 25]],
+        cosme:   [[30, 39], [30, 34], [27, 37]],
+        ritinha: [[58, 13], [58, 8],  [61, 11]]
+    };
+    if (!variable_struct_exists(_vars, _npc)) return [-1, -1];
+    var _v = _vars[$ _npc];
+    var _i = (_loop <= 0) ? 0 : ((_loop - 1) mod array_length(_v));
+    return _v[_i];
+}
+
+// Registra as posicoes do loop em global.npc_pos_loop (MUNDO)
+function npc_registra_pos(_loop = -1) {
+    if (_loop < 0) _loop = global.loop;
+    if (!variable_global_exists("npc_pos_loop")) global.npc_pos_loop = {};
+    var _ids = ["joao", "vizinha", "maria", "pedro", "seuze", "nina", "cosme", "ritinha"];
+    var _r = [];
+    for (var i = 0; i < array_length(_ids); i++) {
+        var _p = npc_pos_loop(_ids[i], _loop);
+        array_push(_r, { npc: _ids[i], x: _p[0], y: _p[1] });
+    }
+    global.npc_pos_loop[$ string(_loop)] = _r;
+}
+
 // ---------- áudio ----------
 // Toca um som pelo NOME do recurso. Os sons estão em `sounds/` (snd_passo_chao,
 // snd_clique, snd_porta_abre...). Se a pasta ainda não foi importada no GameMaker,

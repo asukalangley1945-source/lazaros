@@ -24,3 +24,6 @@ for (var ty = _y0; ty <= _y1; ty++) {
         draw_sprite_part_ext(global.spr_tiles, 0, _i * 16, 0, 16, 16, tx * 16, ty * 16, 1, 1, global.world_tint, 1);
     }
 }
+
+// M8 — bilhetes do detetive (ficam no chao, atras das pessoas)
+nb_desenha();
