@@ -13,3 +13,7 @@ arte/retratos_ia/
 detetive/Sons 1/
 detetive/Sons 2/
 detetive/Efeitos sonoros 1/
+
+# Previews de validação gerados por arte/gerador/preview_*.py (medidas de
+# luminância/contraste, não são assets do jogo).
+arte/gerador/previews_casa/

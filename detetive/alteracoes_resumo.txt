@@ -2353,3 +2353,96 @@ LIMITACOES
 - A cena e pre-renderizada numa surface: se o jogo mudar de resolucao no meio
   do menu, a surface fica do tamanho antigo.
 - Sem IDE: o resultado real precisa do seu olhar no GameMaker.
+
+================================================================================
+PARTE 54 — PRÓLOGO: A CASA DO LAZAROS (F1: o quarto e o despertar)
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
+================================================================================
+
+OBJETIVO
+  Trocar a abertura do jogo (que começava direto na delegacia) por um prólogo
+  jogável na casa do Lazaros: despertar cinematográfico, exploração do quarto,
+  rotina matinal e saída. O resto do jogo (delegacia, praça, caso) não muda.
+
+O QUE MUDOU
+
+1) NOVO script: scripts/scr_casa/scr_casa.gml (~610 linhas, 19 funções)
+   - casa_init()      estado do prólogo, paletas da manhã, itens do quarto,
+                      sprites do Lazaros, relógio de parede (parado às 21h07).
+   - casa_start()     abre o prólogo (chamado por "Novo Jogo").
+   - casa_finish()    marca global.prologo.feito e repõe a hora do dia.
+   - casa_step()      máquina do despertar (4 fases), movimento esq/dir,
+                      passos, interações, avisos, transição de porta.
+   - casa_draw()      cena lateral 426x240 numa surface, ampliada 3x.
+   - casa_draw_janela/mobilia/personagem, casa_rows, casa_luz_tela, casa_draw_ui.
+   - casa_troca_cena()/casa_troca_step()  passagem de porta (escurece, troca,
+                      clareia) — o mesmo espírito de int_troca_cena/porta_*.
+
+   O despertar é a própria luz: a cena começa escura e a luz da manhã sobe
+   devagar (0,16%/quadro); qualquer tecla adianta o sentar. Sem texto explicando
+   quem é o Lazaros. O controle só é liberado na fase 3 (em pé), com uma dica
+   de controle ("A / D ou setas: andar. E: examinar.") que aparece uma vez.
+
+   Interações do quarto (7): cama, janela, livro, relógio, foto, roupa, porta.
+   Cada uma tem comentário interno próprio (nada de texto genérico). A janela
+   tem mudança de estado real: ao examinar, a luz da manhã sobe de uma vez.
+
+   A paleta da manhã é verde-oliva dessaturado (a referência pede 30°–90°),
+   NÃO o âmbar da Noite Âmbar: a cena usa a luz desenhada por cima, sem o tint
+   noturno (o tint deixaria o quarto escuro demais).
+
+2) Ligações (sem mudar o comportamento do resto)
+   - obj_clock/Create_0.gml: + casa_init().
+   - obj_clock/Step_0.gml:   + bloco "Prólogo" antes da delegacia.
+   - obj_clock/Draw_64.gml:  + bloco "Prólogo" antes da delegacia.
+   - scr_menu.gml: "Novo Jogo" agora chama casa_start() (antes station_start()).
+
+3) Persistência (scr_save.gml)
+   - sv_gravar(): contadores.prologo = sv_limpo(global.prologo).
+   - sv_carregar(): repõe global.prologo se a chave existir (save antigo não
+     tem; o jogo continua funcionando).
+
+4) Sons novos (gerados por síntese, arte/gerador/gerar_sons_prologo.py)
+   - snd_passaro (3,0 s), snd_transito (5,0 s loop), snd_chaleira (2,8 s),
+     snd_agua (2,0 s), snd_cachorro (1,0 s).
+   - Registrados no .yyp por montar_sons_yy.py (108 -> 109 recursos de som).
+   - F1 usa: snd_passaro, snd_transito (loop, baixinho), snd_passo_chao,
+     snd_vidro, snd_tique, snd_clique_metalico, snd_porta_abre.
+
+5) Preview/medição: arte/gerador/preview_casa.py
+   - Mediana do quarto: 36 (luz 5%) -> 58 (luz 40%) -> 97 (luz 100%).
+   - Matiz dominante: verde-oliva (média RGB ~ (100, 91, 70) com a luz cheia),
+     na faixa 30°–90° da referência. Sem âmbar.
+
+INTEGRAÇÃO
+  - menu_novo_jogo() -> casa_start(). A casa é uma cena lateral que ocupa a
+    tela inteira (1278x720); o obj_player e o mundo ficam parados, como já
+    acontece na delegacia (global.casa_active desvia o Step e o Draw GUI).
+  - O tempo do dia NÃO corre durante o prólogo (o Step do relógio sai antes de
+    global.hora += minutos_por_passo). A hora mostrada é a da manhã (6:00 ->
+    6:20), e casa_finish() devolve essa hora ao dia.
+  - Ao fim do percurso (F4), a rua chama station_start() — o fluxo existente
+    (policial, caso, praça) continua igual.
+
+TESTES
+- Balanceamento de chaves/parênteses nos .gml: 0.
+- surface_set_target/surface_reset_target: 1/1 (balanceado no mesmo frame).
+- .yyp: scr_casa registrado; sons novos registrados; sem duplicatas.
+- Preview PIL: 12 combinações (fase x luz) medidas; nenhuma quebra.
+- NÃO foi possível compilar/executar (o sandbox não tem a IDE GameMaker).
+
+LIMITAÇÕES
+- F1 é só o quarto: corredor, sala, cozinha, banheiro e a rua são F2/F4.
+- A casa não anda em 4 direções (só esq/dir), como a delegacia.
+- A transição de porta é um escurecer/clarear simples, não a animação de 150
+  quadros da casa do crime (essa fica para F2, quando houver mais portas).
+- Sem IDE: o resultado real precisa do seu olhar no GameMaker.
+
+6) CORREÇÃO DO GERADOR (bug já visto no montar_scripts_yy.py)
+   - arte/gerador/montar_sons_yy.py inseria as entradas novas DEPOIS do "  ],\n"
+     que fecha o array "resources" -- o recurso ficava fora do array e o
+     GameMaker não enxergava o som. Corrigido para inserir ANTES do colchete
+     (o mesmo molde do montar_scripts_yy.py).
+   - O .yyp foi rearranjado à mão para as 5 entradas de som que tinham ficado
+     para fora. Validação: 187 recursos, todos DENTRO de "resources", 0
+     duplicados, 0 sem arquivo, 0 fora do array.

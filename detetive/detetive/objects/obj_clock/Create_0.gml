@@ -36,6 +36,7 @@ audio_init();        // sons (scr_audio)
 luz_init();          // Noite Âmbar: luz, clima e textura do mundo (scr_luz)
 chase_init();        // perseguição em vista lateral (scr_chase)
 station_init();      // delegacia (scr_station)
+casa_init();         // prólogo: a casa do Lazaros (scr_casa)
 ev_init();           // evidencias, relacoes e memoria do detetive (scr_evidence)
 tl_init();           // linha do tempo (scr_timeline)
 tl_seed();           // os horarios que ele ja conhece do caso

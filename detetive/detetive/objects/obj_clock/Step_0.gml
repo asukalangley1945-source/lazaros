@@ -56,6 +56,12 @@ if (keyboard_check_pressed(ord("M"))) {
     exit;
 }
 
+// Prólogo (a casa do Lazaros): só ele responde; o tempo do dia não corre aqui
+if (global.casa_active) {
+    casa_step();
+    exit;
+}
+
 // Delegacia (início do jogo e retornos): só ela responde; Tab abre o caderno depois que o Lazaros pode andar
 if (global.station_active) {
     if (global.nb_open) {

@@ -1,6 +1,7 @@
 // ===== scr_menu: menu principal do jogo =====
 // Quem chama: obj_clock (Create: menu_init; Step: menu_step; Draw GUI: menu_draw).
-// O jogo abre no menu; "Novo Jogo" desemboca na delegacia (station_start).
+// O jogo abre no menu; "Novo Jogo" desemboca no prólogo, na casa do Lazaros
+// (casa_start); ao fim do percurso a rua leva à delegacia (station_start).
 //
 // A capa e uma cena noir desenhada por codigo, com a mesma luz da "Noite
 // Ambar": ceu em gradiente, predios em silhueta com janelas acesas, um poste
@@ -62,12 +63,10 @@ function menu_op_rect(_i) {
     return [64, _y - 8, 540, _y + 38];
 }
 
-// "Novo Jogo": fecha o menu e comeca o dia na delegacia
+// "Novo Jogo": fecha o menu e comeca o dia — pelo prólogo, na casa do Lazaros
 function menu_novo_jogo() {
     global.me_open = false;
-    station_start();
-    global.msg = "Lazaros chega a delegacia. Mais um dia de servico.";
-    global.msg_timer = 200;
+    casa_start();          // o dia começa em casa: despertar -> rotina -> rua
 }
 
 // "Continuar": carrega o save (MEM + L + contadores + MUNDO) e volta ao jogo

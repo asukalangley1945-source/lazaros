@@ -109,7 +109,9 @@ function sv_gravar() {
             porta_active: global.porta_active,
             spawn_x: global.spawn_x, spawn_y: global.spawn_y,
             px: instance_exists(obj_player) ? obj_player.x : -1,
-            py: instance_exists(obj_player) ? obj_player.y : -1
+            py: instance_exists(obj_player) ? obj_player.y : -1,
+            // Prólogo: o que ele já fez na manhã (para não repetir o prólogo)
+            prologo: variable_global_exists("prologo") ? sv_limpo(global.prologo) : {}
         },
         mundo: {
             evidence_data:  sv_limpo(global.evidence_data),
@@ -216,6 +218,11 @@ function sv_carregar() {
     if (instance_exists(obj_player) && _c.px >= 0) {
         obj_player.x = _c.px;
         obj_player.y = _c.py;
+    }
+
+    // Prólogo: save antigo não tem esta chave
+    if (variable_struct_exists(_c, "prologo") && is_struct(_c.prologo)) {
+        global.prologo = _c.prologo;
     }
     return true;
 }
