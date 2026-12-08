@@ -16,7 +16,6 @@
 #macro CS_FEET 206
 #macro CS_MAX_X 392
 #macro CS_MIN_X 22
-#macro CS_SPR 2      // mesma escala do personagem na delegacia
 #macro CS_ZOOM 2
 #macro CS_ZX 319
 #macro CS_ZY 150
@@ -64,12 +63,6 @@ function casa_init() {
     global.cs_som_transito = -1;
     global.cs_som_casa = -1;
     global.cs_andou = false;
-
-    // --- sprites do Lazaros (16x32, 4 quadros; o jogo usa o 1º em "parado") ---
-    global.cs_spr_down  = asset_get_index("spr_lazaros_down");
-    global.cs_spr_up    = asset_get_index("spr_lazaros_up");
-    global.cs_spr_left  = asset_get_index("spr_lazaros_left");
-    global.cs_spr_right = asset_get_index("spr_lazaros_right");
 
     // --- paleta da manhã (verde-oliva dessaturado, sem âmbar) ---
     casa_paletas();
@@ -1510,38 +1503,46 @@ function casa_draw_mobilia() {
     draw_rectangle(405, 168, 409, 172, false);
 }
 
-// o Lazaros (sprite 16x32, 4 quadros)
+// O Lazaros usa o mesmo personagem em pixel-art da delegacia e da perseguição.
 function casa_draw_personagem() {
     var _x = floor(global.cs_x - ((global.prologo.cena == "rua") ? global.cs_cam_x : 0));
-    var _y = CS_FEET;
+    var _flip = (global.cs_dir == "left");
 
     if (global.cs_fase == 0) {
-        // deitado: o cobertor e a cabeça
+        var _cabeca = [
+            "......HHHHHH......",
+            "....HHHHHHHHHH....",
+            "...HHHhhhhHHHHH...",
+            "...HHHHHHHHHHHH...",
+            "...HHHHHSSSSSS....",
+            "...HHHHHSSSSSSS...",
+            "...HHHHHSSSSESS...",
+            "...HHHHsSSSSESSS..",
+            "....HHHsSSSSSSS...",
+            ".....HsSSSSSSSS..."
+        ];
+        station_rows(_cabeca, global.ch_pal_laz, _x - 9 * CH_U, 172, _flip);
         draw_set_color(global.cs_tec2);
-        draw_rectangle(_x - 18, _y - 24, _x + 18, _y - 8, false);
-        draw_set_color(global.cs_tinta);
-        draw_rectangle(_x - 14, _y - 29, _x - 4, _y - 19, false);
+        draw_rectangle(_x - 27, 184, _x + 27, 218, false);
+        draw_set_color(global.cs_tec);
+        draw_rectangle(_x - 27, 184, _x + 27, 187, false);
         return;
     }
 
-    // sombra
-    draw_set_color(c_black);
-    draw_set_alpha(0.35);
-    draw_ellipse(_x - 12, _y - 3, _x + 12, _y + 3, false);
-    draw_set_alpha(1);
+    if (global.cs_fase == 1) {
+        var _top = lerp(156, CS_FEET - 31 * CH_U, global.cs_pe);
+        station_rows(global.ch_body_laz, global.ch_pal_laz,
+            _x - 9 * CH_U, floor(_top), _flip);
+        draw_set_color(global.cs_tec2);
+        draw_rectangle(_x - 27, 178, _x + 27, 218, false);
+        draw_set_color(global.cs_tec);
+        draw_rectangle(_x - 27, 178, _x + 27, 181, false);
+        return;
+    }
 
-    // sentado: o corpo sobe dos pés até a altura de pé
-    var _h = floor(32 * (0.55 + 0.45 * global.cs_pe));
-    var _altura = _h * CS_SPR;
-    var _spr = global.cs_spr_down;
-    if (global.cs_dir == "left")  _spr = global.cs_spr_left;
-    else if (global.cs_dir == "right") _spr = global.cs_spr_right;
-    else if (global.cs_dir == "up") _spr = global.cs_spr_up;
-    if (_spr == -1) _spr = asset_get_index("spr_lazaros_down");   // -1: o jogo não quebra
-
-    var _img = global.cs_moving ? floor(global.cs_anim) mod 4 : 0;
-    draw_sprite_part_ext(_spr, _img, 0, 0, 16, _h,
-        _x - 8 * CS_SPR, _y - _altura, CS_SPR, CS_SPR, c_white, 1);
+    var _poses = ["passoA", "meio", "passoB", "meio"];
+    var _pose = global.cs_moving ? _poses[floor(global.cs_anim) mod 4] : "parado";
+    station_char(_x, global.ch_body_laz, global.ch_pal_laz, _pose, _flip);
 }
 
 // Matrizes de pixel-art em passo configurável, sem flip.
@@ -1659,9 +1660,12 @@ function casa_draw_ui() {
         draw_set_color(c_white);
         draw_set_font(fnt_jogo_peq);
         var _x = (global.cs_x - (_rua ? global.cs_cam_x : 0)) * CS_Z;
-        var _altura = (global.cs_fase == 0) ? 21 * CS_Z
-            : floor(32 * (0.55 + 0.45 * global.cs_pe)) * CS_SPR * CS_Z;
-        var _y = CS_FEET * CS_Z + CS_OFF - _altura - 20;
+        var _altura = 31 * CH_U;
+        if (global.cs_fase == 0) _altura = CS_FEET - 172;
+        else if (global.cs_fase == 1) {
+            _altura = CS_FEET - lerp(156, CS_FEET - 31 * CH_U, global.cs_pe);
+        }
+        var _y = (CS_FEET - _altura) * CS_Z + CS_OFF - 20;
         draw_text(_x, _y, _p.hint);
         draw_set_halign(fa_left);
     }
