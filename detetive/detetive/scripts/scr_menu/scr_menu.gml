@@ -1,13 +1,26 @@
 // ===== scr_menu: menu principal do jogo =====
 // Quem chama: obj_clock (Create: menu_init; Step: menu_step; Draw GUI: menu_draw).
 // O jogo abre no menu; "Novo Jogo" desemboca na delegacia (station_start).
-// Tudo desenhado por codigo, no mesmo estilo do mural (madeira, tinta e papel).
+//
+// A capa e uma cena noir desenhada por codigo, com a mesma luz da "Noite
+// Ambar": ceu em gradiente, predios em silhueta com janelas acesas, um poste
+// com halo, rua molhada com reflexos, chuva, vinheta e o Lazaros sob o poste.
+// A cena estatica mora numa surface (global.me_surf); por cima dela desenhamos
+// a chuva (que se move), o titulo serifado e as opcoes.
 
 function menu_init() {
     global.me_open = false;
     global.me_tela = 0;      // 0 = menu, 1 = como jogar
     global.me_sel = 0;       // opcao marcada
-    global.me_t = 0;         // relogio da animacao (brilho do titulo)
+    global.me_t = 0;         // relogio da animacao
+    global.me_surf = -1;     // a cena estatica (criada na primeira draw)
+    global.me_chuva = [];
+    for (var i = 0; i < 80; i++) {
+        array_push(global.me_chuva, {
+            x: random_range(0, 1278), y: random_range(0, 720),
+            l: 8 + random_range(0, 16), v: 2.5 + (i mod 4)
+        });
+    }
 }
 
 // As opcoes do menu, de cima para baixo
@@ -43,9 +56,10 @@ function menu_hit(_x, _y, _x0, _y0, _x1, _y1) {
     return (_x >= _x0 && _x <= _x1 && _y >= _y0 && _y <= _y1);
 }
 
-// Retangulo da opcao _i (as quatro tem o mesmo tamanho, uma embaixo da outra)
+// Retangulo da opcao _i (a area clicavel; o texto comeca em x 92)
 function menu_op_rect(_i) {
-    return [ 409, 366 + _i * 54, 409 + 460, 366 + _i * 54 + 48 ];
+    var _y = 322 + _i * 48;
+    return [64, _y - 8, 540, _y + 38];
 }
 
 // "Novo Jogo": fecha o menu e comeca o dia na delegacia
@@ -83,7 +97,7 @@ function menu_step() {
             som_toca("snd_clique_tonal");
             return;
         }
-        if (_click && !menu_hit(_gx, _gy, 326, 126, 952, 594)) {
+        if (_click && !menu_hit(_gx, _gy, 318, 118, 960, 602)) {
             global.me_tela = 0;
             som_toca("snd_clique_tonal");
         }
@@ -120,13 +134,177 @@ function menu_step() {
     }
 }
 
+// ---------- a cena da capa ----------
+// Predios em silhueta, com algumas janelas acesas.
+function menu_predio(_x0, _y0, _x1, _y1, _cor, _acesas, _quadro) {
+    draw_set_color(_cor);
+    draw_rectangle(_x0, _y0, _x1, _y1, false);
+    for (var jy = _y0 + 14; jy < _y1 - 10; jy += _quadro + 12) {
+        for (var jx = _x0 + 12; jx < _x1 - 10; jx += _quadro + 14) {
+            var aco = jy * 7 + jx * 13;
+            if (aco mod 100 < _acesas) {
+                // tres tons de lampada, para nao ficar uniforme
+                var tom = (aco div 100) mod 3;
+                draw_set_color((tom == 0) ? make_color_rgb(238, 200, 132)
+                           : ((tom == 1) ? make_color_rgb(226, 178, 100)
+                                          : make_color_rgb(246, 220, 170)));
+            } else {
+                draw_set_color(make_color_rgb(10, 8, 5));
+            }
+            draw_rectangle(jx, jy, jx + _quadro - 8, jy + _quadro - 6, false);
+        }
+    }
+}
+
+// O poste: poste, lamparina e o halo aditivo no ar
+function menu_poste(_px) {
+    draw_set_color(make_color_rgb(12, 9, 6));
+    draw_rectangle(_px - 3, 268, _px + 3, 560, false);
+    draw_rectangle(_px - 26, 258, _px + 26, 268, false);
+    draw_set_color(make_color_rgb(30, 22, 12));
+    draw_ellipse(_px - 14, 246, _px + 14, 272, false);
+    draw_set_color(make_color_rgb(240, 208, 150));
+    draw_ellipse(_px - 9, 250, _px + 9, 268, false);
+
+    // halo: aneis concentricos em aditivo (o unico gradiente que da para fazer)
+    gpu_set_blendmode(bm_add);
+    for (var r = 190; r > 6; r -= 6) {
+        var a = 0.04 * power(1 - r / 190, 1.6);
+        draw_set_alpha(a);
+        draw_set_color(make_color_rgb(196, 148, 62));
+        draw_ellipse(_px - r, 258 - r * 0.75, _px + r, 258 + r * 0.75, false);
+    }
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+}
+
+// A cena estatica inteira, uma unica vez, numa surface 1278x720
+function menu_cena() {
+    if (surface_exists(global.me_surf)) return;
+    global.me_surf = surface_create(1278, 720);
+    surface_set_target(global.me_surf);
+    draw_clear_alpha(c_black, 1);
+    draw_set_alpha(1);
+
+    // ceu (gradiente de 470 linhas)
+    for (var y = 0; y < 470; y++) {
+        var t = y / 470;
+        draw_set_color(make_color_rgb(round(20 + 132 * t),
+                                     round(14 + 88 * t),
+                                     round(9 + 41 * t)));
+        draw_rectangle(0, y, 1278, y + 1, false);
+    }
+
+    // skyline longe, em silhueta
+    var x = -20;
+    var k = 0;
+    while (x < 1278) {
+        var bw = 70 + ((k * 37) mod 100);
+        var bh = 120 + ((k * 53) mod 140);
+        draw_set_color(make_color_rgb(20, 14, 9));
+        draw_rectangle(x, 470 - bh, x + bw, 470, false);
+        for (var jy = 470 - bh + 12; jy < 460; jy += 22) {
+            for (var jx = x + 10; jx < x + bw - 12; jx += 20) {
+                if (((jy * 3 + jx * 5) mod 100) < 10) {
+                    draw_set_color(make_color_rgb(232, 194, 122));
+                    draw_rectangle(jx, jy, jx + 7, jy + 9, false);
+                }
+            }
+        }
+        x += bw + 6 + ((k * 29) mod 20);
+        k++;
+    }
+
+    // predios grandes a direita
+    menu_predio(800, 88, 1278, 560, make_color_rgb(84, 60, 34), 74, 74);
+    menu_predio(640, 210, 800, 560, make_color_rgb(52, 36, 20), 34, 34);
+
+    menu_poste(980);
+
+    // rua molhada
+    draw_set_color(make_color_rgb(80, 56, 28));
+    draw_rectangle(0, 560, 1278, 720, false);
+    for (var i = 0; i < 180; i++) {
+        var ry = 560 + ((i * 37) mod 150);
+        var rx = (i * 61) mod 1278;
+        var rw = 20 + ((i * 17) mod 100);
+        draw_set_color(make_color_rgb(70 + ((i * 7) mod 50),
+                                     46 + ((i * 5) mod 34),
+                                     18 + ((i * 3) mod 16)));
+        draw_rectangle(rx, ry, rx + rw, ry + 1, false);
+    }
+    // reflexo do poste no chao
+    for (var i2 = 0; i2 < 80; i2++) {
+        var t2 = i2 / 80;
+        var rw2 = 150 * (1 - t2) + 20;
+        draw_set_color(make_color_rgb(round(150 + 100 * (1 - t2)),
+                                     round(104 + 70 * (1 - t2)),
+                                     round(36 + 24 * (1 - t2))));
+        draw_rectangle(980 - rw2 / 2, 566 + i2 * 2, 980 + rw2 / 2, 567 + i2 * 2, false);
+    }
+
+    // o Lazaros sob o poste (silhueta) e o reflexo dele
+    draw_set_alpha(0.92);
+    // a origem do sprite e a base centralizada: (936, 560) sao os pes
+    draw_sprite_ext(spr_lazaros_down, 0, 936, 560, 4, 4, 0, make_color_rgb(10, 8, 6), 1);
+    draw_set_alpha(0.35);
+    draw_sprite_ext(spr_lazaros_down, 0, 936, 562, 4, -4, 0, make_color_rgb(60, 45, 25), 1);
+    draw_set_alpha(1);
+
+    // vinheta: as bordas afundam
+    draw_set_color(c_black);
+    for (var v = 0; v < 26; v++) {
+        draw_set_alpha(0.035 * (1 - v / 26));
+        draw_rectangle(0, v * 4, 1278, v * 4 + 3, false);
+        draw_rectangle(0, 720 - v * 4 - 3, 1278, 720 - v * 4, false);
+        draw_rectangle(v * 4, 0, v * 4 + 3, 720, false);
+        draw_rectangle(1278 - v * 4 - 3, 0, 1278 - v * 4, 720, false);
+    }
+    draw_set_alpha(1);
+
+    surface_reset_target();
+}
+
+// A chuva, que se move por cima da cena
+function menu_chuva() {
+    draw_set_color(make_color_rgb(150, 130, 100));
+    draw_set_alpha(0.22);
+    for (var i = 0; i < array_length(global.me_chuva); i++) {
+        var g = global.me_chuva[i];
+        draw_line(g.x, g.y, g.x - 2, g.y + g.l);
+        g.y += g.v;
+        g.x -= 0.6;
+        if (g.y > 720) { g.y = -20; g.x = random_range(0, 1278); }
+    }
+    draw_set_alpha(1);
+}
+
+// Texto com tracking (espaco entre letras), como a capa pede.
+// Devolve o x onde a proxima letra cairia.
+function menu_texto(_fonte, _txt, _x, _y, _cor, _esp, _sombra) {
+    draw_set_font(_fonte);
+    var _px = _x;
+    for (var i = 1; i <= string_length(_txt); i++) {
+        var ch = string_char_at(_txt, i);
+        if (_sombra != undefined) {
+            draw_set_color(_sombra);
+            draw_text(_px + 2, _y + 3, ch);
+        }
+        draw_set_color(_cor);
+        draw_text(_px, _y, ch);
+        _px += string_width(ch) + _esp;
+    }
+    return _px;
+}
+
 // ---------- desenho ----------
 function menu_draw() {
     var _ink    = make_color_rgb(26, 28, 25);
     var _pale   = make_color_rgb(217, 227, 184);
     var _orange = make_color_rgb(217, 119, 47);
     var _chalk  = make_color_rgb(241, 239, 226);
-    var _sage   = make_color_rgb(127, 146, 114);
+    var _texto  = make_color_rgb(216, 201, 168);
+    var _fraco  = make_color_rgb(150, 135, 110);
     var _gx = device_mouse_x_to_gui(0);
     var _gy = device_mouse_y_to_gui(0);
 
@@ -134,85 +312,74 @@ function menu_draw() {
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
 
-    // escuro por cima do mundo (a praca continua la, esperando)
-    draw_set_color(c_black);
-    draw_set_alpha(0.80);
-    draw_rectangle(0, 0, 1278, 720, false);
+    // a capa: a cena pronta + a chuva que se move
+    menu_cena();
     draw_set_alpha(1);
+    draw_surface(global.me_surf, 0, 0);
+    menu_chuva();
 
     if (global.me_tela == 1) { menu_draw_ajuda(_ink, _pale, _orange, _chalk); return; }
 
-    // moldura de madeira
-    draw_set_color(make_color_rgb(58, 46, 38));
-    draw_rectangle(318, 118, 960, 602, false);
-    draw_set_color(_ink);
-    draw_rectangle(326, 126, 952, 594, false);
+    // ---------- titulo ----------
+    menu_texto(fnt_titulo, "LAZAROS", 84, 78, make_color_rgb(245, 239, 226), 6,
+               make_color_rgb(8, 6, 3));
 
-    // titulo (escala 4: a fonte do jogo tem 16px)
-    var _es = 4;
-    var _tit = "L A Z A R O S";
-    var _tw = string_width(_tit) * _es;
-    var _tx = 639 - _tw / 2;
-    draw_set_font(fnt_jogo);
-    draw_set_color(c_black);
-    draw_text_transformed(_tx + 4, 158, _tit, _es, _es, 0);
+    // regua do titulo, com losango
+    draw_set_color(make_color_rgb(90, 66, 40));
+    draw_rectangle(88, 200, 556, 202, false);
     draw_set_color(_orange);
-    draw_text_transformed(_tx, 154, _tit, _es, _es, 0);
+    draw_rectangle(88, 200, 250, 202, false);
+    draw_triangle(566, 201, 578, 195, 578, 207, false);
+    draw_triangle(578, 195, 578, 207, 590, 201, false);
 
     // subtitulo
-    draw_set_font(fnt_jogo_peq);
-    draw_set_color(_pale);
-    var _sub = "Um detetive. Uma praca. Um loop.";
-    draw_text(639 - string_width(_sub) / 2, 226, _sub);
+    menu_texto(fnt_menu, "UM DETETIVE. UMA PRACA. UM LOOP.", 90, 222, _texto, 3,
+               make_color_rgb(8, 6, 3));
 
-    // o Lazaros, em pixel art, embaixo do titulo
-    // (origem do sprite e a base centrada: em y=352 ele ocupa 256..352, sem
-    //  cobrir o titulo nem o subtitulo)
-    draw_set_color(c_black);
-    draw_set_alpha(0.35);
-    draw_ellipse(639 - 26, 352, 639 + 26, 364, false);
-    draw_set_alpha(1);
-    draw_sprite_ext(spr_lazaros_down, 0, 639, 352, 3, 3, 0, c_white, 1);
-
-    // opcoes
+    // ---------- opcoes ----------
     var _ops = menu_opcoes();
     for (var i = 0; i < array_length(_ops); i++) {
         var _r = menu_op_rect(i);
-        var _x0 = _r[0]; var _y0 = _r[1]; var _x1 = _r[2]; var _y1 = _r[3];
+        var _y = _r[1] + 8;
         var _sel = (i == global.me_sel);
-        var _over = menu_hit(_gx, _gy, _x0, _y0, _x1, _y1);
+        var _over = menu_hit(_gx, _gy, _r[0], _r[1], _r[2], _r[3]);
         var _off = menu_op_off(i);
-        draw_set_color(_ink);
-        draw_rectangle(_x0, _y0, _x1, _y1, false);
-        draw_set_color(_sel && !_off ? _orange : _sage);
-        draw_rectangle(_x0, _y0, _x0 + 6, _y1, false);
-        draw_set_font(fnt_jogo_peq);
-        draw_set_halign(fa_center);
-        draw_set_valign(fa_middle);
-        if (_off) draw_set_color(make_color_rgb(120, 120, 120));
-        else draw_set_color((_sel || _over) ? _chalk : _pale);
-        draw_text((_x0 + _x1) / 2, (_y0 + _y1) / 2 + 1, _ops[i]);
-        draw_set_halign(fa_left);
-        draw_set_valign(fa_top);
+        if (_sel && !_off) {
+            draw_set_color(_orange);
+            draw_rectangle(72, _y + 4, 75, _y + 26, false);
+            draw_set_color(make_color_rgb(70, 54, 34));
+            draw_rectangle(118, _y + 14, 520, _y + 15, false);
+        }
+        var _cor = _off ? make_color_rgb(120, 112, 96)
+                : ((_sel || _over) ? make_color_rgb(245, 239, 226) : _texto);
+        menu_texto(fnt_menu, string_upper(_ops[i]), 92, _y, _cor, 2,
+                   _sel ? make_color_rgb(8, 6, 3) : undefined);
     }
 
-    // rodape
+    // ---------- rodape ----------
     draw_set_font(fnt_jogo_peq);
-    draw_set_color(_sage);
-    var _rod = "W/S ou setas: escolher   Enter: confirmar   F9: salvar";
-    draw_text(639 - string_width(_rod) / 2, 582, _rod);
+    draw_set_color(_fraco);
+    var _rod = "W/S ou setas: escolher    Enter: confirmar    F9: salvar";
+    draw_set_halign(fa_center);
+    draw_text(639, 660, _rod);
+    draw_set_halign(fa_left);
 }
 
 // Tela "Como Jogar"
 function menu_draw_ajuda(_ink, _pale, _orange, _chalk) {
-    draw_set_color(make_color_rgb(58, 46, 38));
+    // painel escuro por cima da cena (a cena continua la, atras)
+    draw_set_color(make_color_rgb(20, 15, 10));
+    draw_set_alpha(0.92);
     draw_rectangle(318, 118, 960, 602, false);
+    draw_set_alpha(1);
     draw_set_color(_ink);
     draw_rectangle(326, 126, 952, 594, false);
-
-    draw_set_font(fnt_jogo);
+    draw_set_color(make_color_rgb(90, 66, 40));
+    draw_rectangle(326, 126, 952, 128, false);
     draw_set_color(_orange);
-    draw_text(356, 150, "C O M O   J O G A R");
+    draw_rectangle(326, 126, 470, 128, false);
+
+    menu_texto(fnt_menu, "COMO JOGAR", 356, 158, _orange, 3);
 
     var _linhas = [
         "WASD ou setas ....... andar",
@@ -225,13 +392,15 @@ function menu_draw_ajuda(_ink, _pale, _orange, _chalk) {
         "F9 .................. salvar (o menu tem Continuar)",
         "Esc ................. voltar / fechar"
     ];
-    draw_set_font(fnt_jogo_peq);
+    draw_set_font(fnt_menu);
     for (var i = 0; i < array_length(_linhas); i++) {
         draw_set_color((i % 2 == 0) ? _pale : _chalk);
-        draw_text(356, 208 + i * 30, _linhas[i]);
+        draw_text(356, 214 + i * 30, _linhas[i]);
     }
 
-    draw_set_color(_sage);
+    draw_set_color(make_color_rgb(150, 135, 110));
     var _volta = "Enter ou Esc volta";
-    draw_text(639 - string_width(_volta) / 2, 500, _volta);
+    draw_set_halign(fa_center);
+    draw_text(639, 520, _volta);
+    draw_set_halign(fa_left);
 }

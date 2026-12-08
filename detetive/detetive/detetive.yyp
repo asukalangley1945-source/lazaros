@@ -24,6 +24,8 @@
   "resources":[
     {"id":{"name":"fnt_jogo_peq","path":"fonts/fnt_jogo_peq/fnt_jogo_peq.yy",},},
     {"id":{"name":"fnt_jogo","path":"fonts/fnt_jogo/fnt_jogo.yy",},},
+    {"id":{"name":"fnt_menu","path":"fonts/fnt_menu/fnt_menu.yy",},},
+    {"id":{"name":"fnt_titulo","path":"fonts/fnt_titulo/fnt_titulo.yy",},},
     {"id":{"name":"obj_background","path":"objects/obj_background/obj_background.yy",},},
     {"id":{"name":"obj_clock","path":"objects/obj_clock/obj_clock.yy",},},
     {"id":{"name":"obj_clue","path":"objects/obj_clue/obj_clue.yy",},},
