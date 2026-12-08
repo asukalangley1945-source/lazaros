@@ -141,13 +141,10 @@ function mural_step() {
 
     if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("M"))) { mural_close(); return; }
     if (keyboard_check_pressed(vk_tab)) {
-        // M2/M4/M3: o mural tem cinco abas
-        // (mural -> timeline -> versoes -> contexto -> replay -> mural)
-        global.mu_aba = (global.mu_aba == 0) ? 1
-                      : ((global.mu_aba == 1) ? 2
-                      : ((global.mu_aba == 2) ? 3
-                      : ((global.mu_aba == 3) ? 4
-                      : ((global.mu_aba == 4) ? 5 : 0))));
+        // o mural tem seis abas, em ciclo
+        // (mural -> timeline -> versoes -> contexto -> replay -> mapa -> mural)
+        if (global.mu_aba >= 5) global.mu_aba = 0;
+        else global.mu_aba = global.mu_aba + 1;
         global.mu_ver_sel = -1;
         return;
     }
@@ -461,9 +458,10 @@ function mural_filtro_cicla(_qual) {
     else {
         for (var i = 0; i <= global.loop; i++) array_push(_ops, string(i));
     }
-    var _atual = (_qual == "person") ? global.tl_f_person
-               : (_qual == "local") ? global.tl_f_local
-               : ((global.tl_f_loop < 0) ? "" : string(global.tl_f_loop));
+    var _atual;
+    if (_qual == "person") _atual = global.tl_f_person;
+    else if (_qual == "local") _atual = global.tl_f_local;
+    else _atual = (global.tl_f_loop < 0) ? "" : string(global.tl_f_loop);
     var _idx = -1;
     for (var i = 0; i < array_length(_ops); i++) if (_ops[i] == _atual) { _idx = i; break; }
     var _prox = (_idx + 1 < array_length(_ops)) ? _ops[_idx + 1] : "";
