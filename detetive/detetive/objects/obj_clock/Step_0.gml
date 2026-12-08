@@ -1,4 +1,10 @@
 // ===== obj_clock: EVENTO STEP =====
+// Menu principal: enquanto ele esta aberto, o jogo inteiro espera por ele
+if (global.me_open) {
+    menu_step();
+    exit;
+}
+
 // Clarão do loop: a tela vai a branco e o Lazaros acorda na delegacia (time_loop_flash: 60 -> 0)
 if (global.time_loop_flash > 0) {
     global.time_loop_flash--;

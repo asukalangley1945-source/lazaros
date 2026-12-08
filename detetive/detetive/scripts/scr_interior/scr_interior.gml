@@ -375,17 +375,20 @@ function interior_pinta_cena() {
     if (!surface_exists(global.int_surf)) global.int_surf = surface_create(_sw, _sh);
     if (!surface_exists(global.int_full)) global.int_full = surface_create(800, 440);
 
+    // Uma surface por vez: surface_set_target() empilha e cada set precisa do
+    // seu surface_reset_target() (senão sobra alvo na pilha: "Unbalanced surface stack")
     global.int_f = INT_PS;
     surface_set_target(global.int_surf);
     draw_clear_alpha(c_black, 0);
     interior_pinta_formas();
+    surface_reset_target();
 
     global.int_f = 1;
     surface_set_target(global.int_full);
     draw_clear_alpha(c_black, 0);
     interior_pinta_formas();
-
     surface_reset_target();
+
     global.int_f = INT_PS;
 }
 
