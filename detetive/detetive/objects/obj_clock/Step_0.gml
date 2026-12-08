@@ -98,6 +98,15 @@ if (global.dlg_open) {
     else dialog_step();
     exit;
 }
+if (instance_exists(obj_theory) && keyboard_check_pressed(ord("T"))) {
+    if (global.theory_mode == 0) {
+        global.theory_mode = 1;
+        global.theory_selected = -1;
+    } else {
+        global.theory_mode = 0;
+    }
+    exit;
+}
 if (global.theory_mode != 0) exit;
 
 global.hora += minutos_por_passo;
