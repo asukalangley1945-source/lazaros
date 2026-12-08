@@ -75,7 +75,8 @@ function menu_continuar() {
     if (!sv_existe()) { global.msg = "Nenhum save encontrado."; global.msg_timer = 240; return; }
     if (!sv_carregar()) { global.msg = "O save esta corrompido."; global.msg_timer = 240; return; }
     global.me_open = false;
-    if (!global.prologo.feito) {
+    if (!global.prologo.feito
+        || (variable_struct_exists(global.prologo, "revisita") && global.prologo.revisita)) {
         casa_start(false);
         return;
     }

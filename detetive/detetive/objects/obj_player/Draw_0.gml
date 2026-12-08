@@ -19,6 +19,7 @@ if (door_hint > 0) {
     draw_set_halign(fa_center);
     var _dica = "E: trancada";
     if (door_hint == 1) _dica = "E: entrar";
+    else if (door_hint == 2 && global.loop >= 1 && global.prologo.feito) _dica = "E: entrar";
     else if (door_hint == 3) _dica = "E: voltar à delegacia";
     draw_text_transformed(floor(x), floor(y) - 40, _dica, 0.4, 0.4, 0);
     draw_set_halign(fa_left);
