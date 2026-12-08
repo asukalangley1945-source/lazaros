@@ -24,7 +24,7 @@ function dialog_init() {
 // _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural)
 function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
     global.dlg_open = true;
-    sfx(snd_dialogo, 0.6);
+    sfx(snd_dialogo, 0.3);   // metade do volume (estava alto demais)
     global.dlg_name = _name;
     global.dlg_lines = [];
     global.dlg_emos = [];
@@ -89,7 +89,7 @@ function dialog_step() {
         // o "bip" da fala: um blip a cada 2 letras, com uma das três vozes
         if (floor(global.dlg_char) >= global.dlg_voz_em + 2) {
             global.dlg_voz_em = floor(global.dlg_char);
-            som_toca_varios(["snd_voz", "snd_voz2", "snd_voz3"]);
+            som_toca_varios(["snd_voz", "snd_voz2", "snd_voz3"], 0, 0.5);   // metade do volume
         }
     }
 

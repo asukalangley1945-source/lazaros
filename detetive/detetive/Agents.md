@@ -245,3 +245,8 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Causa: `draw_polygon` não é builtin do GML; o nome foi resolvido como variável do objeto.
 - `int_quad()` agora usa dois `draw_triangle(..., false)` para o trapézio do quadro torto.
 - Verificado que todas as demais chamadas de `scr_interior.gml` são builtins válidas do GML.
+
+## Volume do diálogo (pela metade)
+- `dialog_start()`: `sfx(snd_dialogo, 0.3)` (era 0.6).
+- `dialog_step()`: os blips de voz (`snd_voz`/`snd_voz2`/`snd_voz3`) tocam com ganho `0.5`.
+- `som_toca(_nome, _prioridade, _loop, _ganho = 1)` e `som_toca_varios(_nomes, _prioridade, _ganho = 1)` aceitam ganho; chamadas antigas inalteradas.

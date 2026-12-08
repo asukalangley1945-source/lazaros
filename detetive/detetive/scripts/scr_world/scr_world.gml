@@ -59,21 +59,21 @@ function npc_registra_pos(_loop = -1) {
 // `asset_get_index` devolve -1 e não toca nada -- assim o jogo não quebra
 // enquanto os recursos não existem. Quem quiser o som direto, use
 // `audio_play_sound(asset_get_index("snd_..."), 0, false)`.
-function som_toca(_nome, _prioridade = 0, _loop = false) {
+function som_toca(_nome, _prioridade = 0, _loop = false, _ganho = 1) {
     var _s = asset_get_index(_nome);
     if (_s == -1) return -1;
-    return audio_play_sound(_s, _prioridade, _loop);
+    return audio_play_sound(_s, _prioridade, _loop, _ganho);
 }
 
 // Toca um de vários recursos (variações do mesmo som), para não repetir sempre
 // o mesmo. As que ainda não foram importadas são ignoradas.
-function som_toca_varios(_nomes, _prioridade = 0) {
+function som_toca_varios(_nomes, _prioridade = 0, _ganho = 1) {
     var _boot = [];
     for (var i = 0; i < array_length(_nomes); i++) {
         if (asset_get_index(_nomes[i]) != -1) array_push(_boot, _nomes[i]);
     }
     if (array_length(_boot) == 0) return -1;
-    return som_toca(_boot[irandom(array_length(_boot) - 1)], _prioridade);
+    return som_toca(_boot[irandom(array_length(_boot) - 1)], _prioridade, false, _ganho);
 }
 
 // Passo do Lazaros: o som muda com o chão que ele está pisando.

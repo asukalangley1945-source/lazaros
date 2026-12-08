@@ -2127,3 +2127,22 @@ VERIFICACAO
   Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
   Parser de if/else: 0 else orfao.
   Preview da sala regenerado (preview_casa_fase1.png) com o quadrado desenhado.
+
+================================================================================
+PARTE 49 — volume do dialogo pela metade
+Data: 2026-12-08
+Arquivos: scr_dialog/scr_dialog.gml, scr_world/scr_world.gml
+================================================================================
+
+PEDIDO: "diminua o som do dialogo pela metade, ta muito alto"
+
+- dialog_start(): sfx(snd_dialogo, 0.6) -> sfx(snd_dialogo, 0.3).
+- dialog_step(): o "bip" da fala (snd_voz / snd_voz2 / snd_voz3) passa a tocar
+  com ganho 0.5.
+- som_toca() ganhou um 4o parametro _ganho (default 1) e som_toca_varios()
+  repassa esse ganho; as chamadas existentes (1 a 3 argumentos) nao mudam.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
+- Parser de if/else: 0 else orfao.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
