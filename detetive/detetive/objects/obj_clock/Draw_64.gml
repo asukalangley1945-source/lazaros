@@ -9,6 +9,13 @@ if (global.porta_active) {
     exit;
 }
 
+// Mural de investigação: tela por cima de tudo (tecla M)
+if (global.mu_open) {
+    mural_draw();
+    loop_flash_draw();
+    exit;
+}
+
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();
@@ -27,13 +34,6 @@ if (global.chase_active) {
 if (global.interior) {
     interior_draw();
     if (global.nb_open) notebook_draw();
-    exit;
-}
-
-// Mural de investigação por cima de tudo (tecla M)
-if (global.mu_open) {
-    mural_draw();
-    loop_flash_draw();
     exit;
 }
 

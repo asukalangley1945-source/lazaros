@@ -22,6 +22,16 @@ if (global.porta_active) {
     exit;
 }
 
+// Mural de investigação (tecla M): pausa o que estiver rodando
+if (global.mu_open) {
+    mural_step();
+    exit;
+}
+if (keyboard_check_pressed(ord("M"))) {
+    mural_open();
+    exit;
+}
+
 // Delegacia (início do jogo e retornos): só ela responde; Tab abre o caderno depois que o Lazaros pode andar
 if (global.station_active) {
     if (global.nb_open) {
@@ -49,16 +59,6 @@ if (global.nb_open) {
 }
 if (keyboard_check_pressed(vk_tab)) {
     notebook_open();
-    exit;
-}
-
-// Mural de investigação (tecla M)
-if (global.mu_open) {
-    mural_step();
-    exit;
-}
-if (keyboard_check_pressed(ord("M"))) {
-    mural_open();
     exit;
 }
 
