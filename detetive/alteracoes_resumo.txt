@@ -2295,3 +2295,61 @@ LIMITACOES
   interior_noite_tint().
 - O render de validacao e aproximado: ele emula os chase_r da delegacia, entao
   personagens, porta e quadros entraram so como area vazia.
+
+================================================================================
+PARTE 53 — menu principal "Noite Âmbar" (capa noir de rua)
+Data: 2026-12-08
+Arquivos: scripts/scr_menu/scr_menu.gml, detetive.yyp,
+          fonts/fnt_menu/ (novo), fonts/fnt_titulo/ (novo),
+          arte/gerador/gerar_fonte.py, arte/gerador/preview_menu.py (novo),
+          spec_menu.md (novo), preview_menu_proposta_serif.png, _pixel.png
+================================================================================
+
+PEDIDO: "quero um menu tipo assim" — referencia: "Detective game pause menu",
+Mathew Erwin (ArtStation zPvbZ2). Escolha do usuario: tipografia serifada.
+
+1) A referencia, medida (script, sem julgamento visual)
+   - 1920x1080, mediana 52,4, 51% escuro, 7,5% claro.
+   - Matiz 0-20 graus em 100% dos pixels com saturacao: ambar/sepia puro.
+   - Luz de janela (232,201,152); chao molhado (213,169,103); sombra mediana 35.
+   - Titulo grande no canto superior esquerdo (branco puro), uma linha de texto
+     menor logo abaixo, e uma cena de rua noturna atras (predio com janelas
+     acesas a direita, poste, chao molhado, figura).
+
+2) A capa nova (tudo codigo, em scr_menu.gml)
+   - menu_cena(): a cena estatica numa surface 1278x720 — ceu em gradiente
+     (470 linhas), skyline em silhueta com janelas, dois predios a direita,
+     poste com halo aditivo, rua molhada com reflexos e o Lazaros em silhueta
+     sob o poste (spr_lazaros_down, com reflexo).
+   - menu_chuva(): 80 gotas que descem por cima da cena.
+   - menu_predio(), menu_poste(), menu_texto() (texto com tracking).
+   - menu_draw(): cena + chuva + titulo "LAZAROS" (fnt_titulo 80) + regua com
+     losango + subtitulo + 4 opcoes em caixa alta (fnt_menu 22) + rodape.
+   - menu_draw_ajuda(): o painel "Como Jogar" por cima da cena.
+   - A logica (opcoes, navegacao, save, Continuar desabilitado) nao mudou.
+
+3) Fontes novas (geradas pelo gerador do projeto, nao baixadas)
+   - fnt_titulo: DejaVuSerif-Bold 80, atlas 1024x1067, 96 glifos.
+   - fnt_menu: DejaVuSerif 22, atlas 1024x232, 227 glifos.
+   - gerar_fonte.py: config por fonte (ttf, size, cell_w, ranges, limiar,
+     anti_alias) e so gera o que falta — fnt_jogo/fnt_jogo_peq intocadas.
+
+4) Medicao (mockup que espelha o codigo)
+   - capa: mediana 59,1, 67% escuro, 4,6% claro (referencia: 52,4/51%/7,5%).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes nos .gml: 0.
+- Parser de if/else: 0 else orfao.
+- .yyp: 181 recursos, sem id/path duplicados, todos os .yy existem.
+- Fontes: .yy validos (JSON), glifos e atlas conferidos ("LAZAROS" lido no atlas).
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES
+- O fundo e procedural: a mesma linguagem de luz do jogo, nao a arte da
+  referencia. A reference e mais clara (mais nevoa); o menu ficou um pouco
+  mais escuro para manter as opcoes legiveis.
+- O halo do poste e feito com ellipse em aditivo (sem gradiente radial de
+  verdade); em resolucoes maiores ele mostra aneis.
+- A cena e pre-renderizada numa surface: se o jogo mudar de resolucao no meio
+  do menu, a surface fica do tamanho antigo.
+- Sem IDE: o resultado real precisa do seu olhar no GameMaker.

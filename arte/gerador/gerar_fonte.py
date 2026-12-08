@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Gera as fontes do jogo (fonts/fnt_jogo e fonts/fnt_jogo_peq).
+"""Gera as fontes do jogo (fonts/fnt_jogo, fnt_jogo_peq, fnt_menu, fnt_titulo).
 
 O GameMaker precisa de um recurso GMFont com um atlas de glifos (PNG) mais um
 .yy descrevendo cada glifo (x, y, w, h, shift, offset).  Sem isso o jogo usa a
@@ -11,7 +11,9 @@ pixels do topo da celula).  O .yy guarda, para cada caractere, o recorte do
 glifo dentro da celula; o GameMaker desenha o recorte em cursor + offset e
 avanca shift.
 
-Uso:  python3 arte/gerador/gerar_fonte.py
+Uso:
+  python3 arte/gerador/gerar_fonte.py            # so as fontes que faltam
+  python3 arte/gerador/gerar_fonte.py --todas    # regera todas (sobescreve)
 """
 import json
 import math
@@ -23,82 +25,107 @@ from PIL import Image, ImageDraw, ImageFont
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PROJ = os.path.join(RAIZ, "detetive", "detetive")
 TTF = os.path.join(RAIZ, "arte", "fontes", "Silkscreen-Regular.ttf")
+DEJAVU_SERIF = "/usr/share/fonts/truetype/dejavu/DejaVuSerif.ttf"
+DEJAVU_SERIF_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf"
 
-# A GUI do jogo tem 1278x720; o mundo e a tela de teoria sao desenhados em
-# coordenadas de room (426x240), entao pedem uma versao menor.
-FONTES = [
-    {"nome": "fnt_jogo", "size": 16.0},
-    {"nome": "fnt_jogo_peq", "size": 10.0},
-]
-
-CELL_W = 24
-COLS = 21
-ATLAS_W = 512
-ATLAS_H = 512
+ATLAS_W = 1024
+ATLAS_MAX_H = 2048
 
 # 32-255 cobre ASCII + Latin-1 (acentos, cedilha, ordinais); 8212 = travessao,
 # 8220/8221 = aspas curvas usadas nas falas do jogo.
 EXTRAS = [8212, 8220, 8221]
-RANGES = [
-    {"lower": 32, "upper": 255},
-    {"lower": 8212, "upper": 8212},
-    {"lower": 8220, "upper": 8221},
+LATIN1 = [{"lower": 32, "upper": 255}, {"lower": 8212, "upper": 8212},
+          {"lower": 8220, "upper": 8221}]
+# O titulo so precisa de caixa alta, numeros e pontuacao simples.
+TITULO = [{"lower": 32, "upper": 126}]
+
+FONTES = [
+    # as duas fontes originais (pixel art) — nao regerar sem --todas
+    {"nome": "fnt_jogo", "size": 16.0, "ttf": TTF, "font_name": "Silkscreen",
+     "cell_w": 24, "ranges": LATIN1, "limiar": 127, "anti_alias": 0},
+    {"nome": "fnt_jogo_peq", "size": 10.0, "ttf": TTF, "font_name": "Silkscreen",
+     "cell_w": 24, "ranges": LATIN1, "limiar": 127, "anti_alias": 0},
+    # serifada da capa (a proposta do menu "Noite Ambar")
+    {"nome": "fnt_menu", "size": 22.0, "ttf": DEJAVU_SERIF, "font_name": "DejaVu Serif",
+     "ranges": LATIN1, "limiar": None, "anti_alias": 1},
+    {"nome": "fnt_titulo", "size": 80.0, "ttf": DEJAVU_SERIF_BOLD, "font_name": "DejaVu Serif",
+     "ranges": TITULO, "limiar": None, "anti_alias": 1},
 ]
 
 
-def caracteres():
-    return list(range(32, 256)) + EXTRAS
+def caracteres(ranges):
+    codigos = []
+    for r in ranges:
+        codigos.extend(range(r["lower"], r["upper"] + 1))
+    # espaco e nbsp sempre presentes, mesmo que um range cubra
+    for c in (32, 160):
+        if c not in codigos:
+            codigos.append(c)
+    return sorted(set(codigos))
 
 
 def medir(font, codigos):
-    """Renderiza uma vez para descobrir a baseline e o lado esquerdo minimo."""
+    """Renderiza uma vez para descobrir a baseline e a largura maxima."""
     ascent, descent = font.getmetrics()
+    max_larg = 0
     min_off = 0
-    max_r = 0
     for code in codigos:
         ch = chr(code)
-        img = Image.new("L", (120, 120), 0)
-        ImageDraw.Draw(img).text((60, 60), ch, font=font, fill=255, anchor="ls")
-        bb = img.getbbox()
+        bb = font.getbbox(ch)
         if bb is None:
             continue
-        min_off = min(min_off, bb[0] - 60)
-        max_r = max(max_r, bb[2] - 60)
-    return ascent, descent, min_off, max_r
+        min_off = min(min_off, bb[0])
+        max_larg = max(max_larg, bb[2] - bb[0])
+    return ascent, descent, min_off, max_larg
 
 
-def gerar(cfg):
+def gerar(cfg, forcar=False):
     nome = cfg["nome"]
     size = cfg["size"]
-    font = ImageFont.truetype(TTF, int(size))
-    codigos = caracteres()
-    ascent, descent, min_off, max_r = medir(font, codigos)
+    outdir = os.path.join(PROJ, "fonts", nome)
+    caminho_yy = os.path.join(outdir, nome + ".yy")
+    if os.path.exists(caminho_yy) and not forcar:
+        print(f"{nome}: ja existe (use --todas para regerar)")
+        return
+    if not os.path.exists(cfg["ttf"]):
+        sys.exit(f"{nome}: TTF nao encontrado: {cfg['ttf']}")
+
+    font = ImageFont.truetype(cfg["ttf"], int(size))
+    codigos = caracteres(cfg["ranges"])
+    ascent, descent, min_off, max_larg = medir(font, codigos)
 
     baseline = ascent + 1
     cell_h = ascent + descent + 2
     cursor_x = max(4, -min_off + 1)
-    if cursor_x + max_r > CELL_W:
-        sys.exit(f"{nome}: celula estreita demais ({cursor_x}+{max_r} > {CELL_W})")
+    cell_w = cfg.get("cell_w") or (max_larg + cursor_x + 6)
+    if cursor_x + max_larg > cell_w:
+        cell_w = cursor_x + max_larg + 2
 
-    atlas = Image.new("RGBA", (ATLAS_W, ATLAS_H), (0, 0, 0, 0))
+    colunas = max(1, ATLAS_W // cell_w)
+    linhas = math.ceil(len(codigos) / colunas)
+    atlas_h = linhas * cell_h
+    if atlas_h > ATLAS_MAX_H:
+        sys.exit(f"{nome}: atlas alto demais ({atlas_h} > {ATLAS_MAX_H}); "
+                 f"reduza o tamanho ou o charset")
+
+    atlas = Image.new("RGBA", (ATLAS_W, atlas_h), (0, 0, 0, 0))
     glyphs = {}
     so_advance = []
     for i, code in enumerate(codigos):
         ch = chr(code)
-        col = i % COLS
-        row = i // COLS
-        cx = col * CELL_W + cursor_x
+        col = i % colunas
+        row = i // colunas
+        cx = col * cell_w + cursor_x
         cy = row * cell_h
-        if cy + cell_h > ATLAS_H:
-            sys.exit("atlas pequeno demais: aumente ATLAS_H")
 
-        img = Image.new("L", (120, 120), 0)
-        ImageDraw.Draw(img).text((60, 60), ch, font=font, fill=255, anchor="ls")
-        # pixel solido (fonte de pixel art nao pode ter borda cinza)
-        img = img.point(lambda p: 255 if p > 127 else 0)
+        img = Image.new("L", (cell_w * 3, cell_h * 3), 0)
+        ImageDraw.Draw(img).text((cell_w * 1.5, cell_h * 1.5), ch, font=font,
+                                 fill=255, anchor="ls")
+        if cfg.get("limiar") is not None:
+            # pixel art: pixel solido, sem borda cinza
+            img = img.point(lambda p: 255 if p > cfg["limiar"] else 0)
         bb = img.getbbox()
         if bb is None:
-            # espaco e nbsp: sem pixels, mas o GameMaker precisa do advance
             so_advance.append(code)
             glyphs[str(code)] = {
                 "character": code, "h": cell_h, "offset": 0,
@@ -107,14 +134,11 @@ def gerar(cfg):
             }
             continue
         l, t, r, b = bb
-        off = l - 60
-        # O atlas tem que ser branco com alpha: o GameMaker multiplica o RGB
-        # pela cor do texto. Se o fundo do recorte ficar preto opaco, cada
-        # letra ganha um retangulo preto atras (e texto escuro some).
+        off = l - cell_w * 1.5
         crop = img.crop((l, t, r, b))
         rgba = Image.new("RGBA", crop.size, (255, 255, 255, 0))
         rgba.putalpha(crop)
-        atlas.alpha_composite(rgba, (cx + off, cy + baseline + (t - 60)))
+        atlas.alpha_composite(rgba, (int(cx + off), int(cy + baseline + (t - cell_h * 1.5))))
         glyphs[str(code)] = {
             "character": code,
             "h": cell_h,
@@ -125,7 +149,6 @@ def gerar(cfg):
             "y": int(cy),
         }
 
-    outdir = os.path.join(PROJ, "fonts", nome)
     os.makedirs(outdir, exist_ok=True)
     png = os.path.join(outdir, nome + ".png")
     atlas.save(png)
@@ -133,15 +156,15 @@ def gerar(cfg):
     yy = {
         "$GMFont": "",
         "%Name": nome,
-        "AntiAlias": 0,
+        "AntiAlias": cfg.get("anti_alias", 0),
         "applyKerning": 0,
         "ascender": baseline,
         "ascenderOffset": 0,
-        "bold": False,
+        "bold": "Bold" in cfg.get("font_name", "") or cfg.get("bold", False),
         "canGenerateBitmap": True,
         "charset": 0,
         "first": 0,
-        "fontName": "Silkscreen",
+        "fontName": cfg.get("font_name", "DejaVu Serif"),
         "glyphOperations": 0,
         "glyphs": glyphs,
         "hinting": 0,
@@ -155,7 +178,7 @@ def gerar(cfg):
         "name": nome,
         "parent": {"name": "Fonts", "path": "folders/Fonts.yy"},
         "pointRounding": 0,
-        "ranges": RANGES,
+        "ranges": cfg["ranges"],
         "regenerateBitmap": False,
         "resourceType": "GMFont",
         "resourceVersion": "2.0",
@@ -164,7 +187,7 @@ def gerar(cfg):
             "the quick brown fox jumps over the lazy dog\n"
             "THE QUICK BROWN FOX JUMPS OVER THE LAZY DOG\n"
             "Amanha, detetive: pao, ceu, coracao, porta, relogio.\n"
-            "Default character: \u25af (9647)"
+            "Default character: ▯ (9647)"
         ),
         "sdfSpread": 8,
         "size": size,
@@ -173,22 +196,20 @@ def gerar(cfg):
         "TTFName": "",
         "usesSDF": False,
     }
-    caminho_yy = os.path.join(outdir, nome + ".yy")
     with open(caminho_yy, "w", encoding="utf-8") as f:
         json.dump(yy, f, ensure_ascii=False, indent=2)
         f.write("\n")
 
-    print(f"{nome}: size={size} cell={CELL_W}x{cell_h} baseline={baseline} "
+    print(f"{nome}: size={size} cell={cell_w}x{cell_h} baseline={baseline} "
           f"glifos={len(glyphs)} so_advance={[chr(c) for c in so_advance]}")
     print("   atlas:", png, atlas.size)
     print("   yy   :", caminho_yy)
 
 
 def main():
-    if not os.path.exists(TTF):
-        sys.exit("TTF nao encontrado: " + TTF)
+    forcar = "--todas" in sys.argv
     for cfg in FONTES:
-        gerar(cfg)
+        gerar(cfg, forcar)
     return 0
 
 
