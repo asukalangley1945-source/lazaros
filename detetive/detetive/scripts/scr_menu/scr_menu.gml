@@ -30,7 +30,8 @@ function menu_opcoes() {
 
 // "Continuar" so existe se houver save; arquivo corrompido tambem desabilita
 function menu_op_off(_i) {
-    return (menu_opcoes()[_i] == "Continuar") && !sv_existe();
+    var _ops = menu_opcoes();
+    return (_ops[_i] == "Continuar") && !sv_existe();
 }
 
 // Navegacao que pula as opcoes desabilitadas
@@ -187,32 +188,32 @@ function menu_cena() {
     draw_set_alpha(1);
 
     // ceu (gradiente de 470 linhas)
-    for (var y = 0; y < 470; y++) {
-        var t = y / 470;
-        draw_set_color(make_color_rgb(round(20 + 132 * t),
-                                     round(14 + 88 * t),
-                                     round(9 + 41 * t)));
-        draw_rectangle(0, y, 1278, y + 1, false);
+    for (var _sky_y = 0; _sky_y < 470; _sky_y++) {
+        var _sky_t = _sky_y / 470;
+        draw_set_color(make_color_rgb(round(20 + 132 * _sky_t),
+                                     round(14 + 88 * _sky_t),
+                                     round(9 + 41 * _sky_t)));
+        draw_rectangle(0, _sky_y, 1278, _sky_y + 1, false);
     }
 
     // skyline longe, em silhueta
-    var x = -20;
-    var k = 0;
-    while (x < 1278) {
-        var bw = 70 + ((k * 37) mod 100);
-        var bh = 120 + ((k * 53) mod 140);
+    var _sky_x = -20;
+    var _sky_k = 0;
+    while (_sky_x < 1278) {
+        var _sky_bw = 70 + ((_sky_k * 37) mod 100);
+        var _sky_bh = 120 + ((_sky_k * 53) mod 140);
         draw_set_color(make_color_rgb(20, 14, 9));
-        draw_rectangle(x, 470 - bh, x + bw, 470, false);
-        for (var jy = 470 - bh + 12; jy < 460; jy += 22) {
-            for (var jx = x + 10; jx < x + bw - 12; jx += 20) {
-                if (((jy * 3 + jx * 5) mod 100) < 10) {
+        draw_rectangle(_sky_x, 470 - _sky_bh, _sky_x + _sky_bw, 470, false);
+        for (var _win_y = 470 - _sky_bh + 12; _win_y < 460; _win_y += 22) {
+            for (var _win_x = _sky_x + 10; _win_x < _sky_x + _sky_bw - 12; _win_x += 20) {
+                if (((_win_y * 3 + _win_x * 5) mod 100) < 10) {
                     draw_set_color(make_color_rgb(232, 194, 122));
-                    draw_rectangle(jx, jy, jx + 7, jy + 9, false);
+                    draw_rectangle(_win_x, _win_y, _win_x + 7, _win_y + 9, false);
                 }
             }
         }
-        x += bw + 6 + ((k * 29) mod 20);
-        k++;
+        _sky_x += _sky_bw + 6 + ((_sky_k * 29) mod 20);
+        _sky_k++;
     }
 
     // predios grandes a direita
