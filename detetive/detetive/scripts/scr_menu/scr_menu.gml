@@ -75,6 +75,15 @@ function menu_continuar() {
     if (!sv_existe()) { global.msg = "Nenhum save encontrado."; global.msg_timer = 240; return; }
     if (!sv_carregar()) { global.msg = "O save esta corrompido."; global.msg_timer = 240; return; }
     global.me_open = false;
+    if (!global.prologo.feito) {
+        casa_start(false);
+        return;
+    }
+    if (global.station_active) {
+        var _modo = global.st_mode;
+        station_start();
+        global.st_mode = _modo;
+    }
     global.msg = "Save carregado. Loop " + string(global.loop) + ".";
     global.msg_timer = 240;
     // a posicao do jogador foi restaurada por sv_carregar()

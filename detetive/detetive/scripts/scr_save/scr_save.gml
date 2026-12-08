@@ -74,6 +74,7 @@ function sv_para_map(_s) {
 }
 
 function sv_gravar() {
+    if (variable_global_exists("casa_active") && global.casa_active) casa_sync_state();
     var _raiz = {
         ver: 1,
         mem: {
@@ -102,6 +103,9 @@ function sv_gravar() {
             theory_contradiction_count: global.theory_contradiction_count,
             total_clues: global.total_clues,
             station_active: global.station_active,
+            st_mode: variable_global_exists("st_mode") ? global.st_mode : "inicio",
+            st_brief_loop: variable_global_exists("st_brief_loop") ? global.st_brief_loop : -1,
+            casa_active: variable_global_exists("casa_active") ? global.casa_active : false,
             interior: global.interior, chase_active: global.chase_active,
             dlg_open: global.dlg_open, nb_open: global.nb_open,
             theory_mode: global.theory_mode, mu_open: global.mu_open,
@@ -191,6 +195,9 @@ function sv_carregar() {
     global.theory_contradiction_count = _c.theory_contradiction_count;
     global.total_clues = _c.total_clues;
     global.station_active = _c.station_active;
+    global.st_mode = variable_struct_exists(_c, "st_mode") ? _c.st_mode : "inicio";
+    global.st_brief_loop = variable_struct_exists(_c, "st_brief_loop") ? _c.st_brief_loop : -1;
+    global.casa_active = variable_struct_exists(_c, "casa_active") ? _c.casa_active : false;
     global.interior = _c.interior;
     global.chase_active = _c.chase_active;
     global.dlg_open = _c.dlg_open;
@@ -221,8 +228,13 @@ function sv_carregar() {
     }
 
     // Prólogo: save antigo não tem esta chave
-    if (variable_struct_exists(_c, "prologo") && is_struct(_c.prologo)) {
+    if (variable_struct_exists(_c, "prologo") && is_struct(_c.prologo)
+        && variable_struct_exists(_c.prologo, "feito")) {
         global.prologo = _c.prologo;
+    } else {
+        // Saves antigos já estavam no jogo antes da abertura na casa.
+        global.prologo.feito = true;
+        global.prologo.saida = true;
     }
     return true;
 }

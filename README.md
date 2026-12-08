@@ -1,9 +1,11 @@
 # Lazaros
 
-Lazaros é um jogo de investigação em pixel art com estética noir, visto de cima em
-perspectiva 3/4 e desenvolvido em GameMaker Language (GML). O jogador controla
-Lazaros por uma praça e entra na casa onde ocorreu um crime, examinando detalhes,
-conversando com moradores e conectando evidências para formar teorias.
+Lazaros é um jogo narrativo de investigação em pixel art com estética noir,
+desenvolvido em GameMaker Language (GML). Combina exploração em perspectiva 3/4
+com cenas laterais desenhadas por código. A abertura acompanha o detetive ao
+acordar em casa e caminhar pela vizinhança até a delegacia; depois, o jogador
+explora a praça e a casa ligada ao caso, conversa com moradores e conecta
+evidências para formar teorias.
 
 ## Premissa
 
@@ -22,6 +24,10 @@ confirmadas antes de acusar.
 
 - **Exploração em pixel art:** mapa de 80 × 48 tiles, tiles de 16 × 16, câmera
   ampliada em 3× e personagens controlados em vista 3/4.
+- **Prólogo jogável:** despertar no quarto, explorar banheiro, cozinha, corredor
+  e sala, interagir com objetos da rotina e caminhar pela rua até a delegacia.
+  Atividades como preparar café, lavar o rosto e ler correspondência são
+  opcionais; a saída não depende delas.
 - **Investigação manual:** entrada na casa por transição animada, cena de
   investigação em múltiplos cômodos, objetos clicáveis e vista de perto com
   detalhes a serem encontrados.
@@ -40,6 +46,7 @@ confirmadas antes de acusar.
   sequência de perseguição ao fechar o primeiro caso.
 - **Save/continuar:** gravação em JSON do estado de memória, loop, contadores e
   mundo atual, além de salvamento automático ao fim do dia e manual com F9.
+  O prólogo também salva a cena, a posição e as atividades concluídas.
 - **Áudio e interface:** sons próprios, caixas de diálogo com retratos e
   expressões, menu, fontes pixeladas e efeitos visuais por código.
 - **Suporte visual atual:** `scr_luz` já fornece tint por loop e opções de
@@ -50,8 +57,8 @@ confirmadas antes de acusar.
 
 | Controle | Ação |
 |---|---|
-| `WASD` ou setas | Andar |
-| `E` | Examinar, falar ou entrar |
+| `WASD` ou setas | Andar (na abertura lateral, `A/D` ou esquerda/direita) |
+| `E` | Examinar, interagir, falar ou entrar |
 | `Tab` | Abrir/fechar o caderno |
 | `M` | Abrir/fechar o mural de investigação |
 | `Q` | Apresentar evidência durante uma conversa |
@@ -106,6 +113,12 @@ Os sistemas listados em **O que existe no projeto** são implementações presen
 nos scripts e objetos do repositório. Em particular, os sistemas de loop por
 camadas, evidências, dedução, mural, interrogatório, linha do tempo, save e
 investigação estão referenciados por código GML.
+
+A abertura na casa está implementada em `scr_casa`: cenas laterais desenhadas
+por código, comentários contextuais, sons ambientes, interações opcionais e um
+percurso até a delegacia. O save pode retomar o prólogo sem reiniciar as
+atividades registradas. Essa abertura já chama o fluxo existente da delegacia;
+não é uma cena isolada nem substitui a investigação.
 
 Os arquivos `detetive/planejamento_sistemas.md` e
 `detetive/expansao_design.md` são documentos de planejamento: descrevem fases

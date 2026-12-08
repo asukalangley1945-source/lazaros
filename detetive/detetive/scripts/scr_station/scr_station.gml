@@ -1,5 +1,5 @@
-// ===== scr_station: a delegacia (cena inicial do jogo, em vista lateral) =====
-// O jogo começa aqui: Lazaros anda com A/D ou setas, fala com o policial (E)
+// ===== scr_station: a delegacia (transição da abertura e retornos, em vista lateral) =====
+// Ao chegar da rua, Lazaros anda com A/D ou setas, fala com o policial (E)
 // e sai pela porta da esquerda (E) para a praça.
 // Reaproveita personagens e móveis do scr_chase (chase_r, chase_lamp, chase_door...).
 // Quem chama: obj_clock (Create: station_init + station_start, Step: station_step, Draw GUI: station_draw).

@@ -1,4 +1,7 @@
 // ===== obj_npc: EVENTO STEP =====
+// A praça fica fora de cena durante o prólogo; não avance eventos fora da tela.
+if (global.casa_active) exit;
+
 // Vigia: só existe depois da perseguição, fica atrás de uma árvore e some quando alguém chega perto
 if (is_watcher) {
     if (!global.chase_done || watch_gone == global.loop || array_length(watch_trees) == 0) {
