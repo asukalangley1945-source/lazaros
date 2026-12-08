@@ -1,13 +1,15 @@
 # Extrai os retratos das folhas ROTULADAS (geradas por IA) e monta a folha 3x2
 # de quadros 80x80 na ordem das expressões do jogo.
 #
-# Entradas (em arte/retratos_ia/):
-#   ref_policial_folha.png  policial, grade 3 col x 2 lin
-#   ref_maria_folha.png     maria, grade 3 col x 2 lin
-#   ref_pedro_folha.png     pedro, grade 3 col x 2 lin
-#   ref_joao_folha.png      joao, grade 3 col x 2 lin
-#   ref_vizinha_folha.png   vizinha, grade 3 col x 2 lin (gerada; mesmo layout
-#                           das outras -- moldura escura e fundo bege)
+# Entradas (em arte/retratos_ia/), uma folha por personagem, grade 3 col x 2 lin:
+#   ref_policial_folha.png  ref_maria_folha.png  ref_pedro_folha.png
+#   ref_joao_folha.png      ref_vizinha_folha.png
+#   ref_seuze_folha.png     ref_nina_folha.png     ref_cosme_folha.png
+#   ref_ritinha_folha.png
+#
+# A maioria sai com moldura escura e fundo bege (como a do João). A da Ritinha
+# saiu com fundo claro e liso, então ela usa paineis_gerada + corta_moldura
+# (o terceiro campo da lista FOLHAS, la no main).
 #
 # (a folha antiga ref_folha_novos.png tinha maria, pedro e policial juntos,
 #  2 col x 3 lin por personagem; foi trocada pelas tres folhas de cima)
@@ -218,15 +220,29 @@ def monta(quadros_folha, nome):
     print('%-9s -> %s' % (nome, os.path.basename(saida)))
 
 
+# (personagem, folha, gerada) -- gerada=True usa paineis_gerada + corta_moldura
+FOLHAS = [
+    ('policial', 'ref_policial_folha.png', False),
+    ('maria',    'ref_maria_folha.png',    False),
+    ('pedro',    'ref_pedro_folha.png',    False),
+    ('joao',     'ref_joao_folha.png',     False),
+    ('vizinha',  'ref_vizinha_folha.png',  False),
+    ('seuze',    'ref_seuze_folha.png',    False),
+    ('nina',     'ref_nina_folha.png',     False),
+    ('cosme',    'ref_cosme_folha.png',    False),
+    ('ritinha',  'ref_ritinha_folha.png',  True),
+]
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
 
-    # cinco folhas rotuladas: um personagem por folha, grade 3 col x 2 lin
-    for nome in ['policial', 'maria', 'pedro', 'joao', 'vizinha']:
-        img = Image.open(os.path.join(IA, 'ref_%s_folha.png' % nome)).convert('RGB')
-        cols, lins = paineis(img)
+    # cada folha rotulada: um personagem, grade 3 col x 2 lin
+    for nome, arq, gerada in FOLHAS:
+        img = Image.open(os.path.join(IA, arq)).convert('RGB')
+        cols, lins = paineis_gerada(img) if gerada else paineis(img)
         assert len(cols) == 3 and len(lins) == 2, (nome, cols, lins)
-        qs = [quadro(img, (x0, y0, x1, y1))
+        qs = [quadro(img, (x0, y0, x1, y1), gerada=gerada)
               for (y0, y1) in lins for (x0, x1) in cols]
         monta(qs, nome)
 

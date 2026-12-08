@@ -593,6 +593,145 @@ def arbusto(cv, ox, oy):
         cv.set(x + 1, y, PURPLE_L)
 
 
+def tile_rua(cv, ox, variante):
+    """Rua de pedra: paralelepípedos quentes com argamassa escura."""
+    mort = C(62, 52, 44)
+    mats = [[C(148, 126, 100), C(130, 110, 88)],
+            [C(130, 110, 88), C(112, 94, 76)],
+            [C(112, 94, 76), C(148, 126, 100)]]
+    cv.rect(ox, 0, 16, 16, mort)
+    for gy in range(4):
+        for gx in range(2):
+            x0 = ox + 1 + gx * 8
+            y0 = 1 + gy * 4
+            base = mats[gy % 3][gx]
+            for j in range(3):
+                for i in range(7):
+                    c = base
+                    if j == 0:
+                        c = clara(base, 1.14)
+                    elif j == 2:
+                        c = escura(base, 0.86)
+                    if i == 6:
+                        c = escura(base, 0.94)
+                    cv.set(x0 + i, y0 + j, c)
+            # poros e desgaste
+            for k in range(2):
+                if h(x0, y0, 91 + k) % 3 == 0:
+                    cv.set(x0 + 1 + h(x0, y0, 93 + k) % 5,
+                           y0 + h(x0, y0, 95 + k) % 3, escura(base, 0.80))
+            if h(x0, y0, 97) % 4 == 0:
+                cv.set(x0 + 2, y0 + 1, clara(base, 1.22))
+    # argamassa irregular
+    for k in range(12):
+        if h(ox, k, 99) % 4 == 0:
+            cv.set(ox + h(ox, k, 101) % 16, k, escura(mort, 0.88))
+
+
+def poco(cv, ox, oy):
+    """Poço de pedra com telhado e balde (32x48)."""
+    # base: anel de pedras
+    for y in range(oy + 26, oy + 48):
+        for x in range(ox, ox + 32):
+            dx = (x - (ox + 16)) / 14.0
+            dy = (y - (oy + 38)) / 9.0
+            d = math.hypot(dx, dy)
+            if d > 1.05:
+                continue
+            if d > 0.92:
+                cv.set(x, y, OUT)
+                continue
+            if d < 0.55:
+                cv.set(x, y, C(24, 26, 32))
+                continue
+            c = STONE2 if (x + y) % 3 else STONE3
+            if d > 0.80:
+                c = escura(c, 0.88)
+            cv.set(x, y, c)
+    # topo do poço (boca)
+    cv.ellipse(ox + 16, oy + 30, 13, 5, OUT)
+    cv.ellipse(ox + 16, oy + 29, 12, 4, STONE)
+    cv.ellipse(ox + 16, oy + 29, 9, 3, C(18, 20, 26))
+    # postes
+    for px in (ox + 6, ox + 24):
+        cv.rect(px, oy + 8, 3, 22, OUT)
+        cv.rect(px + 1, oy + 9, 1, 20, WOOD_L)
+    # telhado
+    cv.poly([(ox + 2, oy + 12), (ox + 30, oy + 12), (ox + 16, oy + 1)], OUT)
+    cv.poly([(ox + 4, oy + 12), (ox + 28, oy + 12), (ox + 16, oy + 3)], ROOF)
+    for k in range(4):
+        cv.hline(ox + 6 + k * 2, ox + 26 - k * 2, oy + 12 - k, ROOF_L)
+    cv.hline(ox + 2, ox + 30, oy + 12, OUT)
+    # balde
+    cv.rect(ox + 13, oy + 18, 6, 5, OUT)
+    cv.rect(ox + 14, oy + 19, 4, 3, WOOD)
+    cv.rect(ox + 13, oy + 16, 6, 2, OUT)
+    cv.vline(ox + 16, oy + 12, oy + 16, WOOD_D)
+    sombra_contato(cv, ox + 16, oy + 47, 14)
+
+
+def banco(cv, ox, oy):
+    """Banco de praça de madeira (32x24)."""
+    # encosto
+    cv.rect(ox + 2, oy + 2, 28, 3, OUT)
+    cv.rect(ox + 3, oy + 3, 26, 2, WOOD_L)
+    cv.rect(ox + 2, oy + 6, 28, 3, OUT)
+    cv.rect(ox + 3, oy + 7, 26, 2, WOOD)
+    # assento
+    cv.rect(ox + 1, oy + 11, 30, 5, OUT)
+    cv.rect(ox + 2, oy + 12, 28, 2, WOOD_L)
+    cv.rect(ox + 2, oy + 14, 28, 1, WOOD_D)
+    # pernas
+    for px in (ox + 4, ox + 25):
+        cv.rect(px, oy + 16, 3, 7, OUT)
+        cv.rect(px + 1, oy + 17, 1, 5, WOOD_D)
+    cv.rect(ox + 4, oy + 21, 24, 2, OUT)
+    sombra_contato(cv, ox + 16, oy + 23, 13)
+
+
+def fonte(cv, ox, oy):
+    """Fonte de pedra com duas bacias (48x64)."""
+    AGUA = C(72, 116, 158)
+    AGUA_L = C(120, 168, 200)
+    # bacia inferior
+    cv.ellipse(ox + 24, oy + 54, 21, 8, OUT)
+    cv.ellipse(ox + 24, oy + 53, 20, 7, STONE)
+    cv.ellipse(ox + 24, oy + 52, 17, 5, AGUA)
+    cv.ellipse(ox + 20, oy + 51, 6, 2, AGUA_L)
+    # coluna
+    cv.rect(ox + 20, oy + 26, 8, 28, OUT)
+    cv.rect(ox + 21, oy + 27, 6, 26, STONE2)
+    cv.vline(ox + 22, oy + 28, oy + 52, STONE3)
+    cv.rect(ox + 18, oy + 44, 12, 3, OUT)
+    cv.rect(ox + 19, oy + 45, 10, 1, STONE3)
+    # bacia superior
+    cv.ellipse(ox + 24, oy + 26, 13, 6, OUT)
+    cv.ellipse(ox + 24, oy + 25, 12, 5, STONE)
+    cv.ellipse(ox + 24, oy + 24, 10, 4, AGUA)
+    cv.ellipse(ox + 21, oy + 23, 4, 1, AGUA_L)
+    # jorro
+    cv.rect(ox + 23, oy + 10, 2, 14, OUT)
+    cv.rect(ox + 23, oy + 11, 1, 12, AGUA_L)
+    cv.set(ox + 24, oy + 8, AGUA_L)
+    cv.set(ox + 22, oy + 9, AGUA)
+    cv.set(ox + 26, oy + 9, AGUA)
+    cv.set(ox + 21, oy + 12, AGUA)
+    cv.set(ox + 27, oy + 12, AGUA)
+    sombra_contato(cv, ox + 24, oy + 62, 20)
+
+
+def cerca(cv, ox, oy):
+    """Segmento de cerca de madeira (16x16) -- repita na horizontal."""
+    cv.rect(ox, oy + 4, 16, 2, OUT)
+    cv.rect(ox + 1, oy + 5, 14, 1, WOOD_L)
+    cv.rect(ox, oy + 10, 16, 2, OUT)
+    cv.rect(ox + 1, oy + 11, 14, 1, WOOD_L)
+    for px in (ox + 1, ox + 12):
+        cv.rect(px, oy + 1, 3, 15, OUT)
+        cv.rect(px + 1, oy + 2, 1, 13, WOOD)
+        cv.set(px + 1, oy, WOOD_L)
+
+
 # ------------------------------------------------------------ montagem ------
 def gerar():
     cv = Canvas(W, H)
@@ -603,6 +742,9 @@ def gerar():
     tile_terra(cv, 64, 1)
     tile_terra(cv, 80, 2)
     tile_caminho(cv, 96)
+    tile_rua(cv, 112, 0)
+    tile_rua(cv, 128, 1)
+    tile_rua(cv, 144, 2)
     tile_anel(cv, 208)
     tile_tapete(cv, 224)
 
@@ -614,19 +756,27 @@ def gerar():
     poste(cv, 128, 112)
     banca(cv, 160, 112)
     arbusto(cv, 208, 112)
+
+    # props novos (lote 1): cerca, banco, poço e fonte
+    cerca(cv, 144, 160)
+    banco(cv, 160, 160)
+    poco(cv, 160, 208)
+    fonte(cv, 200, 192)
     return cv
 
 
 # ------------------------------------------------------------ preview -------
 def ler_mapa():
-    """Lê ground e props do obj_background/Create_0.gml."""
+    """Lê ground, props e as dimensões do obj_background/Create_0.gml."""
     caminho = os.path.join(RAIZ, "detetive", "detetive", "objects",
                            "obj_background", "Create_0.gml")
     texto = open(caminho, encoding="utf-8").read()
     def bloco(nome):
         m = re.search(nome + r"\s*=\s*\[(.*?)\];", texto, re.S)
         return re.findall(r'"([^"]*)"', m.group(1))
-    return bloco("ground"), bloco("props")
+    mw = int(re.search(r"global\.map_w\s*=\s*(\d+)", texto).group(1))
+    mh = int(re.search(r"global\.map_h\s*=\s*(\d+)", texto).group(1))
+    return bloco("ground"), bloco("props"), mw, mh
 
 
 def indice_chao(ch, tx, ty):
@@ -637,6 +787,8 @@ def indice_chao(ch, tx, ty):
         return 3 if r < 6 else (4 if r < 9 else 5)
     if ch == ".":
         return 6
+    if ch == "r":
+        return 7 if r < 7 else (8 if r < 9 else 9)
     if ch == "o":
         return 13
     if ch == "c":
@@ -646,13 +798,14 @@ def indice_chao(ch, tx, ty):
 
 PROPS = {"T": (0, 32, 48, 64), "P": (48, 32, 48, 64), "X": (96, 32, 64, 64),
          "H": (0, 112, 96, 96), "B": (112, 112, 16, 16), "L": (128, 112, 16, 48),
-         "S": (160, 112, 48, 32), "b": (208, 112, 16, 16)}
+         "S": (160, 112, 48, 32), "b": (208, 112, 16, 16),
+         "C": (144, 160, 16, 16), "N": (160, 160, 32, 24),
+         "W": (160, 208, 32, 48), "F": (200, 192, 48, 64)}
 
 
 def previa_praca(tileset, escala=2):
     """Desenha a praça como o jogo desenha, usando um tileset 256x256."""
-    ground, props = ler_mapa()
-    mw, mh = 48, 32
+    ground, props, mw, mh = ler_mapa()
     tmp = Canvas(mw * 16, mh * 16)
     for ty in range(mh):
         for tx in range(mw):
