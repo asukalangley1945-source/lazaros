@@ -250,3 +250,9 @@ Responda e comente o código em português do Brasil. Seja direto.
 - `dialog_start()`: `sfx(snd_dialogo, 0.3)` (era 0.6).
 - `dialog_step()`: os blips de voz (`snd_voz`/`snd_voz2`/`snd_voz3`) tocam com ganho `0.5`.
 - `som_toca(_nome, _prioridade, _loop, _ganho = 1)` e `som_toca_varios(_nomes, _prioridade, _ganho = 1)` aceitam ganho; chamadas antigas inalteradas.
+
+## Bilhetes fora do chão
+- `obj_background` (Draw) não chama mais `nb_desenha()`: os papéis sumiram do chão da praça.
+- `obj_player` (Draw) não mostra mais o aviso "E: bilhete".
+- A leitura por proximidade (E) continua (`nb_note_proximo`/`nb_note_ler` no Step de `obj_player`); o texto entra no caderno.
+- `nb_desenha()` segue definido em `scr_notebook.gml`, sem chamada — para reativar o papel, basta chamá-lo no Draw do `obj_background`.
