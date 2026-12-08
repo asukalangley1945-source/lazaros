@@ -10,7 +10,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 2. Faça edições mínimas. Não reescreva arquivos inteiros e não mude o que não foi pedido.
 3. NÃO mexa em: sprites/, tilesets/, options/, rooms/Room1/Room1.yy, detetive.yyp, detetive.resource_order.
    Se a tarefa exigir um recurso novo (objeto, sprite, script, sala), pare e peça para eu criar pelo GameMaker. Não crie arquivos .yy à mão.
-   Exceções já autorizadas: o PNG do tileset (`sprites/spr_tiles/`), as fontes (`fonts/`) e os sprites de retrato (`sprites/spr_port_*/`) com os `.yy` gerados por script (veja "Fontes" e "Caixa de diálogo" no fim do arquivo).
+   Exceções já autorizadas: o PNG do tileset (`sprites/spr_tiles/`), as fontes (`fonts/`), os sprites de retrato (`sprites/spr_port_*/`) e os sprites de personagem (`sprites/spr_<npc_id>_*/`) com os `.yy` gerados por script (veja "Fontes", "Caixa de diálogo" e "Personagens" no fim do arquivo).
 4. Antes de editar, leia os arquivos envolvidos. Depois de editar, releia e confira a sintaxe.
 5. Não invente funções do GameMaker. Se não tiver certeza que existe, diga.
 6. Termine sempre listando: arquivos alterados, o que mudou e como eu testo.
@@ -31,13 +31,13 @@ Responda e comente o código em português do Brasil. Seja direto.
 - A fonte padrão do GameMaker só tem os caracteres 32-127 (ASCII): `ã`, `ç`, `é`, `ó` e amigos somem. Todo evento de draw que desenha texto precisa de `draw_set_font` (ver "Fontes").
 
 ## Como o jogo está organizado
-- Tile de 16x16. Mapa de 48x32 tiles. Sala com 768x512.
+- Tile de 16x16. Mapa de 80x48 tiles (1280x768). Sala com 1280x768 (a sala precisa ser ampliada no GameMaker: Width/Height e o SerialiseWidth/SerialiseHeight da camada `Tiles_1`).
 - Câmera: visão 426x240 mostrada em 1278x720 (zoom 3x), criada no obj_clock. Segue o jogador com suavização (`cam_x`/`cam_y` perdem o atraso aos poucos), mas sempre em posição inteira (`round`) para o pixel art não tremular.
 - obj_clock: controlador. Cria o mundo, as pistas e o jogador. Cuida do relógio, dos loops, da câmera, do clarão do loop e da interface (Draw_64). Também escolhe qual "tela" responde: delegacia, perseguição, caderno, casa ou praça.
-- obj_background: mundo. Create guarda `ground` e `props` (strings, uma letra por tile) e `global.prop_defs`. Draw desenha os tiles visíveis.
+- obj_background: mundo. Create guarda `ground` e `props` (strings, uma letra por tile) e `global.prop_defs`. Draw desenha os tiles visíveis. Chão: `#` pedra, `,` grama, `.` terra, `r` rua de pedra, `o` anel da praça, `c` tapete. Props: `T`/`P` árvore, `H` casa, `X` barraca, `S` banca, `L` poste, `B` barril, `b` arbusto, `C` cerca, `N` banco, `W` poço, `F` fonte. O layout do mapa é gerado por `arte/gerador/gerar_mapa.py`.
 - obj_prop: árvores, casas, barracas etc. Criados pelo obj_background. `depth = -y`.
 - obj_player: Lazaros. Anda com setas/WASD, E examina. Colisão com `world_feet_free(x, y)`. `depth = -y`. A velocidade (`vel_x`/`vel_y`) vai do zero até `spd` aos poucos (0.22 por passo), então ele não arranca nem para de repente; a animação (`image_speed`) acompanha a velocidade real.
-- obj_npc: moradores da praça (npc_id e npc_name vêm do obj_clock). Sprites `spr_<npc_id>_down/up/left/right`. `talk()` abre a conversa.
+- obj_npc: moradores da praça (npc_id e npc_name vêm do obj_clock). Sprites `spr_<npc_id>_down/up/left/right`. `talk()` abre a conversa. Hoje são 8: joao, vizinha, maria, pedro, seuze, nina, cosme e ritinha (mais o assassino, que não conversa).
 - obj_clue: pista examinável. Vem com `clue_key` e `clue_text` do obj_clock.
 - Scripts (cada um tem as funções chamadas pelo obj_clock):
   - scr_world: `world_hash`, `world_solid`, `world_feet_free`.
@@ -46,8 +46,8 @@ Responda e comente o código em português do Brasil. Seja direto.
   - scr_dialog: caixa de diálogo com retrato (veja abaixo) e as falas dos NPCs (`npc_talk_data`).
   - scr_chase: perseguição em vista lateral (começa ao fechar o Caso 1). Também tem os móveis e personagens grandes que a delegacia reaproveita (`chase_r`, `chase_lamp`, `chase_door`, `CH_U`).
   - scr_station: delegacia em vista lateral (veja abaixo).
-- Sprites: spr_tiles (256x256, tiles na linha de cima, props abaixo), spr_lazaros_down/up/left/right (16x32, 4 quadros, origem embaixo no centro), e o mesmo molde para vizinha, maria, pedro e encapuzado (arte gerada por arte/gerador/gerar_personagens.py).
-- O spr_tiles foi remasterizado por `arte/gerador/gerar_tileset.py`, que mantém o layout 256x256 (chão na linha de cima, props abaixo) e gera o PNG novo mais a prévia da praça em `arte/tileset/`. Para aplicar: rodar o gerador e copiar `arte/tileset/spr_tiles_novo.png` para o frame e para a layer do `sprites/spr_tiles/`.
+- Sprites: spr_tiles (256x256, tiles na linha de cima, props abaixo), spr_lazaros_down/up/left/right (16x32, 4 quadros, origem embaixo no centro), e o mesmo molde para vizinha, maria, pedro, encapuzado, seuze, nina, cosme e ritinha (arte gerada por arte/gerador/gerar_personagens.py e montada por arte/gerador/montar_sprites_npc.py).
+- O spr_tiles foi remasterizado por `arte/gerador/gerar_tileset.py`, que mantém o layout 256x256 (chão na linha de cima, props abaixo) e gera o PNG novo mais a prévia da praça em `arte/tileset/`. Para aplicar: rodar o gerador e copiar `arte/tileset/spr_tiles_novo.png` para o frame e para a layer do `sprites/spr_tiles/`. Os props novos (cerca, banco, poço e fonte) ficaram livres no canto inferior direito do tileset, e a rua de pedra usa os tiles 7-9 da linha do chão.
 - Globais: global.hora (minutos desde 00:00), global.dia, global.loop, global.msg, global.msg_timer, global.notebook, global.solid, global.map_w, global.map_h, global.world_tint, global.spr_tiles, global.prop_defs, global.chase_active, global.chase_done, global.station_active, global.station_returned, global.time_loop_flash, global.spawn_x, global.spawn_y.
 - Ordenação por Y: todo objeto que fica "em pé" no cenário usa `depth = -y`.
 - Paleta: verde-acinzentado, laranja (217,119,47), roxo, preto (26,28,25), creme (217,227,184).
@@ -71,10 +71,15 @@ Responda e comente o código em português do Brasil. Seja direto.
 - `dialog_start(nome, linhas, sprite, retrato)`: `sprite` é o sprite do personagem (16x32) e `retrato` é o sprite da moldura (`spr_port_<id>`). Se `retrato` for -1, a moldura mostra o busto pixelado: ou `global.dlg_port_fn(x, y)` (quem não tem sprite define isso depois do `dialog_start`, ex.: `station_portrait_pol`), ou a metade de cima do 1º quadro do `sprite` ampliada 10x. O `dialog_start` zera `dlg_port_fn`.
 - A expressão do retrato vem de etiquetas no texto: `{emo:neutro}`, `{emo:feliz}`, `{emo:assustado}`, `{emo:triste}`, `{emo:surpreso}`, `{emo:raiva}` (também aceita `{assustado}` etc.). A etiqueta não aparece no texto; ela escolhe o quadro do retrato (0 a 5) a partir dali. Se a fala não trouxer etiqueta, vale a da fala anterior. A fala é limpa por `dialog_limpa_emo()` e o quadro por `dialog_emo_linha()`.
 - `global.dlg_port_spr` guarda o sprite do retrato da conversa atual e `global.dlg_emos` os quadros de cada fala.
-- Os retratos são 80x80 com **6 quadros** (um por expressão). Estão no projeto como `spr_port_joao`, `spr_port_policial`, `spr_port_vizinha`, `spr_port_maria` e `spr_port_pedro` (sprites/spr_port_*/). O `dialog_draw` escolhe o quadro pela fala atual (`clamp(emos[i], 0, 5)`).
+- Os retratos são 80x80 com **6 quadros** (um por expressão). Estão no projeto como `spr_port_joao`, `spr_port_policial`, `spr_port_vizinha`, `spr_port_maria`, `spr_port_pedro`, `spr_port_seuze`, `spr_port_nina`, `spr_port_cosme` e `spr_port_ritinha` (sprites/spr_port_*/). O `dialog_draw` escolhe o quadro pela fala atual (`clamp(emos[i], 0, 5)`).
 - O `.yy` de cada retrato tem **1 camada e 6 quadros** (o GameMaker monta `layers/<quadro>/<camada>.png`; com 6 camadas ele procura 6 arquivos em cada quadro e dá "File missing").
-- Para recriar: `arte/gerador/extrair_retratos_rotulados.py` recorta os paineis das folhas rotuladas (`arte/retratos_ia/ref_policial_folha.png`, `ref_maria_folha.png`, `ref_pedro_folha.png`, `ref_joao_folha.png` e `ref_vizinha_folha.png`) e monta a folha 3x2 240x160 em `arte/retratos/`; `arte/gerador/montar_sprites_port.py` fatia em 6 PNGs 80x80 e escreve o `.yy` de cada sprite. `arte/gerador/gerar_retratos.py` é o fallback procedural (saída em `arte/retratos_procedural/`), hoje sem uso.
+- Para recriar: `arte/gerador/extrair_retratos_rotulados.py` recorta os paineis das folhas rotuladas (`arte/retratos_ia/ref_policial_folha.png`, `ref_maria_folha.png`, `ref_pedro_folha.png`, `ref_joao_folha.png`, `ref_vizinha_folha.png`, `ref_seuze_folha.png`, `ref_nina_folha.png`, `ref_cosme_folha.png` e `ref_ritinha_folha.png`) e monta a folha 3x2 240x160 em `arte/retratos/`; `arte/gerador/montar_sprites_port.py` fatia em 6 PNGs 80x80 e escreve o `.yy` de cada sprite. `arte/gerador/gerar_retratos.py` é o fallback procedural (saída em `arte/retratos_procedural/`), hoje sem uso.
 - O recorte é por painel (não caixas fixas): `paineis`/`_faixas` acham as faixas escuras da folha e `fundo_borda` faz flood fill a partir das bordas, removendo as cores frequentes das bordas (tolerância 48, cores quantizadas em `//8*8`). As 5 folhas rotuladas (policial, maria, pedro, joão e vizinha) seguem o mesmo layout: moldura escura e fundo bege. As funções `paineis_gerada`/`corta_moldura` continuam no script como recurso para folhas de IA que não seguem o layout (a folha antiga da vizinha, `ref_vizinha_folha_antiga.png`, era esse caso: fundo claro e moldura escura interna colada no personagem). Os paineis são maiores que o quadro e o `ajusta` encaixa em 80x80.
+
+## Personagens (spr_<npc_id>_<dir>)
+- `arte/gerador/gerar_personagens.py` desenha os sprites 16x32 (4 quadros por direção) a partir do dicionário `CHARS`. `arte/gerador/montar_sprites_npc.py` gera as pastas `sprites/spr_<npc_id>_<dir>/` com 1 camada e 4 quadros (origin 7, xorigin 8, yorigin 32, 8 quadros/s) e acrescenta as entradas no `detetive.yyp`.
+- Lote 1 (2026-12-07): `seuze` (Seu Zé, 55, bigode grisalho, jaqueta marrom, dono do boteco), `nina` (menina de 10, tranças com laço vermelho, vestido amarelo), `cosme` (carteiro, 45, boné azul, sacola de cartas) e `ritinha` (Dona Ritinha, 62, coque grisalho, chapéu de palha, óculos, florista).
+- As falas dos quatro ficam em `npc_talk_data` (scr_dialog): loop 0 diz uma coisa, nos loops seguintes elas mudam -- é isso que alimenta o contador de contradições (`global.evidence_prev` compara o resumo de cada NPC entre um loop e outro).
 
 ## Fontes (fnt_jogo / fnt_jogo_peq)
 - O projeto não tinha fonte nenhuma, então o jogo usava a fonte padrão do GameMaker (só ASCII) e cortava `ã`, `ç`, `é`, `ó`. Agora tem duas fontes pixel art (Silkscreen, licença OFL) geradas por `arte/gerador/gerar_fonte.py`:

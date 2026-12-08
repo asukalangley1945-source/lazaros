@@ -251,6 +251,63 @@ Detalhes do recorte (para regerar):
   inteiro, sem fundo). joao 56-58%, policial 59%, maria 68-69%,
   pedro 62-63%, vizinha 57%.
 
+PARTE 7 - MAIS MORADORES E CIDADE MAIOR (80x48)
+================================================================================
+
+Pedido: "deixar esse jogo no minimo 2,5 gb, que tenha bastante conteudo".
+Foco escolhido com o jogador: mais NPCs e mais cidade (nao audio).
+
+Moradores novos (lote 1), cada um com 4 sprites 16x32, retrato 80x80 de 6
+expressoes e falas que mudam a cada loop:
+
+- Seu Ze (55, bigode grisalho, dono do boteco) -- na praça, junto a barraca.
+- Nina (10, trancas com laco vermelho, vestido amarelo) -- perto da fonte.
+- Cosme (45, carteiro, bone azul) -- na rua de pedra sul.
+- Dona Ritinha (62, coque grisalho, chapeu de palha, oculos, florista) -- na
+  praça, junto a banca.
+
+Arquivos:
+- arte/gerador/gerar_personagens.py: entradas `seuze`, `nina`, `cosme` e
+  `ritinha` no dicionario CHARS.
+- arte/gerador/montar_sprites_npc.py (novo): gera as pastas
+  sprites/spr_<id>_<dir>/ (16x32, 1 camada, 4 quadros, origin 7, xorigin 8,
+  yorigin 32, 8 quadros/s) e acrescenta as 16 entradas no detetive.yyp.
+- arte/retratos_ia/ref_{seuze,nina,cosme,ritinha}_folha.png: folhas 3x2 de
+  6 expressoes geradas por IA (mesmo roteiro de rotulos das outras).
+- arte/gerador/extrair_retratos_rotulados.py: lista das 9 folhas em FOLHAS.
+  A folha da Ritinha saiu com fundo claro/liso, entao ela usa
+  `paineis_gerada` + `corta_moldura` (3o campo da tupla).
+- arte/gerador/montar_sprites_port.py: tambem acrescenta os spr_port_<id> no
+  detetive.yyp (antes nao fazia isso).
+- scr_dialog.gml: `npc_talk_data` com as falas dos 4 (loop 0 e loops
+  seguintes se contradizem). O resumo de cada um entra em
+  global.evidence_data, entao a contradição e contada sozinho.
+- obj_clock/Create_0.gml: as 4 instancias novas.
+
+Cidade maior:
+- Mapa de 48x32 para 80x48 tiles (1280x768). ATENCAO: a sala Room1 continua
+  768x512 no arquivo .yy -- o jogador precisa ampliar a sala no GameMaker
+  (Width/Height 1280x768 e SerialiseWidth/SerialiseHeight 80/48 na camada
+  Tiles_1). Enquanto a sala nao for ampliada, o jogo so mostra o canto
+  superior esquerdo do mundo.
+- arte/gerador/gerar_mapa.py (novo): gera os arrays ground/props 80x48 e uma
+  previa. Layout: bairro norte (y 0..6), rua de pedra (y 7..9), praca
+  (x 16..63, y 10..37), rua de pedra (y 38..40), bairro sul (y 41..47), com
+  ruas verticais em x 7..9 e x 70..72. As duas casas da investigacao ficam
+  na praca (x 20 e x 42, y 14).
+- arte/gerador/gerar_tileset.py: novos tiles de rua de pedra (7-9) e os props
+  cerca (C), banco (N), poco (W) e fonte (F), no canto inferior direito do
+  tileset. `previa_praca` agora le map_w/map_h do GML.
+- obj_background: map_w/map_h 80/48, chao `r`, prop_defs com C/N/W/F.
+- obj_background/Draw_0.gml: `case "r"` usa os tiles 7-9.
+- obj_player/Step_0.gml: as portas das casas da investigacao mudaram de lugar
+  (x 20 e 42, y 14) -- as coordenadas das portas foram atualizadas.
+- obj_clock/Create_0.gml: spawn na entrada sul da praca (tile 24, 37).
+
+Validacao: 16 sprites 16x32 (1 camada, 4 quadros), 4 spr_port 80x80 (1
+camada, 6 quadros), 64 recursos no detetive.yyp sem arquivo faltando, mapas
+ground/props 48 linhas x 80 colunas.
+
 ================================================================================
 FIM DO RESUMO
 ================================================================================

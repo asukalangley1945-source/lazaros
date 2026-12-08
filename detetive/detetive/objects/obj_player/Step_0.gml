@@ -48,8 +48,8 @@ if (has_sprites) {
 
 // Portas das casas (os pés do jogador logo abaixo da porta)
 door_hint = 0;
-if (abs(x - (11 * 16 + 48)) < 20 && y >= 11 * 16 && y < 11 * 16 + 28) door_hint = 1;        // casa da esquerda: abre
-else if (abs(x - (30 * 16 + 48)) < 20 && y >= 11 * 16 && y < 11 * 16 + 28) door_hint = 2;   // casa da direita: trancada
+if (abs(x - (20 * 16 + 48)) < 20 && y >= 14 * 16 && y < 14 * 16 + 28) door_hint = 1;        // casa da esquerda: abre
+else if (abs(x - (42 * 16 + 48)) < 20 && y >= 14 * 16 && y < 14 * 16 + 28) door_hint = 2;   // casa da direita: trancada
 else if (point_distance(x, y, global.spawn_x, global.spawn_y) < 22) door_hint = 3;           // entrada sul da praça: volta para a delegacia
 
 // Examinar / entrar (E)

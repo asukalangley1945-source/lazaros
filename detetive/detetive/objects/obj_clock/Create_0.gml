@@ -16,7 +16,7 @@ global.loop = 0;
 global.station_returned = false;   // o retorno automático à delegacia (1º loop) já aconteceu?
 global.time_loop_flash = 0;        // quadros restantes do clarão do loop (0 = sem clarão)
 global.spawn_x = 24 * 16 + 8;      // entrada sul da praça: onde o Lazaros aparece ao sair da delegacia
-global.spawn_y = 26 * 16 + 15;     // (e onde ele aperta E para voltar à delegacia)
+global.spawn_y = 37 * 16 + 15;     // (e onde ele aperta E para voltar à delegacia)
 global.msg = "";
 global.msg_timer = 0;
 global.notebook = [];
@@ -81,6 +81,12 @@ instance_create_layer(20 * 16 + 8, 15 * 16 + 15, "Instances", obj_npc, { npc_id:
 instance_create_layer(17 * 16 + 8, 12 * 16 + 15, "Instances", obj_npc, { npc_id: "vizinha", npc_name: "Vizinha" });
 instance_create_layer(36 * 16 + 8, 12 * 16 + 15, "Instances", obj_npc, { npc_id: "maria", npc_name: "Maria" });
 instance_create_layer(18 * 16 + 8, 22 * 16 + 15, "Instances", obj_npc, { npc_id: "pedro", npc_name: "Pedro" });
+
+// Moradores novos (lote 1)
+instance_create_layer(52 * 16 + 8, 13 * 16 + 15, "Instances", obj_npc, { npc_id: "seuze", npc_name: "Seu Zé" });
+instance_create_layer(44 * 16 + 8, 27 * 16 + 15, "Instances", obj_npc, { npc_id: "nina", npc_name: "Nina" });
+instance_create_layer(30 * 16 + 8, 39 * 16 + 15, "Instances", obj_npc, { npc_id: "cosme", npc_name: "Cosme" });
+instance_create_layer(58 * 16 + 8, 13 * 16 + 15, "Instances", obj_npc, { npc_id: "ritinha", npc_name: "Dona Ritinha" });
 
 // O encapuzado: depois da perseguição, observa de longe atrás de uma árvore e some se alguém se aproxima
 instance_create_layer(-1000, -1000, "Instances", obj_npc, { npc_id: "assassino", npc_name: "Assassino" });

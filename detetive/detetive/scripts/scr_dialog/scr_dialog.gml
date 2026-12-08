@@ -334,5 +334,81 @@ function npc_talk_data(_id, _loop) {
             summary: "Pedro agora nega ter mexido em qualquer relógio e diz que só conserta cercas."
         };
     }
+    if (_id == "seuze") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:feliz}Seu Zé, ao seu dispor. Tenho o boteco ali na praça, o senhor quer uma garapa?",
+                    "{emo:neutro}Fechei o salão às 20h em ponto. Ficou todo mundo na rua, como sempre.",
+                    "{emo:neutro}Depois que escureceu, não entrou nem saiu ninguém. O senhor está vendo fantasma."
+                ],
+                summary: "Seu Zé diz que o boteco fechou às 20h e que ninguém entrou nem saiu da praça depois disso."
+            };
+        }
+        return {
+            lines: [
+                "{emo:neutro}Boteco? Eu trabalho até de madrugada, detetive. Nunca fechei a essa hora.",
+                "{emo:assustado}Mas agora que o senhor falou... um homem passou correndo. Eram 21h02, ou 21h20?"
+            ],
+            summary: "Seu Zé agora diz que trabalha até de madrugada e que viu um homem passar correndo por volta das 21h."
+        };
+    }
+    if (_id == "nina") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:feliz}Eu estava brincando de amarelinha ali na pedra.",
+                    "{emo:assustado}Eu vi um homem de cachecol vermelho saindo da casa. Ele correu para o lado do rio.",
+                    "{emo:neutro}Era uma capa escura, comprida. Eu não vi o rosto."
+                ],
+                summary: "Nina viu um homem de cachecol vermelho e capa escura sair da casa e correr para o lado do rio."
+            };
+        }
+        return {
+            lines: [
+                "{emo:triste}Homem de cachecol? Eu não vi homem nenhum, eu vi um gato.",
+                "{emo:assustado}Ou era um cão? Eu estava com sono e deitei num banco."
+            ],
+            summary: "Nina agora diz que não viu homem nenhum, apenas um animal, e que dormiu num banco."
+        };
+    }
+    if (_id == "cosme") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:neutro}Sou Cosme, o carteiro. Entreguei a correspondência dessa rua às 20h50.",
+                    "{emo:neutro}A casa do fim da rua estava com a luz da cozinha acesa e a porta entreaberta.",
+                    "{emo:neutro}Deixei a encomenda na caixa de correio. Não vi ninguém na janela."
+                ],
+                summary: "Cosme diz que a casa estava com a luz da cozinha acesa e a porta entreaberta às 20h50."
+            };
+        }
+        return {
+            lines: [
+                "{emo:raiva}Eu não entrego carta nessa rua, detetive. Nunca passei por aqui.",
+                "{emo:triste}Ou passei? Acho que foi às 21h30. Ou às 20h. Minha cabeça não obedece."
+            ],
+            summary: "Cosme agora nega ter entregado cartas na rua e diz que a cabeça dele não obedece."
+        };
+    }
+    if (_id == "ritinha") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:feliz}Dona Ritinha, da barraca de flores. Fechei às 21h10, nem um minuto antes.",
+                    "{emo:assustado}Ouvi um relógio badalando dentro da casa. Eram 21h07, olhei o relógio da praça.",
+                    "{emo:neutro}Sempre achei que aquela casa tinha dois relógios. Um badalava, o outro não."
+                ],
+                summary: "Ritinha ouviu um relógio badalar dentro da casa às 21h07 e desconfia que haja dois relógios."
+            };
+        }
+        return {
+            lines: [
+                "{emo:neutro}Eu? Eu fico na minha barraca, detetive, nem olho para a rua.",
+                "{emo:raiva}Relógio? Eu só ouço o meu, e o meu atrasa. Nunca ouvi badalada nenhuma."
+            ],
+            summary: "Ritinha agora diz que não olha para a rua e que nunca ouviu relógio nenhum badalar."
+        };
+    }
     return { lines: ["..."], summary: "" };
 }
