@@ -9,8 +9,8 @@ is_watcher = (npc_id == "assassino");   // o vigia atrás da árvore não conver
 watch_alpha = 0;
 watch_fading = false;
 watch_gone = -1;      // loop em que ele já sumiu
-// Lugar do vigia: atrás da árvore laranja do canto esquerdo (tile 1, 10), um pouco para a direita do tronco
-watch_trees = [ { x: 1 * 16 + 46, y: 11 * 16 - 3 } ];
+// Lugar do vigia: atrás da árvore do canto esquerdo (tile 2, 13), um pouco para a direita do tronco
+watch_trees = [ { x: 2 * 16 + 46, y: 14 * 16 - 3 } ];
 told_loop = -1;     // último loop em que o jogador ouviu o depoimento
 forgot_loop = -1;   // último loop em que ele já mostrou que esqueceu
 scarf_noted = false;
