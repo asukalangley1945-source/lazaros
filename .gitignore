@@ -1,2 +1,7 @@
 __pycache__/
 *.pyc
+
+# Rascunhos de arte gerada por IA (referencias, testes de estilo e folhas
+# intermediarias). Nao entram no Git: sao grandes e os assets finais do jogo
+# ficam em detetive/detetive/sprites/. Para versionar uma folha, tire a linha.
+arte/retratos_ia/
