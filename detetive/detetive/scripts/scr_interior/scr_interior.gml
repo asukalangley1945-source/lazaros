@@ -44,6 +44,8 @@ function interior_init() {
     global.int_zetapa = 0;       // qual ponto de prova vale agora
     global.int_zcx = 0;          // centro da vista, em coordenadas da cena
     global.int_zcy = 0;
+    global.int_zt = 0;           // 0 = fechada, 1 = aberta (transicao suave)
+    global.int_zfecha = false;
 
     // Objetos clicáveis: área (x0,y0,x1,y1) em coordenadas da cena (800x440).
     // "pontos" são os detalhes que o jogador precisa achar na vista de perto
@@ -53,37 +55,37 @@ function interior_init() {
           dica: "Lazaros se ajoelha ao lado do contorno de giz. Procurar aqui vai levar tempo.",
           pontos: [ { x: 245, y: 372, r: 13 }, { x: 330, y: 378, r: 13 } ],
           meio: "O relógio de pulso parou às 21h07, no minuto exato. Ele continua o corpo.",
-          text: "O corpo não tem sinais de luta. Hora da morte: 21h07, ao minuto. Ninguém lutou, ninguém correu, ninguém gritou." },
+          text: "O corpo não tem um arranhão. O relógio de pulso parou às 21h07, no minuto. Ninguém lutou aqui. Ninguém correu. Ninguém gritou." },
         { key: "janela",  x0: 52,  y0: 62,  x1: 238, y1: 228, nome: "A janela",
           dica: "Lazaros examina a janela de perto, cada centímetro do caibro.",
           pontos: [ { x: 145, y: 145, r: 13 }, { x: 190, y: 218, r: 13 } ],
           meio: "O trinco está firme, sem marca de arrombamento. Falta ver o parapeito.",
-          text: "Trancada por dentro, sem marca de arrombamento. A poeira do parapeito está intacta." },
+          text: "O trinco corre livre, por dentro. Sem marca de arrombamento. A poeira do parapeito está intacta — menos num retalho, onde alguém a tocou." },
         { key: "relogio", x0: 291, y0: 56,  x1: 399, y1: 164, nome: "O relógio",
           dica: "Lazaros chega perto do relógio e olha cada peça.",
           pontos: [ { x: 345, y: 90, r: 13 } ],
-          text: "Parado às 21h07, o exato horário da morte. A bateria é nova." },
+          text: "Parado às 21h07. A bateria é nova, e a data da fábrica ainda está legível. O pêndulo não tem poeira." },
         { key: "porta",   x0: 592, y0: 52,  x1: 758, y1: 308, nome: "A porta",
           dica: "Lazaros passa a mão na maçaneta e no batente.",
           pontos: [ { x: 722, y: 190, r: 13 }, { x: 660, y: 276, r: 15 } ],
           meio: "A maçaneta está gasta demais para dois anos de casa. Ele olha o piso.",
-          text: "Sem arrombamento. A maçaneta está gasta demais para uma casa que o dono comprou há dois anos, e há riscos no piso, como se a porta fosse aberta centenas de vezes." },
+          text: "A maçaneta brilha. Madeira não brilha em dois anos. E estes riscos no assoalho não são de mobília arrastada. É vai-e-vem. Muito vai-e-vem." },
         { key: "xicara",  x0: 424, y0: 186, x1: 568, y1: 310, nome: "A xícara",
           dica: "Lazaros levanta a xícara contra a luz.",
           pontos: [ { x: 485, y: 232, r: 13 } ],
-          text: "Chá ainda quente na xícara. Mas o bule, na cozinha, está frio. Quem serviu esse chá?" },
+          text: "O chá ainda fumega. O bule, lá na cozinha, está frio e com a tampa no lugar. Alguém fez chá às 21h e não ficou para ver beber. Ou ficou. Só não bebeu." },
         { key: "chao",    x0: 436, y0: 372, x1: 606, y1: 432, nome: "O chão",
           dica: "Lazaros se abaixa e varre o assoalho com os olhos.",
           pontos: [ { x: 520, y: 388, r: 14 } ],
-          text: "Nenhuma pegada, nem do assassino, nem da vítima, nem de quem chamou a polícia. Alguém limpou o chão antes de qualquer um chegar." }
+          text: "Nenhuma pegada. Nem do assassino, nem da vítima, nem de quem chamou a polícia. Alguém passou a escova antes de qualquer um chegar. Mas a escova não chegou à mancha." }
     ];
 
     // Objetos que chamam a atenção mas não guardam pista: examinar dá trabalho e
     // não anota. M9 — a leitura muda com o estado (Caso 2) e com o loop.
     global.int_decor = [
         { key: "quadro",  x0: 430, y0: 70,  x1: 560, y1: 190, nome: "O quadro",
-          texto: "Um quadro de paisagem, pendurado torto. Atrás dele, só parede.",
-          texto2: "O quadro agora está pendurado direito. Alguém o endireitou — ou nunca o tirou do lugar.",
+          texto: "Um quadro de paisagem, pendurado torto. Atrás dele a parede é mais clara.",
+          texto2: "O quadro está direito. Alguém o endireitou, ou nunca o tirou do lugar.",
           por_loop: [
             "O rio da paisagem aparece duas vezes. Um rio não tem pressa.",
             "A paisagem é da praça. A casa do crime está ao fundo.",
@@ -104,6 +106,142 @@ function interior_init() {
             "O tapete está no mesmo lugar. Sempre esteve.",
             "Há um vinco novo, como se tivesse sido dobrado à pressa.",
             "O tapete some e volta. O loop o devolve."
+          ] },
+        { key: "sofa", x0: 60, y0: 235, x1: 230, y1: 320, nome: "O sofá",
+          texto: "Um sofá de dois lugares. O estofo afundou do lado esquerdo, como se alguém sentasse ali sempre.",
+          texto2: "O sofá está virado para a parede. Alguém o arrastou. O chão continua limpo atrás.",
+          por_loop: [
+            "Falta um botão no encosto. O buraco está aberto, não rasgado.",
+            "Há um fio vermelho preso no estofo. Comprido. De cachecol.",
+            "O sofá está no lugar. Sempre esteve."
+          ] },
+        { key: "foto", x0: 252, y0: 84, x1: 294, y1: 120, nome: "A fotografia",
+          texto: "Uma fotografia de moldura. Três pessoas. O rosto do meio foi raspado com uma lâmina.",
+          texto2: "O rosto do meio continua raspado. A lâmina levou o papel e deixou o vidro.",
+          por_loop: [
+            "A fotografia está torta. Ninguém a endireita.",
+            "Atrás da fotografia, a parede é mais clara.",
+            "A fotografia sumiu. O prego continua."
+          ] },
+        { key: "cristaleira", x0: 758, y0: 146, x1: 800, y1: 296, nome: "A cristaleira",
+          texto: "Seis taças e uma virada ao contrário. A poeira está por cima, não por baixo.",
+          texto2: "As taças estão todas no lugar. Alguém as pôs de volta, uma a uma.",
+          por_loop: [
+            "A taça virada tem uma rachadura no pé.",
+            "Faltam duas taças. O espaço está marcado no pano.",
+            "Há uma taça a mais. Não combinha com as outras."
+          ] },
+
+        // ---------- cozinha (cena 1) ----------
+        { key: "fogao", cena: 1, x0: 60, y0: 180, x1: 240, y1: 320, nome: "O fogão",
+          dica: "A panela está fria, mas o fundo tem marca de fogo.", pontos: [ { x: 120, y: 256, r: 14 }, { x: 95, y: 192, r: 10 } ], ambiente: true,
+          texto: "O fogão está frio. A panela seca tem fundo queimado, mas não cheiro de comida.",
+          texto2: "A panela sumiu. A boca do meio está limpa, as outras não.",
+          por_loop: [
+            "A panela está no fogo, fria. Ninguém cozinhou.",
+            "Há água na panela. Fria, mas recente.",
+            "O fogão está no lugar. Sempre esteve."
+          ] },
+        { key: "armario", cena: 1, x0: 300, y0: 80, x1: 520, y1: 220, nome: "O armário",
+          dica: "Pratos por tamanho. Um deles está no topo, fora do lugar.", pontos: [ { x: 390, y: 150, r: 12 }, { x: 450, y: 150, r: 12 } ], ambiente: true,
+          texto: "Pratos empilhados por tamanho. Um deles tem a borda lascada e está no topo.",
+          texto2: "Faltam dois pratos. O espaço está marcado no papel do fundo.",
+          por_loop: [
+            "O armário está fechado. A poeira na fresta não foi tocada.",
+            "Há uma xícara a menos. A que sobrou está virada.",
+            "O armário está no lugar. Sempre esteve."
+          ] },
+        { key: "bancada", cena: 1, x0: 300, y0: 220, x1: 520, y1: 320, nome: "A bancada",
+          dica: "A gaveta entreaberta. O recibo tem hora marcada.", pontos: [ { x: 330, y: 272, r: 12 } ], ambiente: true,
+          texto: "A gaveta está entreaberta. Lá dentro, um recibo: 21h00, dois pães.",
+          texto2: "A gaveta está fechada. O recibo não está mais lá.",
+          por_loop: [
+            "A gaveta abre e fecha sozinha, com a corrente de ar.",
+            "O recibo mudou de lugar. Está por cima, dobrado.",
+            "A gaveta está no lugar. Sempre esteve."
+          ] },
+        { key: "geladeira", cena: 1, x0: 560, y0: 120, x1: 700, y1: 320, nome: "A geladeira",
+          dica: "O papel na porta é uma conta. Atrasada.", pontos: [ { x: 620, y: 165, r: 12 }, { x: 630, y: 265, r: 12 } ], ambiente: true,
+          texto: "A geladeira não liga. O papel na porta é a conta de luz, atrasada.",
+          texto2: "A geladeira ligou. Lá dentro, um bule. Frio.",
+          por_loop: [
+            "O papel na porta é de outro mês.",
+            "Há um ímã que não era daqui.",
+            "A geladeira está no lugar. Sempre esteve."
+          ] },
+        { key: "lixo", cena: 1, x0: 720, y0: 344, x1: 770, y1: 420, nome: "O lixo",
+          dica: "A lixeira virada para a parede. Alguém não quis olhar.", pontos: [ { x: 745, y: 372, r: 12 } ], ambiente: true,
+          texto: "A lixeira está virada para a parede. O papel de cima é uma lista de compras.",
+          texto2: "A lixeira está no lugar. A lista sumiu.",
+          por_loop: [
+            "A lista tem um item riscado: sal.",
+            "A lista tem um item a mais, na mesma letra.",
+            "O lixo está no lugar. Sempre esteve."
+          ] },
+        { key: "janela_coz", cena: 1, x0: 700, y0: 60, x1: 780, y1: 180, nome: "A janela da cozinha",
+          dica: "Uma janela alta e pequena. O vidro está por dentro.", pontos: [ { x: 740, y: 120, r: 14 } ], ambiente: true,
+          texto: "Uma janela pequena, alta. O vidro está por dentro, não por fora.",
+          texto2: "A janela está fechada. Atrás dela, a parede é mais clara.",
+          por_loop: [
+            "Há uma marca de mão no vidro, pequena.",
+            "A janela está aberta. Não havia corrente.",
+            "A janela está no lugar. Sempre esteve."
+          ] },
+        { key: "mesa_coz", cena: 1, x0: 60, y0: 340, x1: 300, y1: 430, nome: "A mesa de jantar",
+          dica: "A mesa posta para um. O outro lugar está virado.", pontos: [ { x: 180, y: 368, r: 14 } ], ambiente: true,
+          texto: "A mesa está posta para um. O outro lugar tem o prato virado.",
+          texto2: "A mesa está posta para dois. Os dois pratos estão limpos.",
+          por_loop: [
+            "Há uma cadeira a menos. O espaço está vazio.",
+            "A toalha está dobrada ao contrário.",
+            "A mesa está no lugar. Sempre esteve."
+          ] },
+
+        // ---------- corredor (cena 2) ----------
+        { key: "porta_rua", cena: 2, x0: 340, y0: 60, x1: 460, y1: 308, nome: "A porta da rua",
+          dica: "A fechadura, por dentro. A chave não está nela.", pontos: [ { x: 436, y: 196, r: 10 }, { x: 400, y: 250, r: 14 } ], ambiente: true,
+          texto: "A porta da rua. A fechadura está do lado de dentro, e a chave não está na fechadura.",
+          texto2: "A porta está destrancada. Alguém saiu sem trancar.",
+          por_loop: [
+            "A fechadura tem uma marca nova, de chave que não é desta porta.",
+            "A porta range. O batente tem uma lasca.",
+            "A porta está no lugar. Sempre esteve."
+          ] },
+        { key: "cabideiro", cena: 2, x0: 100, y0: 100, x1: 220, y1: 150, nome: "O cabideiro",
+          dica: "Um casaco grande demais. O bolso está furado.", pontos: [ { x: 160, y: 135, r: 12 } ], ambiente: true,
+          texto: "Um casaco pesado e um chapéu. O casaco é grande demais para o dono da casa.",
+          texto2: "O casaco sumiu. O chapéu ficou.",
+          por_loop: [
+            "O casaco tem um bolso furado. Há algo lá dentro.",
+            "O chapéu está virado para o outro lado.",
+            "O cabideiro está no lugar. Sempre esteve."
+          ] },
+        { key: "espelho", cena: 2, x0: 600, y0: 80, x1: 700, y1: 220, nome: "O espelho",
+          dica: "O espelho limpo demais. A quina tem uma marca.", pontos: [ { x: 650, y: 145, r: 12 } ], ambiente: true,
+          texto: "O espelho está limpo demais. Alguém o pano hoje, com cuidado.",
+          texto2: "O espelho está embaçado. A.trás, a parede é mais clara.",
+          por_loop: [
+            "O reflexo demora um instante a mais.",
+            "Há uma marca de dedo na quina, pequena.",
+            "O espelho está no lugar. Sempre esteve."
+          ] },
+        { key: "sapatos", cena: 2, x0: 360, y0: 320, x1: 430, y1: 336, nome: "Os sapatos",
+          dica: "Dois sapatos, virados para a porta.", pontos: [ { x: 376, y: 328, r: 10 }, { x: 414, y: 328, r: 10 } ], ambiente: true,
+          texto: "Dois sapatos, lado a lado, virados para a porta. Alguém saiu e não voltou.",
+          texto2: "Um sapato só. O outro está debaixo do espelho.",
+          por_loop: [
+            "Os sapatos estão trocados de pé.",
+            "Há um terceiro sapato, pequeno, atrás dos dois.",
+            "Os sapatos estão no lugar. Sempre estiveram."
+          ] },
+        { key: "carta", cena: 2, x0: 250, y0: 380, x1: 286, y1: 396, nome: "A carta no chão",
+          dica: "A letra é familiar. Muito familiar.", pontos: [ { x: 268, y: 388, r: 12 } ], ambiente: true,
+          texto: "Uma carta sem selo, caída junto à porta. A letra é a sua, detetive.",
+          texto2: "A carta está no mesmo lugar. O dobramento mudou.",
+          por_loop: [
+            "A carta fala do rio. Da margem.",
+            "A carta não tem letra nenhuma. Só uma marca de água.",
+            "A carta está no lugar. Sempre esteve."
           ] }
     ];
 
@@ -115,13 +253,166 @@ function interior_init() {
         chao:    [ { x: 520, y: 388, r: 16 } ]
     };
 
-    global.int_neighbor = "Vizinha: “Ouvi uma porta batendo com muita força às 21h06, bem antes da gritaria que não houve. Foi estranho. Eu juro que já tinha ouvido esse mesmo barulho antes, mas não sei de onde.”";
+    global.int_neighbor = "Vizinha: “Às 21h06. Eu sei porque tinha acabado de dar nove na televisão. A porta bateu uma vez, seca, daquele jeito que a gente conhece sem saber de onde. Eu não ouvi os passos. Passos eu ouviria.”";
 
     global.int_theories = [
         { t: "Um ladrão profissional que limpou tudo.", ok: false, f: "Isso não explica o relógio parado na hora exata nem a porta gasta. Um ladrão não repete a mesma cena." },
         { t: "Um crime planejado com muito cuidado, e só.", ok: false, f: "Cuidado explica a limpeza, mas não explica a vizinha ter a sensação de já ter ouvido aquilo." },
         { t: "Alguém está repetindo essa cena até ela ficar perfeita.", ok: true, f: "Os rastros sugerem que este crime não aconteceu uma vez só." }
     ];
+
+    // ---------- Fase 1: paleta da casa (derivada das cores do spr_tiles) ----------
+    global.int_pal = {
+        ink:      make_color_rgb(26, 28, 25),
+        pale:     make_color_rgb(217, 227, 184),
+        chalk:    make_color_rgb(241, 239, 226),
+        mad_esc:  make_color_rgb(76, 48, 30),
+        mad_med:  make_color_rgb(120, 76, 44),
+        mad_clar: make_color_rgb(150, 100, 60),
+        mad_neg:  make_color_rgb(46, 40, 36),
+        pare_clar: make_color_rgb(127, 146, 114),
+        pare_esc:  make_color_rgb(104, 102, 122),
+        reboco:   make_color_rgb(80, 82, 90),
+        asso_esc: make_color_rgb(62, 62, 102),
+        asso_med: make_color_rgb(70, 70, 122),
+        asso_clar:make_color_rgb(84, 84, 128),
+        tecido:   make_color_rgb(127, 146, 114),
+        tec_esc:  make_color_rgb(84, 84, 128),
+        tec_clar: make_color_rgb(150, 166, 138),
+        metal:    make_color_rgb(80, 82, 90),
+        met_esc:  make_color_rgb(44, 46, 50),
+        vidro:    make_color_rgb(72, 116, 158),
+        luz:      make_color_rgb(255, 198, 96),
+        luz2:     make_color_rgb(224, 106, 38),
+        fio:      make_color_rgb(190, 46, 52),
+        marca:    make_color_rgb(52, 52, 96),
+        sombra:   make_color_rgb(10, 11, 9)
+    };
+    // Paleta das matrizes de texto (1 caractere = 1 pixel; a escala vem de global.int_f)
+    global.int_mpal = {
+        K: make_color_rgb(26, 28, 25),
+        T: make_color_rgb(127, 146, 114),
+        E: make_color_rgb(84, 84, 128),
+        t: make_color_rgb(150, 166, 138),
+        M: make_color_rgb(120, 76, 44),
+        m: make_color_rgb(150, 100, 60),
+        P: make_color_rgb(217, 227, 184),
+        V: make_color_rgb(72, 116, 158),
+        v: make_color_rgb(104, 102, 122),
+        L: make_color_rgb(255, 198, 96),
+        A: make_color_rgb(80, 82, 90),
+        a: make_color_rgb(44, 46, 50),
+        F: make_color_rgb(190, 46, 52),
+        B: make_color_rgb(46, 40, 36)
+    };
+    global.int_row_mesa = [
+        "....................",
+        "....................",
+        "..KKKKKKKKKKKKKKKK..",
+        ".KMMMMMMMMMMMMMMMMK.",
+        ".KmMMMMMMMMMMMMMMmK.",
+        ".KKKKKKKKKKKKKKKKKK.",
+        "..KEEEEEEEEEEEEEEK..",
+        "..KEEEEEEEEEEEEEEK..",
+        "..KKKKKKKKKKKKKKKK..",
+        "..KK............KK..",
+        "..KK............KK..",
+        "..KK............KK..",
+        "..KK............KK..",
+        "..KK............KK..",
+        "..KK............KK..",
+        "..KK............KK..",
+        ".KKKK..........KKKK.",
+        "....................",
+    ];
+    global.int_row_crist = [
+        "..............",
+        "..KKKKKKKKKK..",
+        ".KMMMMMMMMMMK.",
+        ".KMMMMMMMMMMK.",
+        ".KKKKKKKKKKKK.",
+        ".KVVvVVvVVvVK.",
+        ".KvvVvvVvvVvK.",
+        ".KKKKKKKKKKKK.",
+        ".KMMMMMMMMMMK.",
+        ".KKKKKKKKKKKK.",
+        ".KVVvVVvVVvVK.",
+        ".KvvVvvVvvVvK.",
+        ".KKKKKKKKKKKK.",
+        ".KMMMMMMMMMMK.",
+        ".KKKKKKKKKKKK.",
+        ".KMMMMMMMMMMK.",
+        ".KKKKKKKKKKKK.",
+        "..............",
+    ];
+    global.int_row_lum = [
+        "..........................",
+        ".............KK...........",
+        ".............KK...........",
+        ".............KK...........",
+        "............KKKK..........",
+        "...........KKKKKK.........",
+        "..........KKKKKKKK........",
+        ".........KKKKKKKKKK.......",
+        ".........KLLLLLLLLK.......",
+        "........KLLLLLLLLLLK......",
+        "........KLLLLLLLLLLK......",
+        ".........KLLLLLLLLK.......",
+        "..........KKKKKKKK........",
+        "...........KKKKKK.........",
+        "............KKKK..........",
+        ".............KK...........",
+        "..........................",
+    ];
+    global.int_row_foto = [
+        "..............",
+        ".KKKKKKKKKKKK.",
+        ".KMMMMMMMMMMK.",
+        ".KMMPPPPPMMMK.",
+        ".KMPPppppPMMK.",
+        ".KMPPpKKpPMMK.",
+        ".KMPPpKKpPMMK.",
+        ".KMPPppppPMMK.",
+        ".KMPPPPPPPMMK.",
+        ".KMMMMMMMMMMK.",
+        ".KKKKKKKKKKKK.",
+        "..............",
+    ];
+
+    // Fase 1: a casa e repintada so quando o estado muda (loop, caso, pistas)
+    global.int_sujou = true;
+    global.int_estado_visto = "";
+    // Fases 3/4: a casa tem tres cenas (0 sala, 1 cozinha, 2 corredor)
+    global.int_cena = 0;
+    global.int_tique = -1;
+}
+
+// Hash do estado que a arte da casa depende. Se mudar, a surface e repintada.
+function int_estado() {
+    return string(global.loop) + "|" + string(global.chase_done) + "|"
+         + string(global.clues_found) + "|" + string(global.c2_count) + "|"
+         + string(global.scarf_found) + "|" + string(global.int_cena);
+}
+
+// Para onde a porta deste ponto leva? (-1 = não é porta)
+function int_porta(_cena, _sx, _sy) {
+    if (_cena == 0) {
+        if (interior_hit(_sx, _sy, 0, 120, 40, 296)) return 1;    // cozinha
+    } else if (_cena == 1) {
+        if (interior_hit(_sx, _sy, 0, 120, 40, 296)) return 0;    // sala
+        if (interior_hit(_sx, _sy, 760, 120, 800, 296)) return 2; // corredor
+    } else if (_cena == 2) {
+        if (interior_hit(_sx, _sy, 0, 120, 40, 296)) return 1;    // cozinha
+        if (interior_hit(_sx, _sy, 760, 120, 800, 296)) return 0; // sala
+    }
+    return -1;
+}
+
+function int_troca_cena(_n) {
+    global.int_cena = _n;
+    global.int_zoom = false;
+    global.int_sujou = true;
+    som_toca("snd_porta_abre");
 }
 
 function interior_enter() {
@@ -129,13 +420,25 @@ function interior_enter() {
     global.int_stage = 0;
     global.int_fb = "";
     global.int_zoom = false;
+    global.int_zt = 0;
+    global.int_zfecha = false;
+    global.int_sujou = true;          // a casa muda com o loop e com o caso
+    global.int_estado_visto = "";
     global.int_say = "Lazaros entra na sala. Tudo está arrumado demais. Vai ter que procurar nos detalhes.";
     if (global.chase_done) global.int_say = "Lazaros entra na sala e para. Não é a mesma sala que ele lembra.";
+    // o tique do relogio, em loop e baixinho, enquanto ele esta na casa
+    var _t = asset_get_index("snd_tique");
+    if (_t != -1) {
+        global.int_tique = audio_play_sound(_t, 0, true);
+        audio_sound_gain(global.int_tique, 0.16, 0);
+    }
 }
 
 function interior_exit() {
     global.interior = false;
     global.int_zoom = false;
+    if (variable_global_exists("int_tique") && audio_is_playing(global.int_tique)) audio_stop_sound(global.int_tique);
+    global.int_tique = -1;
 }
 
 function interior_hit(_x, _y, _x0, _y0, _x1, _y1) {
@@ -192,6 +495,8 @@ function int_decor_texto(_d) {
 // ---------- vista de perto ----------
 // Os pontos de prova do Caso 2; as áreas sem ponto não mudaram
 function interior_pontos(_c) {
+    // detalhe de ambiente (cozinha/corredor) tem os seus pontos nos dois casos
+    if (variable_struct_exists(_c, "ambiente")) return _c.pontos;
     if (global.chase_done) {
         if (!variable_struct_exists(global.int_pontos2, _c.key)) return [];
         return global.int_pontos2[$ _c.key];
@@ -203,10 +508,12 @@ function interior_pontos(_c) {
 function interior_objeto_em(_sx, _sy) {
     for (var i = 0; i < array_length(global.int_clues); i++) {
         var _c = global.int_clues[i];
+        if (variable_struct_exists(_c, "cena") && _c.cena != global.int_cena) continue;
         if (interior_hit(_sx, _sy, _c.x0, _c.y0, _c.x1, _c.y1)) return _c;
     }
     for (var j = 0; j < array_length(global.int_decor); j++) {
         var _d = global.int_decor[j];
+        if (variable_struct_exists(_d, "cena") && _d.cena != global.int_cena) continue;
         if (interior_hit(_sx, _sy, _d.x0, _d.y0, _d.x1, _d.y1)) return _d;
     }
     return undefined;
@@ -234,18 +541,19 @@ function interior_zoom_open(_c) {
     global.int_zkey = _c.key;
     global.int_zc = _c;
     global.int_zetapa = 0;
+    global.int_zt = 0;                 // a lupa entra devagar, como um olhar
+    global.int_zfecha = false;
     var _ct = interior_zoom_centro(_c, 0);
     global.int_zcx = _ct[0];
     global.int_zcy = _ct[1];
     global.int_say = _c.dica;
     som_toca("snd_item");
+    if (_c.key == "xicara") som_toca("snd_fumo");      // o chá ainda fumega
+    if (_c.key == "janela") som_toca("snd_poeira");    // a poeira do parapeito
 }
 
 function interior_zoom_close() {
-    global.int_zoom = false;
-    global.int_zkey = "";
-    global.int_zc = undefined;
-    global.int_zetapa = 0;
+    global.int_zfecha = true;         // sai devagar
     som_toca("snd_clique_tonal");
 }
 
@@ -260,6 +568,7 @@ function interior_zoom_cena(_gx, _gy) {
 
 // Clique dentro da vista de perto: acertou o detalhe?
 function interior_zoom_click(_gx, _gy) {
+    if (global.int_zt < 1) return;      // ainda abrindo
     var _p = interior_zoom_cena(_gx, _gy);
     var _pontos = interior_pontos(global.int_zc);
     var _alvo = _pontos[global.int_zetapa];
@@ -277,6 +586,12 @@ function interior_zoom_click(_gx, _gy) {
         }
         var _c = global.int_zc;
         interior_zoom_close();
+        if (variable_struct_exists(_c, "ambiente")) {
+            // detalhe de ambiente: examina, mas não entra no caderno de pistas
+            global.int_say = int_decor_texto(_c);
+            som_toca("snd_item");
+            return;
+        }
         interior_registra(_c);
         return;
     }
@@ -290,6 +605,25 @@ function interior_step() {
     var _gy = device_mouse_y_to_gui(0);
     var _click = mouse_check_button_pressed(mb_left);
     var _esc = keyboard_check_pressed(vk_escape);
+
+    // a lupa abre e fecha devagar (o olhar do detetive)
+    if (global.int_zoom) {
+        global.int_zt = clamp(global.int_zt + (global.int_zfecha ? -0.09 : 0.09), 0, 1);
+        if (global.int_zfecha && global.int_zt <= 0) {
+            global.int_zoom = false;
+            global.int_zkey = "";
+            global.int_zc = undefined;
+            global.int_zetapa = 0;
+            global.int_zfecha = false;
+        }
+    }
+
+    // Fase 1: a casa é repintada quando o estado que a arte depende muda
+    var _est = int_estado();
+    if (_est != global.int_estado_visto) {
+        global.int_estado_visto = _est;
+        global.int_sujou = true;
+    }
 
     if (global.int_stage != 0) {
         if (global.int_stage == 1) {
@@ -346,6 +680,10 @@ function interior_step() {
     }
     if (interior_hit(_gx, _gy, 860, 640, 1258, 680)) { interior_exit(); return; }
 
+    // Portas entre os cômodos (sala <-> cozinha <-> corredor)
+    var _pr = int_porta(global.int_cena, _gx - INT_OX, _gy - INT_OY);
+    if (_pr >= 0) { int_troca_cena(_pr); return; }
+
     // Cena: o que será que é isso?
     var _obj = interior_objeto_em(_gx - INT_OX, _gy - INT_OY);
     if (is_undefined(_obj)) {
@@ -354,11 +692,13 @@ function interior_step() {
         return;
     }
     if (variable_struct_exists(_obj, "pontos")) {
-        var _ja = variable_struct_exists(global.chase_done ? global.c2_found : global.int_found, _obj.key);
-        if (_ja) {
-            global.int_say = "Já anotado: " + (global.chase_done ? global.c2_texts[$ _obj.key] : _obj.text);
-            som_toca("snd_clique_tonal");
-            return;
+        if (!variable_struct_exists(_obj, "ambiente")) {
+            var _ja = variable_struct_exists(global.chase_done ? global.c2_found : global.int_found, _obj.key);
+            if (_ja) {
+                global.int_say = "Já anotado: " + (global.chase_done ? global.c2_texts[$ _obj.key] : _obj.text);
+                som_toca("snd_clique_tonal");
+                return;
+            }
         }
         interior_zoom_open(_obj);
         return;
@@ -388,6 +728,25 @@ function interior_frame(_x0, _y0, _x1, _y1, _w, _col) {
     interior_line(_x1, _y1, _x0, _y1, _w, _col);
     interior_line(_x0, _y1, _x0, _y0, _w, _col);
 }
+// Vinheta: molduras escuras que afundam as bordas da cena, dando profundidade.
+function int_vinheta(_x0, _y0, _x1, _y1, _forca) {
+    var _p = 8;
+    for (var i = 0; i < _p; i++) {
+        var _f = i / _p;
+        var _ix = (_x1 - _x0) * 0.5 * _f * 0.5;
+        var _iy = (_y1 - _y0) * 0.5 * _f * 0.5;
+        var _a0 = _x0 + _ix, _b0 = _y0 + _iy, _a1 = _x1 - _ix, _b1 = _y1 - _iy;
+        var _esp = 2 + 3 * (1 - _f);
+        draw_set_alpha(_forca * (1 - _f) * 0.35);
+        draw_set_color(c_black);
+        draw_rectangle(_a0, _b0, _a1, _b0 + _esp, false);
+        draw_rectangle(_a0, _b1 - _esp, _a1, _b1, false);
+        draw_rectangle(_a0, _b0, _a0 + _esp, _b1, false);
+        draw_rectangle(_a1 - _esp, _b0, _a1, _b1, false);
+    }
+    draw_set_alpha(1);
+}
+
 function interior_button(_x0, _y0, _x1, _y1, _label, _col, _txt, _hover) {
     draw_set_alpha(1);
     draw_set_color(_hover ? merge_color(_col, c_white, 0.15) : _col);
@@ -403,6 +762,10 @@ function interior_button(_x0, _y0, _x1, _y1, _label, _col, _txt, _hover) {
 // Pinta a cena nas duas superfícies: a pequena (pixelada, o visual de sempre)
 // e a grande 800x440 em 1:1, que alimenta o recorte da vista de perto.
 function interior_pinta_cena() {
+    // A casa só é repintada quando algo muda (loop, caso, pistas). Assim a
+    // camada de detalhe da lupa, que tem muitos pixels, não custa por frame.
+    if (!global.int_sujou && surface_exists(global.int_surf) && surface_exists(global.int_full)) return;
+
     var _sw = ceil(800 / INT_PS);
     var _sh = ceil(440 / INT_PS);
     if (!surface_exists(global.int_surf)) global.int_surf = surface_create(_sw, _sh);
@@ -413,111 +776,532 @@ function interior_pinta_cena() {
     global.int_f = INT_PS;
     surface_set_target(global.int_surf);
     draw_clear_alpha(c_black, 0);
-    interior_pinta_formas();
+    interior_pinta_geral();
     surface_reset_target();
 
     global.int_f = 1;
     surface_set_target(global.int_full);
     draw_clear_alpha(c_black, 0);
-    interior_pinta_formas();
+    interior_pinta_geral();
+    interior_pinta_detalhe();   // 1 unidade: só aparece na lupa
     surface_reset_target();
 
     global.int_f = INT_PS;
+    global.int_sujou = false;
 }
 
-// As formas da cena (sem destaque de pista: a procura é manual mesmo)
-function interior_pinta_formas() {
-    var _ink = make_color_rgb(26, 28, 25);
-    var _sage = make_color_rgb(127, 146, 114);
-    var _slate = make_color_rgb(70, 70, 122);
-    var _pale = make_color_rgb(217, 227, 184);
-    var _orange = make_color_rgb(217, 119, 47);
-    var _brown = make_color_rgb(75, 58, 42);
-    var _chalk = make_color_rgb(241, 239, 226);
+// ---------- Fase 1: a casa desenhada como um cômodo habitado ----------
+// Duas camadas:
+//   interior_pinta_geral()  -> múltiplos de 3 (a grade 267x147 que aparece na tela)
+//   interior_pinta_detalhe() -> 1 unidade (só existe na lupa, que amplia 2,5x)
+function int_rect_a(_x0, _y0, _x1, _y1, _col, _a) {
+    draw_set_color(_col);
+    draw_set_alpha(_a);
+    draw_rectangle(round(_x0 / global.int_f), round(_y0 / global.int_f),
+                   round(_x1 / global.int_f) - 1, round(_y1 / global.int_f) - 1, false);
+    draw_set_alpha(1);
+}
+function int_px(_x, _y, _col) {
+    draw_set_color(_col);
+    var _p = round(_x / global.int_f);
+    var _q = round(_y / global.int_f);
+    draw_rectangle(_p, _q, _p, _q, false);
+}
+// Matriz de texto: 1 caractere = 1 pixel da superfície (na geral) ou 3 (na lupa)
+function int_rows(_rows, _x, _y) {
+    var _passo = (global.int_f == 1) ? 3 : 1;
+    var _ox = round(_x / global.int_f);
+    var _oy = round(_y / global.int_f);
+    for (var r = 0; r < array_length(_rows); r++) {
+        var _line = _rows[r];
+        var _n = string_length(_line);
+        for (var c = 1; c <= _n; c++) {
+            var _ch = string_char_at(_line, c);
+            if (_ch == "." || _ch == " ") continue;
+            var _col = global.int_mpal[$ _ch];
+            if (is_undefined(_col)) continue;
+            draw_set_color(_col);
+            draw_rectangle(_ox + (c - 1) * _passo, _oy + r * _passo,
+                           _ox + c * _passo - 1, _oy + (r + 1) * _passo - 1, false);
+        }
+    }
+}
 
-    interior_rect(0, 0, 800, 440, _sage);
-    interior_rect(0, 300, 800, 440, _slate);
-    interior_rect(0, 296, 800, 304, _ink);
-    // janela
-    interior_rect(57, 67, 233, 223, _ink);
-    interior_rect(63, 73, 227, 217, _pale);
-    interior_line(145, 70, 145, 220, 6, _ink);
-    interior_line(60, 145, 230, 145, 6, _ink);
-    // relógio
-    interior_circle(345, 110, 47, _ink);
-    interior_circle(345, 110, 41, _pale);
+// Variante visual deste elemento no loop atual (0, 1 ou 2). O loop 0 fica na 0.
+function int_v(_key) {
+    if (global.loop <= 0) return 0;
+    return (global.loop - 1) mod 3;
+}
+// Trapézio com o topo deslocado em _dx (o quadro torto)
+function int_quad(_x0, _y0, _x1, _y1, _dx, _col) {
+    var _f = global.int_f;
+    draw_set_color(_col);
+    draw_polygon(round((_x0 + _dx) / _f), round(_y0 / _f),
+                 round((_x1 + _dx) / _f), round(_y1 / _f),
+                 round(_x1 / _f), round(_y1 / _f),
+                 round(_x0 / _f), round(_y0 / _f));
+}
+
+// 0 = sala, 1 = cozinha, 2 = corredor
+function interior_pinta_geral() {
+    if (global.int_cena == 1) { interior_pinta_cozinha(); return; }
+    if (global.int_cena == 2) { interior_pinta_corredor(); return; }
+    interior_pinta_sala();
+}
+
+function interior_pinta_sala() {
+    var P = global.int_pal;
+
+    // ---------- parede ----------
+    interior_rect(0, 0, 800, 296, P.pare_clar);
+    for (var _fx = 0; _fx < 800; _fx += 24) interior_rect(_fx, 0, _fx + 6, 296, P.pare_esc);
+    interior_rect(0, 276, 800, 296, P.pare_esc);          // desgaste junto ao rodapé
+    interior_rect(56, 250, 96, 286, P.reboco);             // humidade
+    interior_rect(570, 240, 610, 280, P.reboco);
+    interior_line(64, 8, 70, 30, 2, P.mad_neg);            // rachadura no canto
+    interior_line(70, 30, 62, 44, 2, P.mad_neg);
+    interior_line(62, 44, 74, 58, 2, P.mad_neg);
+    // rodapé
+    interior_rect(0, 296, 800, 306, P.mad_esc);
+    interior_rect(0, 296, 800, 299, P.mad_neg);
+    interior_line(30, 302, 120, 302, 1, P.mad_neg);
+    interior_line(400, 303, 520, 303, 1, P.mad_neg);
+
+    // ---------- chão de tábuas ----------
+    for (var _tx = 0; _tx < 800; _tx += 24) {
+        var _tom = ((_tx div 24) mod 2 == 0) ? P.asso_med : P.asso_esc;
+        interior_rect(_tx, 306, _tx + 24, 440, _tom);
+        interior_rect(_tx, 306, _tx + 24, 309, P.asso_clar);
+        interior_rect(_tx + 22, 306, _tx + 24, 440, P.mad_neg);
+    }
+    for (var _jy = 346; _jy < 440; _jy += 40) interior_rect(0, _jy, 800, _jy + 2, P.mad_neg);
+    // veios
+    interior_line(60, 320, 90, 322, 1, P.mad_neg);
+    interior_line(300, 360, 360, 358, 1, P.mad_neg);
+    interior_line(640, 330, 700, 332, 1, P.mad_neg);
+
+    // ---------- luz da janela (fria) ----------
+    int_rect_a(80, 306, 230, 400, P.vidro, 0.10);
+    int_rect_a(140, 306, 148, 400, P.sombra, 0.10);
+    int_rect_a(190, 306, 198, 400, P.sombra, 0.10);
+
+    // ---------- sofá ----------
+    int_rect_a(60, 318, 230, 326, P.sombra, 0.25);
+    interior_rect(60, 235, 230, 288, P.tec_esc);
+    interior_rect(66, 241, 224, 284, P.tecido);
+    interior_rect(60, 288, 230, 320, P.tec_esc);
+    interior_rect(66, 292, 224, 318, P.tecido);
+    interior_rect(84, 294, 150, 316, P.tec_clar);
+    interior_rect(154, 294, 220, 316, P.tec_clar);
+    interior_rect(60, 235, 76, 320, P.tec_esc);
+    interior_rect(63, 238, 73, 318, P.tecido);
+    interior_rect(214, 235, 230, 320, P.tec_esc);
+    interior_rect(217, 238, 227, 318, P.tecido);
+    interior_line(110, 241, 110, 284, 1, P.tec_esc);       // pregas
+    interior_line(170, 241, 170, 284, 1, P.tec_esc);
+    interior_rect(142, 254, 146, 258, P.mad_neg);          // botão faltando
+    interior_line(196, 300, 204, 314, 2, P.fio);           // fio preso no estofo
+    interior_line(204, 314, 210, 318, 2, P.fio);
+
+    // ---------- janela ----------
+    interior_rect(52, 62, 238, 228, P.mad_esc);
+    interior_rect(58, 68, 232, 222, P.vidro);
+    interior_rect(143, 68, 149, 222, P.mad_esc);
+    interior_rect(58, 142, 232, 148, P.mad_esc);
+    int_rect_a(70, 80, 110, 200, P.pale, 0.10);            // reflexo
+    int_rect_a(160, 90, 200, 180, P.pale, 0.06);
+    interior_rect(48, 228, 242, 240, P.mad_med);           // parapeito
+    interior_rect(48, 228, 242, 232, P.mad_clar);
+    interior_rect(206, 216, 220, 228, P.mad_med);          // vaso
+    interior_line(213, 216, 208, 204, 2, P.tecido);
+    interior_line(213, 216, 218, 202, 2, P.tecido);
+    interior_rect(46, 56, 66, 232, P.tec_esc);             // cortina caída
+    interior_rect(48, 58, 64, 230, P.tecido);
+    interior_line(56, 58, 56, 230, 1, P.tec_esc);
+    var _cv = int_v("cortina");
+    if (_cv == 1) {                                        // aberta: cobre mais o vidro
+        interior_rect(66, 56, 90, 232, P.tec_esc);
+        interior_rect(68, 58, 88, 230, P.tecido);
+    }
+    interior_rect(228, 56, 246, 140, P.tec_esc);           // cortina recolhida
+    interior_rect(230, 58, 244, 138, P.tecido);
+
+    // ---------- fotografia ----------
+    int_rows(global.int_row_foto, 252, 84);
+    if (int_v("foto") == 2) {                              // o rosto voltou
+        interior_rect(266, 92, 272, 104, P.pale);
+        interior_rect(268, 94, 270, 102, P.tecido);
+    }
+
+    // ---------- relógio ----------
+    interior_circle(345, 110, 47, P.mad_esc);
+    interior_circle(345, 110, 41, P.mad_med);
+    interior_circle(345, 110, 36, P.papel);
+    interior_line(345, 78, 345, 84, 2, P.ink);
+    interior_line(345, 136, 345, 142, 2, P.ink);
+    interior_line(313, 110, 319, 110, 2, P.ink);
+    interior_line(371, 110, 377, 110, 2, P.ink);
     if (global.chase_done) {
-        interior_line(345, 110, 321, 110, 5, _ink);   // 21h02
-        interior_line(345, 110, 352, 77, 5, _ink);
+        interior_line(345, 110, 321, 110, 5, P.ink);       // 21h02
+        interior_line(345, 110, 352, 77, 5, P.ink);
     } else {
-        interior_line(345, 110, 345, 78, 5, _ink);
-        interior_line(345, 110, 366, 118, 5, _ink);
-    }
-    // porta
-    interior_rect(597, 57, 753, 303, _ink);
-    interior_rect(603, 63, 747, 297, _brown);
-    interior_circle(722, 190, 9, _orange);
-    interior_line(620, 270, 700, 270, 3, _ink);
-    interior_line(620, 282, 690, 282, 3, _ink);
-    interior_line(620, 258, 710, 258, 3, _ink);
-    if (global.chase_done) {   // fio do cachecol na maçaneta
-        var _fio = make_color_rgb(190, 46, 52);
-        interior_line(722, 190, 714, 216, 6, _fio);
-        interior_line(714, 216, 724, 240, 6, _fio);
-    }
-    // mesa e xícara
-    interior_rect(430, 250, 560, 264, _ink);
-    interior_rect(445, 264, 455, 310, _ink);
-    interior_rect(535, 264, 545, 310, _ink);
-    if (!global.chase_done) {
-        interior_rect(468, 216, 502, 252, _ink);
-        interior_rect(472, 220, 498, 248, _pale);
-        interior_line(486, 205, 480, 198, 3, _chalk);
-        interior_line(480, 198, 486, 191, 3, _chalk);
-        interior_line(494, 205, 488, 198, 3, _chalk);
-        interior_line(488, 198, 494, 191, 3, _chalk);
-    } else {
-        interior_rect(470, 246, 500, 250, _brown);   // marca onde estava a xícara
-    }
-    // corpo (contorno de giz)
-    interior_circle(230, 372, 20, _chalk);
-    interior_circle(230, 372, 16, _slate);
-    interior_line(250, 372, 330, 360, 4, _chalk);
-    interior_line(330, 360, 400, 382, 4, _chalk);
-    interior_line(400, 382, 330, 392, 4, _chalk);
-    interior_line(330, 392, 255, 384, 4, _chalk);
-    interior_line(300, 362, 296, 332, 4, _chalk);
-    interior_line(310, 390, 318, 416, 4, _chalk);
-    // chão
-    if (!global.chase_done) {
-        var _marca = make_color_rgb(52, 52, 96);
-        interior_line(450, 390, 470, 390, 3, _marca);
-        interior_line(480, 400, 500, 400, 3, _marca);
-        interior_line(520, 388, 540, 388, 3, _marca);
-        interior_line(560, 402, 580, 402, 3, _marca);
+        interior_line(345, 110, 345, 78, 5, P.ink);        // 21h07
+        interior_line(345, 110, 366, 118, 5, P.ink);
     }
 
-    // --- objetos que chamam atenção mas não guardam pista ---
-    // quadro de paisagem na parede
-    interior_rect(430, 70, 560, 190, _brown);
-    interior_rect(437, 77, 553, 183, _pale);
-    interior_rect(437, 130, 553, 183, _sage);
-    interior_circle(528, 100, 12, _orange);
-    // estante de livros
-    interior_rect(620, 320, 790, 430, _brown);
-    interior_rect(626, 326, 784, 366, _ink);
-    interior_rect(626, 372, 784, 412, _ink);
+    // ---------- quadro (a inclinação muda a cada loop) ----------
+    var _qdx = (int_v("quadro") == 0) ? 3 : ((int_v("quadro") == 1) ? 0 : 7);
+    int_rect_a(436 + _qdx, 76, 566 + _qdx, 196, P.sombra, 0.20);
+    int_quad(430, 70, 560, 190, _qdx, P.mad_med);
+    int_quad(437, 77, 553, 183, _qdx, P.mad_esc);
+    int_quad(441, 81, 549, 179, _qdx, P.pale);            // céu
+    int_quad(441, 130, 549, 179, _qdx, P.tecido);        // colina
+    int_quad(441, 150, 500, 179, _qdx, P.vidro);         // rio
+    interior_circle(528 + _qdx, 100, 12, P.luz);         // sol
+    interior_line(441 + _qdx, 128, 549 + _qdx, 128, 1, P.pare_esc);
+
+    // ---------- mesinha ----------
+    int_rows(global.int_row_mesa, 240, 270);
+    var _gv = int_v("gaveta");
+    if (_gv == 1) {
+        interior_rect(246, 288, 294, 296, P.mad_med);      // gaveta fechada
+    } else {
+        interior_rect(246, 288, 294, 294, P.mad_neg);      // fresta da gaveta
+        interior_rect(246, 294, 294, 299, P.mad_med);      // gaveta entreaberta
+        if (_gv == 2) interior_rect(268, 280, 288, 292, P.papel);  // recibo virado
+        else interior_rect(270, 282, 286, 290, P.papel);   // recibo saindo
+    }
+    interior_rect(258, 252, 282, 270, P.metal);            // bule frio
+    interior_rect(262, 248, 278, 254, P.met_esc);          // tampa
+    interior_line(282, 256, 290, 252, 3, P.metal);         // bico
+    interior_rect(252, 262, 258, 268, P.pale);             // xícara lavada
+
+    // ---------- mesa de centro ----------
+    int_rect_a(430, 306, 560, 312, P.sombra, 0.25);
+    interior_rect(430, 250, 560, 264, P.mad_esc);
+    interior_rect(430, 250, 560, 254, P.mad_clar);
+    interior_rect(445, 264, 455, 310, P.mad_esc);
+    interior_rect(535, 264, 545, 310, P.mad_esc);
+    interior_circle(485, 257, 8, P.mad_neg);               // marca da xícara
+    if (!global.chase_done) {
+        interior_rect(468, 216, 502, 252, P.mad_neg);      // xícara
+        interior_rect(472, 220, 498, 248, P.pale);
+        interior_rect(472, 220, 498, 228, P.chalk);        // chá
+        interior_line(482, 214, 478, 206, 2, P.chalk);     // fumo
+        interior_line(478, 206, 484, 198, 2, P.chalk);
+        interior_line(492, 214, 488, 206, 2, P.chalk);
+        interior_line(488, 206, 494, 198, 2, P.chalk);
+        interior_rect(502, 230, 510, 240, P.pale);         // asa
+    } else {
+        interior_rect(470, 246, 500, 250, P.mad_neg);      // marca onde estava
+    }
+
+    // ---------- estante ----------
+    int_rect_a(620, 428, 790, 434, P.sombra, 0.25);
+    interior_rect(620, 320, 790, 430, P.mad_esc);
+    interior_rect(626, 326, 784, 366, P.mad_neg);
+    interior_rect(626, 372, 784, 412, P.mad_neg);
     for (var _b = 0; _b < 10; _b++) {
         var _bx = 630 + _b * 15;
-        var _cor = (_b mod 3 == 0) ? _pale : ((_b mod 3 == 1) ? _sage : _orange);
+        var _cor = (_b mod 3 == 0) ? P.papel : ((_b mod 3 == 1) ? P.tecido : P.luz2);
         interior_rect(_bx, 332 + (_b mod 2) * 4, _bx + 10, 362, _cor);
         interior_rect(_bx + 2, 378 + (_b mod 2) * 4, _bx + 12, 408, _cor);
+        interior_rect(_bx, 342, _bx + 10, 346, P.mad_neg);
     }
-    // tapete gasto
-    interior_rect(60, 330, 180, 430, _slate);
-    interior_rect(66, 336, 174, 424, _pale);
-    interior_rect(72, 342, 168, 418, _slate);
-    interior_rect(78, 348, 162, 412, _pale);
+    interior_rect(700, 366, 712, 380, P.papel);            // página marcada
+    interior_rect(740, 306, 760, 320, P.mad_med);          // vaso
+    interior_line(750, 306, 744, 296, 2, P.tecido);
+    interior_line(750, 306, 756, 294, 2, P.tecido);
+
+    // ---------- cristaleira ----------
+    int_rows(global.int_row_crist, 758, 146);
+    interior_rect(758, 200, 800, 296, P.mad_esc);
+    interior_rect(764, 206, 794, 290, P.mad_med);
+    interior_rect(768, 212, 790, 250, P.mad_esc);
+
+    // ---------- tapete ----------
+    interior_rect(60, 330, 180, 430, P.tec_esc);
+    interior_rect(66, 336, 174, 424, P.papel);
+    interior_rect(72, 342, 168, 418, P.tecido);
+    interior_rect(78, 348, 162, 412, P.papel);
+    interior_rect(84, 354, 156, 406, P.tec_esc);
+    interior_line(90, 330, 120, 430, 2, P.tec_esc);        // vinco
+    interior_line(60, 330, 60, 430, 1, P.mad_neg);
+    interior_line(180, 330, 180, 430, 1, P.mad_neg);
+
+    // ---------- corpo (contorno de giz) ----------
+    int_rect_a(196, 430, 422, 438, P.sombra, 0.20);
+    interior_circle(230, 372, 20, P.chalk);
+    interior_line(250, 372, 330, 360, 4, P.chalk);
+    interior_line(330, 360, 400, 382, 4, P.chalk);
+    interior_line(400, 382, 330, 392, 4, P.chalk);
+    interior_line(330, 392, 255, 384, 4, P.chalk);
+    interior_line(300, 362, 296, 332, 4, P.chalk);
+    interior_line(310, 390, 318, 416, 4, P.chalk);
+    interior_circle(296, 332, 5, P.metal);                // relógio de pulso
+    interior_circle(318, 416, 4, P.chalk);                 // mão
+    interior_circle(296, 330, 4, P.chalk);
+    interior_rect(404, 378, 422, 390, P.mad_neg);          // sapato torto
+    if (int_v("sapato") == 2) interior_rect(404, 394, 422, 406, P.mad_neg);   // o par
+
+    // ---------- chão: limpeza que não deu conta ----------
+    if (!global.chase_done) {
+        interior_line(450, 390, 470, 390, 3, P.marca);
+        interior_line(480, 400, 500, 400, 3, P.marca);
+        interior_line(520, 388, 540, 388, 3, P.marca);
+        interior_line(560, 402, 580, 402, 3, P.marca);
+        int_rect_a(540, 404, 590, 428, P.mad_neg, 0.35);   // mancha que sobrou
+        if (int_v("mancha") == 2)                          // no loop 3 ela cresce
+            int_rect_a(520, 396, 610, 436, P.mad_neg, 0.30);
+    }
+
+    // ---------- porta ----------
+    int_rect_a(596, 306, 756, 314, P.sombra, 0.25);
+    interior_rect(592, 52, 758, 308, P.mad_neg);
+    interior_rect(603, 63, 747, 297, P.mad_esc);
+    interior_rect(615, 78, 735, 170, P.mad_med);
+    interior_rect(615, 185, 735, 285, P.mad_med);
+    interior_rect(619, 82, 731, 166, P.mad_esc);
+    interior_rect(619, 189, 731, 281, P.mad_esc);
+    interior_circle(722, 190, 9, P.metal);                 // maçaneta
+    interior_circle(722, 190, 6, P.met_esc);
+    interior_rect(719, 186, 725, 190, P.chalk);            // brilho do uso
+    interior_rect(716, 210, 728, 218, P.met_esc);          // fechadura
+    interior_rect(605, 90, 610, 110, P.metal);             // dobradiças
+    interior_rect(605, 240, 610, 260, P.metal);
+    interior_line(620, 300, 700, 302, 1, P.mad_neg);       // riscos no piso
+    interior_line(630, 306, 690, 308, 1, P.mad_neg);
+    if (global.chase_done) {                               // fio do cachecol
+        interior_line(722, 190, 714, 216, 6, P.fio);
+        interior_line(714, 216, 724, 240, 6, P.fio);
+    }
+
+    // ---------- luminária e a luz ----------
+    int_rows(global.int_row_lum, 361, 20);
+    var _lv = int_v("luz");
+    if (_lv == 1) int_rect_a(372, 40, 428, 62, P.sombra, 0.55);   // apagada
+    else {
+        var _la = (_lv == 2) ? 0.05 : 0.09;                       // fraca ou normal
+        int_rect_a(340, 60, 460, 200, P.luz, _la);
+        int_rect_a(360, 60, 440, 180, P.luz, _la);
+        int_rect_a(380, 60, 420, 160, P.luz, _la);
+        int_rect_a(300, 300, 500, 440, P.luz, _la * 0.6);
+    }
+}
+
+// A cozinha: azulejo, fogão, armário, geladeira, janela pequena e a mesa.
+function interior_pinta_cozinha() {
+    var P = global.int_pal;
+    // parede de azulejo
+    interior_rect(0, 0, 800, 296, P.asso_clar);
+    for (var _ty = 0; _ty < 296; _ty += 40) {
+        for (var _tx = 0; _tx < 800; _tx += 40) {
+            var _tom = (((_tx div 40) + (_ty div 40)) mod 2 == 0) ? P.asso_clar : P.asso_med;
+            interior_rect(_tx, _ty, _tx + 40, _ty + 40, _tom);
+        }
+    }
+    interior_rect(0, 276, 800, 296, P.pare_esc);
+    // chão de ladrilho
+    for (var _ty = 306; _ty < 440; _ty += 34) {
+        for (var _tx = 0; _tx < 800; _tx += 44) {
+            var _tom = (((_tx div 44) + (_ty div 34)) mod 2 == 0) ? P.mad_med : P.mad_esc;
+            interior_rect(_tx, _ty, _tx + 44, _ty + 34, _tom);
+        }
+    }
+    // porta para a sala
+    interior_rect(0, 120, 40, 296, P.mad_neg);
+    interior_rect(6, 126, 34, 290, P.mad_esc);
+    interior_rect(10, 132, 30, 200, P.mad_med);
+    // porta para o corredor
+    interior_rect(760, 120, 800, 296, P.mad_neg);
+    interior_rect(766, 126, 794, 290, P.mad_esc);
+    interior_rect(770, 132, 790, 200, P.mad_med);
+    // fogão
+    int_rect_a(60, 318, 240, 326, P.sombra, 0.25);
+    interior_rect(60, 180, 240, 320, P.metal);
+    interior_rect(60, 180, 240, 200, P.met_esc);
+    interior_rect(70, 188, 120, 196, P.ink);               // bocas
+    interior_rect(150, 188, 200, 196, P.ink);
+    interior_rect(70, 210, 230, 250, P.met_esc);           // forno
+    interior_rect(78, 218, 222, 244, P.mad_neg);
+    interior_rect(110, 250, 130, 262, P.chalk);            // panela no fogo
+    interior_line(130, 254, 150, 254, 3, P.metal);
+    // armário de parede
+    interior_rect(300, 80, 520, 220, P.mad_esc);
+    interior_rect(308, 88, 404, 212, P.mad_med);
+    interior_rect(412, 88, 512, 212, P.mad_med);
+    interior_rect(396, 140, 404, 160, P.metal);            // puxadores
+    interior_rect(412, 140, 420, 160, P.metal);
+    // bancada com gaveta entreaberta
+    interior_rect(300, 220, 520, 240, P.mad_esc);
+    interior_rect(300, 220, 520, 226, P.mad_clar);
+    interior_rect(300, 240, 520, 320, P.mad_esc);
+    interior_rect(310, 248, 400, 270, P.mad_med);          // gaveta
+    interior_rect(310, 270, 400, 276, P.mad_neg);          // fresta
+    interior_rect(320, 266, 350, 280, P.papel);            // recibo
+    interior_rect(410, 248, 510, 310, P.mad_med);          // porta do armário baixo
+    interior_rect(470, 256, 500, 264, P.metal);
+    // geladeira
+    int_rect_a(560, 318, 700, 326, P.sombra, 0.25);
+    interior_rect(560, 120, 700, 320, P.metal);
+    interior_rect(560, 120, 700, 210, P.met_esc);
+    interior_rect(568, 128, 692, 204, P.pale);
+    interior_rect(568, 218, 692, 312, P.met_esc);
+    interior_rect(600, 150, 640, 180, P.luz2);             // ímã / papel
+    interior_rect(606, 156, 634, 174, P.papel);
+    interior_line(568, 210, 692, 210, 2, P.ink);
+    // janela pequena
+    interior_rect(700, 60, 780, 180, P.mad_esc);
+    interior_rect(706, 66, 774, 174, P.vidro);
+    interior_line(740, 66, 740, 174, 3, P.mad_esc);
+    int_rect_a(710, 70, 740, 170, P.pale, 0.08);
+    // mesa de jantar e cadeiras
+    int_rect_a(120, 420, 300, 428, P.sombra, 0.25);
+    interior_rect(120, 360, 300, 376, P.mad_med);
+    interior_rect(120, 360, 300, 364, P.mad_clar);
+    interior_rect(132, 376, 142, 424, P.mad_esc);
+    interior_rect(288, 376, 298, 424, P.mad_esc);
+    interior_rect(60, 380, 100, 400, P.mad_esc);           // cadeira
+    interior_rect(60, 340, 100, 380, P.mad_med);
+    interior_rect(62, 400, 70, 430, P.mad_esc);
+    interior_rect(92, 400, 100, 430, P.mad_esc);
+    // lixeira
+    int_rect_a(720, 418, 770, 426, P.sombra, 0.25);
+    interior_rect(720, 350, 770, 420, P.metal);
+    interior_rect(724, 344, 766, 352, P.met_esc);
+    interior_rect(730, 356, 750, 370, P.papel);            // papel amassado
+    interior_line(750, 358, 762, 366, 2, P.chalk);
+    // raro: uma tábua de sol
+    int_rect_a(250, 306, 480, 400, P.pale, 0.06);
+}
+
+// O corredor de entrada: a porta da rua, o cabideiro, o espelho e os sapatos.
+function interior_pinta_corredor() {
+    var P = global.int_pal;
+    interior_rect(0, 0, 800, 296, P.pare_clar);
+    for (var _fx = 0; _fx < 800; _fx += 24) interior_rect(_fx, 0, _fx + 6, 296, P.pare_esc);
+    interior_rect(0, 276, 800, 296, P.pare_esc);
+    for (var _tx = 0; _tx < 800; _tx += 24) {
+        var _tom = ((_tx div 24) mod 2 == 0) ? P.asso_med : P.asso_esc;
+        interior_rect(_tx, 306, _tx + 24, 440, _tom);
+        interior_rect(_tx, 306, _tx + 24, 309, P.asso_clar);
+        interior_rect(_tx + 22, 306, _tx + 24, 440, P.mad_neg);
+    }
+    for (var _jy = 346; _jy < 440; _jy += 40) interior_rect(0, _jy, 800, _jy + 2, P.mad_neg);
+    // portas laterais
+    interior_rect(0, 120, 40, 296, P.mad_neg);
+    interior_rect(6, 126, 34, 290, P.mad_esc);
+    interior_rect(760, 120, 800, 296, P.mad_neg);
+    interior_rect(766, 126, 794, 290, P.mad_esc);
+    // porta da rua (a entrada)
+    int_rect_a(340, 306, 460, 314, P.sombra, 0.25);
+    interior_rect(340, 60, 460, 308, P.mad_neg);
+    interior_rect(350, 70, 450, 300, P.mad_esc);
+    interior_rect(362, 84, 438, 180, P.mad_med);
+    interior_rect(362, 196, 438, 288, P.mad_med);
+    interior_circle(436, 196, 7, P.metal);
+    interior_rect(420, 214, 432, 220, P.met_esc);
+    // cabideiro
+    interior_rect(100, 100, 220, 108, P.mad_esc);
+    interior_rect(110, 108, 116, 150, P.mad_esc);
+    interior_rect(204, 108, 210, 150, P.mad_esc);
+    interior_rect(118, 112, 150, 118, P.metal);            // ganchos
+    interior_rect(150, 118, 172, 150, P.tec_esc);          // casaco
+    interior_rect(152, 122, 170, 146, P.tecido);
+    interior_rect(180, 116, 206, 134, P.mad_neg);          // chapéu
+    interior_rect(186, 108, 200, 118, P.mad_neg);
+    // espelho
+    interior_rect(600, 80, 700, 220, P.mad_med);
+    interior_rect(608, 88, 692, 212, P.vidro);
+    int_rect_a(616, 96, 650, 200, P.pale, 0.10);
+    int_rect_a(656, 96, 686, 200, P.pale, 0.06);
+    // sapatos
+    interior_rect(360, 320, 392, 336, P.mad_neg);
+    interior_rect(398, 320, 430, 336, P.mad_neg);
+    // carta no chão
+    interior_rect(250, 380, 286, 396, P.papel);
+    interior_line(252, 384, 284, 384, 1, P.ink);
+    interior_line(252, 388, 278, 388, 1, P.ink);
+    // tapete de entrada
+    interior_rect(300, 340, 500, 430, P.tec_esc);
+    interior_rect(308, 348, 492, 422, P.papel);
+    interior_rect(316, 356, 484, 414, P.tecido);
+}
+
+// Camada de 1 unidade: só existe na lupa. São os detalhes que a vista não mostra.
+function interior_pinta_detalhe() {
+    if (global.int_f != 1) return;
+    var P = global.int_pal;
+
+    // veios das tábuas
+    for (var _x = 0; _x < 800; _x += 24) {
+        for (var _y = 310; _y < 440; _y += 40) {
+            draw_set_color(P.mad_neg);
+            draw_line(_x + 4, _y + 8, _x + 20, _y + 10);
+        }
+    }
+    // poeira do parapeito: um retalho sem pó
+    for (var _d = 0; _d < 90; _d++) {
+        var _px = 52 + ((_d * 37) mod 184);
+        var _py = 230 + ((_d * 13) mod 8);
+        if (_px > 120 && _px < 190 && _py < 233) continue;   // o retalho limpo
+        int_px(_px, _py, P.chalk);
+    }
+    // marca de dedo no vidro (por dentro)
+    draw_set_color(P.chalk);
+    draw_circle(190, 210, 4, false);
+    // brilho da maçaneta
+    int_px(720, 187, P.chalk); int_px(721, 188, P.chalk);
+    int_px(719, 189, P.chalk); int_px(722, 189, P.chalk);
+    // marca de chave na fechadura
+    draw_set_color(P.metal);
+    draw_line(718, 212, 726, 216);
+    // lascas no batente da porta
+    draw_set_color(P.mad_clar);
+    draw_line(600, 70, 604, 78); draw_line(600, 200, 606, 208);
+    // a tampa traseira do relógio, pendurada por um parafuso
+    draw_set_color(P.metal);
+    draw_rectangle(330, 148, 360, 152, false);
+    draw_set_color(P.met_esc);
+    draw_line(360, 150, 366, 164);
+    // a bateria nova, com a data legível
+    draw_set_color(P.metal);
+    draw_rectangle(342, 154, 348, 160, false);
+    draw_set_color(P.chalk);
+    draw_rectangle(343, 155, 347, 157, false);
+    // a anotação na margem do livro
+    draw_set_color(P.ink);
+    draw_line(702, 370, 710, 370); draw_line(702, 373, 708, 373);
+    draw_line(702, 376, 711, 376);
+    // a data do jornal (na mesinha): muda com o loop
+    draw_set_color(P.ink);
+    if (int_v("jornal") == 1) { draw_line(252, 276, 272, 276); draw_line(252, 279, 270, 279); }
+    else { draw_line(252, 276, 268, 276); draw_line(252, 279, 264, 279); }
+    // o rosto raspado da fotografia (no loop 3 o rosto volta)
+    if (int_v("foto") != 2) {
+        draw_set_color(P.mad_med);
+        draw_rectangle(266, 92, 272, 104, false);
+        draw_set_color(P.vidro);
+        draw_line(267, 93, 271, 97); draw_line(271, 93, 267, 97);
+    }
+    // o fio do cachecol no estofo (visível de perto)
+    draw_set_color(P.fio);
+    draw_line(196, 300, 210, 318); draw_line(210, 318, 206, 322);
+    // o recibo na gaveta
+    draw_set_color(P.ink);
+    draw_line(272, 284, 282, 284); draw_line(272, 286, 280, 286);
+    // riscos de escova no chão
+    draw_set_color(P.marca);
+    for (var _r = 0; _r < 8; _r++) draw_line(446 + _r * 18, 388 + (_r mod 3) * 8, 462 + _r * 18, 388 + (_r mod 3) * 8);
+    // um fio de cabelo na mancha
+    draw_set_color(P.mad_neg);
+    draw_line(556, 412, 572, 418);
+    // a taça virada da cristaleira
+    draw_set_color(P.reboco);
+    draw_line(762, 160, 774, 160);
+    // a rachadura da parede, de perto
+    draw_set_color(P.mad_neg);
+    draw_line(64, 8, 66, 14); draw_line(66, 14, 63, 20); draw_line(63, 20, 68, 28);
 }
 
 // Vista de perto: um recorte ampliado da cena (pixelado, como o resto do jogo)
@@ -525,6 +1309,7 @@ function interior_zoom_draw() {
     var _pale = make_color_rgb(217, 227, 184);
     var _orange = make_color_rgb(217, 119, 47);
     var _slate = make_color_rgb(70, 70, 122);
+    var _t = global.int_zt;                 // 0..1, a lupa entra devagar
 
     var _sw = INT_ZW / INT_ZZ;
     var _sh = INT_ZH / INT_ZZ;
@@ -532,7 +1317,7 @@ function interior_zoom_draw() {
     var _sy = clamp(global.int_zcy - _sh / 2, 0, 440 - _sh);
 
     // escurece o resto da tela
-    draw_set_alpha(0.75);
+    draw_set_alpha(0.75 * _t);
     draw_set_color(c_black);
     draw_rectangle(0, 0, 1278, 720, false);
     draw_set_alpha(1);
@@ -547,7 +1332,9 @@ function interior_zoom_draw() {
     // recorte ampliado da cena
     gpu_set_texfilter(false);
     draw_surface_part_ext(global.int_full, _sx, _sy, _sw, _sh,
-                          INT_ZX, INT_ZY, INT_ZZ, INT_ZZ, c_white, 1);
+                          INT_ZX, INT_ZY, INT_ZZ, INT_ZZ, c_white, _t);
+    // vinheta: as bordas da vista de perto afundam no escuro
+    int_vinheta(INT_ZX, INT_ZY, INT_ZX + INT_ZW, INT_ZY + INT_ZH, 0.30 * _t);
 
     // título e ajuda
     draw_set_color(_orange);
@@ -588,8 +1375,11 @@ function interior_draw() {
     draw_set_color(_ink);
     draw_rectangle(0, 0, 1278, 720, false);
 
+    var _cena_nome = (global.int_cena == 1) ? "A cozinha"
+                   : ((global.int_cena == 2) ? "O corredor"
+                   : (global.chase_done ? "A sala reescrita" : "A sala limpa"));
     draw_set_color(_orange);
-    draw_text(20, 22, global.chase_done ? "Lazaros — Caso 2: A sala reescrita" : "Lazaros — Caso 1: A sala limpa");
+    draw_text(20, 22, "Lazaros — Caso " + (global.chase_done ? "2" : "1") + ": " + _cena_nome);
     draw_set_color(_pale);
     draw_text(20, 48, global.chase_done
         ? "Compare a sala com o que você lembra (mural: M). Clique no que mudou, e também no lugar do que sumiu."
@@ -600,6 +1390,7 @@ function interior_draw() {
     interior_pinta_cena();
     gpu_set_texfilter(false);   // sem suavizar: cada pixel do surface vira um bloco INT_PS x INT_PS
     draw_surface_ext(global.int_surf, INT_OX, INT_OY, INT_PS, INT_PS, 0, c_white, 1);
+    int_vinheta(INT_OX, INT_OY, INT_OX + 800, INT_OY + 440, 0.18);   // as bordas afundam
     // moldura da cena
     draw_set_color(_sage);
     draw_rectangle(INT_OX - 4, INT_OY - 4, INT_OX + 803, INT_OY - 1, false);
@@ -607,12 +1398,13 @@ function interior_draw() {
     draw_rectangle(INT_OX - 4, INT_OY - 4, INT_OX - 1, INT_OY + 444, false);
     draw_rectangle(INT_OX + 800, INT_OY - 4, INT_OX + 803, INT_OY + 444, false);
 
-    // Indicador discreto: só diz que ali há algo para examinar (não diz o que é)
+    // Cursor discreto: uma lupa desenhada na ponta do mouse. Muda de cor quando
+    // há algo examinável -- não diz o que é, e não há texto nem brilho.
     if (global.int_stage == 0 && !global.int_zoom && _gx > INT_OX && _gx < INT_OX + 800 && _gy > INT_OY && _gy < INT_OY + 440) {
-        if (!is_undefined(interior_objeto_em(_sx, _sy))) {
-            draw_set_color(_pale);
-            draw_text(_gx + 12, _gy - 26, "Examinar");
-        }
+        var _sobre = !is_undefined(interior_objeto_em(_sx, _sy));
+        draw_set_color(_sobre ? _orange : _pale);
+        draw_circle(_gx, _gy, _sobre ? 8 : 6, true);
+        draw_line(_gx + 5, _gy + 5, _gx + 12, _gy + 12);
     }
 
     // --- fala do Lazaros ---

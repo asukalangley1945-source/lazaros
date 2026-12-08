@@ -214,3 +214,28 @@ Responda e comente o código em português do Brasil. Seja direto.
 - `lp_monta_mundo` chama `npc_registra_pos(_loop)`; `lp_reset_mundo` zera `npc_pos_loop`.
 - Mural: `mu_aba == 5` = MAPA; `global.mu_mapa_loop` (←/→) e `global.mu_mapa_npc` (↑/↓). `mural_mapa_desenha()` desenha a praça (80×48 tiles, 4 px/tile) com um ponto por morador e os eventos da pessoa no loop.
 - `mural_aba_botao(_i)` agora tem 6 botões (78 px de passo): Versoes / Linha / Contexto / Replay / Mapa / Fechar. Tab cicla 0→1→2→3→4→5→0.
+
+## Diretriz visual (Fase 1) — a casa desenhada como cômodo habitado
+- `global.int_pal` (16 cores derivadas do `spr_tiles`) e `global.int_mpal` (paleta das matrizes de texto).
+- `int_rect_a` (retângulo com alpha), `int_px` (1 unidade), `int_rows` (matriz de texto: 1 caractere = 1 pixel na grade 267x147).
+- `interior_pinta_geral()`: parede com papel de parede/rachadura/humidade, rodapé, chão de tábuas com juntas e veios, luz da janela, sofá, janela com cortinas e parapeito, fotografia, relógio, quadro, mesinha com gaveta entreaberta e bule, mesa de centro, estante, cristaleira, tapete, corpo, porta, luminária e luz.
+- `interior_pinta_detalhe()`: camada de 1 unidade (só na lupa, que amplia 2,5x) — veios, poeira do parapeito, marca de dedo, tampa traseira do relógio, anotação do livro, data do jornal, rosto raspado, fio do cachecol, recibo, fio de cabelo.
+- `interior_pinta_cena()` pinta as duas superfícies e só repinta quando `global.int_sujou`; `int_estado()` resume o estado de que a arte depende (loop, chase_done, pistas, c2, cachecol) e `interior_step` marca `int_sujou` quando muda.
+- Cursor: `interior_draw` desenha uma lupa no mouse (sem texto "Examinar"); fica laranja sobre algo examinável.
+- Novos decorativos examináveis: `sofa`, `foto`, `cristaleira` (com `texto`/`texto2`/`por_loop`, via M9).
+- Áreas clicáveis inalteradas; as novas áreas correspondem aos elementos desenhados.
+- Prévia renderizada por script: `detetive/preview_casa_fase1.png` (artefato, não é recurso do jogo).
+
+## Diretriz visual (Fases 2–5) — variações por loop, sons, cozinha, corredor, escrita
+- `int_v(_key)`: variante do elemento no loop atual (`(loop-1) mod 3`; loop 0 = 0). Usada na sala: cortina abre, rosto da fotografia volta, quadro muda de inclinação (`int_quad`), gaveta fecha/vira, luminária apaga/fraquece, mancha cresce, sapato ganha o par, data do jornal muda.
+- `int_estado()` inclui `global.int_cena` → trocar de cômodo repinta a surface.
+- Sons novos (44.1 kHz mono, gerados por script, registrados no `.yyp`): `snd_tique` (loop baixinho enquanto está na casa), `snd_poeira` (janela), `snd_fumo` (xícara).
+- `global.int_cena`: 0 sala, 1 cozinha, 2 corredor. `interior_pinta_geral()` despacha para `interior_pinta_sala/cozinha/corredor`.
+- Cozinha: azulejo xadrez, ladrilho, fogão com panela, armário, bancada com gaveta, geladeira, janela alta, mesa posta para um, lixeira. Corredor: frisos verticais, porta da rua, cabideiro, espelho, sapatos, carta, tapete.
+- `int_porta(_cena,_sx,_sy)` → cômodo da porta; `int_troca_cena()` limpa o zoom, marca `int_sujou` e toca `snd_porta_abre`. Ciclo sala → cozinha → corredor → sala.
+- 12 examináveis novos (`ambiente: true`), com `dica`/`texto`/`texto2`/`por_loop` e pontos de prova na lupa: `fogao`, `armario`, `bancada`, `geladeira`, `lixo`, `janela_coz`, `mesa_coz`, `porta_rua`, `cabideiro`, `espelho`, `sapatos`, `carta`. `interior_pontos()` devolve os pontos do ambiente nos dois casos; `interior_zoom_click()` não registra no caderno quando há `ambiente`.
+- `interior_objeto_em()` filtra por `_c.cena`.
+- Inspeção suave: `int_zt`/`int_zfecha` (a lupa abre e fecha a 0,09/quadro) e `int_vinheta()` (molduras concêntricas escuras nas bordas, 0,18 na cena e 0,30 na lupa).
+- As 6 pistas da sala e a fala da vizinha foram reescritas (Fase 5).
+- Prévia: `detetive/preview_cenas.png` (artefato, não é recurso do jogo).
+- Limitação: os 12 itens de cozinha/corredor não contam para o total de 6 pistas (a mecânica de pistas continua sendo a da sala).

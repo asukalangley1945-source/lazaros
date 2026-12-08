@@ -1963,3 +1963,133 @@ LIMITACOES / PENDENCIAS
 ================================================================================
 FIM DO RESUMO
 ================================================================================
+
+================================================================================
+PARTE 46 — DIRETRIZ VISUAL, FASE 1: A CASA HABITADA (2026-12-08)
+================================================================================
+
+OBJETIVO
+- A casa do crime deixou de ser uma planta baixa com formas geometricas e
+  passou a ser um comodo desenhado: materiais, desgaste, luz e detalhes que se
+  veem (nao so hitboxes).
+
+O QUE FOI FEITO (scripts/scr_interior/scr_interior.gml)
+
+1) Paleta e matrizes
+   - global.int_pal (16 cores derivadas do spr_tiles) e global.int_mpal.
+   - Matrizes de texto (int_row_mesa, int_row_crist, int_row_lum, int_row_foto)
+     e o helper int_rows(): 1 caractere = 1 pixel da grade 267x147.
+
+2) Duas camadas de arte
+   - interior_pinta_geral(): multiplos de 3 (a grade que aparece na tela).
+   - interior_pinta_detalhe(): 1 unidade, so na superficie 800x440 (a lupa).
+   - Helpers: int_rect_a (alpha), int_px (1 unidade).
+
+3) A casa
+   - Parede com papel de parede, rachadura, humidade; rodape; chao de tabuas
+     com juntas e veios; luz fria da janela no chao.
+   - Moveis: sofa (botao faltando, fio vermelho), mesinha (gaveta entreaberta,
+     recibo, bule frio), cristaleira (taças), luminaria com luz quente.
+   - As 6 pistas redesenhadas: janela com cortinas e parapeito, relogio com
+     mostrador, porta com paineis e macaneta com brilho, xicara com fumaca,
+     chao com riscos e mancha, corpo com sapato e relogio de pulso.
+
+4) Cache
+   - interior_pinta_cena() so repinta quando global.int_sujou; int_estado()
+     resume o estado e interior_step marca ao mudar (loop, caso, pistas).
+
+5) Cursor
+   - muestra uma lupa desenhada (sem texto); laranja sobre algo examinavel.
+
+6) Novos examinaveis (decorativos, via M9)
+   - sofa, foto, cristaleira (texto/texto2/por_loop).
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
+- Parser de if/else em todos os .gml: 0 else orfao.
+- Renderizacao por script (Python) da camada geral: 83 cores (antes 9);
+  nenhum quadrante com mais de 71% de uma cor (antes 89-91%).
+- Areas clicaveis conferidas contra os elementos desenhados.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- A arte e desenhada por codigo (matrizes + formas), nao por sprites importados.
+- A camada de detalhe so aparece na lupa (2,5x).
+- Fases 2 (mudancas por loop + sons), 3 (cozinha), 4 (corredor) e 5 (escrita)
+  ainda nao implementadas.
+- P2, P3, P15 seguem abertos.
+
+================================================================================
+PARTE 47 — DIRETRIZ ESPECIAL: Fases 2, 3, 4 e 5 (variações por loop, sons,
+cozinha, corredor e escrita)
+Data: 2026-12-08
+Arquivos: detetive/detetive/scripts/scr_interior/scr_interior.gml (+~700 linhas),
+          detetive/detetive/detetive.yyp, sounds/snd_tique|snd_poeira|snd_fumo
+================================================================================
+
+1) FASE 2 — mudanças visuais entre loops
+   - int_v(_key): variante do elemento no loop atual ((loop-1) mod 3); loop 0 = 0.
+   - Sala: a cortina da janela abre no loop 2; o rosto raspado da fotografia
+     volta no loop 3 (na camada geral e na camada de detalhe); o quadro muda de
+     inclinação (int_quad desenha o trapézio com o topo deslocado); a gaveta da
+     mesinha fecha no loop 2 e o recibo vira no loop 3; a luminária apaga no
+     loop 2 e fica fraca no loop 3; a mancha do chão cresce no loop 3; o sapato
+     ganha o par no loop 3; a data do jornal muda no loop 2.
+   - int_estado() agora inclui global.int_cena, então trocar de cômodo repinta.
+
+2) FASE 2 — sons da casa (3 WAVs novos, 44.1 kHz mono 16-bit, gerados por script)
+   - snd_tique (2,0 s): tique-taque abafado, em loop e baixinho, enquanto o
+     detetive está na casa (interior_enter toca; interior_exit para).
+   - snd_poeira (0,5 s): farfalhar, ao examinar a janela.
+   - snd_fumo (0,7 s): sopro curto, ao examinar a xícara.
+   - Registrados no .yyp por arte/gerador/montar_sons_yy.py (103 recursos).
+
+3) FASES 3/4 — as três cenas
+   - global.int_cena: 0 sala, 1 cozinha, 2 corredor.
+   - interior_pinta_geral() despacha para interior_pinta_sala/cozinha/corredor.
+   - Cozinha: parede de azulejo xadrez, chão de ladrilho, fogão com panela,
+     armário de parede, bancada com gaveta entreaberta, geladeira com papel na
+     porta, janela pequena alta, mesa de jantar posta para um, cadeira, lixeira.
+   - Corredor: parede com frisos verticais, chão de ladrilho, porta da rua com
+     fechadura e maçaneta, cabideiro com casaco e chapéu, espelho, sapatos,
+     carta no chão, tapete de entrada.
+   - int_porta(_cena,_sx,_sy) devolve o cômodo da porta clicada; int_troca_cena()
+     troca, limpa o zoom, marca int_sujou e toca snd_porta_abre.
+   - Sala -> cozinha -> corredor -> sala (ciclo de três).
+   - O título da cena no topo acompanha o cômodo.
+
+4) FASE 3/4 — novos examináveis (12, marcados com ambiente: true)
+   - Cozinha: fogao, armario, bancada, geladeira, lixo, janela_coz, mesa_coz.
+   - Corredor: porta_rua, cabideiro, espelho, sapatos, carta.
+   - Cada um tem dica, texto, texto2 (Caso 2) e por_loop (3 variantes).
+   - Têm pontos de prova na lupa (1 a 2 por item), mas não entram no caderno de
+     pistas: interior_pontos() devolve os pontos do ambiente nos dois casos e
+     interior_zoom_click() não registra quando o item tem ambiente: true.
+   - interior_objeto_em() filtra por _c.cena, então cada cômodo só mostra o seu.
+
+5) PENDÊNCIA DA PROPOSTA — inspeção aprofundada
+   - int_zt (0..1) e int_zfecha: a lupa abre e fecha devagar (0,09 por quadro),
+     com alpha crescente no overlay e no recorte ampliado.
+   - int_vinheta(): molduras concêntricas escuras que afundam as bordas, na cena
+     normal (0,18) e na vista de perto (0,30).
+
+6) FASE 5 — escrita
+   - As 6 pistas da sala reescritas (corpo, janela, relógio, porta, xícara, chão):
+     mais concretas, com o detalhe que justifica a dedução.
+   - A fala da vizinha reescrita (21h06, a porta seca, "passos eu ouviria").
+   - O quadro e a cristaleira com texto mais específico.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
+- Parser de if/else em todos os .gml: 0 else orfao.
+- Renderizacao por script (Python) das tres camadas gerais: 666 / 512 / 256 cores
+  na grade 80x44; a cor dominante passa no maximo 35% da area (sala 24%).
+- Areas clicaveis dos 12 novos itens conferidas contra os elementos desenhados.
+- Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+LIMITACOES / PENDENCIAS
+- A arte das tres cenas e desenhada por codigo (formas + matrizes), nao sprites.
+- Os 12 itens de cozinha/corredor nao contam para o total de 6 pistas: sao
+  detalhes de ambiente (a mecanica de pistas continua sendo a da sala).
+- A vinheta e aproximada por molduras concentricas (sem gradiente real).
+- P2, P3, P15 seguem abertos. Sem commit/push.
