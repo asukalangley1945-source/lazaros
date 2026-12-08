@@ -126,6 +126,11 @@ function interior_hit(_x, _y, _x0, _y0, _x1, _y1) {
 // ---------- anotação ----------
 // Anota a pista no caderno (Caso 1) ou a mudança (Caso 2)
 function interior_registra(_c) {
+    // memoria do detetive: a evidencia (ou a anomalia do Caso 2) entra no mural
+    var _eid = ev_id_do_caso(_c.key);
+    ev_achar(_eid, global.loop);
+    tl_da_evidencia(_eid);
+
     if (global.chase_done) {
         if (!variable_struct_exists(global.c2_texts, _c.key)) return;
         var _txt = global.c2_texts[$ _c.key];

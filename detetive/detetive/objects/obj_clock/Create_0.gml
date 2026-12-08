@@ -33,6 +33,11 @@ notebook_init();     // caderno em pixel art (scr_notebook)
 dialog_init();       // caixa de diálogo (scr_dialog)
 chase_init();        // perseguição em vista lateral (scr_chase)
 station_init();      // delegacia (scr_station)
+ev_init();           // evidencias, relacoes e memoria do detetive (scr_evidence)
+tl_init();           // linha do tempo (scr_timeline)
+tl_seed();           // os horarios que ele ja conhece do caso
+mural_init();        // mural de investigacao (scr_mural, tecla M)
+interrog_init();     // confronto com evidencias (scr_interrogate, tecla Q)
 
 // 10 minutos reais = 18 horas de jogo (06:00 até 24:00)
 minutos_por_passo = (18 * 60) / (10 * 60 * game_get_speed(gamespeed_fps));

@@ -30,6 +30,13 @@ if (global.interior) {
     exit;
 }
 
+// Mural de investigação por cima de tudo (tecla M)
+if (global.mu_open) {
+    mural_draw();
+    loop_flash_draw();
+    exit;
+}
+
 var _gw = display_get_gui_width();
 var _gh = display_get_gui_height();
 var _hh = floor(global.hora / 60);
@@ -55,8 +62,11 @@ if (global.msg_timer > 0) {
     draw_text_ext(56, _gh - 180, global.msg, 22, _gw - 112);
 }
 
-// Conversa com NPC
-if (global.dlg_open) dialog_draw();
+// Conversa com NPC (e o painel de apresentacao de evidencia, tecla Q)
+if (global.dlg_open) {
+    dialog_draw();
+    if (global.in_open) interrog_draw();
+}
 
 // Caderno (Tab abre e fecha)
 if (global.nb_open) notebook_draw();

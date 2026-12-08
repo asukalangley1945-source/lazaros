@@ -13,6 +13,7 @@ function dialog_init() {
     global.dlg_emos = [];     // expressão de cada fala (0 a 5) ou vazio
     global.dlg_wait = 0;      // ignora cliques logo após abrir
     global.dlg_voz_em = 0;    // em que letra o último "bip" da fala foi tocado
+    global.dlg_confront = false;   // esta conversa aceita apresentacao de evidencia (Q)
 }
 
 // _port_spr: sprite do retrato (spr_port_<id>, 80x80, 6 quadros). Se não existir, fica -1
@@ -20,7 +21,8 @@ function dialog_init() {
 // Etiquetas {emo} no texto: {emo:neutro} {emo:feliz} {emo:assustado} {emo:triste}
 // {emo:surpreso} {emo:raiva} (também aceita {assustado} etc.) trocam o quadro do
 // retrato (0 a 5) a partir dali. A etiqueta não aparece no texto.
-function dialog_start(_name, _lines, _spr, _port_spr = -1) {
+// _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural/caderno)
+function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
     global.dlg_open = true;
     global.dlg_name = _name;
     global.dlg_lines = [];
@@ -34,6 +36,7 @@ function dialog_start(_name, _lines, _spr, _port_spr = -1) {
     global.dlg_spr = _spr;
     global.dlg_port_spr = _port_spr;
     global.dlg_port_fn = -1;  // quem quiser retrato próprio define isto depois do dialog_start
+    global.dlg_confront = _confront;
     global.dlg_wait = 3;
 }
 
@@ -74,6 +77,8 @@ function dialog_close() {
 function dialog_step() {
     if (global.dlg_wait > 0) { global.dlg_wait--; return; }
     if (keyboard_check_pressed(vk_escape)) { som_toca("snd_clique_tonal"); dialog_close(); return; }
+    // Q abre a lista de evidencias para confrontar quem esta falando
+    if (global.dlg_confront && keyboard_check_pressed(ord("Q"))) { interrog_open(); return; }
 
     var _full = global.dlg_lines[global.dlg_i];
     var _len = string_length(_full);

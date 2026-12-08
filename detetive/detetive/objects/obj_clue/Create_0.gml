@@ -11,6 +11,8 @@ examine = function() {
         array_push(global.notebook, clue_text);
         // Atualiza/registra esta evidência no mapa global
         global.evidence_data[? clue_key] = clue_text;
+        ev_achar(clue_key, global.loop);   // memoria do detetive (mural/linha do tempo)
+        tl_da_evidencia(clue_key);
         global.msg = "PISTA: " + clue_text;
         som_toca_varios(["snd_item", "snd_item_metalico"]);   // anotar a pista
     } else {

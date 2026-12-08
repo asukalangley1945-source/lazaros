@@ -44,7 +44,10 @@ talk = function() {
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
     }
-    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port);
+    // o depoimento tambem vira evidencia no mural (e na linha do tempo)
+    ev_achar(npc_id, global.loop);
+    tl_da_evidencia(npc_id);
+    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port, true);
 };
 
 
@@ -56,7 +59,9 @@ talk_after = function() {
         var _d = npc_forgot_data();
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
-        dialog_start(npc_name, _d.lines, _spr, spr_port);
+        ev_achar(npc_id, global.loop);
+        tl_da_evidencia(npc_id);
+        dialog_start(npc_name, _d.lines, _spr, spr_port, true);
     } else {
         var _c = npc_confront_data(ds_map_exists(global.evidence_data, "vizinha"));
         if (!scarf_noted) {
@@ -64,6 +69,8 @@ talk_after = function() {
             global.scarf_found = true;
             array_push(global.notebook, _c.summary);
         }
-        dialog_start(npc_name, _c.lines, _spr, spr_port);
+        ev_achar("cachecol", global.loop);
+        tl_da_evidencia("cachecol");
+        dialog_start(npc_name, _c.lines, _spr, spr_port, true);
     }
 };

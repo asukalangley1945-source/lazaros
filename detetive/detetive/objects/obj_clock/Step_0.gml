@@ -52,6 +52,16 @@ if (keyboard_check_pressed(vk_tab)) {
     exit;
 }
 
+// Mural de investigação (tecla M)
+if (global.mu_open) {
+    mural_step();
+    exit;
+}
+if (keyboard_check_pressed(ord("M"))) {
+    mural_open();
+    exit;
+}
+
 // Dentro da casa o tempo para e o mouse controla a tela
 if (global.interior) {
     interior_step();
@@ -60,7 +70,8 @@ if (global.interior) {
 
 // Conversa aberta ou tela de teoria: o tempo para
 if (global.dlg_open) {
-    dialog_step();
+    if (global.in_open) interrog_step();
+    else dialog_step();
     exit;
 }
 if (global.theory_mode != 0) exit;
