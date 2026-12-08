@@ -12,6 +12,8 @@ function dialog_init() {
     global.dlg_port_fn = -1;  // função que desenha o retrato (para quem não tem sprite) ou -1
     global.dlg_emos = [];     // expressão de cada fala (0 a 5) ou vazio
     global.dlg_wait = 0;      // ignora cliques logo após abrir
+    global.dlg_voz_em = 0;    // em que letra o último "bip" da fala foi tocado
+    global.dlg_confront = false;   // esta conversa aceita apresentacao de evidencia (Q)
 }
 
 // _port_spr: sprite do retrato (spr_port_<id>, 80x80, 6 quadros). Se não existir, fica -1
@@ -19,7 +21,8 @@ function dialog_init() {
 // Etiquetas {emo} no texto: {emo:neutro} {emo:feliz} {emo:assustado} {emo:triste}
 // {emo:surpreso} {emo:raiva} (também aceita {assustado} etc.) trocam o quadro do
 // retrato (0 a 5) a partir dali. A etiqueta não aparece no texto.
-function dialog_start(_name, _lines, _spr, _port_spr = -1) {
+// _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural)
+function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
     global.dlg_open = true;
     sfx(snd_dialogo, 0.6);
     global.dlg_name = _name;
@@ -34,6 +37,7 @@ function dialog_start(_name, _lines, _spr, _port_spr = -1) {
     global.dlg_spr = _spr;
     global.dlg_port_spr = _port_spr;
     global.dlg_port_fn = -1;  // quem quiser retrato próprio define isto depois do dialog_start
+    global.dlg_confront = _confront;
     global.dlg_wait = 3;
 }
 
@@ -69,15 +73,25 @@ function dialog_emo_linha(_texto) {
 
 function dialog_close() {
     global.dlg_open = false;
+    global.in_open = false;
 }
 
 function dialog_step() {
     if (global.dlg_wait > 0) { global.dlg_wait--; return; }
-    if (keyboard_check_pressed(vk_escape)) { dialog_close(); return; }
+    if (keyboard_check_pressed(vk_escape)) { som_toca("snd_clique_tonal"); dialog_close(); return; }
+    // Q abre a lista de evidencias para confrontar quem esta falando
+    if (global.dlg_confront && keyboard_check_pressed(ord("Q"))) { interrog_open(); return; }
 
     var _full = global.dlg_lines[global.dlg_i];
     var _len = string_length(_full);
-    if (global.dlg_char < _len) global.dlg_char += 0.8;
+    if (global.dlg_char < _len) {
+        global.dlg_char += 0.8;
+        // o "bip" da fala: um blip a cada 2 letras, com uma das três vozes
+        if (floor(global.dlg_char) >= global.dlg_voz_em + 2) {
+            global.dlg_voz_em = floor(global.dlg_char);
+            som_toca_varios(["snd_voz", "snd_voz2", "snd_voz3"]);
+        }
+    }
 
     var _adv = keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space)
             || keyboard_check_pressed(vk_enter) || mouse_check_button_pressed(mb_left);
@@ -85,10 +99,15 @@ function dialog_step() {
 
     if (global.dlg_char < _len) {
         global.dlg_char = _len;            // 1º aperto: mostra a fala inteira
+        global.dlg_voz_em = 0;
+        som_toca("snd_clique");
     } else if (global.dlg_i < array_length(global.dlg_lines) - 1) {
         global.dlg_i += 1;                 // próxima fala
         global.dlg_char = 0;
+        global.dlg_voz_em = 0;
+        som_toca("snd_clique");
     } else {
+        som_toca("snd_clique_tonal");
         dialog_close();                    // acabou
     }
 }
@@ -244,11 +263,11 @@ function npc_forgot_data() {
 function npc_confront_data(_vizinha) {
     var _lines = _vizinha
         ? [
-            "{emo:neutro}Lazaros abre o caderno e lê o relato da vizinha sobre a porta batendo às 21h06.",
+            "{emo:neutro}Lazaros fecha os olhos e repete, palavra por palavra, o relato da vizinha sobre a porta batendo às 21h06.",
             "{emo:assustado}Uma porta... Por que isso me dá um arrepio?"
         ]
         : [
-            "{emo:neutro}Lazaros abre o caderno e lê, palavra por palavra, o que João contou antes.",
+            "{emo:neutro}Lazaros repete, palavra por palavra, o que João contou antes.",
             "{emo:surpreso}Essas palavras... parecem minhas. Mas eu nunca disse isso. Disse?"
         ];
     array_push(_lines, "{emo:surpreso}Espera. Não lembro de homem nenhum. Mas lembro de um cachecol. Um cachecol vermelho.");
@@ -333,6 +352,82 @@ function npc_talk_data(_id, _loop) {
                 "{emo:triste}Por que todo mundo me pergunta coisas que não fazem sentido hoje?"
             ],
             summary: "Pedro agora nega ter mexido em qualquer relógio e diz que só conserta cercas."
+        };
+    }
+    if (_id == "seuze") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:feliz}Seu Zé, ao seu dispor. Tenho o boteco ali na praça, o senhor quer uma garapa?",
+                    "{emo:neutro}Fechei o salão às 20h em ponto. Ficou todo mundo na rua, como sempre.",
+                    "{emo:neutro}Depois que escureceu, não entrou nem saiu ninguém. O senhor está vendo fantasma."
+                ],
+                summary: "Seu Zé diz que o boteco fechou às 20h e que ninguém entrou nem saiu da praça depois disso."
+            };
+        }
+        return {
+            lines: [
+                "{emo:neutro}Boteco? Eu trabalho até de madrugada, detetive. Nunca fechei a essa hora.",
+                "{emo:assustado}Mas agora que o senhor falou... um homem passou correndo. Eram 21h02, ou 21h20?"
+            ],
+            summary: "Seu Zé agora diz que trabalha até de madrugada e que viu um homem passar correndo por volta das 21h."
+        };
+    }
+    if (_id == "nina") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:feliz}Eu estava brincando de amarelinha ali na pedra.",
+                    "{emo:assustado}Eu vi um homem de cachecol vermelho saindo da casa. Ele correu para o lado do rio.",
+                    "{emo:neutro}Era uma capa escura, comprida. Eu não vi o rosto."
+                ],
+                summary: "Nina viu um homem de cachecol vermelho e capa escura sair da casa e correr para o lado do rio."
+            };
+        }
+        return {
+            lines: [
+                "{emo:triste}Homem de cachecol? Eu não vi homem nenhum, eu vi um gato.",
+                "{emo:assustado}Ou era um cão? Eu estava com sono e deitei num banco."
+            ],
+            summary: "Nina agora diz que não viu homem nenhum, apenas um animal, e que dormiu num banco."
+        };
+    }
+    if (_id == "cosme") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:neutro}Sou Cosme, o carteiro. Entreguei a correspondência dessa rua às 20h50.",
+                    "{emo:neutro}A casa do fim da rua estava com a luz da cozinha acesa e a porta entreaberta.",
+                    "{emo:neutro}Deixei a encomenda na caixa de correio. Não vi ninguém na janela."
+                ],
+                summary: "Cosme diz que a casa estava com a luz da cozinha acesa e a porta entreaberta às 20h50."
+            };
+        }
+        return {
+            lines: [
+                "{emo:raiva}Eu não entrego carta nessa rua, detetive. Nunca passei por aqui.",
+                "{emo:triste}Ou passei? Acho que foi às 21h30. Ou às 20h. Minha cabeça não obedece."
+            ],
+            summary: "Cosme agora nega ter entregado cartas na rua e diz que a cabeça dele não obedece."
+        };
+    }
+    if (_id == "ritinha") {
+        if (_loop == 0) {
+            return {
+                lines: [
+                    "{emo:feliz}Dona Ritinha, da barraca de flores. Fechei às 21h10, nem um minuto antes.",
+                    "{emo:assustado}Ouvi um relógio badalando dentro da casa. Eram 21h07, olhei o relógio da praça.",
+                    "{emo:neutro}Sempre achei que aquela casa tinha dois relógios. Um badalava, o outro não."
+                ],
+                summary: "Ritinha ouviu um relógio badalar dentro da casa às 21h07 e desconfia que haja dois relógios."
+            };
+        }
+        return {
+            lines: [
+                "{emo:neutro}Eu? Eu fico na minha barraca, detetive, nem olho para a rua.",
+                "{emo:raiva}Relógio? Eu só ouço o meu, e o meu atrasa. Nunca ouvi badalada nenhuma."
+            ],
+            summary: "Ritinha agora diz que não olha para a rua e que nunca ouviu relógio nenhum badalar."
         };
     }
     return { lines: ["..."], summary: "" };

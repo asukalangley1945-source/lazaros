@@ -3,6 +3,19 @@
 // padrao, que so cobre ASCII e corta os acentos.
 draw_set_font(fnt_jogo);
 
+// Animação da porta: por cima de tudo (o mundo já foi desenhado)
+if (global.porta_active) {
+    porta_draw();
+    exit;
+}
+
+// Mural de investigação: tela por cima de tudo (tecla M)
+if (global.mu_open) {
+    mural_draw();
+    loop_flash_draw();
+    exit;
+}
+
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();
@@ -49,8 +62,11 @@ if (global.msg_timer > 0) {
     draw_text_ext(56, _gh - 180, global.msg, 22, _gw - 112);
 }
 
-// Conversa com NPC
-if (global.dlg_open) dialog_draw();
+// Conversa com NPC (e o painel de apresentacao de evidencia, tecla Q)
+if (global.dlg_open) {
+    dialog_draw();
+    if (global.in_open) interrog_draw();
+}
 
 // Caderno (Tab abre e fecha)
 if (global.nb_open) notebook_draw();

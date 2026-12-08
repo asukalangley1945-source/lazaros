@@ -9,8 +9,8 @@ is_watcher = (npc_id == "assassino");   // o vigia atrás da árvore não conver
 watch_alpha = 0;
 watch_fading = false;
 watch_gone = -1;      // loop em que ele já sumiu
-// Lugar do vigia: atrás da árvore laranja do canto esquerdo (tile 1, 10), um pouco para a direita do tronco
-watch_trees = [ { x: 1 * 16 + 46, y: 11 * 16 - 3 } ];
+// Lugar do vigia: atrás da árvore do canto esquerdo (tile 2, 13), um pouco para a direita do tronco
+watch_trees = [ { x: 2 * 16 + 46, y: 14 * 16 - 3 } ];
 told_loop = -1;     // último loop em que o jogador ouviu o depoimento
 forgot_loop = -1;   // último loop em que ele já mostrou que esqueceu
 scarf_noted = false;
@@ -44,11 +44,14 @@ talk = function() {
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
     }
-    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port);
+    // o depoimento tambem vira evidencia no mural (e na linha do tempo)
+    ev_achar(npc_id, global.loop);
+    tl_da_evidencia(npc_id);
+    dialog_start(npc_name, _d.lines, has_sprites ? spr_d : -1, spr_port, true);
 };
 
 
-// 1ª conversa do loop: ele esqueceu. 2ª: Lazaros mostra o caderno e sobra o cachecol.
+// 1ª conversa do loop: ele esqueceu. 2ª: Lazaros repete o que ouviu e sobra o cachecol.
 talk_after = function() {
     var _spr = has_sprites ? spr_d : -1;
     if (forgot_loop != global.loop) {
@@ -56,7 +59,9 @@ talk_after = function() {
         var _d = npc_forgot_data();
         array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
         global.evidence_data[? npc_id] = _d.summary;
-        dialog_start(npc_name, _d.lines, _spr, spr_port);
+        ev_achar(npc_id, global.loop);
+        tl_da_evidencia(npc_id);
+        dialog_start(npc_name, _d.lines, _spr, spr_port, true);
     } else {
         var _c = npc_confront_data(ds_map_exists(global.evidence_data, "vizinha"));
         if (!scarf_noted) {
@@ -64,6 +69,8 @@ talk_after = function() {
             global.scarf_found = true;
             array_push(global.notebook, _c.summary);
         }
-        dialog_start(npc_name, _c.lines, _spr, spr_port);
+        ev_achar("cachecol", global.loop);
+        tl_da_evidencia("cachecol");
+        dialog_start(npc_name, _c.lines, _spr, spr_port, true);
     }
 };

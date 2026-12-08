@@ -92,7 +92,9 @@ function notebook_build() {
         { s: global.chase_done ? "Caso 2: A sala reescrita" : "Caso 1: A sala limpa", k: 1 },
         { s: "", k: 0 },
         { s: "Pistas: " + string(global.clues_found) + " de " + string(global.total_clues), k: 0 },
-        { s: global.int_talked ? "Vizinha: ouvida" : "Vizinha: ainda não", k: 0 }
+        { s: global.int_talked ? "Vizinha: ouvida" : "Vizinha: ainda não", k: 0 },
+        { s: "Contradicoes entre loops: " + string(array_length(ev_contradicoes())), k: 0 },
+        { s: "Mural: tecla M   Confrontar: Q", k: 0 }
     ];
     var _pages = [_first];
     var _cur = [];
@@ -121,6 +123,18 @@ function notebook_build() {
     }
     array_push(_pages, _cur);
 
+    // Resultados dos interrogatorios (confrontos com evidencia)
+    if (array_length(global.ev_log) > 0) {
+        array_push(_pages, [ { s: "INTERROGATORIO", k: 1 } ]);
+        for (var i = 0; i < array_length(global.ev_log); i++) {
+            var _r = global.ev_log[i];
+            array_push(_pages, [
+                { s: _r.quem + "  (com " + ev_nome(_r.oque) + ")", k: 1 },
+                { s: _r.resumo, k: 0 }
+            ]);
+        }
+    }
+
     while (array_length(_pages) < NB_MINPAG || (array_length(_pages) % 2) != 0) array_push(_pages, []);
     global.nb_pages = _pages;
 }
@@ -142,12 +156,14 @@ function notebook_open() {
     if (array_length(global.notebook) > global.nb_seen) global.nb_spread = floor(global.nb_last_page / 2);
     global.nb_spread = clamp(global.nb_spread, 0, notebook_spreads() - 1);
     global.nb_seen = array_length(global.notebook);
+    som_toca("snd_item");            // abrir o caderno
 }
 
 function notebook_close() {
     global.nb_open = false;
     sfx(snd_caderno_fechar);
     global.nb_dir = 0;
+    som_toca("snd_clique_tonal");
 }
 
 function notebook_flip(_dir) {
@@ -156,6 +172,7 @@ function notebook_flip(_dir) {
     if (_dest < 0 || _dest >= notebook_spreads()) return;
     global.nb_dir = _dir;
     global.nb_t = 0;
+    som_toca("snd_clique");          // virar a página
 }
 
 // Chamada todo frame pelo obj_clock enquanto o caderno está aberto

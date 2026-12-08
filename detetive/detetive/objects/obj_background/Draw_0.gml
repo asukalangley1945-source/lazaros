@@ -17,6 +17,7 @@ for (var ty = _y0; ty <= _y1; ty++) {
             case "#": _i = (_h < 7) ? 0 : ((_h < 9) ? 1 : 2); break;
             case ",": _i = (_h < 6) ? 3 : ((_h < 9) ? 4 : 5); break;
             case ".": _i = 6;  break;
+            case "r": _i = (_h < 7) ? 7 : ((_h < 9) ? 8 : 9); break;
             case "o": _i = 13; break;
             case "c": _i = 14; break;
         }

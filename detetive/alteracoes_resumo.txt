@@ -251,6 +251,359 @@ Detalhes do recorte (para regerar):
   inteiro, sem fundo). joao 56-58%, policial 59%, maria 68-69%,
   pedro 62-63%, vizinha 57%.
 
+PARTE 7 - MAIS MORADORES E CIDADE MAIOR (80x48)
+================================================================================
+
+Pedido: "deixar esse jogo no minimo 2,5 gb, que tenha bastante conteudo".
+Foco escolhido com o jogador: mais NPCs e mais cidade (nao audio).
+
+Moradores novos (lote 1), cada um com 4 sprites 16x32, retrato 80x80 de 6
+expressoes e falas que mudam a cada loop:
+
+- Seu Ze (55, bigode grisalho, dono do boteco) -- na praça, junto a barraca.
+- Nina (10, trancas com laco vermelho, vestido amarelo) -- perto da fonte.
+- Cosme (45, carteiro, bone azul) -- na rua de pedra sul.
+- Dona Ritinha (62, coque grisalho, chapeu de palha, oculos, florista) -- na
+  praça, junto a banca.
+
+Arquivos:
+- arte/gerador/gerar_personagens.py: entradas `seuze`, `nina`, `cosme` e
+  `ritinha` no dicionario CHARS.
+- arte/gerador/montar_sprites_npc.py (novo): gera as pastas
+  sprites/spr_<id>_<dir>/ (16x32, 1 camada, 4 quadros, origin 7, xorigin 8,
+  yorigin 32, 8 quadros/s) e acrescenta as 16 entradas no detetive.yyp.
+- arte/retratos_ia/ref_{seuze,nina,cosme,ritinha}_folha.png: folhas 3x2 de
+  6 expressoes geradas por IA (mesmo roteiro de rotulos das outras).
+- arte/gerador/extrair_retratos_rotulados.py: lista das 9 folhas em FOLHAS.
+  A folha da Ritinha saiu com fundo claro/liso, entao ela usa
+  `paineis_gerada` + `corta_moldura` (3o campo da tupla).
+- arte/gerador/montar_sprites_port.py: tambem acrescenta os spr_port_<id> no
+  detetive.yyp (antes nao fazia isso).
+- scr_dialog.gml: `npc_talk_data` com as falas dos 4 (loop 0 e loops
+  seguintes se contradizem). O resumo de cada um entra em
+  global.evidence_data, entao a contradição e contada sozinho.
+- obj_clock/Create_0.gml: as 4 instancias novas.
+
+Cidade maior:
+- Mapa de 48x32 para 80x48 tiles (1280x768). ATENCAO: a sala Room1 continua
+  768x512 no arquivo .yy -- o jogador precisa ampliar a sala no GameMaker
+  (Width/Height 1280x768 e SerialiseWidth/SerialiseHeight 80/48 na camada
+  Tiles_1). Enquanto a sala nao for ampliada, o jogo so mostra o canto
+  superior esquerdo do mundo.
+- arte/gerador/gerar_mapa.py (novo): gera os arrays ground/props 80x48 e uma
+  previa. Layout: bairro norte (y 0..6), rua de pedra (y 7..9), praca
+  (x 16..63, y 10..37), rua de pedra (y 38..40), bairro sul (y 41..47), com
+  ruas verticais em x 7..9 e x 70..72. As duas casas da investigacao ficam
+  na praca (x 20 e x 42, y 14).
+- arte/gerador/gerar_tileset.py: novos tiles de rua de pedra (7-9) e os props
+  cerca (C), banco (N), poco (W) e fonte (F), no canto inferior direito do
+  tileset. `previa_praca` agora le map_w/map_h do GML.
+- obj_background: map_w/map_h 80/48, chao `r`, prop_defs com C/N/W/F.
+- obj_background/Draw_0.gml: `case "r"` usa os tiles 7-9.
+- obj_player/Step_0.gml: as portas das casas da investigacao mudaram de lugar
+  (x 20 e 42, y 14) -- as coordenadas das portas foram atualizadas.
+- obj_clock/Create_0.gml: spawn na entrada sul da praca (tile 24, 37).
+
+Validacao: 16 sprites 16x32 (1 camada, 4 quadros), 4 spr_port 80x80 (1
+camada, 6 quadros), 64 recursos no detetive.yyp sem arquivo faltando, mapas
+ground/props 48 linhas x 80 colunas.
+
+================================================================================
+PARTE 8 - SONS SEPARADOS (2026-12-08)
+================================================================================
+
+O jogador commiteou duas pastas de audio: `detetive/Sons 1` (2100 WAV 96 kHz
+24 bits, 3,9 GB -- pacote generico de fantasia: explosao, magia, mecha) e
+`detetive/Sons 2` (62 arquivos 44,1 kHz, 15,8 MB -- acao: porta, bau, espada,
+dano, pulo, passos). As duas pastas estavam FORA do projeto (o .yyp fica em
+`detetive/detetive/`), entao o GameMaker nao via nada.
+
+O que este commit faz: separa o que presta para o jogo em
+`detetive/detetive/sounds/`, com nome de identificador valido no GML.
+
+- arte/gerador/preparar_sons.py (novo): le os arquivos de `detetive/Sons 1` e
+  `detetive/Sons 2` (do disco, ou de `origin/main` via `git show` quando a
+  pasta nao existe nesta branch) e grava:
+    - mono, 44100 Hz, 16 bits (WAV) -- GameMaker importa sem problema;
+    - silencio do comeco/fim aparado (envelope com limiar de 6% do pico);
+    - pico normalizado em ~0.9 (ganho limitado a 8x para nao explodir ruido);
+    - nome `snd_<nome>.wav`, sem espaco/acento/hifen (identificador GML valido).
+  Os 4 MP3 das portas (`05_door_open_*`, `06_door_close_*`) sao copiados com
+  nome limpo, porque nao ha decodificador de MP3 neste ambiente; o GameMaker
+  importa MP3 normalmente.
+- `detetive/detetive/sounds/`: 89 WAV + 4 MP3 = ~6 MB (contra 3,9 GB do original).
+  - mundo: snd_passo_chao, snd_passo_concreto, snd_passo_duro, snd_passo_areia,
+    snd_passo_grama, snd_passo_sandalia, snd_passo_metal, snd_passo_pedra(1-3),
+    snd_passo_orc(1-3)
+  - interface: snd_clique, snd_clique_positivo, snd_clique_metalico,
+    snd_clique_rattling, snd_clique_tonal, snd_negado, snd_selecao, snd_trancado
+  - item: snd_item, snd_item_metalico, snd_item_estranho, snd_moeda
+  - cena: snd_bau_abre(1-2), snd_bau_fecha(1-2), snd_caixa_abre(1-2),
+    snd_saco_abre(1-2), snd_porta_abre(1-2), snd_porta_fecha(1-2)
+  - luta: snd_espada_corte, snd_espada_swish, snd_espada_acerta(1-3),
+    snd_espada_errou(1-3), snd_espada_ataque(1-2), snd_espada_orc(1-2),
+    snd_batida, snd_batida_rattle, snd_batida_seca, snd_golpe_critico,
+    snd_golpe_especial(1-2), snd_golpe_especial_orc, snd_investida(1-2),
+    snd_investida_orc, snd_dano(1-2), snd_dano_orc(1-2), snd_morte,
+    snd_estrela, snd_ricochete, snd_desviou, snd_energia, snd_pedrinhas,
+    snd_vibracao, snd_travado
+  - movimento: snd_whoosh, snd_whoosh_vento, snd_whoosh_areia, snd_whoosh_fase,
+    snd_whoosh_sweep, snd_queda, snd_pulo, snd_pulo_retro, snd_pulo_lento,
+    snd_pulo_pedra(1-2), snd_pulo_orc(1-2), snd_pousa_pedra(1-2),
+    snd_pousa_orc, snd_corrida(1-2), snd_thud
+  - outros: snd_vidro, snd_mecha_lock
+- `detetive/detetive/sounds/LEIA.txt`: mapa original -> novo nome, com duracao.
+- O script e idempotente (rodar de novo gera os mesmos bytes).
+
+PENDENTE (nao feito, porque a regra do Agents.md proibe criar .yy a mao):
+  importar a pasta no GameMaker (botao direito em Sounds -> Create -> Import, ou
+  arrastar os arquivos). Ai o `.yyp` ganha as entradas e da para usar
+  `audio_play_sound(snd_passo_chao, 0, false)`. Os arquivos de audio em si NUNCA
+  foram ligados no codigo do jogo.
+
+================================================================================
+PARTE 9 - ANIMAÇÃO DA PORTA AO ENTRAR NA CASA DO CRIME (2026-12-08)
+================================================================================
+
+Antes, apertar E na porta da casa da esquerda abria a investigação na mesma
+horа (`interior_enter()` direto no obj_player). Agora existe uma transição.
+
+- scr_interior.gml: novas `porta_init`, `porta_start`, `porta_step`, `porta_draw`
+  e o helper `porta_rect`. A cena e desenhada num surface 426x240 ampliado 3x
+  (o mesmo padrao da delegacia e da perseguicao), sem sprite novo:
+    1) a fachada surge por cima do mundo (fade-in de 18 quadros);
+    2) a folha da porta abre em 60 quadros, encostada na dobradiça esquerda;
+    3) a luz quente de dentro vaza pelo vão e cai no chão (48 quadros);
+    4) o Lazaros (spr_lazaros_right, 4 quadros, 2x) anda da esquerda ate a porta
+       e some ao entrar (56 quadros);
+    5) a tela escurece (26 quadros) e o `interior_enter()` abre a sala.
+  Duracao total: 150 quadros (~2,5 s a 60 fps).
+- scr_interior.gml: `porta_start` toca `snd_porta_abre` se o recurso ja tiver
+  sido importado (`asset_get_index` devolve -1 enquanto nao existe, e o jogo
+  continua sem som — nao quebra).
+- obj_player/Step_0.gml: `door_hint == 1` agora chama `porta_start()` em vez de
+  `interior_enter()`; `global.porta_active` entrou na lista de parada do Step.
+- obj_clock/Create_0.gml: `porta_init()`.
+- obj_clock/Step_0.gml: `if (global.porta_active) { porta_step(); exit; }` —
+  o tempo para durante a transição.
+- obj_clock/Draw_64.gml: `if (global.porta_active) { porta_draw(); exit; }` —
+  a porta e desenhada por cima do mundo e da HUD.
+
+Validacao: chaves/parenteses balanceados nos cinco arquivos; a casa do crime
+e a da esquerda da praca (tile 20, 14), cujo `door_hint == 1`.
+
+================================================================================
+PARTE 10 - SONS LIGADOS NO JOGO (2026-12-08)
+================================================================================
+
+Agora o jogo toca os sons separados na PARTE 8. Todos passam por um helper,
+para o jogo continuar compilando enquanto a pasta sounds/ nao foi importada.
+
+- scr_world.gml: `som_toca(nome, prioridade, loop)` e
+  `som_toca_varios(nomes, prioridade)`. Usam `asset_get_index`: se o recurso
+  nao existe, devolve -1 e NAO toca nada (em vez de dar erro de compilacao).
+  `som_passo_nome()` devolve o som de passo conforme o tile sob o jogador
+  (',' grama, 'r' rua de pedra, '.' terra, resto chao).
+- obj_player/Create_0.gml: `passo_dist = 0`.
+- obj_player/Step_0.gml: um passo a cada ~14 px andados, com o som do chao
+  (parado zera o contador); porta trancada toca `snd_trancado`/`snd_negado`;
+  voltar a delegacia toca `snd_porta_abre`.
+- scr_dialog.gml: clique ao mostrar a fala inteira e ao avancar (`snd_clique`);
+  fechar toca `snd_clique_tonal`.
+- scr_notebook.gml: abrir (`snd_item`), fechar (`snd_clique_tonal`) e virar
+  pagina (`snd_clique`).
+- obj_clue/Create_0.gml (examine): anotar pista toca `snd_item` ou
+  `snd_item_metalico`; pista ja anotada toca `snd_clique_tonal`.
+- scr_chase.gml: pulo (`snd_pulo_pedra`), pouso (`snd_pousa_pedra`), corrida
+  (`snd_corrida` a cada 22 quadros correndo), tropeço (`snd_batida`/`snd_queda`)
+  e a fuga do assassino (`snd_porta_fecha`). `global.ch_som` criado no
+  `chase_init`.
+- scr_station.gml: sair pela porta (`snd_porta_abre`), tentar sair sem ouvir o
+  policial (`snd_negado`), `station_finish` (`snd_porta_fecha`).
+- scr_interior.gml: teoria certa (`snd_estrela`/`snd_moeda`), teoria errada
+  (`snd_negado`).
+
+Validacao: chaves/parenteses balanceados em todos os arquivos. Os sons so
+aparecem em audio_play_sound atraves de som_toca; enquanto a pasta sounds/ nao
+for importada no GameMaker, nada toca e nada quebra.
+
+================================================================================
+PARTE 11 - SONS REGISTRADOS NO PROJETO (2026-12-08)
+================================================================================
+
+O jogador tentou importar a pasta sounds/ pelo GameMaker e nao deu certo (a IDE
+nao importa uma pasta inteira de uma vez). Entao os recursos foram montados por
+script, no mesmo padrao que ja foi usado para os sprites.
+
+- arte/gerador/montar_sons_yy.py (novo): para cada snd_<nome>.wav/.mp3 cria
+    sounds/snd_<nome>/snd_<nome>.<ext>
+    sounds/snd_<nome>/snd_<nome>.yy
+  e registra no detetive.yyp (pasta "Sounds" em Folders + uma entrada em
+  Resources por som). O .yy segue o formato "$GMSound":"v2" do GameMaker 2026
+  (conferido num projeto real): audioGroupId audiogroup_default, bitDepth 1,
+  channelFormat 0 (mono) / 1 (estereo, MP3), compression 0, duration lida do
+  WAV, sampleRate 44100, soundFile, volume 1.0, preload true.
+- detetive/detetive/folders/Sounds.yy (novo): a pasta "Sounds" da arvore.
+- detetive/detetive/detetive.yyp: 64 -> 156 recursos (92 sons), 0 arquivos
+  faltando. O script e idempotente (rodar de novo nao duplica).
+- Ordem dos scripts: preparar_sons.py (gera WAV/MP3 em sounds/) e depois
+  montar_sons_yy.py (empacota e registra).
+
+Validacao: 156 entradas no .yyp, todas com arquivo existente; 92 recursos
+"snd_"; nenhum .yy de som sem o arquivo de audio ao lado.
+
+================================================================================
+PARTE 12 - SOM DE FALA E BUG DO PASSO (2026-12-08)
+================================================================================
+
+- arte/gerador/gerar_sons_voz.py (novo): gera snd_voz, snd_voz2 e snd_voz3, os
+  "bips" da caixa de diálogo (blip quadrado curto de 8 bits, 42-55 ms, três
+  alturas). Roda montar_sons_yy.py depois para empacotar e registrar.
+- scr_dialog.gml: um bip a cada 2 letras enquanto a fala é escrita
+  (`global.dlg_voz_em` guarda a letra do último bip; `dialog_init` zera). Avançar
+  a fala mostra o clique normal; fechar continua em `snd_clique_tonal`.
+- scr_world.gml: BUG CORRIGIDO em `som_passo_nome()`. `global.ground[ty]` é uma
+  STRING (uma letra por tile) e o código usava `global.ground[_ty][_tx]`, que não
+  funciona em GML. Agora usa `string_char_at(global.ground[_ty], _tx + 1)`. Sem
+  isso o passo não trocava com o chão (e podia dar erro).
+- .yyp: 156 -> 159 recursos (95 sons).
+
+ATENCAO (erro do GameMaker na máquina do jogador): "Failed to convert audio file
+'Sound1_1' - source file .../sounds/Sound1_1 does not exist". Esse recurso NAO
+existe no repositório (procurei em todas as branches e no histórico inteiro). É
+um recurso sobrando no projeto local, e ele derruba a conversão de áudio — por
+isso o jogo ficou sem som. Solução: no GameMaker, deletar o recurso Sound1_1 da
+pasta Sounds (ou apagar sounds/Sound1_1/Sound1_1.yy e a linha correspondente do
+detetive.yyp) e reabrir o projeto.
+
+================================================================================
+PARTE 13 - MOVIMENTACAO DO PERSONAGEM (2026-12-08)
+================================================================================
+
+Três problemas no jeito antigo de andar: velocidade baixa para um mapa de
+1280x768, aceleracao simetrica (arrancava e freava igual, sensacao de gelatina)
+e o passo sonoro amarrado a distancia, fora de sincronia com o sprite.
+
+- obj_player/Create_0.gml: `spd` 1.2 -> 1.6; novos `acel = 0.28` e
+  `freio = 0.70`; novo `passo_quadro = -1`.
+- obj_player/Step_0.gml:
+    - com botao: `vel += (alvo - vel) * acel`. Sem botao: `vel *= freio` e zera
+      abaixo de 0.02 (para em ~6 passos, em vez de arrastar).
+    - a direcao (`facing`) agora segue a VELOCIDADE real, nao a tecla -- o sprite
+      nao troca no ar quando o jogador vira o comando.
+    - `image_speed = 0.55 + 0.45 * rapidez` (antes 0.35 + 0.65): a animacao
+      responde mais rapido no arranque.
+    - o passo sonoro sai nos QUADROS 0 e 2 do sprite (um pe em cada), entao o som
+      acompanha a animacao em vez de uma distancia fixa. Sem sprite, volta ao
+      criterio de distancia (16 px).
+    - o movimento continua eixo a eixo, entao ele desliza ao longo da parede.
+
+Para ajustar o feeling, e so mudar as tres constantes do Create: `spd` (o quao
+rapido), `acel` (o quao rapido arranca) e `freio` (o quao rapido para).
+
+================================================================================
+PARTE 14 - PROCURA MANUAL DE PISTAS (ESCAPE ROOM), 2026-12-08
+================================================================================
+
+Antes: passar o mouse já desenhava um contorno laranja em cima de cada pista e
+um clique entregava o texto inteiro. Era só apontar.
+
+Agora a procura é no detalhe, dentro da casa do crime:
+
+1) Cena normal sem destaque. O mouse só mostra "Examinar" quando há algo ali
+   (não diz o que é). Nada de contorno laranja.
+2) Clicou num objeto -> abre a VISTA DE PERTO: um recorte da cena ampliado 2,5x
+   (680x440 na tela), com o nome do objeto e a dica do que fazer. Esc afasta.
+3) A pista está num detalhe pequeno (raio ~13 na cena, ~32 px na tela). Clicou
+   no detalhe, anota. Clicou fora, "Nada demais aqui." -- tem que varrer.
+4) Alguns objetos pedem duas etapas: acertou o primeiro detalhe, o Lazaros fala
+   o que viu ("meio") e a vista se ajusta para o próximo detalhe.
+5) Objetos que parecem pista mas não são (quadro, estante, tapete): examinar dá
+   descrição e não anota. Recompensa procurar bem sem punir.
+
+Onde está cada detalhe (coordenadas da cena 800x440):
+  corpo   (196,318)-(422,434): pulso/mão (245,372) -> tronco (330,378)
+  janela  (52,62)-(238,228):   trinco (145,145) -> parapeito (190,218)
+  relógio (291,56)-(399,164):  ponteiro (345,90)  [1 etapa]
+  porta   (592,52)-(758,308):  maçaneta (722,190) -> riscos do piso (660,276)
+  xicara  (424,186)-(568,310): bordo (485,232)    [1 etapa]
+  chao    (436,372)-(606,432): marcas (520,388)   [1 etapa]
+
+Caso 2 (sala reescrita) usa os mesmos objetos com pontos próprios
+(`int_pontos2`): relogio 21h02, fio vermelho na maçaneta, marca da xícara na
+mesa, chão liso. Corpo e janela não mudaram: clicar neles diz "Igual ao que
+está no caderno."
+
+Como funciona por dentro (scr_interior):
+  - interior_pinta_cena() pinta a cena em DUAS superfícies: a pequena (267x147,
+    o visual de sempre, ampliada 3x) e a grande (800x440, 1:1), que é o que a
+    vista de perto recorta. As helpers de desenho (interior_rect/line/circle)
+    dividem por `global.int_f` (3 ou 1).
+  - interior_objeto_em(x, y) descobre o que está sob o clique (pistas primeiro,
+    decorativos depois).
+  - interior_zoom_open/click/close e interior_zoom_centro cuidam da vista.
+  - interior_registra(_c) anota no caderno (Caso 1) ou a mudança (Caso 2).
+
+Para ajustar: mude `pontos` (x, y, r) em `interior_init`, ou o zoom em
+`INT_ZZ` (2.5) e o tamanho da vista em `INT_ZW/INT_ZH`.
+
+================================================================================
+PARTE 15 - MURAL, DEDUCAO, INTERROGATORIO E LINHA DO TEMPO (2026-12-08)
+================================================================================
+
+Quatro scripts novos (registrados no .yyp por arte/gerador/montar_scripts_yy.py):
+
+1) scr_evidence - os dados
+   - Cada evidencia: id, nome, desc, origem, local, hora, personagem, categoria,
+     relevancia, loop em que foi achada e "achada".
+   - 19 evidencias: 6 da casa, 8 depoimentos, 4 anomalias do Caso 2 e o cachecol.
+   - Relacoes explicitas em global.ev_rules (dados, nao texto solto):
+       CONFIRMA / CONTRADIZ / RELACIONA / INCONCLUSIVO / TEMPORAL / ANOMALIA
+     Ex.: corpo TEMPORAL relogio; pedro CONFIRMA relogio; xicara CONTRADIZ seuze;
+     fio ANOMALIA porta; relogio2 ANOMALIA relogio.
+   - Conexoes feitas pelo jogador: global.ev_links ({a, b, tipo}), so vale entre
+     evidencias ja achadas. Dá para desfazer.
+   - Contradicoes entre loops: compara global.evidence_data com evidence_prev.
+   - A MEMORIA (o que ele achou) nao e apagada quando o loop reinicia; o mundo
+     (o texto atual) sim. Por isso da para comparar o que viu com o que ve agora.
+
+2) scr_timeline - a linha do tempo
+   - Eventos com horario (minutos), descricao, origem, personagem, evidencia e
+     grau de confiabilidade (duvidosa > provavel > certa).
+   - tl_seed() poe os horarios que o Lazaros ja conhece do caso; cada evidencia
+     achada com horario entra sozinha (tl_da_evidencia).
+
+3) scr_mural - a interface (tecla M)
+   - Papeis creme com alfinete numa moldura de madeira, grade de 5 colunas.
+   - Clique num papel: ve o detalhe (descricao, origem, local, personagem,
+     categoria, loop), o retrato (spr_port_<id>), as conexoes e as relacoes do caso.
+   - "Ligar" (ou L) e clique na segunda evidencia: cria a conexao (linha
+     tracejada laranja; vermelha quando e CONTRADIZ). "Desfazer" remove.
+   - Contradicoes entre loops listadas no painel.
+   - Aba "Linha do tempo" (Tab): os eventos em ordem cronologica.
+   - M ou Esc fecha; setas/A-D navegam.
+
+4) scr_interrogate - o confronto (tecla Q numa conversa)
+   - Toda conversa de NPC aceita Q. O painel lista SO as evidencias achadas.
+   - Se o NPC tem dados para aquela evidencia (npc_ev_data), ele responde com
+     falas e etiquetas {emo} (neutro/feliz/assustado/triste/surpreso/raiva),
+     o resultado vai para o caderno e para o log do mural, e a confianca
+     (global.ev_trust, -5 a 5) muda.
+   - Se nao tem dados, ele diz que nao sabe o que aquilo prova.
+
+Integracoes:
+   - obj_clock: Create (ev_init/tl_init/tl_seed/mural_init/interrog_init),
+     Step (M abre/fecha, mural pausa o tempo; Q no dialogo), Draw GUI.
+   - scr_interior: ao anotar uma pista, registra a evidencia (ou a anomalia do
+     Caso 2, via ev_id_do_caso) e alimenta a linha do tempo.
+   - obj_npc: depoimento vira evidencia; conversa libera confronto.
+   - obj_clue: pista de rua tambem vira evidencia.
+   - scr_notebook: primeira pagina mostra contradicoes e as teclas M/Q; novas
+     paginas de INTERROGATORIO (sem duplicar as anotações antigas).
+
+Para testar: converse com um morador, aperte Q e apresente o relogao; abra o
+mural (M), ligue duas evidencias e ve a linha do tempo (Tab).
+
 ================================================================================
 FIM DO RESUMO
 ================================================================================

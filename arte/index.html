@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Retratos do diálogo — prévia</title>
+<style>
+  body{background:#14161c;color:#e8e6df;font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px}
+  h1{font-size:22px;margin:0 0 4px} h2{font-size:17px;margin:28px 0 10px;color:#f0c060;border-bottom:1px solid #333;padding-bottom:6px}
+  .nota{color:#9aa0ad;font-size:14px;margin:0 0 18px}
+  .grid{display:flex;flex-wrap:wrap;gap:14px}
+  figure{margin:0;background:#1d2027;border:1px solid #2c3038;border-radius:8px;padding:10px}
+  figcaption{font-size:13px;color:#b9bdc7;margin-top:8px;text-align:center}
+  img{display:block;height:auto;border-radius:4px;image-rendering:pixelated}
+  table{border-collapse:collapse} td{padding:6px;text-align:center;vertical-align:top;font-size:12px;color:#b9bdc7}
+  td img{background:#1d2027;border:1px solid #2c3038;border-radius:4px}
+</style>
+</head>
+<body>
+<h1>Retratos do diálogo — prévia final</h1>
+<p class="nota">Folhas 3x2 (240x160) recortadas das folhas rotuladas; quadros na ordem: 0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva. Fundo transparente; sprites 80x80 com 1 camada e 6 quadros.</p>
+<h2>Folhas 3x2 — arte/retratos/spr_&lt;id&gt;_retrato.png</h2>
+<div class="grid">
+  <figure><img width="240" src="retratos/spr_joao_retrato.png"><figcaption>joao</figcaption></figure>
+  <figure><img width="240" src="retratos/spr_policial_retrato.png"><figcaption>policial</figcaption></figure>
+  <figure><img width="240" src="retratos/spr_vizinha_retrato.png"><figcaption>vizinha</figcaption></figure>
+  <figure><img width="240" src="retratos/spr_maria_retrato.png"><figcaption>maria</figcaption></figure>
+  <figure><img width="240" src="retratos/spr_pedro_retrato.png"><figcaption>pedro</figcaption></figure>
+</div>
+<h2>Sprites 80x80 — arte/retratos/spr_port_&lt;id&gt;_&lt;i&gt;.png</h2>
+<table>
+<tr><td></td><td>0 neutro</td><td>1 feliz</td><td>2 assustado</td><td>3 triste</td><td>4 surpreso</td><td>5 raiva</td></tr>
+<tr><td>joao</td><td><img width="80" src="retratos/spr_port_joao_0.png"></td><td><img width="80" src="retratos/spr_port_joao_1.png"></td><td><img width="80" src="retratos/spr_port_joao_2.png"></td><td><img width="80" src="retratos/spr_port_joao_3.png"></td><td><img width="80" src="retratos/spr_port_joao_4.png"></td><td><img width="80" src="retratos/spr_port_joao_5.png"></td></tr>
+<tr><td>policial</td><td><img width="80" src="retratos/spr_port_policial_0.png"></td><td><img width="80" src="retratos/spr_port_policial_1.png"></td><td><img width="80" src="retratos/spr_port_policial_2.png"></td><td><img width="80" src="retratos/spr_port_policial_3.png"></td><td><img width="80" src="retratos/spr_port_policial_4.png"></td><td><img width="80" src="retratos/spr_port_policial_5.png"></td></tr>
+<tr><td>vizinha</td><td><img width="80" src="retratos/spr_port_vizinha_0.png"></td><td><img width="80" src="retratos/spr_port_vizinha_1.png"></td><td><img width="80" src="retratos/spr_port_vizinha_2.png"></td><td><img width="80" src="retratos/spr_port_vizinha_3.png"></td><td><img width="80" src="retratos/spr_port_vizinha_4.png"></td><td><img width="80" src="retratos/spr_port_vizinha_5.png"></td></tr>
+<tr><td>maria</td><td><img width="80" src="retratos/spr_port_maria_0.png"></td><td><img width="80" src="retratos/spr_port_maria_1.png"></td><td><img width="80" src="retratos/spr_port_maria_2.png"></td><td><img width="80" src="retratos/spr_port_maria_3.png"></td><td><img width="80" src="retratos/spr_port_maria_4.png"></td><td><img width="80" src="retratos/spr_port_maria_5.png"></td></tr>
+<tr><td>pedro</td><td><img width="80" src="retratos/spr_port_pedro_0.png"></td><td><img width="80" src="retratos/spr_port_pedro_1.png"></td><td><img width="80" src="retratos/spr_port_pedro_2.png"></td><td><img width="80" src="retratos/spr_port_pedro_3.png"></td><td><img width="80" src="retratos/spr_port_pedro_4.png"></td><td><img width="80" src="retratos/spr_port_pedro_5.png"></td></tr>
+</table>
+<p class="nota">Fontes: arte/retratos_ia/ref_joao_folha.png (joão), ref_folha_novos.png (maria, pedro, policial), ref_vizinha_folha.png (vizinha, gerada por IA). Pipeline: arte/gerador/extrair_retratos_rotulados.py → arte/gerador/montar_sprites_port.py.</p>
+</body>
+</html>

@@ -13,6 +13,15 @@ CHARS={
     legs=C(104,86,60),shoe=C(42,30,24),skirt=None,hat=C(214,168,52),glasses=False,mustache=True,scarf=None,cloak=None,face=True,vest=C(90,70,48)),
  'encapuzado':dict(skin=None,hair=None,hair2=None,top=C(54,40,78),top2=C(34,24,52),trim=None,
     legs=C(34,28,46),shoe=C(10,8,12),skirt=None,hat=None,glasses=False,mustache=False,scarf=C(160,48,56),cloak=C(54,40,78),face=False),
+ # --- moradores novos (lote 1) ---
+ 'seuze':dict(skin=C(226,178,138),hair=C(198,198,192),hair2=C(152,152,148),top=C(122,88,58),top2=C(92,66,42),trim=C(232,222,190),
+    legs=C(58,52,48),shoe=C(40,32,28),skirt=None,hat=None,glasses=False,mustache=True,scarf=None,cloak=None,face=True),
+ 'nina':dict(skin=C(234,190,150),hair=C(120,78,44),hair2=C(88,56,30),top=C(238,200,90),top2=C(214,172,66),trim=C(196,60,60),
+    legs=C(238,238,232),shoe=C(150,60,60),skirt=C(238,200,90),hat=None,glasses=False,long=True,mustache=False,scarf=None,cloak=None,face=True),
+ 'cosme':dict(skin=C(196,146,108),hair=C(40,32,28),hair2=C(26,20,16),top=C(96,124,168),top2=C(72,96,134),trim=C(232,222,190),
+    legs=C(52,58,72),shoe=C(40,32,28),skirt=None,hat=C(58,86,140),glasses=False,mustache=False,scarf=None,cloak=None,face=True),
+ 'ritinha':dict(skin=C(226,178,138),hair=C(206,206,200),hair2=C(160,160,156),top=C(96,132,84),top2=C(74,104,66),trim=C(232,222,190),
+    legs=C(226,178,138),shoe=C(90,70,50),skirt=C(120,150,96),hat=C(222,196,120),glasses=True,bun=True,mustache=False,scarf=None,cloak=None,face=True),
 }
 
 def build(cfg,d,f):

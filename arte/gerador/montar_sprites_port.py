@@ -7,14 +7,16 @@
 # O sprite usa UMA camada e 6 quadros (o GameMaker monta
 # layers/<quadro>/<camada>.png).  A ordem dos quadros e:
 #   0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva
-import os, shutil, uuid
+import os, re, shutil, uuid
 from PIL import Image
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 OUT = os.path.join(RAIZ, 'arte', 'retratos')
 PROJ = os.path.join(RAIZ, 'detetive', 'detetive')
+YYP = os.path.join(PROJ, 'detetive.yyp')
 
-IDS = ['joao', 'policial', 'vizinha', 'maria', 'pedro']
+IDS = ['joao', 'policial', 'vizinha', 'maria', 'pedro',
+       'seuze', 'nina', 'cosme', 'ritinha']
 SPR_W, SPR_H = 80, 80
 NQ = 6
 
@@ -121,6 +123,39 @@ def yy_sprite(nome, quadros, camada):
         'w': SPR_W, 'h': SPR_H, 'bb_r': SPR_W - 1, 'bb_b': SPR_H - 1, 'nq': NQ}
 
 
+def _nome_recurso(linha):
+    m = re.search(r'"name":"([^"]+)"', linha)
+    return m.group(1) if m else ''
+
+
+def atualiza_yyp(novos):
+    """Acrescenta recursos de sprite no detetive.yyp, na ordem dos sprites."""
+    texto = open(YYP, encoding='utf-8').read()
+    if all(('"%s"' % n) in texto for n in novos):
+        print('detetive.yyp: entradas ja estavam la')
+        return
+    linhas = texto.split('\n')
+
+    def eh_sp(l):
+        return bool(re.search(r'"path":"sprites/', l)) and \
+            _nome_recurso(l).startswith(('spr_', 'Sprite'))
+
+    nomes = {_nome_recurso(l) for l in linhas if eh_sp(l)}
+    faltaram = [n for n in novos if n not in nomes]
+    for n in faltaram:
+        linhas.append('    {"id":{"name":"%s","path":"sprites/%s/%s.yy",},},'
+                      % (n, n, n))
+    # spr_* primeiro, depois Sprite* (a ordem do GameMaker); dentro, por nome
+    sprites = sorted([l for l in linhas if eh_sp(l)],
+                     key=lambda l: (0 if _nome_recurso(l).startswith('spr_') else 1,
+                                    _nome_recurso(l).lower()))
+    resto = [l for l in linhas if not eh_sp(l)]
+    pos = next(i for i, l in enumerate(resto) if _nome_recurso(l).startswith('TileSet'))
+    novas_linhas = resto[:pos] + sprites + resto[pos:]
+    open(YYP, 'w', encoding='utf-8').write('\n'.join(novas_linhas))
+    print('detetive.yyp: %d entradas novas' % len(faltaram))
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     for _id in IDS:
@@ -147,6 +182,7 @@ def main():
         with open(os.path.join(pasta, '%s.yy' % nome), 'w', encoding='utf-8') as f:
             f.write(yy_sprite(nome, quadros, camada))
         print('%-18s 80x80, 1 camada + 6 quadros -> %s' % (nome, pasta))
+    atualiza_yyp(['spr_port_%s' % _id for _id in IDS])
 
 
 if __name__ == '__main__':
