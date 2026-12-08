@@ -149,6 +149,7 @@ function notebook_open() {
     draw_set_font(fnt_jogo);
     notebook_build();
     global.nb_open = true;
+    sfx(snd_caderno_abrir);
     global.nb_dir = 0;
     global.nb_anim = 0;
     // se há anotação nova, abre direto nela; senão, onde parou
@@ -160,6 +161,7 @@ function notebook_open() {
 
 function notebook_close() {
     global.nb_open = false;
+    sfx(snd_caderno_fechar);
     global.nb_dir = 0;
     som_toca("snd_clique_tonal");
 }

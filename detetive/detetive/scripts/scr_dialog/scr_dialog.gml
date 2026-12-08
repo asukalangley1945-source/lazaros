@@ -24,6 +24,7 @@ function dialog_init() {
 // _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural)
 function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
     global.dlg_open = true;
+    sfx(snd_dialogo, 0.6);
     global.dlg_name = _name;
     global.dlg_lines = [];
     global.dlg_emos = [];
