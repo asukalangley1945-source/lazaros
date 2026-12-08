@@ -18,13 +18,13 @@ function sv_existe() {
 // ---------- ida: deixa tudo JSON-safe (struct/array, nunca ds_map/ds_list) ----------
 function sv_limpo(_v) {
     if (is_undefined(_v)) return 0;          // undefined não serializa
-    if (ds_exists(_v, ds_type_map)) {
+    if (is_real(_v) && ds_exists(_v, ds_type_map)) {
         var _s = {};
         var _k = ds_map_keys_to_array(_v);
         for (var i = 0; i < array_length(_k); i++) _s[$ _k[i]] = sv_limpo(_v[? _k[i]]);
         return _s;
     }
-    if (ds_exists(_v, ds_type_list)) {
+    if (is_real(_v) && ds_exists(_v, ds_type_list)) {
         var _a = [];
         for (var i = 0; i < ds_list_size(_v); i++) array_push(_a, sv_limpo(_v[| i]));
         return _a;
@@ -45,7 +45,7 @@ function sv_limpo(_v) {
 
 // ---------- volta: map/lista -> struct/array ----------
 function sv_de(_v) {
-    if (ds_exists(_v, ds_type_map)) {
+    if (is_real(_v) && ds_exists(_v, ds_type_map)) {
         var _s = {};
         var _k = ds_map_keys_to_array(_v);
         for (var i = 0; i < array_length(_k); i++) _s[$ _k[i]] = sv_de(_v[? _k[i]]);
@@ -144,7 +144,7 @@ function sv_carregar() {
 
     var _raiz = json_parse(_txt);
     if (is_undefined(_raiz)) return false;
-    if (!is_struct(_raiz) && !ds_exists(_raiz, ds_type_map)) return false;
+    if (!is_struct(_raiz) && (!is_real(_raiz) || !ds_exists(_raiz, ds_type_map))) return false;
     _raiz = sv_de(_raiz);
     if (!variable_struct_exists(_raiz, "mem") || !variable_struct_exists(_raiz, "L")
         || !variable_struct_exists(_raiz, "contadores")) return false;
