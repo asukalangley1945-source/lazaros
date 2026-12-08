@@ -75,6 +75,7 @@ function interior_pick2(_c) {
     if (!variable_struct_exists(global.c2_found, _c.key)) {
         global.c2_found[$ _c.key] = true;
         global.c2_count += 1;
+        sfx(snd_pista);
         array_push(global.notebook, _txt);
         global.evidence_data[? _c.key] = _txt;
     }
@@ -86,6 +87,7 @@ function interior_pick(_c) {
     if (!variable_struct_exists(global.int_found, _c.key)) {
         global.int_found[$ _c.key] = true;
         global.clues_found += 1;
+        sfx(snd_pista);
         array_push(global.notebook, _c.text);
         global.evidence_data[? _c.key] = _c.text;
     }

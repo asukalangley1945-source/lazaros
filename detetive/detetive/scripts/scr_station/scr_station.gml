@@ -121,6 +121,7 @@ function station_step() {
 
     // conversa aberta: só ela responde
     if (global.dlg_open) {
+        sfx_passos(false);
         dialog_step();
         global.st_in_dlg = true;
         return;
@@ -153,6 +154,7 @@ function station_step() {
 
     var _h = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
     global.st_moving = (_h != 0);
+    sfx_passos(global.st_moving);
     if (_h != 0) {
         global.st_face = _h;
         global.st_anim += 0.2;

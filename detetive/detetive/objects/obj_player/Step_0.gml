@@ -2,6 +2,7 @@
 // Dentro da casa ou lendo o caderno o jogador fica parado
 if (global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active) {
     image_speed = 0;
+    sfx_passos(false);
     vel_x = 0;
     vel_y = 0;
     exit;
@@ -10,6 +11,7 @@ if (global.interior || global.nb_open || global.dlg_open || global.theory_mode !
 var _h = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
 var _v = (keyboard_check(vk_down)  || keyboard_check(ord("S"))) - (keyboard_check(vk_up)   || keyboard_check(ord("W")));
 var _moving = (_h != 0 || _v != 0);
+sfx_passos(_moving);   // passos enquanto anda
 
 if (_h != 0 && _v != 0) { _h *= 0.7071; _v *= 0.7071; }
 

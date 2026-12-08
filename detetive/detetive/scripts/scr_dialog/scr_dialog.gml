@@ -21,6 +21,7 @@ function dialog_init() {
 // retrato (0 a 5) a partir dali. A etiqueta não aparece no texto.
 function dialog_start(_name, _lines, _spr, _port_spr = -1) {
     global.dlg_open = true;
+    sfx(snd_dialogo, 0.6);
     global.dlg_name = _name;
     global.dlg_lines = [];
     global.dlg_emos = [];

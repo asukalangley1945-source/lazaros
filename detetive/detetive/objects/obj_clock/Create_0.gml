@@ -30,6 +30,7 @@ global.theory_obj = noone;
 interior_init();     // investigação dentro da casa (scr_interior)
 notebook_init();     // caderno em pixel art (scr_notebook)
 dialog_init();       // caixa de diálogo (scr_dialog)
+audio_init();        // sons (scr_audio)
 chase_init();        // perseguição em vista lateral (scr_chase)
 station_init();      // delegacia (scr_station)
 
