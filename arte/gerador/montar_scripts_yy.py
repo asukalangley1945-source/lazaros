@@ -62,7 +62,11 @@ def main():
     if novas:
         alvo = '  "resourceType":"GMProject",'
         i = txt.index(alvo)
-        j = txt.rindex("  ],\n", 0, i) + len("  ],\n")
+        # O array "resources" fecha na ultima linha "  ],\n" antes de
+        # "resourceType". A entrada nova entra DEPOIS do ultimo item e ANTES
+        # do colchete -- inserir depois do "  ],\n" deixava o recurso fora do
+        # array (o GameMaker nao enxergava o script).
+        j = txt.rindex("  ],\n", 0, i)
         txt = txt[:j] + "".join(novas) + txt[j:]
 
     with open(YYP, "w", encoding="utf-8") as f:

@@ -91,6 +91,8 @@ if (keyboard_check_pressed(ord("E"))) {
         global.st_mode = "volta";
     } else if (instance_exists(obj_npc) && point_distance(x, y, instance_nearest(x, y, obj_npc).x, instance_nearest(x, y, obj_npc).y) < 28) {
         instance_nearest(x, y, obj_npc).talk();
+    } else if (nb_note_proximo(x, y) >= 0) {
+        nb_note_ler(nb_note_proximo(x, y));   // M8: bilhete do detetive
     } else {
         var _c = instance_nearest(x, y, obj_clue);
         if (_c != noone && point_distance(x, y, _c.x, _c.y) < 24) {

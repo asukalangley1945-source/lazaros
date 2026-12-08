@@ -5,6 +5,12 @@ if (global.me_open) {
     exit;
 }
 
+// F9: save manual (MEM + L + contadores + MUNDO)
+if (keyboard_check_pressed(vk_f9)) {
+    if (sv_gravar()) { global.msg = "Save gravado."; global.msg_timer = 200; }
+    else { global.msg = "Nao foi possivel salvar."; global.msg_timer = 240; }
+}
+
 // Clarão do loop: a tela vai a branco e o Lazaros acorda na delegacia (time_loop_flash: 60 -> 0)
 if (global.time_loop_flash > 0) {
     global.time_loop_flash--;
@@ -83,6 +89,22 @@ if (global.dlg_open) {
 if (global.theory_mode != 0) exit;
 
 global.hora += minutos_por_passo;
+// M15 — o terceiro tempo (o tempo do loop) avanca junto com o dia
+if (variable_global_exists("tercelho")) global.tercelho.min += minutos_por_passo;
+
+// M12 — a badalada das 21h07 (o numero de badaladas muda entre loops)
+if (global.badalo_restam > 0) {
+    global.badalo_t -= 1;
+    if (global.badalo_t <= 0) {
+        tl_badalo_som(1);
+        global.badalo_restam -= 1;
+        global.badalo_t = 40;          // pausa entre uma badalada e outra
+    }
+} else if (!global.badalou && global.hora >= 21 * 60 + 7) {
+    global.badalou = true;
+    global.badalo_restam = tl_badalo(global.loop);
+    global.badalo_t = 0;
+}
 
 if (global.hora >= 24 * 60) {
     // Fim do dia: o dia recomeça (loop temporal)
@@ -93,46 +115,12 @@ if (global.hora >= 24 * 60) {
         global.theory_obj.depth = 50;
     }
     
-    // === DETECTAR CONTRADIÇÕES ENTRE LOOPS ===
-    var _contradiction_count = 0;
-    var _keys = ds_map_keys_to_array(global.evidence_data);
-    for (var i = 0; i < array_length(_keys); i++) {
-        var _key = _keys[i];
-        var _current_text = global.evidence_data[? _key];
-        // Se esse item já existia no loop anterior com texto diferente: contradição
-        if (ds_map_exists(global.evidence_prev, _key)) {
-            var _prev_text = global.evidence_prev[? _key];
-            if (_current_text != _prev_text) {
-                _contradiction_count++;
-                global.contradiction_key = _key;
-                global.contradiction_old = _prev_text;
-                global.contradiction_new = _current_text;
-                global.msg = "CONTRADIÇÃO em " + _key + ": a versão mudou entre os loops.";
-                global.msg_timer = 300;
-            }
-        }
-    }
+    // O loop muda: zera a camada MUNDO (evidence_data, contadores de pista,
+    // caso) e mantem a MEMORIA (caderno, mural, confianca, timeline).
+    // lp_novo tambem detecta as contradicoes entre os dois mundos e monta o
+    // mundo do proximo loop.
+    lp_novo();
 
-    // Acumular total de contradições para a teoria
-    global.theory_contradiction_count += _contradiction_count;
-
-    // Guardar o estado atual para comparar no próximo loop
-    ds_map_copy(global.evidence_prev, global.evidence_data);
-    
-    global.dia += 1;
-    global.loop += 1;
-    global.hora = 6 * 60;
-    if (instance_exists(obj_background)) obj_background.set_loop(global.loop);
-    // NOVO: Apagar caderno no primeiro loop (as pistas ainda não aconteceram nesse loop)
-    if (global.loop == 1) {
-        // Resetar tudo para o novo loop: caderno, pistas e vizinha ouvida
-        global.notebook = [];
-        global.clues_found = 0;
-        global.int_talked = false;
-    }
-    global.msg = "Amanheceu de novo. Loop " + string(global.loop) + ": alguma coisa na cidade mudou.";
-    global.msg_timer = 240;
-    
     // Primeiro loop (logo depois da perseguição): o clarão leva o Lazaros de volta à delegacia, só uma vez
     if (global.loop == 1 && !global.station_returned) {
         global.station_returned = true;

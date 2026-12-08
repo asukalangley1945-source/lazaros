@@ -94,6 +94,10 @@ function station_talk() {
             "{emo:neutro}A casa azul fica ao lado da praça, é só sair pela porta e seguir em frente.",
             "{emo:neutro}Fale com os moradores e examine tudo. Qualquer detalhe pode ser a chave."
         ];
+        // M5 — Ramos tambem guarda uma carta do Lazaros (o espelho do carteiro)
+        if (global.loop >= 1) {
+            array_push(_lines, "{emo:neutro}E detetive... achei isto no seu escaninho. Parece a sua letra: \"O carteiro guarda o que o loop esquece.\"");
+        }
     }
     var _port = asset_get_index("spr_port_policial");
     dialog_start("Policial Ramos", _lines, -1, _port);

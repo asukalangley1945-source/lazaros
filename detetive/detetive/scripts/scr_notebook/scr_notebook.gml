@@ -29,8 +29,111 @@ function notebook_init() {
     global.nb_txt = [-1, -1, -1];
 }
 
+// ---------- M8: bilhetes do detetive ----------
+// global.nb_notes (MEMORIA): [{ id, x, y, loop, texto, lido }].
+// O Lazaros deixa bilhetes para si mesmo na praca; ao passar e apertar E, o
+// texto entra no caderno. lp_novo remonta os bilhetes para o loop novo.
+function nb_notes_init() {
+    global.nb_notes = [];
+}
+
+// Pontos do mapa (pixels) onde os bilhetes aparecem. Todos em tiles livres e
+// alcancaveis da praca (fonte, poco e banco).
+function nb_note_slots() {
+    return [
+        [ 38 * 16 + 8, 23 * 16 + 15 ],   // perto da fonte
+        [ 24 * 16 + 8, 17 * 16 + 15 ],   // perto do poco
+        [ 46 * 16 + 8, 15 * 16 + 15 ]    // perto do banco
+    ];
+}
+
+// Texto do bilhete _i no loop _loop. Muda com o loop e com o que ele ja sabe.
+function nb_note_texto(_i, _loop) {
+    var _base = [
+        "Nao confie no que a casa diz. O relogio para porque alguem quer que pare.",
+        "O chao foi limpo. Quem limpa o chao sabe o que ficou la.",
+        "A xicara esta quente e o bule frio. Alguem serviu so para um."
+    ];
+    var _t = "BILHETE (loop " + string(_loop) + "): " + _base[_i mod array_length(_base)];
+    if (variable_global_exists("scarf_found") && global.scarf_found) {
+        _t += " O vermelho que achei e o mesmo do cachecol.";
+    }
+    if (variable_global_exists("chase_done") && global.chase_done) {
+        _t += " O encapuzado nao corre atras de quem nao olha.";
+    }
+    return _t;
+}
+
+// Remonta os bilhetes do loop (no Create e em lp_novo). Quem ja foi lido neste
+// mesmo loop continua marcado como lido.
+function nb_notes_monta(_loop = -1) {
+    if (_loop < 0) _loop = global.loop;
+    if (!variable_global_exists("nb_notes")) global.nb_notes = [];
+    var _lidos = {};
+    for (var i = 0; i < array_length(global.nb_notes); i++) {
+        var _n = global.nb_notes[i];
+        if (_n.loop == _loop) _lidos[$ _n.id] = true;
+    }
+    var _slots = nb_note_slots();
+    var _r = [];
+    for (var i = 0; i < array_length(_slots); i++) {
+        var _s = _slots[i];
+        var _id = "nb_" + string(i);
+        array_push(_r, {
+            id: _id, x: _s[0], y: _s[1], loop: _loop,
+            texto: nb_note_texto(i, _loop),
+            lido: variable_struct_exists(_lidos, _id)
+        });
+    }
+    global.nb_notes = _r;
+}
+
+// Indice do bilhete perto de (_x,_y), ou -1
+function nb_note_proximo(_x, _y) {
+    if (!variable_global_exists("nb_notes")) return -1;
+    for (var i = 0; i < array_length(global.nb_notes); i++) {
+        var _n = global.nb_notes[i];
+        if (point_distance(_x, _y, _n.x, _n.y) < 24) return i;
+    }
+    return -1;
+}
+
+// Entrega o bilhete ao caderno
+function nb_note_ler(_i) {
+    if (!variable_global_exists("nb_notes")) return;
+    if (_i < 0 || _i >= array_length(global.nb_notes)) return;
+    var _n = global.nb_notes[_i];
+    if (_n.lido) {
+        global.msg = "Ja li este bilhete.";
+        global.msg_timer = 120;
+        som_toca("snd_clique_tonal");
+        return;
+    }
+    _n.lido = true;
+    array_push(global.notebook, _n.texto);
+    global.msg = "BILHETE: " + _n.texto;
+    global.msg_timer = 300;
+    som_toca_varios(["snd_item", "snd_item_metalico"]);
+}
+
+// Desenha os bilhetes no chao (mundo). Chamado pelo obj_background.
+function nb_desenha() {
+    if (!variable_global_exists("nb_notes")) return;
+    for (var i = 0; i < array_length(global.nb_notes); i++) {
+        var _n = global.nb_notes[i];
+        var _x = floor(_n.x), _y = floor(_n.y);
+        draw_set_color(make_color_rgb(54, 36, 46));
+        draw_rectangle(_x - 6, _y - 4, _x + 6, _y + 4, false);
+        draw_set_color(_n.lido ? make_color_rgb(176, 136, 120) : make_color_rgb(225, 181, 152));
+        draw_rectangle(_x - 5, _y - 3, _x + 5, _y + 3, false);
+        draw_set_color(make_color_rgb(132, 52, 46));
+        draw_rectangle(_x - 1, _y - 2, _x + 1, _y + 2, false);
+    }
+}
+
 // ---------- conteúdo ----------
 function notebook_title(_text, _n) {
+    if (string_pos("BILHETE", _text) > 0) return "Bilhete do Lazaros";
     if (_text == global.int_neighbor) return "Depoimento";
     if (_text == global.c2_texts.relogio) return "O relógio mudou";
     if (_text == global.c2_texts.porta)   return "O fio vermelho";
@@ -93,12 +196,39 @@ function notebook_build() {
         { s: "", k: 0 },
         { s: "Pistas: " + string(global.clues_found) + " de " + string(global.total_clues), k: 0 },
         { s: global.int_talked ? "Vizinha: ouvida" : "Vizinha: ainda não", k: 0 },
-        { s: "Contradicoes entre loops: " + string(array_length(ev_contradicoes())), k: 0 },
+        { s: "Contradicoes entre loops: " + string(lp_diff().total), k: 0 },
         { s: "Mural: tecla M   Confrontar: Q", k: 0 }
     ];
     var _pages = [_first];
     var _cur = [];
     global.nb_last_page = 0;
+
+    // M1 — caderno de loops: uma secao por ciclo vivido (MEMORIA).
+    // Fica logo apos a capa, para o Lazaros reencontrar o que ja viveu.
+    // As linhas sao quebradas (notebook_wrap) e a secao e paginada como as
+    // anotacoes, para nao estourar a pagina.
+    if (variable_global_exists("nb_loops")) {
+        var _sec = [];
+        for (var L = 0; L < array_length(global.nb_loops); L++) {
+            var _lp = global.nb_loops[L];
+            array_push(_sec, { s: "LOOP " + string(_lp.loop), k: 1 });
+            var _r = notebook_wrap(_lp.resumo, NB_TW - 16);
+            for (var r = 0; r < array_length(_r); r++) array_push(_sec, { s: _r[r], k: 0 });
+            for (var m = 0; m < array_length(_lp.mudancas); m++) {
+                var _mud = _lp.mudancas[m];
+                var _txt = ev_nome(_mud.chave) + ": " + _mud.antes + "  ->  " + _mud.agora;
+                var _w = notebook_wrap(_txt, NB_TW - 16);
+                for (var k2 = 0; k2 < array_length(_w); k2++) array_push(_sec, { s: _w[k2], k: 0 });
+            }
+            array_push(_sec, { s: "", k: 0 });
+        }
+        var _pg = [];
+        for (var s2 = 0; s2 < array_length(_sec); s2++) {
+            if (array_length(_pg) >= _rows) { array_push(_pages, _pg); _pg = []; }
+            array_push(_pg, _sec[s2]);
+        }
+        if (array_length(_pg) > 0) array_push(_pages, _pg);
+    }
 
     var _total = array_length(global.notebook);
     if (_total == 0) array_push(_cur, { s: "Nada anotado ainda.", k: 0 });

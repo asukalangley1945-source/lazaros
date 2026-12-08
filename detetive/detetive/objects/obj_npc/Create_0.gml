@@ -41,7 +41,11 @@ talk = function() {
     // anota o depoimento uma vez por loop e registra para detectar contradições entre loops
     if (told_loop != global.loop) {
         told_loop = global.loop;
-        array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
+        // M5 — carta do carteiro (e futuros recados): vai para o caderno
+        if (variable_struct_exists(_d, "carta") && !lp_ja_anotado(_d.carta)) array_push(global.notebook, _d.carta);
+        // o caderno e memoria (nao zera com o loop): nao anotar duas vezes
+        var _nota = npc_name + " (testemunha): " + _d.summary;
+        if (!lp_ja_anotado(_nota)) array_push(global.notebook, _nota);
         global.evidence_data[? npc_id] = _d.summary;
     }
     // o depoimento tambem vira evidencia no mural (e na linha do tempo)
@@ -57,17 +61,20 @@ talk_after = function() {
     if (forgot_loop != global.loop) {
         forgot_loop = global.loop;
         var _d = npc_forgot_data();
-        array_push(global.notebook, npc_name + " (testemunha): " + _d.summary);
+        var _nota = npc_name + " (testemunha): " + _d.summary;
+        if (!lp_ja_anotado(_nota)) array_push(global.notebook, _nota);
         global.evidence_data[? npc_id] = _d.summary;
         ev_achar(npc_id, global.loop);
         tl_da_evidencia(npc_id);
         dialog_start(npc_name, _d.lines, _spr, spr_port, true);
     } else {
-        var _c = npc_confront_data(ds_map_exists(global.evidence_data, "vizinha"));
+        // a vizinha so entra no confronto se o jogador a ouviu de fato (memoria),
+        // nao basta o mundo dizer o que ela pensa
+        var _c = npc_confront_data(ev_achada("vizinha"));
         if (!scarf_noted) {
             scarf_noted = true;
             global.scarf_found = true;
-            array_push(global.notebook, _c.summary);
+            if (!lp_ja_anotado(_c.summary)) array_push(global.notebook, _c.summary);
         }
         ev_achar("cachecol", global.loop);
         tl_da_evidencia("cachecol");

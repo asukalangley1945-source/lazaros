@@ -21,12 +21,13 @@ global.msg = "";
 global.msg_timer = 0;
 global.notebook = [];
 global.total_clues = 6;
-global.evidence_data = ds_map_create();  // chave -> texto, atualizado ao examinar (pistas e depoimentos)
-global.evidence_prev = ds_map_create();  // o mesmo, mas como estava no loop anterior
+global.evidence_data = ds_map_create();  // MUNDO: o que a cidade diz (lp_monta_mundo)
+global.evidence_prev = ds_map_create();  // o mundo do loop anterior, para comparar
 global.theory_mode = 0;
 global.theory_contradiction_count = 0;
 // Teoria: instancia criada no Step Event para garantir que obj_theory ja existe
 global.theory_obj = noone;
+lp_init();           // fundacao de dados: camadas de estado (scr_loop)
 interior_init();     // investigação dentro da casa (scr_interior)
 porta_init();        // animação da porta ao entrar na casa do crime (scr_interior)
 notebook_init();     // caderno em pixel art (scr_notebook)
@@ -40,6 +41,13 @@ tl_seed();           // os horarios que ele ja conhece do caso
 mural_init();        // mural de investigacao (scr_mural, tecla M)
 interrog_init();     // confronto com evidencias (scr_interrogate, tecla Q)
 menu_init();         // menu principal (scr_menu)
+
+// O mundo do loop 0: o que a cidade diz agora (casa + moradores). A memoria
+// do Lazaros comeca vazia; o mundo nao -- ele existe antes de ser examinado.
+lp_monta_mundo();
+
+// M8 — bilhetes do detetive: os bilhetes do loop 0 (MEMORIA)
+nb_notes_monta(global.loop);
 
 // 10 minutos reais = 18 horas de jogo (06:00 até 24:00)
 minutos_por_passo = (18 * 60) / (10 * 60 * game_get_speed(gamespeed_fps));

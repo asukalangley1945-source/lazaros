@@ -278,6 +278,33 @@ function npc_confront_data(_vizinha) {
     };
 }
 
+// M5 — a carta que o Lazaros deixou com Cosme. Uma por loop; o conteudo e
+// cifrado (nao entrega a solucao) e muda com o que o jogador ja achou.
+function npc_carta_cosme(_loop) {
+    var _opts = [
+        "O cachecol não é de ninguém. É de todos os loops. Quem o usa ensaia.",
+        "A badalada não marca a morte. Marca o ensaio. Conte quantas vezes ela repete.",
+        "O corpo não é o fim. É o ponto onde o ciclo para. Eu já pisei aí.",
+        "Há um tempo que não está na casa nem na praça. É o tempo que te traz de volta.",
+        "O rio devolve o que o loop trouxe. Olhe o que sobrou na margem.",
+        "Ramos já viu todos os loops. Pergunte a ele o que ele não conta."
+    ];
+    var _idx = (_loop - 1) mod array_length(_opts);
+    if (_idx < 0) _idx = 0;
+    var _txt = _opts[_idx];
+    var _extra = global.scarf_found
+        ? " O vermelho que você achou é o mesmo que eu vi."
+        : " Procure o que é vermelho e comprido.";
+    return {
+        lines: [
+            "{emo:neutro}Detetive... o senhor deixou esta carta comigo no primeiro dia. Disse que, se eu visse o senhor de novo, devolvia.",
+            "{emo:triste}O senhor escreveu: \"" + _txt + "\""
+        ],
+        summary: "Cosme devolve uma carta do Lazaros: " + _txt,
+        carta: "CARTA (loop " + string(_loop) + "): " + _txt + _extra
+    };
+}
+
 // Falas e resumo de depoimento de cada NPC. O que ele diz muda a cada loop (isso gera contradições).
 function npc_talk_data(_id, _loop) {
     if (_id == "joao") {
@@ -403,13 +430,8 @@ function npc_talk_data(_id, _loop) {
                 summary: "Cosme diz que a casa estava com a luz da cozinha acesa e a porta entreaberta às 20h50."
             };
         }
-        return {
-            lines: [
-                "{emo:raiva}Eu não entrego carta nessa rua, detetive. Nunca passei por aqui.",
-                "{emo:triste}Ou passei? Acho que foi às 21h30. Ou às 20h. Minha cabeça não obedece."
-            ],
-            summary: "Cosme agora nega ter entregado cartas na rua e diz que a cabeça dele não obedece."
-        };
+        // M5 — nos loops seguintes Cosme devolve a carta que o Lazaros deixou
+        return npc_carta_cosme(_loop);
     }
     if (_id == "ritinha") {
         if (_loop == 0) {
@@ -422,12 +444,17 @@ function npc_talk_data(_id, _loop) {
                 summary: "Ritinha ouviu um relógio badalar dentro da casa às 21h07 e desconfia que haja dois relógios."
             };
         }
+        // M12 — o numero de badaladas muda entre loops
+        var _bad = 1 + (_loop mod 3);
         return {
             lines: [
                 "{emo:neutro}Eu? Eu fico na minha barraca, detetive, nem olho para a rua.",
-                "{emo:raiva}Relógio? Eu só ouço o meu, e o meu atrasa. Nunca ouvi badalada nenhuma."
+                "{emo:raiva}Relógio? Eu só ouço o meu, e o meu atrasa. Nunca ouvi badalada nenhuma.",
+                "{emo:assustado}Mas... naquela noite eu juro que contei " + string(_bad)
+                    + " badalada(s). E na outra noite foi diferente."
             ],
-            summary: "Ritinha agora diz que não olha para a rua e que nunca ouviu relógio nenhum badalar."
+            summary: "Ritinha diz que não ouve badalada, mas contou " + string(_bad)
+                   + " naquela noite — e o número mudou."
         };
     }
     return { lines: ["..."], summary: "" };

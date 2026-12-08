@@ -14,6 +14,8 @@ function ev_init() {
     global.ev_order = [];
     global.ev_links = [];      // conexoes feitas pelo jogador: { a, b, tipo }
     global.ev_log = [];        // interrogatorios e marcas: { quem, oque, resumo }
+    global.ev_props = [];      // proposicoes de deducao: { a, b, tipo, estado, loop }
+    global.ev_contextos = ["cachecol"];   // M4: fios condutores do caso
     ev_define();
 }
 
@@ -141,6 +143,51 @@ function ev_relacoes() {
     return _r;
 }
 
+// Tipo declarado nos dados entre duas evidencias, ou "" se nao ha regra.
+// E o que a deducao compara: nada de palavra-chave no texto.
+function ev_relacao_declarada(_a, _b) {
+    for (var i = 0; i < array_length(global.ev_rules); i++) {
+        var _r = global.ev_rules[i];
+        if ((_r.a == _a && _r.b == _b) || (_r.a == _b && _r.b == _a)) return _r.tipo;
+    }
+    return "";
+}
+
+// ---------- M4: objeto de contexto ----------
+// Objetos que o jogo trata como fio condutor (hoje so o cachecol).
+function ev_contextos() {
+    if (!variable_global_exists("ev_contextos")) return [];
+    return global.ev_contextos;
+}
+
+// Tudo o que cerca um objeto: relacoes declaradas e quem tem algo a dizer.
+function ev_contexto_dados(_id) {
+    var _rel = [];
+    for (var i = 0; i < array_length(global.ev_rules); i++) {
+        var _r = global.ev_rules[i];
+        var _outro = "";
+        if (_r.a == _id) _outro = _r.b;
+        else if (_r.b == _id) _outro = _r.a;
+        if (_outro == "") continue;
+        array_push(_rel, {
+            outro: _outro, tipo: _r.tipo,
+            loop: ev_achada(_outro) ? global.ev[$ _outro].loop : -1
+        });
+    }
+    var _men = [];
+    var _npcs = ["João", "Vizinha", "Maria", "Pedro", "Seu Zé", "Nina", "Cosme", "Dona Ritinha"];
+    for (var n = 0; n < array_length(_npcs); n++) {
+        if (!is_undefined(npc_ev_data(_npcs[n], _id))) array_push(_men, _npcs[n]);
+    }
+    var _e = variable_struct_exists(global.ev, _id) ? global.ev[$ _id] : undefined;
+    return {
+        achada: (!is_undefined(_e)) ? _e.achada : false,
+        loop: (!is_undefined(_e)) ? _e.loop : -1,
+        relacoes: _rel,
+        mencoes: _men
+    };
+}
+
 // Contradicoes entre loops: a mesma chave com texto diferente do loop anterior
 function ev_contradicoes() {
     var _l = [];
@@ -162,7 +209,8 @@ function ev_forca() {
     var _rel = ev_relacoes();
     var _anom = 0;
     for (var i = 0; i < array_length(_rel); i++) if (_rel[i].tipo == "ANOMALIA") _anom++;
-    return { relacoes: array_length(_rel), anomalias: _anom, contradicoes: array_length(ev_contradicoes()) };
+    // P16: a contagem vem de lp_diff, que separa depoimento de evidencia fisica
+    return { relacoes: array_length(_rel), anomalias: _anom, contradicoes: lp_diff().total };
 }
 
 // Registro de interrogatorio (para o caderno e o mural)
@@ -222,6 +270,10 @@ function ev_define() {
     // O que sobra da memoria
     ev_registra("cachecol", "O cachecol", "Joao lembrou de um cachecol vermelho. O mesmo do homem que persegui.",
                 "confronto com o Joao", "Praca", -1, "Joao", "Pista", 5);
+
+    // M15 — o terceiro relogio: o tempo do loop (pista clara a partir do loop 1)
+    ev_registra("tercelho", "O terceiro relogio", "Ha um tempo que nem a casa nem a praca marcam: o tempo do loop. Ele recomeca a cada ciclo.",
+                "observacao do loop", "Delegacia", -1, "Lazaros", "Pista", 5);
 
     // ---------- relacoes do caso (dados, nao texto solto) ----------
     array_push(global.ev_rules, { a: "corpo",   b: "relogio", tipo: "TEMPORAL"   });
