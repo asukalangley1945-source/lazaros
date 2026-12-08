@@ -13,14 +13,6 @@ if (has_sprites) {
     draw_set_color(c_white);
 }
 
-// Dica do bilhete (M8)
-if (nb_note_proximo(x, y) >= 0) {
-    draw_set_color(c_white);
-    draw_set_halign(fa_center);
-    draw_text_transformed(floor(x), floor(y) - 40, "E: bilhete", 0.4, 0.4, 0);
-    draw_set_halign(fa_left);
-}
-
 // Dica ao lado das portas
 if (door_hint > 0) {
     draw_set_color(c_white);

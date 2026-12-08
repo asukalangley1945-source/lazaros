@@ -25,5 +25,5 @@ for (var ty = _y0; ty <= _y1; ty++) {
     }
 }
 
-// M8 — bilhetes do detetive (ficam no chao, atras das pessoas)
-nb_desenha();
+// M8 — os bilhetes não aparecem mais no chão (pedido: "tire os bilhetes do chão").
+// A leitura por proximidade (E) continua; para voltar o papel, chame nb_desenha().

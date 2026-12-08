@@ -116,7 +116,9 @@ function nb_note_ler(_i) {
     som_toca_varios(["snd_item", "snd_item_metalico"]);
 }
 
-// Desenha os bilhetes no chao (mundo). Chamado pelo obj_background.
+// Desenha os bilhetes no chao (mundo). Nao e mais chamado: a pedido do usuario
+// o papel saiu do chao, e a leitura por proximidade (E) continuou. Para voltar
+// o papel, chame nb_desenha() no Draw do obj_background.
 function nb_desenha() {
     if (!variable_global_exists("nb_notes")) return;
     for (var i = 0; i < array_length(global.nb_notes); i++) {

@@ -2146,3 +2146,23 @@ TESTES
 - Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
 - Parser de if/else: 0 else orfao.
 - Nao foi possivel compilar/executar (o sandbox nao tem a IDE).
+
+================================================================================
+PARTE 50 — bilhetes fora do chao
+Data: 2026-12-08
+Arquivos: obj_background/Draw_0.gml, obj_player/Draw_0.gml, scr_notebook.gml
+================================================================================
+
+PEDIDO: "tire os bilhetes do chão" (escolha do usuario: so o visual).
+
+- obj_background (Draw): a chamada nb_desenha() foi removida; os papeis nao
+  aparecem mais no chao da praca.
+- obj_player (Draw): o aviso "E: bilhete" foi removido.
+- A leitura por proximidade (E) CONTINUA: obj_player (Step) chama
+  nb_note_proximo()/nb_note_ler(), e o texto entra no caderno como antes.
+- nb_desenha() continua definido em scr_notebook.gml (agora sem chamada), com
+  comentario dizendo como reativar o papel.
+
+TESTES
+- Balanceamento de chaves/parênteses/colchetes em 35 .gml: 0.
+- Parser de if/else: 0 else orfao.
