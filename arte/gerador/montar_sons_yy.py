@@ -107,8 +107,12 @@ def atualiza_yyp(novos):
     if linhas:
         alvo = '  "resourceType":"GMProject",'
         i = txt.index(alvo)
-        # volta para o '],' que fecha Resources
-        j = txt.rindex("  ],\n", 0, i) + len("  ],\n")
+        # O array "resources" fecha na ultima linha "  ],\n" antes de
+        # "resourceType". A entrada nova entra DEPOIS do ultimo item e ANTES
+        # do colchete -- inserir depois do "  ],\n" deixava o recurso fora do
+        # array (o GameMaker nao enxergava o som). Mesmo molde do
+        # montar_scripts_yy.py.
+        j = txt.rindex("  ],\n", 0, i)
         txt = txt[:j] + "".join(linhas) + txt[j:]
 
     with open(YYP, "w", encoding="utf-8") as f:

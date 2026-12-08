@@ -25,6 +25,13 @@ if (global.mu_open) {
     exit;
 }
 
+// Prólogo: a casa do Lazaros (cena lateral)
+if (global.casa_active) {
+    casa_draw();
+    luz_gui_draw();
+    exit;
+}
+
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();
