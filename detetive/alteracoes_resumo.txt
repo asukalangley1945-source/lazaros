@@ -548,5 +548,62 @@ Para ajustar: mude `pontos` (x, y, r) em `interior_init`, ou o zoom em
 `INT_ZZ` (2.5) e o tamanho da vista em `INT_ZW/INT_ZH`.
 
 ================================================================================
+PARTE 15 - MURAL, DEDUCAO, INTERROGATORIO E LINHA DO TEMPO (2026-12-08)
+================================================================================
+
+Quatro scripts novos (registrados no .yyp por arte/gerador/montar_scripts_yy.py):
+
+1) scr_evidence - os dados
+   - Cada evidencia: id, nome, desc, origem, local, hora, personagem, categoria,
+     relevancia, loop em que foi achada e "achada".
+   - 19 evidencias: 6 da casa, 8 depoimentos, 4 anomalias do Caso 2 e o cachecol.
+   - Relacoes explicitas em global.ev_rules (dados, nao texto solto):
+       CONFIRMA / CONTRADIZ / RELACIONA / INCONCLUSIVO / TEMPORAL / ANOMALIA
+     Ex.: corpo TEMPORAL relogio; pedro CONFIRMA relogio; xicara CONTRADIZ seuze;
+     fio ANOMALIA porta; relogio2 ANOMALIA relogio.
+   - Conexoes feitas pelo jogador: global.ev_links ({a, b, tipo}), so vale entre
+     evidencias ja achadas. Dá para desfazer.
+   - Contradicoes entre loops: compara global.evidence_data com evidence_prev.
+   - A MEMORIA (o que ele achou) nao e apagada quando o loop reinicia; o mundo
+     (o texto atual) sim. Por isso da para comparar o que viu com o que ve agora.
+
+2) scr_timeline - a linha do tempo
+   - Eventos com horario (minutos), descricao, origem, personagem, evidencia e
+     grau de confiabilidade (duvidosa > provavel > certa).
+   - tl_seed() poe os horarios que o Lazaros ja conhece do caso; cada evidencia
+     achada com horario entra sozinha (tl_da_evidencia).
+
+3) scr_mural - a interface (tecla M)
+   - Papeis creme com alfinete numa moldura de madeira, grade de 5 colunas.
+   - Clique num papel: ve o detalhe (descricao, origem, local, personagem,
+     categoria, loop), o retrato (spr_port_<id>), as conexoes e as relacoes do caso.
+   - "Ligar" (ou L) e clique na segunda evidencia: cria a conexao (linha
+     tracejada laranja; vermelha quando e CONTRADIZ). "Desfazer" remove.
+   - Contradicoes entre loops listadas no painel.
+   - Aba "Linha do tempo" (Tab): os eventos em ordem cronologica.
+   - M ou Esc fecha; setas/A-D navegam.
+
+4) scr_interrogate - o confronto (tecla Q numa conversa)
+   - Toda conversa de NPC aceita Q. O painel lista SO as evidencias achadas.
+   - Se o NPC tem dados para aquela evidencia (npc_ev_data), ele responde com
+     falas e etiquetas {emo} (neutro/feliz/assustado/triste/surpreso/raiva),
+     o resultado vai para o caderno e para o log do mural, e a confianca
+     (global.ev_trust, -5 a 5) muda.
+   - Se nao tem dados, ele diz que nao sabe o que aquilo prova.
+
+Integracoes:
+   - obj_clock: Create (ev_init/tl_init/tl_seed/mural_init/interrog_init),
+     Step (M abre/fecha, mural pausa o tempo; Q no dialogo), Draw GUI.
+   - scr_interior: ao anotar uma pista, registra a evidencia (ou a anomalia do
+     Caso 2, via ev_id_do_caso) e alimenta a linha do tempo.
+   - obj_npc: depoimento vira evidencia; conversa libera confronto.
+   - obj_clue: pista de rua tambem vira evidencia.
+   - scr_notebook: primeira pagina mostra contradicoes e as teclas M/Q; novas
+     paginas de INTERROGATORIO (sem duplicar as anotações antigas).
+
+Para testar: converse com um morador, aperte Q e apresente o relogao; abra o
+mural (M), ligue duas evidencias e ve a linha do tempo (Tab).
+
+================================================================================
 FIM DO RESUMO
 ================================================================================
