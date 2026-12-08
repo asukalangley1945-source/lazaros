@@ -30,6 +30,7 @@ function ev_registra(_id, _nome, _desc, _origem, _local, _hora, _person, _cat, _
         id: _id, nome: _nome, desc: _desc, origem: _origem, local: _local,
         hora: _hora, hora_txt: ev_hora_txt(_hora), person: _person,
         categoria: _cat, relevancia: _rel, anomalia: _anomalia,
+        npc: (_cat == "Testemunha" || _cat == "Pista") ? _id : "",
         achada: false, loop: -1
     };
     array_push(global.ev_order, _id);

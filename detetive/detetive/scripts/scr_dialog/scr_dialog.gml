@@ -72,6 +72,7 @@ function dialog_emo_linha(_texto) {
 
 function dialog_close() {
     global.dlg_open = false;
+    global.in_open = false;
 }
 
 function dialog_step() {

@@ -21,6 +21,7 @@ function mural_open() {
     }
     global.mu_open = true;
     global.mu_modo = 0;
+    global.mu_aba = 0;
     if (global.mu_sel < 0 || global.mu_sel >= array_length(_l)) global.mu_sel = 0;
     global.mu_det = global.mu_sel;
     som_toca("snd_item");
@@ -247,6 +248,16 @@ function mural_draw() {
         if (_di < 0 || _di >= array_length(_lista)) _di = 0;
         if (_di >= 0 && _di < array_length(_lista)) {
             var _e = global.ev[$ _lista[_di]];
+            // retrato da personagem (spr_port_<id>), quando houver
+            var _port = (_e.npc != "") ? asset_get_index("spr_port_" + _e.npc) : -1;
+            if (_port != -1) {
+                draw_set_color(make_color_rgb(36, 39, 34));
+                draw_rectangle(_px + _pw - 104, _py + 12, _px + _pw - 14, _py + 102, false);
+                draw_set_color(_sage);
+                draw_rectangle(_px + _pw - 104, _py + 12, _px + _pw - 14, _py + 14, false);
+                gpu_set_texfilter(false);
+                draw_sprite_stretched_ext(_port, 0, _px + _pw - 100, _py + 16, 84, 84, c_white, 1);
+            }
             draw_set_font(fnt_jogo);
             draw_set_color(_orange);
             draw_text(_px + 14, _py + 12, _e.nome);
