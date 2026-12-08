@@ -5,3 +5,11 @@ __pycache__/
 # intermediarias). Nao entram no Git: sao grandes e os assets finais do jogo
 # ficam em detetive/detetive/sprites/. Para versionar uma folha, tire a linha.
 arte/retratos_ia/
+
+# Pacotes originais de som (~3,9 GB de WAV). Nao sao recursos do GameMaker
+# (o .yyp nao os referencia) e por isso ficam fora do Git. Os sons que tocam
+# estao em detetive/detetive/sounds/, gerados por arte/gerador/preparar_sons.py
+# a partir dessas pastas. Para re-gerar, baixe os pacotes e ponha as pastas aqui.
+detetive/Sons 1/
+detetive/Sons 2/
+detetive/Efeitos sonoros 1/

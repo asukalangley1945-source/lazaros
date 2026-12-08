@@ -605,5 +605,23 @@ Para testar: converse com um morador, aperte Q e apresente o relogao; abra o
 mural (M), ligue duas evidencias e ve a linha do tempo (Tab).
 
 ================================================================================
+PARTE 16 - LIMPEZA DE AUDIO E MERGE NA MAIN (2026-12-08)
+================================================================================
+
+Os pacotes originais de som (detetive/Sons 1 e detetive/Sons 2, ~3,9 GB de WAV)
+foram retirados do repositorio. Eles NAO sao recursos do GameMaker (o .yyp nao
+os referencia) e por isso nao tocavam; os sons que tocam (100 arquivos) ja
+estao em detetive/detetive/sounds/, gerados por arte/gerador/preparar_sons.py.
+
+- .gitignore: detetive/Sons 1/, detetive/Sons 2/, detetive/Efeitos sonoros 1/
+- preparar_sons.py: avisa que as pastas originais sairam do Git.
+
+Merge: origin/main integrado na branch (f729997) e PR #20 mergeado na main
+(d4e7390). O main ganhou scr_evidence/scr_timeline/scr_mural/scr_interrogate,
+mais o scr_audio do main, a Room1 1280x768 e a movimentacao. No obj_player o
+passo por quadro foi mantido e o sfx_passos continuo removido (os dois tocavam
+juntos, dobrando o som).
+
+================================================================================
 FIM DO RESUMO
 ================================================================================
