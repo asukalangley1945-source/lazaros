@@ -36,6 +36,7 @@ if (global.porta_active) {
 if (global.casa_active) {
     casa_draw();
     if (global.inv_open) inventory_draw();
+    inventory_toast_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
     if (global.inv_open || (global.cs_troca <= 0 && global.cs_entrada <= 0
@@ -66,6 +67,7 @@ if (global.station_active) {
     station_draw();
     if (global.nb_open) notebook_draw();
     if (global.inv_open) inventory_draw();
+    inventory_toast_draw();
     loop_flash_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
@@ -87,6 +89,7 @@ if (global.interior) {
     interior_draw();
     if (global.nb_open) notebook_draw();
     if (global.inv_open) inventory_draw();
+    inventory_toast_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
     if (!global.int_zoom || global.nb_open || global.inv_open) menu_cursor_draw();
@@ -138,6 +141,7 @@ if (global.nb_open) notebook_draw();
 
 // Inventario em tempo real (tecla I ou Select/Back)
 if (global.inv_open) inventory_draw();
+inventory_toast_draw();
 
 // Clarão do loop (por cima de tudo)
 loop_flash_draw();

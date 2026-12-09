@@ -53,8 +53,10 @@ function ev_id_do_caso(_key) {
 function ev_achar(_id, _loop = -1) {
     if (!variable_struct_exists(global.ev, _id)) return;
     var _e = global.ev[$ _id];
+    var _nova = !_e.achada;
     _e.achada = true;
     if (_loop >= 0 && _e.loop < 0) _e.loop = _loop;
+    if (_nova) inventory_notify(_e.nome);
 }
 
 function ev_achada(_id) {
@@ -304,8 +306,52 @@ function inventory_init() {
     global.inv_combine_src = -1;
     global.inv_msg = "";
     global.inv_msg_t = 0;
+    global.inv_toast = "";
+    global.inv_toast_t = 0;
     global.inv_crafted = {};
     global.surface_inventory = -1;
+}
+
+function inventory_notify(_nome) {
+    if (!variable_global_exists("inv_toast")) return;
+    global.inv_toast = _nome;
+    global.inv_toast_t = 180;
+}
+
+function inventory_toast_step() {
+    if (variable_global_exists("inv_toast_t") && global.inv_toast_t > 0) {
+        global.inv_toast_t -= 1;
+    }
+}
+
+function inventory_toast_draw() {
+    if (global.inv_open) return;
+    if (!variable_global_exists("inv_toast_t") || global.inv_toast_t <= 0) return;
+    if (!inventory_pode_abrir()) return;
+
+    var _gw = display_get_gui_width();
+    var _a = min(1, global.inv_toast_t / 30);
+    var _txt = "Jaqueta [I]: + " + global.inv_toast;
+    draw_set_font(fnt_jogo_peq);
+    var _tw = string_width(_txt) + 24;
+    var _x1 = _gw - 16 - _tw;
+    var _y1 = 44;
+    var _x2 = _gw - 16;
+    var _y2 = 72;
+
+    draw_set_alpha(0.86 * _a);
+    draw_set_color(make_color_rgb(18, 20, 22));
+    draw_rectangle(_x1, _y1, _x2, _y2, false);
+    draw_set_alpha(_a);
+    draw_set_color(make_color_rgb(217, 119, 47));
+    draw_rectangle(_x1, _y1, _x1 + 3, _y2, false);
+    draw_set_color(make_color_rgb(225, 228, 190));
+    draw_set_halign(fa_right);
+    draw_set_valign(fa_middle);
+    draw_text(_x2 - 10, (_y1 + _y2) * 0.5, _txt);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_alpha(1);
 }
 
 function inventory_toggle_pressed() {
@@ -533,8 +579,17 @@ function inventory_try_combine(_slots, _a, _b) {
     if ((_ia.id == "chave_casa" && _ib.id == "envelope_fechado")
         || (_ib.id == "chave_casa" && _ia.id == "envelope_fechado")) {
         global.inv_crafted.bilhete_envelope = true;
-        global.inv_msg = "Combinado: Envelope aberto com as chaves!";
-        global.inv_msg_t = 180;
+        var _nota = "Bilhete do envelope sem remetente: \"Nao confie no relogio da praca as 21h07.\"";
+        var _tem_nota = false;
+        if (variable_global_exists("notebook") && is_array(global.notebook)) {
+            for (var n = 0; n < array_length(global.notebook); n++) {
+                if (global.notebook[n] == _nota) { _tem_nota = true; break; }
+            }
+            if (!_tem_nota) array_push(global.notebook, _nota);
+        }
+        ev_log("Lazaros", "bilhete_envelope", "Bilhete encontrado no envelope: 'Nao confie no relogio da praca as 21h07.'");
+        global.inv_msg = "Envelope aberto! Anotado no caderno.";
+        global.inv_msg_t = 200;
         som_toca("snd_caderno_abrir", 0, false, 0.35);
         return true;
     }
@@ -588,13 +643,19 @@ function inventory_step() {
         som_toca("snd_clique");
     }
 
-    // Selecao e hover por mouse (escala 3x da superficie 426x240)
+    // Selecao e hover por mouse (escala 3x da superficie 426x240).
+    // Usa o mesmo deslocamento _pull do desenho: enquanto a jaqueta abre, os
+    // espacos se movem e o clique tem de acompanhar a posicao desenhada.
     var _mx = device_mouse_x_to_gui(0) / 3;
     var _my = device_mouse_y_to_gui(0) / 3;
+    var _pull = floor((1 - global.inv_anim) * 64);
     var _clicked_slot = -1;
     for (var s = 0; s < 12; s++) {
         var _r = inventory_slot_rect(s);
-        if (_mx >= _r[0] && _mx <= _r[2] && _my >= _r[1] && _my <= _r[3]) {
+        var _dx = (s <= 4) ? -_pull : ((s <= 8) ? _pull : 0);
+        var _dy = (s >= 9) ? _pull : 0;
+        if (_mx >= _r[0] + _dx && _mx <= _r[2] + _dx
+            && _my >= _r[1] + _dy && _my <= _r[3] + _dy) {
             if (mouse_check_button_pressed(mb_left) || mouse_check_button_pressed(mb_right)) {
                 global.inv_selected = s;
                 _clicked_slot = s;

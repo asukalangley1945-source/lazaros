@@ -333,8 +333,11 @@ function casa_finish() {
     if (global.cs_som_passaro != -1 && audio_is_playing(global.cs_som_passaro)) audio_stop_sound(global.cs_som_passaro);
     if (global.cs_som_transito != -1 && audio_is_playing(global.cs_som_transito)) audio_stop_sound(global.cs_som_transito);
     if (global.cs_som_casa != -1 && audio_is_playing(global.cs_som_casa)) audio_stop_sound(global.cs_som_casa);
+    som_toca("snd_porta_abre", 0, false, 0.35);
     station_start();
     global.st_mode = "inicio";
+    global.st_hint = "Delegacia Central - Manha. Fale com o Policial Ramos.";
+    global.st_hint_t = 180;
     sv_gravar();
 }
 
@@ -735,16 +738,19 @@ function casa_usa(_it) {
             } else _p.msg = "O café esfriou um pouco. Ainda serve.";
             break;
         case "carta": case "correspondencia":
+            if (!_p.correio) inventory_notify("Envelope fechado");
             _p.correio = true;
             _p.msg = "Uma conta vencida e um envelope sem remetente. Guardo o envelope fechado.";
             som_toca("snd_caderno_abrir", 0, false, 0.24);
             break;
         case "casaco":
+            if (!_p.casaco) inventory_notify("Casaco policial");
             _p.casaco = true;
             _p.msg = "O casaco ainda guarda cheiro de chuva.";
             som_toca("snd_clique_metalico", 0, false, 0.22);
             break;
         case "chaves":
+            if (!_p.chave) inventory_notify("Chaves de casa");
             _p.chave = true;
             _p.msg = "As chaves estão onde deixei ontem.";
             som_toca("snd_clique_metalico", 0, false, 0.22);

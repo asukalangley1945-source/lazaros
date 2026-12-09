@@ -21,6 +21,7 @@ if (global.pause_open) {
 }
 
 // Inventario em tempo real (tecla I ou Select/Back): nao pausa a acao ao redor.
+inventory_toast_step();
 var _inv_was_open = global.inv_open;
 if (global.inv_open) {
     inventory_step();
