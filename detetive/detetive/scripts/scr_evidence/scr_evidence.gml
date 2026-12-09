@@ -319,8 +319,22 @@ function inventory_toggle_pressed() {
     return false;
 }
 
+function inventory_pode_abrir() {
+    if (!variable_global_exists("prologo") || !is_struct(global.prologo)) return true;
+    var _vestido = (variable_struct_exists(global.prologo, "vestido") && global.prologo.vestido)
+                || (variable_struct_exists(global.prologo, "feito") && global.prologo.feito);
+    return _vestido;
+}
+
 function inventory_open() {
     if (global.inv_open) return;
+    if (!inventory_pode_abrir()) {
+        if (global.casa_active && variable_global_exists("prologo") && is_struct(global.prologo)) {
+            global.prologo.msg = "Vista a farda no guarda-roupas antes de abrir o inventario.";
+            global.prologo.msg_t = 180;
+        }
+        return;
+    }
     global.inv_open = true;
     global.inv_anim = 0;
     global.inv_selected = 0;
@@ -438,8 +452,13 @@ function inventory_slot_rect(_idx) {
 
 function inventory_draw_icon(_item, _cx, _cy) {
     var _id = _item.id;
-    // Chaves de casa
+    // Chaves de casa (usa o sprite spr_molho_chaves quando disponivel)
     if (_id == "chave_casa") {
+        var _spr_chaves = asset_get_index("spr_molho_chaves");
+        if (_spr_chaves != -1) {
+            draw_sprite_ext(_spr_chaves, 0, _cx, _cy, 1, 1, 0, c_white, 1);
+            return;
+        }
         draw_set_color(make_color_rgb(218, 182, 92));
         draw_circle(_cx - 4, _cy - 2, 4, true);
         draw_rectangle(_cx, _cy - 3, _cx + 8, _cy - 1, false);
@@ -647,14 +666,14 @@ function inventory_draw() {
 
     var _pull = floor((1 - _open) * 64);
 
-    // Paleta couro gasto / jaqueta policial em 1a pessoa (POV)
-    var _leather_dark = make_color_rgb(38, 28, 22);
-    var _leather_mid  = make_color_rgb(64, 46, 35);
-    var _lining_col   = make_color_rgb(86, 62, 44);
-    var _pouch_col    = make_color_rgb(104, 74, 50);
-    var _stitch_col   = make_color_rgb(44, 32, 24);
-    var _shirt_col    = make_color_rgb(18, 18, 19);
-    var _pants_col    = make_color_rgb(48, 44, 40);
+    // Paleta preta da farda policial em 1a pessoa (POV)
+    var _leather_dark = make_color_rgb(16, 17, 20);
+    var _leather_mid  = make_color_rgb(28, 30, 35);
+    var _lining_col   = make_color_rgb(34, 37, 44);
+    var _pouch_col    = make_color_rgb(46, 50, 58);
+    var _stitch_col   = make_color_rgb(22, 24, 28);
+    var _shirt_col    = make_color_rgb(11, 12, 14);
+    var _pants_col    = make_color_rgb(24, 26, 30);
     var _skin_col     = make_color_rgb(198, 148, 122);
     var _skin_shadow  = make_color_rgb(154, 108, 86);
 

@@ -1434,8 +1434,15 @@ function casa_draw_corredor() {
         "......BggB......",
         "......B..B......"
     ], global.cs_artpal, 111, 101, 2);
-    draw_set_color(global.cs_metal);
-    draw_rectangle(202, 137, 206, 145, false);
+    if (!global.prologo.chave) {
+        var _spr_chaves = asset_get_index("spr_molho_chaves");
+        if (_spr_chaves != -1) {
+            draw_sprite_ext(_spr_chaves, 0, 204, 141, 0.75, 0.75, 0, c_white, 1);
+        } else {
+            draw_set_color(global.cs_metal);
+            draw_rectangle(202, 137, 206, 145, false);
+        }
+    }
     // O envelope e a conta mudam de posição, sem deixar a correspondência invisível.
     var _cx = (_v == 0) ? 244 : ((_v == 1) ? 256 : 260);
     if (_v == 2) {
