@@ -327,10 +327,43 @@ function inventory_category_color(_category) {
     return make_color_rgb(217, 227, 184);
 }
 
+function inventory_lista() {
+    var _itens = [];
+    if (variable_global_exists("prologo") && is_struct(global.prologo)) {
+        if (variable_struct_exists(global.prologo, "chave") && global.prologo.chave) {
+            array_push(_itens, {
+                nome: "Chaves de casa",
+                categoria: "Objeto",
+                desc: "As chaves da casa do Lazaros. Estavam onde deixou ontem."
+            });
+        }
+        if (variable_struct_exists(global.prologo, "casaco") && global.prologo.casaco) {
+            array_push(_itens, {
+                nome: "Casaco policial",
+                categoria: "Objeto",
+                desc: "O casaco do uniforme, ainda com cheiro de chuva."
+            });
+        }
+        if (variable_struct_exists(global.prologo, "correio") && global.prologo.correio) {
+            array_push(_itens, {
+                nome: "Envelope sem remetente",
+                categoria: "Objeto",
+                desc: "Um envelope fechado encontrado junto com uma conta vencida."
+            });
+        }
+    }
+
+    var _ev_ids = ev_lista();
+    for (var i = 0; i < array_length(_ev_ids); i++) {
+        array_push(_itens, global.ev[$ _ev_ids[i]]);
+    }
+    return _itens;
+}
+
 function inventory_step() {
     global.inv_anim = min(1, global.inv_anim + 0.045);
 
-    var _lista = ev_lista();
+    var _lista = inventory_lista();
     if (array_length(_lista) == 0) global.inv_selected = 0;
     else {
         if (ui_action_pressed("down")) {
@@ -405,11 +438,10 @@ function inventory_draw() {
         }
 
         // O que aparece no bolso acompanha a quantidade real possuida.
-        var _lista = ev_lista();
+        var _lista = inventory_lista();
         var _shown = min(array_length(_lista), 3);
         for (var p = 0; p < _shown; p++) {
-            var _id = _lista[p];
-            var _e = global.ev[$ _id];
+            var _e = _lista[p];
             var _ix = _cx - 27 + p * 27;
             var _iy = _feet - 82 - floor(sin(p * 1.7) * 8);
             var _pocket_alpha = global.inv_anim;
@@ -430,7 +462,7 @@ function inventory_draw() {
         draw_rectangle(_cx - 22, _feet - 176, _cx + 22, _feet, false);
     }
 
-    var _lista = ev_lista();
+    var _lista = inventory_lista();
     var _panel_x = 174;
     var _panel_w = 240;
     draw_set_color(make_color_rgb(18, 20, 18));
@@ -449,8 +481,7 @@ function inventory_draw() {
         var _visible = min(5, array_length(_lista) - global.inv_scroll);
         for (var i = 0; i < _visible; i++) {
             var _idx = global.inv_scroll + i;
-            var _id = _lista[_idx];
-            var _e = global.ev[$ _id];
+            var _e = _lista[_idx];
             var _y = 46 + i * 30;
             var _selected = (_idx == global.inv_selected);
 

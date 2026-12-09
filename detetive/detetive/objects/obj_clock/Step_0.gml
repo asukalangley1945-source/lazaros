@@ -32,10 +32,14 @@ if (keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir()) {
     exit;
 }
 if (keyboard_check_pressed(ord("I"))
-    && !global.me_open && !global.pause_open && !global.casa_active
-    && !global.interior && !global.nb_open && !global.mu_open
-    && !global.dlg_open && !global.chase_active && !global.station_active
-    && !global.porta_active
+    && !global.me_open && !global.pause_open
+    && !global.nb_open && !global.mu_open
+    && !global.dlg_open && !global.in_open
+    && !global.chase_active && !global.porta_active
+    && !global.int_zoom && !global.cs_zoom
+    && global.time_loop_flash <= 0
+    && (!global.casa_active || (global.cs_troca <= 0 && global.cs_entrada <= 0 && !(global.cs_fase == 0 && global.cs_t < 30)))
+    && (!global.station_active || global.st_state == 1)
     && (instance_exists(obj_theory) == false || global.theory_mode == 0)) {
     inventory_open();
     exit;

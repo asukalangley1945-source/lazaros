@@ -32,6 +32,14 @@ if (global.porta_active) {
     exit;
 }
 
+// Inventario: roupa policial do Lazaros se abre e revela somente itens adquiridos.
+if (global.inv_open) {
+    inventory_draw();
+    luz_gui_draw();
+    menu_cursor_draw();
+    exit;
+}
+
 // Prólogo: a casa do Lazaros (não deixa interfaces da praça cobrirem a cena)
 if (global.casa_active) {
     casa_draw();
@@ -46,14 +54,6 @@ if (global.casa_active) {
 if (global.mu_open) {
     mural_draw();
     loop_flash_draw();
-    luz_gui_draw();
-    menu_cursor_draw();
-    exit;
-}
-
-// Inventario: roupa policial do Lazaros se abre e revela somente itens adquiridos.
-if (global.inv_open) {
-    inventory_draw();
     luz_gui_draw();
     menu_cursor_draw();
     exit;
