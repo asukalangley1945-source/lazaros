@@ -77,21 +77,23 @@ function noir_grao(_w, _h, _n) {
 }
 
 // Janela de noite com persiana, desenhada na parede (coordenadas da surface da cena).
-function noir_janela(_x0, _y0, _x1, _y1) {
+function noir_janela(_x0, _y0, _x1, _y1, _dia = false) {
     draw_set_color(make_color_rgb(26, 28, 25));
     draw_rectangle(_x0 - 3, _y0 - 3, _x1 + 3, _y1 + 3, false);
-    draw_set_color(make_color_rgb(18, 26, 52));
+    draw_set_color(_dia ? make_color_rgb(138, 174, 206) : make_color_rgb(18, 26, 52));
     draw_rectangle(_x0, _y0, _x1, _y1, false);
-    // prédios ao longe, com janelinhas acesas
-    draw_set_color(make_color_rgb(10, 14, 30));
+    // prédios ao longe
+    draw_set_color(_dia ? make_color_rgb(86, 102, 118) : make_color_rgb(10, 14, 30));
     draw_rectangle(_x0, _y1 - 22, _x0 + 14, _y1, false);
     draw_rectangle(_x0 + 22, _y1 - 32, _x0 + 38, _y1, false);
     draw_rectangle(_x0 + 42, _y1 - 18, _x1, _y1, false);
-    draw_set_color(make_color_rgb(240, 190, 90));
-    draw_rectangle(_x0 + 4, _y1 - 16, _x0 + 5, _y1 - 15, false);
-    draw_rectangle(_x0 + 28, _y1 - 26, _x0 + 29, _y1 - 25, false);
-    draw_rectangle(_x0 + 32, _y1 - 20, _x0 + 33, _y1 - 19, false);
-    draw_rectangle(_x0 + 48, _y1 - 12, _x0 + 49, _y1 - 11, false);
+    if (!_dia) {
+        draw_set_color(make_color_rgb(240, 190, 90));
+        draw_rectangle(_x0 + 4, _y1 - 16, _x0 + 5, _y1 - 15, false);
+        draw_rectangle(_x0 + 28, _y1 - 26, _x0 + 29, _y1 - 25, false);
+        draw_rectangle(_x0 + 32, _y1 - 20, _x0 + 33, _y1 - 19, false);
+        draw_rectangle(_x0 + 48, _y1 - 12, _x0 + 49, _y1 - 11, false);
+    }
     // lâminas da persiana: faixa clara, sombra, e um vão para a luz da cidade
     for (var _y = _y0 + 1; _y < _y1; _y += 5) {
         draw_set_color(make_color_rgb(132, 136, 132));
@@ -105,7 +107,14 @@ function noir_janela(_x0, _y0, _x1, _y1) {
 
 // Sombra azul-noite sobre o cenário da delegacia (surface 426x240).
 // Chamar depois do cenário e do policial e ANTES do Lazaros, que é pintado já com cores escuras.
-function noir_tom_estacao() {
+function noir_tom_estacao(_dia = false) {
+    if (_dia) {
+        draw_set_color(make_color_rgb(235, 228, 204));
+        draw_set_alpha(0.08);
+        draw_rectangle(0, 0, 426, 240, false);
+        draw_set_alpha(1);
+        return;
+    }
     draw_set_color(make_color_rgb(8, 14, 34));
     draw_set_alpha(0.36);
     draw_rectangle(0, 0, 426, 240, false);
@@ -113,15 +122,17 @@ function noir_tom_estacao() {
 }
 
 // Luzes e efeitos da delegacia (chamar no fim, depois dos personagens): tudo é luz somada.
-function noir_cena_estacao() {
+function noir_cena_estacao(_dia = false) {
     // luz quente embaixo das luminárias
-    noir_poca_luz(120, 150, 52, 0.09);
-    noir_poca_luz(330, 150, 52, 0.09);
+    if (!_dia) {
+        noir_poca_luz(120, 150, 52, 0.09);
+        noir_poca_luz(330, 150, 52, 0.09);
+    }
     // feixes da persiana, caindo da janela da direita para a esquerda
-    noir_feixes(340, 70, 240, 7, 17, 7, -150, 0.10);
-    noir_neblina(426, 240, 0.04);
+    noir_feixes(340, 70, 240, 7, 17, 7, -150, _dia ? 0.16 : 0.10);
+    noir_neblina(426, 240, _dia ? 0.02 : 0.04);
     noir_fumaca(322, 156, 7, 0.22);      // cigarro no cinzeiro da mesa
-    noir_grao(426, 240, 70);
+    noir_grao(426, 240, _dia ? 35 : 70);
 }
 
 // Sombra comprida no chão, esticada para longe da janela (da direita para a esquerda).

@@ -85,7 +85,7 @@ function station_talk() {
     var _lines;
     if (!global.st_briefed) {
         _lines = [
-            "{emo:neutro}Boa noite, detetive Lazaros. O dia passou; a cidade silenciou, mas temos um assassinato.",
+            "{emo:neutro}Bom dia, detetive Lazaros. Acabou de chegar um chamado de assassinato numa cidade vizinha.",
             "{emo:neutro}Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
             "{emo:neutro}O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
             "{emo:neutro}Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
@@ -309,10 +309,12 @@ function station_draw() {
     chase_r(392, 140, 400, 176, make_color_rgb(70, 130, 78));
     chase_r(402, 156, 412, 176, make_color_rgb(54, 110, 66));
 
+    var _is_day = (global.st_mode == "inicio" && global.hora < 18 * 60);
+
     // luminárias
     chase_lamp(120);
     chase_lamp(330);
-    noir_janela(354, 64, 410, 130);   // janela com persiana, de noite
+    noir_janela(354, 64, 410, 130, _is_day);   // janela com persiana (dia na chegada, noite nos retornos)
 
     // policial atrás da mesa (olhando para o Lazaros)
     if (!variable_global_exists("noir_pal_luz_pol")) noir_prepara_paletas();
@@ -341,14 +343,15 @@ function station_draw() {
     // Lazaros
     var _poses = ["passoA", "meio", "passoB", "meio"];
     var _pose = global.st_moving ? _poses[floor(global.st_anim) mod 4] : "parado";
-    noir_tom_estacao();   // a sombra azul cobre o cenário; o Lazaros vem depois, já com cores escuras e luz de contorno
+    noir_tom_estacao(_is_day);   // de dia fica claro; de noite aplica a sombra azul
     noir_sombra_chao(global.st_px, ST_FEET);
-    station_char(global.st_px, global.ch_body_laz, global.noir_pal_laz, _pose, global.st_face < 0, ST_FEET,
+    var _laz_pal = _is_day ? global.ch_pal_laz : global.noir_pal_laz;
+    station_char(global.st_px, global.ch_body_laz, _laz_pal, _pose, global.st_face < 0, ST_FEET,
                  (!global.st_moving && sin(current_time / 560) > 0.3) ? 1 : 0,   // respira parado
                  (current_time mod 3300) < 120,                                   // pisca
                  global.noir_pal_luz_laz, 0.5, asset_get_index("spr_lazaros_lateral_body"));
 
-    noir_cena_estacao();   // visual noir: sombra azul, persiana, fumaça e grão (scr_noir)
+    noir_cena_estacao(_is_day);   // visual noir / luz do dia pela persiana (scr_noir)
 
     // vinheta
     draw_set_color(c_black);
