@@ -226,7 +226,7 @@ function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0,
         } else {
             station_rows(_body, _pal_luz, _left + 2, _top - _bob, _flip);
         }
-        station_rows(_legs_rows, _pal_luz, _left + 2, _top + 21 * CH_U, _flip);
+        station_rows(_legs_rows, _pal_luz, _left + 2, _top + 21 * CH_U, _flip, 18);
         draw_set_alpha(1);
         gpu_set_blendmode(bm_normal);
     }
@@ -236,7 +236,7 @@ function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0,
     } else {
         station_rows(_body, _pal, _left, _top - _bob, _flip, 0, _pisca);
     }
-    station_rows(_legs_rows, _pal, _left, _top + 21 * CH_U, _flip);
+    station_rows(_legs_rows, _pal, _left, _top + 21 * CH_U, _flip, 18);
 }
 
 function station_draw() {
