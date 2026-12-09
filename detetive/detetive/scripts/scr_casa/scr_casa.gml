@@ -601,17 +601,6 @@ function casa_verbo(_nome) {
         case "relogio": return "olhar o relógio";
         case "foto":    return "olhar a foto";
         case "marca_parede": return "examinar a parede";
-        case "janela_coz":
-            if (!_p.janela_coz) {
-                _p.janela_coz = true;
-                _p.msg = "A janela da cozinha abre. O dia entra junto com o cheiro da rua.";
-                _p.msg_t = 220;
-                som_toca("snd_vidro", 0, false, 0.3);
-            } else {
-                _p.msg = "A cozinha já está clara.";
-                _p.msg_t = 180;
-            }
-            break;
         case "guarda_roupa": return "vestir a farda";
         case "rejunte": return "olhar o azulejo";
         case "gaveta": return "olhar a gaveta";
@@ -695,6 +684,17 @@ function casa_usa(_it) {
                 _p.msg = "A claridade já tomou o quarto.";
                 _p.msg_t = 180;
                 som_toca("snd_passaro", 0, false, 0.16);
+            }
+            break;
+        case "janela_coz":
+            if (!_p.janela_coz) {
+                _p.janela_coz = true;
+                _p.msg = "A janela da cozinha abre. O dia entra junto com o cheiro da rua.";
+                _p.msg_t = 220;
+                som_toca("snd_vidro", 0, false, 0.3);
+            } else {
+                _p.msg = "A cozinha já está clara.";
+                _p.msg_t = 180;
             }
             break;
         case "guarda_roupa":
