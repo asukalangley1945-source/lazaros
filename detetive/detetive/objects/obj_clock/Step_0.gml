@@ -7,8 +7,18 @@ if (global.me_open) {
 
 // F9: save manual (MEM + L + contadores + MUNDO)
 if (keyboard_check_pressed(vk_f9)) {
-    if (sv_gravar()) { global.msg = "Save gravado."; global.msg_timer = 200; }
-    else { global.msg = "Nao foi possivel salvar."; global.msg_timer = 240; }
+    if (global.casa_active) casa_sync_state();
+    var _salvou = sv_gravar();
+    if (global.casa_active) {
+        global.prologo.msg = _salvou ? "Save gravado." : "Nao foi possivel salvar.";
+        global.prologo.msg_t = _salvou ? 200 : 240;
+    } else if (_salvou) {
+        global.msg = "Save gravado.";
+        global.msg_timer = 200;
+    } else {
+        global.msg = "Nao foi possivel salvar.";
+        global.msg_timer = 240;
+    }
 }
 
 // F2/F3: liga e desliga o granulado e as barras cinematograficas (scr_luz)
@@ -46,6 +56,12 @@ if (global.porta_active) {
     exit;
 }
 
+// Prólogo (a casa do Lazaros): só ele responde; o tempo do dia avança dentro dele.
+if (global.casa_active) {
+    casa_step();
+    exit;
+}
+
 // Mural de investigação (tecla M): pausa o que estiver rodando
 if (global.mu_open) {
     mural_step();
@@ -53,12 +69,6 @@ if (global.mu_open) {
 }
 if (keyboard_check_pressed(ord("M"))) {
     mural_open();
-    exit;
-}
-
-// Prólogo (a casa do Lazaros): só ele responde; o tempo do dia não corre aqui
-if (global.casa_active) {
-    casa_step();
     exit;
 }
 
@@ -102,6 +112,15 @@ if (global.interior) {
 if (global.dlg_open) {
     if (global.in_open) interrog_step();
     else dialog_step();
+    exit;
+}
+if (instance_exists(obj_theory) && keyboard_check_pressed(ord("T"))) {
+    if (global.theory_mode == 0) {
+        global.theory_mode = 1;
+        global.theory_selected = -1;
+    } else {
+        global.theory_mode = 0;
+    }
     exit;
 }
 if (global.theory_mode != 0) exit;

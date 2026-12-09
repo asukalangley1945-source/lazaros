@@ -17,17 +17,17 @@ if (global.porta_active) {
     exit;
 }
 
-// Mural de investigação: tela por cima de tudo (tecla M)
-if (global.mu_open) {
-    mural_draw();
-    loop_flash_draw();
+// Prólogo: a casa do Lazaros (não deixa interfaces da praça cobrirem a cena)
+if (global.casa_active) {
+    casa_draw();
     luz_gui_draw();
     exit;
 }
 
-// Prólogo: a casa do Lazaros (cena lateral)
-if (global.casa_active) {
-    casa_draw();
+// Mural de investigação: tela por cima de tudo (tecla M)
+if (global.mu_open) {
+    mural_draw();
+    loop_flash_draw();
     luz_gui_draw();
     exit;
 }

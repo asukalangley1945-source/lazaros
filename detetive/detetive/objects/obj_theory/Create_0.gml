@@ -1,6 +1,6 @@
 // ===== obj_theory: EVENTO CREATE =====
 // Tela de teoria: placar da deducao + acusacao dos suspeitos da lista.
-// Abre com a tecla T ou automaticamente quando ha contradicoes entre loops.
+// Abre manualmente com a tecla T.
 
 depth = 50;
 
@@ -25,7 +25,6 @@ global.theory_suspects = [
 // M7 — hipoteses concorrentes (cada suspeito vira uma hipotese viva)
 th_monta();
 
-global.theory_auto_shown = 0;    // contradições já mostradas pela abertura automática
 global.theory_selected = -1;     // nenhum selecionado
 global.theory_msg = "";          // recado da acusacao
 global.theory_msg_t = 0;

@@ -1,8 +1,10 @@
 # Especificação — Sprite do Lazaros (`spr_lazaros_*`)
 
 **Data:** 2026-12-08
-**Estado:** especificação para produção. **Nenhum asset foi alterado.**
+**Estado:** especificação de produção dos sprites de exploração em quatro direções.
 **Hoje:** `spr_lazaros_down/up/left/right` são **idênticos aos do João** (mesmo número de pixels e mesma paleta). Esta spec define o sprite próprio.
+
+**Atualização:** a casa, a delegacia e a perseguição agora usam `spr_lazaros_lateral_body` e `spr_lazaros_pijama_lateral_body` (18×21, dois quadros), gerados por `arte/gerador/gerar_sprites_laterais_lazaros.py`. São sprites de torso lateral com braços e mãos definidos na arte; as pernas e as direções de perfil espelhadas continuam sendo desenhadas pelo jogo. Isso não substitui esta especificação dos sprites de exploração em quatro direções.
 
 ---
 

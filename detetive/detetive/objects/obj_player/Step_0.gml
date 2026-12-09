@@ -1,6 +1,6 @@
 // ===== obj_player: EVENTO STEP =====
-// Dentro da casa ou lendo o caderno o jogador fica parado
-if (global.me_open || global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active) {
+// Nas telas especiais, o Lazaros do mapa fica parado; o prólogo controla cena própria.
+if (global.me_open || global.casa_active || global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active) {
     image_speed = 0;
     vel_x = 0;
     vel_y = 0;
@@ -82,9 +82,13 @@ if (keyboard_check_pressed(ord("E"))) {
     if (door_hint == 1) {
         porta_start();          // animação da porta abrindo antes de entrar na casa
     } else if (door_hint == 2) {
-        global.msg = "Trancada. Ninguém atende.";
-        global.msg_timer = 120;
-        som_toca_varios(["snd_trancado", "snd_negado"]);   // porta dura, não abre
+        if (global.loop >= 1 && global.prologo.feito) {
+            casa_revisita();
+        } else {
+            global.msg = "Trancada. Ninguém atende.";
+            global.msg_timer = 120;
+            som_toca_varios(["snd_trancado", "snd_negado"]);   // porta dura, não abre
+        }
     } else if (door_hint == 3) {
         som_toca("snd_porta_abre");
         station_start();               // volta para a delegacia (o tempo para enquanto ele está lá)

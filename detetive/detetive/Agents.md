@@ -1,32 +1,32 @@
 # Projeto: jogo "Lazaros" (GameMaker 2026.1, GML)
 
-Jogo 2D de detetive em pixel art, vista de cima em 3/4 (estilo Stardew Valley, sem fazenda).
-Lazaros investiga um serial killer viajante do tempo. O dia reinicia em loop e a cidade muda um pouco a cada loop.
+Jogo de investigação, mistério e narrativa psicológica em pixel art 2D, com atmosfera noir e loops temporais. Lazaros investiga um assassino que atravessa o tempo; o dia reinicia, o mundo muda e a memória do detetive persiste.
 Responda e comente o código em português do Brasil. Seja direto.
+
+## Escopo e autonomia
+Atue como desenvolvedor do projeto, mas mantenha cada tarefa estritamente dentro do que foi pedido. Autonomia significa resolver o pedido com responsabilidade, não ampliar o projeto por iniciativa própria.
+
+- Faça a menor alteração completa e confiável. Evite feature creep: não crie sistemas, mecânicas, áreas, personagens, diálogos, objetos, efeitos ou arquivos extras "para aproveitar" a tarefa.
+- Não crie muitos recursos nem altere várias partes do jogo sem necessidade: mudanças amplas podem afetar estabilidade, integração e o ritmo do desenvolvimento. Toque somente nos arquivos e sistemas necessários; explique quando uma alteração relacionada em outros pontos for indispensável.
+- Está autorizado criar sprites, mecânicas e scripts quando isso ajudar a cumprir o pedido ou fizer o jogo funcionar melhor. Mantenha essas adições proporcionais ao objetivo: essa autorização não é para incluir expansões sem relação nem criar recursos em excesso.
+- Reutilize primeiro os recursos, funções, padrões e ferramentas existentes. Crie recursos novos quando forem necessários para a solução, inclusive sprites, mecânicas e scripts autorizados acima.
+- Não adicione dependências, ferramentas, migrações ou mudanças de arquitetura sem necessidade direta. Não refatore nem reorganize sistemas não relacionados.
+- Preserve funcionalidades e trabalho existente. Não mude narrativa, controles, fluxo de jogo ou comportamento além do escopo solicitado.
+- Se a implementação depender de uma decisão criativa ou técnica que altere significativamente o escopo, escolha uma opção conservadora e reversível ou peça orientação; não improvise uma expansão.
 
 ## Regras obrigatórias
 1. Cada evento fica em um arquivo próprio dentro da pasta do objeto: Create_0.gml, Step_0.gml, Draw_0.gml, Draw_64.gml (Draw GUI).
    Nunca cole o objeto inteiro no Create.
-2. Faça edições mínimas. Não reescreva arquivos inteiros e não mude o que não foi pedido.
-3. NÃO mexa em: `tilesets/`, `options/`, `rooms/Room1/Room1.yy`, `detetive.resource_order`.
-   Recursos novos (objeto, sprite, script, sala) e o `detetive.yyp`: **regra 7** (abaixo) —
-   para engenharia, use os geradores do projeto; para conteúdo narrativo, peça aprovação.
-   Autorizado por script: o PNG do tileset (`sprites/spr_tiles/`), as fontes (`fonts/`), os
-   sprites de retrato (`sprites/spr_port_*/`) e os de personagem (`sprites/spr_<npc_id>_*/`).
+2. Faça edições mínimas. Não reescreva arquivos inteiros e não mude o que não foi pedido. Evite criar recursos em quantidade ou espalhar mudanças por sistemas independentes.
+3. Alterações em recursos do GameMaker devem ser necessárias ao pedido e seguir os formatos e geradores já usados pelo projeto. Não crie arquivos `.yy` manualmente nem altere `detetive.yyp` ou `detetive.resource_order` de forma improvisada. Antes, confira as ferramentas existentes; valide referências e compatibilidade. Se não houver um método confiável para criar ou registrar o recurso, explique o bloqueio e peça a etapa manual necessária.
+   As pastas `sprites/`, `tilesets/`, `options/` e `rooms/` não são proibidas por padrão, mas mudanças nelas exigem necessidade clara e escopo controlado. Há procedimentos de geração existentes para tileset, fontes, retratos, personagens e sons (veja as seções correspondentes).
 4. Antes de editar, leia os arquivos envolvidos. Depois de editar, releia e confira a sintaxe.
 5. Não invente funções do GameMaker. Se não tiver certeza que existe, diga.
 6. Termine sempre listando: arquivos alterados, o que mudou e como eu testo.
-7. **Regra de produtividade (2026-12-08, autorização explícita):** a regra 3 vale para
-   mudanças na história/conteúdo — mas, para o trabalho de **engenharia** (scripts,
-   mecânicas, geradores de assets), o agente pode criar e alterar **scripts e mecânicas
-   existentes** sem pedir, inclusive gerando os `.yy` e registrando no `.yyp` pelos
-   geradores do projeto (`arte/gerador/montar_scripts_yy.py`, `montar_sons_yy.py`,
-   `montar_sprites_*.py`, `gerar_tileset.py`, `gerar_fonte.py`). Antes de mexer, leia os
-   arquivos envolvidos; depois releia e confira a sintaxe. O que continua **intocável**:
-   `tilesets/` (o `.yy`), `options/`, `rooms/Room1/Room1.yy`, `detetive.resource_order`.
-   Alterações de **conteúdo narrativo** (a trama, as falas, os textos de pistas) pedem
-   aprovação antes. Ao terminar, **atualize este Agents.md** com o que mudou (ele é a
-   memória do projeto — se a sessão anterior deixou de fora uma mecânica, ela se perde).
+7. **Mantenha este Agents.md em dia.** Ele é a memória do projeto: se uma mecânica, script,
+   gerador ou fluxo mudou, atualize a seção correspondente **na mesma tarefa** (fluxo do jogo,
+   lista de scripts, sons, geradores, seções por sistema). Documentação atrasada faz a próxima
+   sessão trabalhar em cima de informação errada.
 
 ## Armadilhas de GML (erros que já aconteceram aqui)
 - Operadores: `&&`, `||`, `!`. Nunca "e"/"ou". Comparar com `==`.
@@ -46,13 +46,13 @@ Responda e comente o código em português do Brasil. Seja direto.
 ## Como o jogo está organizado
 - Tile de 16x16. Mapa de 80x48 tiles (1280x768). Sala com 1280x768 (a sala precisa ser ampliada no GameMaker: Width/Height e o SerialiseWidth/SerialiseHeight da camada `Tiles_1`).
 - Câmera: visão 426x240 mostrada em 1278x720 (zoom 3x), criada no obj_clock. Segue o jogador com suavização (`cam_x`/`cam_y` perdem o atraso aos poucos), mas sempre em posição inteira (`round`) para o pixel art não tremular.
-- obj_clock: controlador. Cria o mundo, as pistas e o jogador. Cuida do relógio, dos loops, da câmera, do clarão do loop e da interface (Draw_64). Também escolhe qual "tela" responde: **menu principal**, **prólogo (casa do Lazaros)**, delegacia, perseguição, caderno, casa ou praça. O jogo abre no menu (`menu_start()` no fim do Create); "Novo Jogo" chama `casa_start()` (o dia começa na casa do Lazaros; ver "Prólogo (scr_casa)").
+- obj_clock: controlador. Cria o mundo, as pistas e o jogador. Cuida do relógio, dos loops, da câmera, do clarão do loop e da interface (Draw_64). Também escolhe qual "tela" responde: **menu principal**, **prólogo (casa do Lazaros)**, delegacia, perseguição, caderno, casa ou praça. O jogo abre no menu (`menu_start()` no fim do Create); "Novo Jogo" chama `casa_start()` (ver "Prólogo (scr_casa)" e "A casa do Lazaros (scr_casa)").
 - obj_background: mundo. Create guarda `ground` e `props` (strings, uma letra por tile) e `global.prop_defs`. Draw desenha os tiles visíveis. Chão: `#` pedra, `,` grama, `.` terra, `r` rua de pedra, `o` anel da praça, `c` tapete. Props: `T`/`P` árvore, `H` casa, `X` barraca, `S` banca, `L` poste, `B` barril, `b` arbusto, `C` cerca, `N` banco, `W` poço, `F` fonte. O layout do mapa é gerado por `arte/gerador/gerar_mapa.py`.
 - obj_prop: árvores, casas, barracas etc. Criados pelo obj_background. `depth = -y`.
 - obj_player: Lazaros. Anda com setas/WASD, E examina. Colisão com `world_feet_free(x, y)` (um eixo por vez, para deslizar ao longo da parede). `depth = -y`. `spd = 1.6` (px por passo), `acel = 0.28` (arranco) e `freio = 0.70` (sem botão, a velocidade cai a 70% por passo — parada com peso). A diagonal é normalizada (0.7071). `facing` segue a velocidade real, não só a tecla. A animação (`image_speed = 0.55 + 0.45 * rapidez`) acompanha a velocidade, e o passo sonoro sai nos quadros 0 e 2 do sprite (`passo_quadro`), ou por distância quando não há sprite.
 - obj_npc: moradores da praça (npc_id e npc_name vêm do obj_clock). Sprites `spr_<npc_id>_down/up/left/right`. `talk()` abre a conversa. Hoje são 8: joao, vizinha, maria, pedro, seuze, nina, cosme e ritinha (mais o assassino, que não conversa).
 - obj_clue: pista examinável. Vem com `clue_key` e `clue_text` do obj_clock.
-- Scripts (cada um tem as funções chamadas pelo obj_clock). São **18** (`scripts/*/`):
+- Scripts (cada um tem as funções chamadas pelo obj_clock). Hoje são **19** (`scripts/*/`), incluindo `scr_luz`, `scr_casa` e `scr_noir`:
   - scr_world: `world_hash`, `world_solid`, `world_feet_free`.
   - scr_evidence: dados das evidencias (`global.ev`), relacoes (`CONFIRMA`, `CONTRADIZ`, `RELACIONA`, `INCONCLUSIVO`, `TEMPORAL`, `ANOMALIA`), conexoes do jogador (`global.ev_links`) e contradicoes entre loops. A memoria do detetive NAO e apagada no loop.
   - scr_timeline: linha do tempo (`global.tl`). Cada evento tem 7 campos: `hora`, `local`, `person`, `ev`, `origem`, `loop` e `conf`. A lista e mantida ordenada na insercao (busca binaria + `array_insert`), entao `tl_lista()` devolve direto, sem ordenar por frame. `tl_filtra(person, local, loop)` devolve a vista filtrada ("" / -1 = todos); `tl_persons()` e `tl_locals()` alimentam os seletores da aba. O mural desenha a aba e os tres seletores de filtro.
@@ -63,19 +63,20 @@ Responda e comente o código em português do Brasil. Seja direto.
   - scr_dialog: caixa de diálogo com retrato (veja abaixo) e as falas dos NPCs (`npc_talk_data`).
   - scr_chase: perseguição em vista lateral (começa ao fechar o Caso 1). Também tem os móveis e personagens grandes que a delegacia reaproveita (`chase_r`, `chase_lamp`, `chase_door`, `CH_U`).
   - scr_station: delegacia em vista lateral (veja abaixo).
-  - scr_casa: **prólogo — a casa do Lazaros**, em vista lateral (426x240, 3x), o mesmo molde da delegacia (veja "Prólogo (scr_casa)" no fim). `casa_init/start/step/draw/finish`, `casa_paletas`, `casa_draw_janela/mobilia/personagem/ui`, `casa_rows`, `casa_luz_tela`, `casa_interage/usa/vai_banheiro/troca_cena/troca_step/aviso/verbo/tecla/temp`, `casa_nome_cena`. Estado: `global.casa_active`, `global.cs_*`, `global.prologo`.
+  - scr_casa: **a casa do Lazaros (prólogo)** em vista lateral, 426x240 a 3x (veja a seção própria no fim).
+  - scr_noir: treatment de imagem/cena noir por código (usado pelas cenas laterais).
   - scr_menu: menu principal (`global.me_open`, `global.me_tela`, `global.me_sel`). Título, "Novo Jogo", "Continuar", "Como Jogar" e "Sair"; setas/W-S e Enter, ou mouse. "Continuar" fica desabilitado (cinza e fora da navegação) se `sv_existe()` for falso. `menu_novo_jogo()` fecha o menu e chama **`casa_start()`** (o prólogo; antes chamava `station_start()`); `menu_continuar()` chama `sv_carregar()`.
-  - scr_save: save/continuar em JSON (`lazaros_save.json`). `sv_existe()`, `sv_gravar()` e `sv_carregar()`. Grava MEM (`ev`, `ev_order`, `ev_links`, `ev_log`, `ev_trust`, `tl`, `notebook`, `ev_props`, `mu_pos`, `nb_loops`, `nb_notes`, `theory_hipoteses`) + `L` + contadores/estado (inclui **`prologo`**, o que o Lazaros já fez na manhã) + MUNDO (`evidence_data`, `evidence_prev`, `int_found`, `c2_found`, `tercelho`, `npc_pos_loop`). `sv_limpo` converte ds_map/ds_list para struct/array ao gravar; `sv_de` faz o caminho de volta. `evidence_data`/`evidence_prev` voltam a ser `ds_map`. F9 grava; `lp_novo` grava no fim do dia.
+  - scr_save: save/continuar em JSON (`lazaros_save.json`). `sv_existe()`, `sv_gravar()` e `sv_carregar()`. Grava MEM (`ev`, `ev_order`, `ev_links`, `ev_log`, `ev_trust`, `tl`, `notebook`, `ev_props`, `mu_pos`) + `L` + contadores/estado + MUNDO (`evidence_data`, `evidence_prev`, `int_found`, `c2_found`). `sv_limpo` converte ds_map/ds_list para struct/array ao gravar; `sv_de` faz o caminho de volta. `evidence_data`/`evidence_prev` voltam a ser `ds_map`. F9 grava; `lp_novo` grava no fim do dia.
   - scr_deduction: motor de deducao de evidencias (`dd_propor`, `dd_cadeia`, `dd_veredito`, `dd_provas_do_suspeito`, `dd_acusar`). O jogador propoe uma relacao entre duas evidencias; o jogo compara com o declarado em `global.ev_rules` e responde CONFIRMADA, CONTRADITA ou INCONCLUSIVO -- nao entrega a solucao. As proposicoes ficam em `global.ev_props` (MEMORIA: nao se perdem no loop). A acusação conta proposicoes CONFIRMADAS que envolvem as evidencias do suspeito (`dd_provas_do_suspeito`), nao mera presenca delas no cenario. A interface que propoe relacoes e o mural (F3, pronto).
   - scr_loop: fundacao de dados e integracao dos loops. Tres camadas: MUNDO (zera a cada loop: `evidence_data`, `evidence_prev`, `int_found`, `c2_found`, `clues_found`, `c2_count`, `int_talked`, `case1_done`, `case2_done`), MEMORIA (nao zera: `ev`, `ev_order`, `ev_links`, `ev_log`, `ev_trust`, `tl`, `notebook`, `ev_props`) e PERMANENTE (nao zera: `chase_done`, `station_returned`, `scarf_found`). Funcoes: `lp_init`, `lp_camadas`, `lp_e_depoimento`, `lp_diff`, `lp_diffs`, `lp_monta_mundo`, `lp_reset_mundo`, `lp_novo`, `lp_ja_anotado`. `lp_diff()` devolve `{ total, depoimentos, evidencias }` (P16: antes a contagem misturava depoimento e evidência física). `global.L` guarda `{ n, historico, anterior, mundo }`: `anterior` é o snapshot do mundo que terminou (com a diferença separada) e `mundo` o mundo atual. Em `lp_novo` o `loop` sobe ANTES de montar o mundo (os depoimentos mudam com o numero do loop). `evidence_data` NAO e "o que o jogador viu" -- e o que a cidade DIZ no loop; por isso e montado no Create e a cada `lp_novo()`.
-- Sprites: spr_tiles (256x256, tiles na linha de cima, props abaixo), spr_lazaros_down/up/left/right (16x32, 4 quadros, origem embaixo no centro), e o mesmo molde para vizinha, maria, pedro, encapuzado, seuze, nina, cosme e ritinha (arte gerada por arte/gerador/gerar_personagens.py e montada por arte/gerador/montar_sprites_npc.py).
+- Sprites: spr_tiles (256x256, tiles na linha de cima, props abaixo), spr_lazaros_down/up/left/right (16x32, 4 quadros, origem embaixo no centro), e o mesmo molde para vizinha, maria, pedro, encapuzado, seuze, nina, cosme e ritinha (arte gerada por arte/gerador/gerar_personagens.py e montada por arte/gerador/montar_sprites_npc.py). As cenas laterais também usam `spr_lazaros_lateral_body` (casaco) e `spr_lazaros_pijama_lateral_body` (pijama), gerados por `arte/gerador/gerar_sprites_laterais_lazaros.py`; a casa, a delegacia e a perseguição desenham esses torsos com as pernas animadas existentes.
 - O spr_tiles foi remasterizado por `arte/gerador/gerar_tileset.py`, que mantém o layout 256x256 (chão na linha de cima, props abaixo) e gera o PNG novo mais a prévia da praça em `arte/tileset/`. Para aplicar: rodar o gerador e copiar `arte/tileset/spr_tiles_novo.png` para o frame e para a layer do `sprites/spr_tiles/`. Os props novos (cerca, banco, poço e fonte) ficaram livres no canto inferior direito do tileset, e a rua de pedra usa os tiles 7-9 da linha do chão.
 - Globais: global.hora (minutos desde 00:00), global.dia, global.loop, global.msg, global.msg_timer, global.notebook, global.solid, global.map_w, global.map_h, global.world_tint, global.spr_tiles, global.prop_defs, global.chase_active, global.chase_done, global.station_active, global.station_returned, global.time_loop_flash, global.spawn_x, global.spawn_y. Loop: global.L ({n, historico}), global.lp_mundo, global.lp_memoria, global.lp_permanente (listas de quais globais pertencem a cada camada).
 - Ordenação por Y: todo objeto que fica "em pé" no cenário usa `depth = -y`.
 - Paleta: verde-acinzentado, laranja (217,119,47), roxo, preto (26,28,25), creme (217,227,184).
 
 ## Fluxo do jogo
-1. O jogo abre no menu. "Novo Jogo" leva ao **prólogo** (a casa do Lazaros): despertar → quarto → rotina → saída → rua → delegacia. (F1 implementado: quarto + despertar; corredor/sala/cozinha/banheiro/rua em andamento — ver "Prólogo (scr_casa)".)
+1. O jogo abre no menu. "Novo Jogo" leva ao **prólogo** (a casa do Lazaros): despertar → quarto → rotina → saída → rua → delegacia (`casa_finish()` chama `station_start()`). (Veja "A casa do Lazaros (scr_casa)".)
 2. O Lazaros chega à delegacia (modo "inicio"). Ouve o policial Ramos e sai pela porta: aparece na praça, na entrada sul (`global.spawn_x/spawn_y`).
 3. Praça: conversa com os moradores e entra na casa da esquerda (Caso 1). Ao fechar o Caso 1 começa a perseguição (`chase_start`).
 4. Fim da perseguição: `chase_finish` leva a hora a 24:00, o dia reinicia e `global.loop` vira 1.
@@ -113,7 +114,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 ## Sons (sounds/)
 - `detetive/detetive/sounds/` tem os sons separados para o jogo, com nome de identificador GML (`snd_passo_chao`, `snd_clique`, `snd_porta_abre`, `snd_espada_acerta`...). São mono 44,1 kHz 16 bits, com o silêncio aparado. O mapa original -> novo nome está em `sounds/LEIA.txt`.
 - Quem gerou: `arte/gerador/preparar_sons.py`, que lê `detetive/Sons 1` e `detetive/Sons 2` (do disco ou de `origin/main`). Rodar de novo não muda os bytes.
-- **Já estão registrados no `.yyp`** (pasta `Sounds` + **108** entradas de som em `Resources`; 187 recursos no total), então o GameMaker abre o projeto e os sons já aparecem — não precisa importar nada pela IDE. Quem montou: `arte/gerador/montar_sons_yy.py` (cada som fica em `sounds/snd_<nome>/snd_<nome>.yy` com o `.wav` ao lado). Rodar `preparar_sons.py` primeiro (gera os WAV/MP3) e `montar_sons_yy.py` depois (empacota e registra) — os dois são idempotentes.
+- **Já estão registrados no `.yyp`** (pasta `Sounds` + **108** entradas de som em `Resources`; 190 recursos no total), então o GameMaker abre o projeto e os sons já aparecem — não precisa importar nada pela IDE. Quem montou: `arte/gerador/montar_sons_yy.py` (cada som fica em `sounds/snd_<nome>/snd_<nome>.yy` com o `.wav` ao lado). Rodar `preparar_sons.py` primeiro (gera os WAV/MP3) e `montar_sons_yy.py` depois (empacota e registra) — os dois são idempotentes.
 - Para usar: `audio_play_sound(snd_passo_chao, 0, false);`. Para variar sem repetir, sorteie entre as variantes (`snd_passo_pedra`, `_2`, `_3`) no Create/Step e não use `random()` no Draw.
 - `snd_voz`, `snd_voz2` e `snd_voz3` são os "bips" da fala (blip curto de 8 bits, gerados por `arte/gerador/gerar_sons_voz.py`), tocados um a cada 2 letras na caixa de diálogo.
 - **Cuidado com `global.ground`**: é um array de STRINGS (uma letra por tile), então se lê com `string_char_at(ground[ty], tx + 1)`, e **não** com `ground[ty][tx]`.
@@ -198,7 +199,7 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Save: `tercelho` na seção `mundo`; save antigo assume `{loop, min:0, rotulo}`.
 
 ## Expansão criativa (Fase D) — M3 Replay de cena
-- **Novo script:** `scripts/scr_replay/scr_replay.gml` (+ `.yy` pelo gerador; na época eram 16 scripts — **hoje são 18**, com `scr_luz` e `scr_casa`).
+- **Novo script:** `scripts/scr_replay/scr_replay.gml` (+ `.yy` pelo gerador; na época eram 16 scripts — **hoje são 19**).
 - `rp_loop_anterior()` / `rp_loop_atual()` / `rp_tem_anterior()` / `rp_casa_itens()` / `rp_mudadas()` / `rp_item(_i)` / `rp_desenha(...)`.
 - É **leitura de dados**, não minigame: mostra a casa do loop anterior (`evidence_prev`) ao lado da atual (`evidence_data`), objeto por objeto.
 - Mural: `mu_aba == 4` = REPLAY; `global.mu_rp_sel` é o objeto escolhido; `rp_item(_i)` = `[784, 160+20i, 1226, +18]`.
@@ -280,23 +281,25 @@ Responda e comente o código em português do Brasil. Seja direto.
 - Specs: `detetive/spec_tileset_noturno.md`, `detetive/spec_sprite_lazaros.md`.
 - Medição: mundo antes mediana 91,1 / 24% escuro; depois 49,1 / 76% escuro (referência 31,8–47,2 / 64–72%).
 
-## Prólogo (scr_casa) — a manhã do Lazaros
-- **Propósito:** o jogo não começa mais na delegacia. "Novo Jogo" leva à **casa do Lazaros**: despertar cinematográfico e discreto, exploração do quarto, rotina matinal, saída e caminhada até a delegacia. Nada de texto explicando quem ele é; a casa é o personagem.
-- **Estado:** `global.casa_active` (o obj_clock desvia o Step e o Draw GUI), `global.cs_*` (cena, fase, luz, personagem) e `global.prologo` (bandeiras da manhã, gravadas em `contadores.prologo` no save).
-- **Molde:** cenas laterais 426x240 ampliadas 3x — o mesmo da delegacia (`scr_station`) e da perseguição (`scr_chase`). Portas trocam de cena por `casa_troca_cena()` (escurece, troca no meio, clareia); a mobília é desenhada por primitivas (não existe sprite de mobília interna).
-- **Despertar (4 fases):** `0` deitado (o mundo parado, a luz sobe; qualquer tecla adianta) → `1` sentar (o corpo sobe, os pés acham o chão) → `2` em pé → `3` livre. O controle só é liberado na fase 3, com uma dica única ("A / D ou setas: andar. E: examinar.").
-- **Luz da manhã:** `global.cs_luz` (0→1) é desenhada por cima da cena (`casa_luz_tela`), com o facho no chão e a cortina abrindo. A paleta é **verde-oliva dessaturado** (referência: matiz 30°–90°) e **não** usa `luz_tint()` (o tint da Noite Âmbar é noturno e deixaria o quarto escuro demais).
-- **Interações:** `global.cs_itens` — cada item tem `nome`, `x`, `w`, `dito` (uma fala por item, nunca genérica). A janela tem mudança de estado real (`prologo.cortina` → a luz sobe de uma vez).
-- **Relógio da manhã:** o tempo do dia **não corre** no prólogo; `global.hora` vai de 6:00 a 6:20 ao longo da casa (`casa_finish()` devolve essa hora ao dia).
-- **Sons:** `snd_passaro`, `snd_transito` (loop, baixinho), `snd_passo_chao`, `snd_vidro`, `snd_tique`, `snd_clique_metalico`, `snd_porta_abre`. Os três últimos da rotina (`snd_chaleira`, `snd_agua`) ficam para a cozinha/banheiro (F2/F3).
-- **Plano:** `detetive/prologo_design.md` (beat a beat, 5 cômodos, gatilhos, persistência). **F1** = quarto + despertar (feito). **F2** = corredor + portas + sala/cozinha/banheiro. **F3** = interações e atividades. **F4** = a rua (`scr_rua`, o molde de `scr_chase`). **F5** = chegada (`station_start`) + persistência + sons.
-- **Gatilhos obrigatórios** (sem softlock): levantar, pôr o casaco, pegar a chave, abrir a porta, caminhar até a delegacia. Todo o resto é opcional.
+## A casa do Lazaros (scr_casa) — o prólogo
+- **Propósito:** o jogo não começa mais na delegacia. "Novo Jogo" leva à casa do Lazaros: despertar cinematográfico e discreto, rotina matinal, saída e caminhada até a delegacia. Nada de texto explicando quem ele é; a casa é o personagem. Plano em `detetive/prologo_design.md`.
+- **Molde:** cenas laterais 426x240 ampliadas 3x (`CS_W/CS_H/CS_Z`), o mesmo da delegacia. Câmera lateral `global.cs_cam_x` (a rua tem 1120 px de corredor, `CS_RUA_FIM`). A mobília é desenhada por primitivas (`casa_draw_banheiro/cozinha/corredor/sala`, `casa_detalhes_cena`) — não existe sprite de mobília interna.
+- **Cenas:** `quarto`, `banheiro`, `cozinha`, `corredor`, `sala`, `rua`. As portas são itens com `porta: true` em `casa_itens()`; `casa_troca_cena()`/`casa_troca_step()` fazem a transição (escurece, troca no meio, clareia) e `casa_porta_entrada(_cena, _origem)` reposiciona o Lazaros ao chegar. `casa_draw_portas()` desenha as portas da cena.
+- **Estado:** `global.casa_active` (o obj_clock desvia Step e Draw GUI; `obj_player` e `obj_npc` param). `global.prologo` (o save grava em `contadores.prologo`) é o estado da manhã: `cena`, `feito`, `casaco`, `chave`, `cafe`, `vestido`, `rosto`, `cortina`, `correio`, `radio`, `saida`, `revisita`, `visitas`, `inspecoes`, `fase`, `t`, `luz`, `x`, `cam_x`, `andou`, `msg`. `casa_estado_novo()` cria o padrão e `casa_normaliza_estado()` preenche chaves que faltam (save antigo não quebra).
+- **Despertar (4 fases):** `0` deitado (o mundo parado, a luz sobe; "E ou Espaço: acordar") → `1` sentar → `2` em pé → `3` livre. `global.cs_luz` (0→1) é a luz da manhã, desenhada por cima (`casa_draw_janela` + facho no chão); a paleta é verde-oliva dessaturado e **não** usa `luz_tint()` (o tint da Noite Âmbar é noturno).
+- **Checkpoint automático:** `casa_sync_state()` copia o jogável para `global.prologo` e `casa_checkpoint()` grava o save (`sv_gravar`) — o prólogo não perde progresso. F9 dentro de casa também sincroniza antes de gravar.
+- **Revisita (opcional, a partir do loop 1):** a porta direita da praça chama `casa_revisita()` — o Lazaros volta à casa já vestido, na sala, com as inspeções marcadas. Sair por `casa_revisita_sair()` devolve-o à praça (não à delegacia). `casa_registra_visita()` registra a visita.
+- **Interações:** `casa_itens()` devolve, por cena, os itens com `nome`, `x`, `w` e `dito`; alguns têm `zoom: true, zx, zy, titulo` e abrem a **vista de perto** (`casa_zoom_abrir`, `CS_ZOOM/CS_ZX/CS_ZY/CS_ZW/CS_ZH`). `casa_texto_loop()` faz a fala mudar por loop e `casa_inspecao_ja_vista()` evita repetir inspeção.
+- **Chegada:** `casa_finish()` (fim da rua) desativa a casa, reposiciona o `obj_player` na praça, chama `station_start()` com `global.st_mode = "inicio"` e grava o save. A partir daí o fluxo existente (Ramos, caso, praça) continua igual.
+- **Sons:** `casa_ambiente(_rua)` controla três loops — `snd_passaro` e `snd_transito` (mais altos na rua) e `snd_tique` (baixinho, só dentro de casa). Os loops são parados em `casa_finish()`/`casa_revisita_sair()`.
+- **Sprites laterais:** o torso do Lazaros é `spr_lazaros_lateral_body` (casaco) ou `spr_lazaros_pijama_lateral_body` (pijama), gerados por `arte/gerador/gerar_sprites_laterais_lazaros.py`; as pernas vêm das matrizes `global.cs_pijama_legs`/`global.ch_legs` (como na delegacia).
 - **Medição (PIL, espelhando o código):** `arte/gerador/preview_casa.py` — mediana 36 (luz 5%) → 58 (40%) → 97 (100%).
 
 ## Geradores de assets e recursos (o que o agente pode rodar)
 - `arte/gerador/montar_scripts_yy.py` — cria o `.yy` de cada `scripts/<nome>/<nome>.gml` e registra no `.yyp` (idempotente). **Sem este registro o script não existe para o jogo.**
 - `arte/gerador/montar_sons_yy.py` — move o `.wav`/`.mp3` solto para `sounds/snd_<nome>/`, escreve o `.yy` e registra no `.yyp`. Lê só a raiz de `sounds/` (não recursivo).
 - `arte/gerador/gerar_sons_prologo.py` — síntese numpy 44.100 Hz mono 16 bits (`snd_passaro`, `snd_transito`, `snd_chaleira`, `snd_agua`, `snd_cachorro`).
+- `arte/gerador/gerar_sprites_laterais_lazaros.py` — torsos laterais do Lazaros (`spr_lazaros_lateral_body`, `spr_lazaros_pijama_lateral_body`) para as cenas laterais (casa, delegacia, perseguição).
 - `arte/gerador/gerar_tileset.py` (PNG + prévia), `gerar_fonte.py` (fontes), `gerar_personagens.py` + `montar_sprites_npc.py`, `gerar_retratos.py` + `montar_sprites_port.py`, `montar_sprites_retratos.py`.
 - **Cuidado:** `montar_sons_yy.py` e `montar_scripts_yy.py` inserem a entrada nova **antes** do `],` que fecha o array `resources`. Inserir depois deixava o recurso fora do array (o GameMaker não enxergava o som/script). Se um recurso "não aparece" na IDE, confira isto.
 - **Limitação do sandbox:** não há IDE GameMaker — a validação é estática (balanceamento, parser de `if/else`, superfícies) e por medição de pixels (PIL/numpy). Nunca declarar "compilei" ou "rodei" sem ter rodado.

@@ -31,7 +31,8 @@ function menu_opcoes() {
 
 // "Continuar" so existe se houver save; arquivo corrompido tambem desabilita
 function menu_op_off(_i) {
-    return (menu_opcoes()[_i] == "Continuar") && !sv_existe();
+    var _ops = menu_opcoes();
+    return (_ops[_i] == "Continuar") && !sv_existe();
 }
 
 // Navegacao que pula as opcoes desabilitadas
@@ -74,6 +75,16 @@ function menu_continuar() {
     if (!sv_existe()) { global.msg = "Nenhum save encontrado."; global.msg_timer = 240; return; }
     if (!sv_carregar()) { global.msg = "O save esta corrompido."; global.msg_timer = 240; return; }
     global.me_open = false;
+    if (!global.prologo.feito
+        || (variable_struct_exists(global.prologo, "revisita") && global.prologo.revisita)) {
+        casa_start(false);
+        return;
+    }
+    if (global.station_active) {
+        var _modo = global.st_mode;
+        station_start();
+        global.st_mode = _modo;
+    }
     global.msg = "Save carregado. Loop " + string(global.loop) + ".";
     global.msg_timer = 240;
     // a posicao do jogador foi restaurada por sv_carregar()
@@ -186,32 +197,32 @@ function menu_cena() {
     draw_set_alpha(1);
 
     // ceu (gradiente de 470 linhas)
-    for (var y = 0; y < 470; y++) {
-        var t = y / 470;
-        draw_set_color(make_color_rgb(round(20 + 132 * t),
-                                     round(14 + 88 * t),
-                                     round(9 + 41 * t)));
-        draw_rectangle(0, y, 1278, y + 1, false);
+    for (var _sky_y = 0; _sky_y < 470; _sky_y++) {
+        var _sky_t = _sky_y / 470;
+        draw_set_color(make_color_rgb(round(20 + 132 * _sky_t),
+                                     round(14 + 88 * _sky_t),
+                                     round(9 + 41 * _sky_t)));
+        draw_rectangle(0, _sky_y, 1278, _sky_y + 1, false);
     }
 
     // skyline longe, em silhueta
-    var x = -20;
-    var k = 0;
-    while (x < 1278) {
-        var bw = 70 + ((k * 37) mod 100);
-        var bh = 120 + ((k * 53) mod 140);
+    var _sky_x = -20;
+    var _sky_k = 0;
+    while (_sky_x < 1278) {
+        var _sky_bw = 70 + ((_sky_k * 37) mod 100);
+        var _sky_bh = 120 + ((_sky_k * 53) mod 140);
         draw_set_color(make_color_rgb(20, 14, 9));
-        draw_rectangle(x, 470 - bh, x + bw, 470, false);
-        for (var jy = 470 - bh + 12; jy < 460; jy += 22) {
-            for (var jx = x + 10; jx < x + bw - 12; jx += 20) {
-                if (((jy * 3 + jx * 5) mod 100) < 10) {
+        draw_rectangle(_sky_x, 470 - _sky_bh, _sky_x + _sky_bw, 470, false);
+        for (var _win_y = 470 - _sky_bh + 12; _win_y < 460; _win_y += 22) {
+            for (var _win_x = _sky_x + 10; _win_x < _sky_x + _sky_bw - 12; _win_x += 20) {
+                if (((_win_y * 3 + _win_x * 5) mod 100) < 10) {
                     draw_set_color(make_color_rgb(232, 194, 122));
-                    draw_rectangle(jx, jy, jx + 7, jy + 9, false);
+                    draw_rectangle(_win_x, _win_y, _win_x + 7, _win_y + 9, false);
                 }
             }
         }
-        x += bw + 6 + ((k * 29) mod 20);
-        k++;
+        _sky_x += _sky_bw + 6 + ((_sky_k * 29) mod 20);
+        _sky_k++;
     }
 
     // predios grandes a direita
@@ -247,7 +258,7 @@ function menu_cena() {
     // a origem do sprite e a base centralizada: (936, 560) sao os pes
     draw_sprite_ext(spr_lazaros_down, 0, 936, 560, 4, 4, 0, make_color_rgb(10, 8, 6), 1);
     draw_set_alpha(0.35);
-    draw_sprite_ext(spr_lazaros_down, 0, 936, 562, 4, -4, 0, make_color_rgb(60, 45, 25), 1);
+    draw_sprite_ext(spr_assassino_down, 0, 936, 562, 4, -4, 0, make_color_rgb(60, 45, 25), 1);
     draw_set_alpha(1);
 
     // vinheta: as bordas afundam
@@ -332,7 +343,7 @@ function menu_draw() {
     draw_triangle(578, 195, 578, 207, 590, 201, false);
 
     // subtitulo
-    menu_texto(fnt_menu, "UM DETETIVE. UMA PRACA. UM LOOP.", 90, 222, _texto, 3,
+    menu_texto(fnt_menu, "sei lá", 90, 222, _texto, 3,
                make_color_rgb(8, 6, 3));
 
     // ---------- opcoes ----------
