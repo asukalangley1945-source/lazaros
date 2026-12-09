@@ -2446,3 +2446,44 @@ LIMITAÇÕES
    - O .yyp foi rearranjado à mão para as 5 entradas de som que tinham ficado
      para fora. Validação: 187 recursos, todos DENTRO de "resources", 0
      duplicados, 0 sem arquivo, 0 fora do array.
+
+================================================================================
+PARTE 55 — HIGIENE + VALIDAÇÃO ESTÁTICA
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
+================================================================================
+
+1) REMOVIDO arquivo de evento órfão
+   - objects/obj_theory/Draw_0.gml: NÃO era referenciado pelo obj_theory.yy
+     (o objeto só registra Create, Step e Draw GUI 64). O GameMaker nunca
+     executou esse arquivo — e ele guardava a versão ANTIGA da tela de teoria
+     (global.theory_suspects, 3 suspeitos fixos), enquanto o Draw_64.gml tem a
+     atual (M7, global.theory_hipoteses). Era versão duplicada e confusa.
+
+2) NOVO validador estático: arte/gerador/validar.py
+   - balanceamento de chaves/parênteses/colchetes em todos os .gml, ignorando
+     strings e comentários (senão ')' dentro de fala e surface_set_target citado
+     em comentário dão falso positivo);
+   - surface_set_target / surface_reset_target balanceados por função
+     (desbalancear no mesmo frame é o que causa "Unbalanced surface stack");
+   - arquivos de evento órfãos por objeto (compara os .gml da pasta com os
+     eventos registrados no .yy);
+   - .yyp: entradas de "resources" dentro do array, sem duplicatas, com arquivo.
+   - Roda: python3 arte/gerador/validar.py  (sai com código 1 se achar problema)
+   - Resultado atual: 37 .gml, 7 objetos, 190 recursos (108 sons), 0 problemas.
+
+3) Agents.md
+   - regra 6: rodar validar.py antes de entregar;
+   - regra 8: conferir eventos órfãos (Draw_0 = Draw normal, Draw_64 = Draw GUI);
+   - seção "Geradores" cita o validar.py.
+
+4) prologo_design.md
+   - cabeçalho: estado IMPLEMENTADO (era "proposta, nada implementado");
+   - nova secção 13: o que foi feito, onde a implementação divergiu da proposta
+     (casaco/chave automáticos anti-softlock; a hora corre com o tempo normal;
+     transição de porta é escurecer/clarear; a rua é corredor lateral) e as
+     pendências conhecidas.
+
+LIMITAÇÕES
+- O validador é estático: não compila nem executa o jogo (o sandbox não tem a
+  IDE). A detecção de órfãos é por comparação de eventos do .yy, não por leitura
+  do que a IDE realmente montou.

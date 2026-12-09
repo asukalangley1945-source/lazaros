@@ -1,10 +1,12 @@
 # PRÓLOGO — a manhã do Lazaros (documento de design)
 
-Pedido em: 2026-12-08 · Estado: **proposta, nada implementado**
-Referência visual: imagem anexa (1920×861) — cena de interior pela manhã.
+Pedido em: 2026-12-08 · Referência visual: imagem anexa (1920×861) — cena de interior pela manhã.
 
-> Este documento primeiro **analisa o que existe** e depois propõe. Nenhum
-> arquivo do jogo foi alterado para escrevê-lo.
+> **Estado (2026-12-08): IMPLEMENTADO.** O prólogo está no jogo (script `scr_casa`,
+> cenas `quarto`, `banheiro`, `cozinha`, `corredor`, `sala`, `rua`; a rua termina em
+> `casa_finish()` → `station_start()`). O que segue é a **proposta original**, mantida
+> como registro — a secção 13 lista o que foi feito e onde a implementação divergiu.
+> Documentação viva: `detetive/detetive/Agents.md` → "A casa do Lazaros (scr_casa)".
 
 ---
 
@@ -304,3 +306,47 @@ commit automático**.
 4. **O tempo corre no prólogo** (6:00 → 6:20) ou fica parado?
 5. **Começar já na F1** (uma fase de cada vez, com relatório) ou preferes ver
    o plano de uma fase específico primeiro?
+
+---
+
+## 13. Estado de implementação (2026-12-08)
+
+**Feito** (tudo em `scripts/scr_casa/scr_casa.gml`, ~1750 linhas):
+- Despertar em 4 fases (`cs_fase` 0–3): deitado → sentar → em pé → livre; a luz da
+  manhã sobe devagar e é ela quem acorda; "E ou Espaço: acordar".
+- Seis cenas laterais: `quarto`, `banheiro`, `cozinha`, `corredor`, `sala`, `rua`.
+- Mobília desenhada por código (`casa_draw_banheiro/cozinha/corredor/sala`,
+  `casa_detalhes_cena`), portas como itens com `porta: true`, transição de porta
+  (`casa_troca_cena`/`casa_troca_step`) e `casa_porta_entrada`.
+- Interações com comentário próprio (`casa_itens()`), **vista de perto** com zoom
+  (`casa_zoom_abrir`, `CS_ZOOM`) e releitura que muda por loop (`casa_texto_loop`).
+- Atividades: café/chaleira, lavar o rosto, correspondência, rádio — todas opcionais.
+- **Checkpoint automático** (`casa_sync_state` + `casa_checkpoint` → `sv_gravar`).
+- **Revisita** opcional a partir do loop 1 (`casa_revisita`), com inspeções já vistas.
+- Rua com corredor de 1120 px, câmera que segue e ambientes sonoros
+  (`casa_ambiente`: pássaros, trânsito e tique).
+- Chegada: `casa_finish()` → `station_start()` com `global.st_mode = "inicio"` + save.
+- Persistência: `global.prologo` em `contadores.prologo`.
+- Sprites laterais (`spr_lazaros_lateral_body`, `spr_lazaros_pijama_lateral_body`).
+
+**Onde a implementação divergiu da proposta** (decisões de projeto, registradas):
+1. **Casaco e chave não são mais gatilhos obrigatórios.** Ao abrir a porta da rua,
+   `casa_usa("porta_rua")` marca `casaco`/`chave` como feitos (anti-softlock): o jogador
+   pode ir direto da cama para a rua. O design pedia 5 gatilhos obrigatórios; a
+   implementação garante a saída sem prender em opcionais.
+2. **A hora do prólogo corre com o tempo normal do jogo** (`minutos_por_passo` dentro
+   de `casa_step`), não por um relógio próprio de 6:00→6:20. A luz da manhã é
+   independente (`cs_luz`).
+3. **A transição de porta é um escurecer/clarear**, não a animação de 150 quadros da
+   casa do crime (essa continua exclusiva de `scr_interior`).
+4. **A rua é um corredor lateral** (molde de `scr_chase`), com 5 pontos de interesse —
+   não o mapa top-down do design.
+
+**Fora do escopo (não implementado, de propósito):**
+- A rua não tem "momentos ambientais" animados (vizinho varrendo, carro passando); só
+  os pontos com comentário e os sons de ambiente.
+- A casa não anda em 4 direções (só esq/dir), como a delegacia.
+
+**Pendências conhecidas:**
+- O erro "Unbalanced surface stack" (Create do `obj_clock`) segue aberto e sem
+  relação comprovada com o prólogo — precisa de teste na IDE/runtime.
