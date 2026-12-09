@@ -595,7 +595,7 @@ function casa_usa(_it) {
         case "porta_casa": casa_troca_cena("sala"); return;
         case "porta_rua":
             if (!_p.vestido) {
-                _p.msg = "A farda ainda esta no quarto. Nao vou sair sem ela.";
+                _p.msg = "Volte ao quarto e vista o uniforme antes de sair.";
                 _p.msg_t = 220;
                 return;
             }
