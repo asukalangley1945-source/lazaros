@@ -223,13 +223,16 @@ function dialogue_step() {
     var _full = global.crpg_dialogue.char_count >= _length;
     var _options = dialogue_options(_node);
     if (_full && array_length(_options) > 0) {
+        // Setas/W-S/D-Pad: navega na lista; cada mudanca tem clique proprio.
         if (ui_action_pressed("up")) {
             global.crpg_dialogue.option_index =
                 (global.crpg_dialogue.option_index - 1 + array_length(_options)) mod array_length(_options);
+            som_toca("snd_selecao", 10, false, global.ui.options.ui_volume);
         }
         if (ui_action_pressed("down")) {
             global.crpg_dialogue.option_index =
                 (global.crpg_dialogue.option_index + 1) mod array_length(_options);
+            som_toca("snd_selecao", 10, false, global.ui.options.ui_volume);
         }
         global.crpg_dialogue.option_scroll = clamp(
             global.crpg_dialogue.option_scroll,
@@ -237,15 +240,48 @@ function dialogue_step() {
             min(global.crpg_dialogue.option_index, max(0, array_length(_options) - 4))
         );
 
-        if (ui_pointer_pressed()) {
+        // Mouse: o ponteiro escolhe a opcao visivel sem exigir clique.
+        if (global.ui.last_device == "keyboard_mouse") {
             var _mx = device_mouse_x_to_gui(0);
             var _my = device_mouse_y_to_gui(0);
-            for (var i = 0; i < min(4, array_length(_options)); i++) {
-                var _option_index = global.crpg_dialogue.option_scroll + i;
-                var _rect = dialogue_option_rect(i);
-                if (_mx >= _rect[0] && _mx <= _rect[2] && _my >= _rect[1] && _my <= _rect[3]) {
+            var _visible = min(4, array_length(_options) - global.crpg_dialogue.option_scroll);
+            for (var i = 0; i < _visible; i++) {
+                var _hover_index = global.crpg_dialogue.option_scroll + i;
+                var _hover_rect = dialogue_option_rect(i);
+                if (_mx >= _hover_rect[0] && _mx <= _hover_rect[2]
+                    && _my >= _hover_rect[1] && _my <= _hover_rect[3]) {
+                    if (global.crpg_dialogue.option_index != _hover_index) {
+                        global.crpg_dialogue.option_index = _hover_index;
+                        som_toca("snd_selecao", 10, false, global.ui.options.ui_volume);
+                    }
+                    break;
+                }
+            }
+        }
+
+        // Teclas 1-9: escolhem pelo numero impresso na opcao, mesmo fora da
+        // janela visivel (o numero e absoluto na lista, nao a posicao na tela).
+        for (var n = 0; n < min(9, array_length(_options)); n++) {
+            if (!keyboard_check_pressed(ord(string(n + 1)))) continue;
+            if (dialogue_option_unlocked(_options[n])) {
+                som_toca("snd_clique_tonal", 10, false, global.ui.options.ui_volume);
+                dialogue_goto(_options[n].next);
+            } else {
+                som_toca("snd_negado", 10, false, global.ui.options.ui_volume);
+            }
+            return;
+        }
+
+        if (ui_pointer_pressed()) {
+            var _mx2 = device_mouse_x_to_gui(0);
+            var _my2 = device_mouse_y_to_gui(0);
+            for (var j = 0; j < min(4, array_length(_options)); j++) {
+                var _option_index = global.crpg_dialogue.option_scroll + j;
+                var _rect = dialogue_option_rect(j);
+                if (_mx2 >= _rect[0] && _mx2 <= _rect[2] && _my2 >= _rect[1] && _my2 <= _rect[3]) {
                     global.crpg_dialogue.option_index = _option_index;
                     if (dialogue_option_unlocked(_options[_option_index])) {
+                        som_toca("snd_clique_tonal", 10, false, global.ui.options.ui_volume);
                         dialogue_goto(_options[_option_index].next);
                     } else {
                         som_toca("snd_negado", 10, false, global.ui.options.ui_volume);
@@ -256,8 +292,12 @@ function dialogue_step() {
         }
         if (ui_action_pressed("confirm")) {
             var _selected = _options[global.crpg_dialogue.option_index];
-            if (dialogue_option_unlocked(_selected)) dialogue_goto(_selected.next);
-            else som_toca("snd_negado", 10, false, global.ui.options.ui_volume);
+            if (dialogue_option_unlocked(_selected)) {
+                som_toca("snd_clique_tonal", 10, false, global.ui.options.ui_volume);
+                dialogue_goto(_selected.next);
+            } else {
+                som_toca("snd_negado", 10, false, global.ui.options.ui_volume);
+            }
         }
         return;
     }
@@ -266,8 +306,10 @@ function dialogue_step() {
         if (!_full) {
             global.crpg_dialogue.char_count = _length;
             global.crpg_dialogue.char_accum = _length;
+            som_toca("snd_clique", 10, false, 0.7 * global.ui.options.ui_volume);
             return;
         }
+        som_toca("snd_clique", 10, false, 0.7 * global.ui.options.ui_volume);
         if (variable_struct_exists(_node, "next")) dialogue_goto(_node.next);
         else dialogue_close();
     }
@@ -352,7 +394,7 @@ function dialogue_draw() {
                     draw_rectangle(_rect[0], _rect[1], _rect[2], _rect[3], false);
                 }
                 draw_set_color(_unlocked ? make_color_rgb(240, 245, 220) : make_color_rgb(140, 142, 132));
-                var _label = dialogue_option_text(_option);
+                var _label = string(_option_index + 1) + ") " + dialogue_option_text(_option);
                 if (!_unlocked) {
                     var _locked_text = variable_struct_exists(_option, "locked_text")
                         ? _option.locked_text : ui_text("locked");
