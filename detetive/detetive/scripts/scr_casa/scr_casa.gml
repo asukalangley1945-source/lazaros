@@ -16,7 +16,7 @@
 #macro CS_FEET 206
 #macro CS_MAX_X 392
 #macro CS_MIN_X 22
-#macro CS_MIN_Y 140
+#macro CS_MIN_Y 164
 #macro CS_ZOOM 2
 #macro CS_ZX 319
 #macro CS_ZY 150
@@ -466,43 +466,43 @@ function casa_itens() {
                 { nome: "foto", x: 258, w: 16, dito: "A foto na beira do rio está torta. Faz tempo que não vejo as duas.", zoom: true, zx: 258, zy: 94, titulo: "A fotografia do rio" },
                 { nome: "roupa", x: 282, w: 10, dito: "A camisa de ontem. Amanhã eu junto." },
                 { nome: "janela", x: 316, w: 22, dito: "A rua está acordando antes de mim." },
-                { nome: "porta_banheiro", x: 375, w: 18, y: 166, porta: true, base: 188 }
+                { nome: "porta_banheiro", x: 375, w: 18, y: 174, porta: true, base: 164 }
             ];
         case "banheiro":
             return [
-                { nome: "porta_quarto", x: 72, w: 18, y: 154, porta: true, base: 188 },
+                { nome: "porta_quarto", x: 72, w: 18, y: 168, porta: true, base: 164 },
                 { nome: "espelho", x: 130, w: 20 },
                 { nome: "pia", x: 214, w: 24 },
                 { nome: "rejunte", x: 278, w: 12, dito: "Uma linha escura atravessa o rejunte; o azulejo ao lado está inteiro.", zoom: true, zx: 278, zy: 104, titulo: "O rejunte do azulejo" },
                 { nome: "toalha", x: 334, w: 16 },
-                { nome: "porta_cozinha", x: 390, w: 18, y: 174, porta: true, base: 188 }
+                { nome: "porta_cozinha", x: 390, w: 18, y: 178, porta: true, base: 164 }
             ];
         case "cozinha":
             return [
-                { nome: "porta_banheiro", x: 32, w: 18, y: 174, porta: true, base: 188 },
+                { nome: "porta_banheiro", x: 32, w: 18, y: 178, porta: true, base: 164 },
                 { nome: "gaveta", x: 102, w: 16, dito: "A gaveta não fecha até o fim. Um papel ficou preso no trilho.", zoom: true, zx: 102, zy: 123, titulo: "A fresta da gaveta" },
                 { nome: "geladeira", x: 336, w: 22 },
                 { nome: "chaleira", x: 236, w: 12 },
                 { nome: "cafe", x: 274, w: 12 },
                 { nome: "carta", x: 166, w: 14, dito: "Uma conta vencida e um envelope sem remetente. Guardo o envelope fechado.", zoom: true, zx: 166, zy: 160, titulo: "O envelope sem remetente" },
-                { nome: "porta_corredor", x: 390, w: 18, y: 154, porta: true, base: 188 }
+                { nome: "porta_corredor", x: 390, w: 18, y: 168, porta: true, base: 164 }
             ];
         case "corredor":
             return [
-                { nome: "porta_cozinha", x: 95, w: 18, y: 160, porta: true, base: 188 },
+                { nome: "porta_cozinha", x: 95, w: 18, y: 168, porta: true, base: 164 },
                 { nome: "casaco", x: 126, w: 18 },
                 { nome: "chaves", x: 205, w: 18 },
                 { nome: "correspondencia", x: 266, w: 22, dito: "A conta está dobrada no mesmo vinco; o envelope continua fechado.", zoom: true, zx: 266, zy: 166, titulo: "A correspondência" },
-                { nome: "porta_sala", x: 350, w: 18, y: 176, porta: true, base: 188 }
+                { nome: "porta_sala", x: 350, w: 18, y: 180, porta: true, base: 164 }
             ];
         case "sala":
             return [
-                { nome: "porta_corredor", x: 72, w: 18, y: 176, porta: true, base: 188 },
+                { nome: "porta_corredor", x: 72, w: 18, y: 180, porta: true, base: 164 },
                 { nome: "poltrona", x: 144, w: 22 },
                 { nome: "radio", x: 89, w: 16 },
                 { nome: "quadro", x: 278, w: 32, dito: "O mapa tem dois alfinetes e uma lista curta presa por baixo.", zoom: true, zx: 292, zy: 78, titulo: "O quadro de trabalho" },
                 { nome: "foto_sala", x: 366, w: 14, dito: "A fotografia ficou de frente para quem entra. Ninguém aparece no enquadramento.", zoom: true, zx: 366, zy: 90, titulo: "A fotografia na sala" },
-                { nome: "porta_rua", x: 390, w: 20, y: 154, porta: true, base: 188 }
+                { nome: "porta_rua", x: 390, w: 20, y: 168, porta: true, base: 164 }
             ];
         case "rua":
             return [
@@ -907,23 +907,25 @@ function casa_draw() {
         draw_set_color(global.cs_teto);
         draw_rectangle(0, 0, CS_W, 26, false);
         draw_set_color(_parede);
-        draw_rectangle(0, 26, CS_W, 192, false);
+        draw_rectangle(0, 26, CS_W, 158, false);
         draw_set_color(global.cs_parede2);
         for (var wx = 0; wx < CS_W; wx += 32) {
+            draw_rectangle(wx + 6, 142, wx + 9, 145, false);
             draw_rectangle(wx + 6, 150, wx + 9, 153, false);
-            draw_rectangle(wx + 6, 158, wx + 9, 161, false);
         }
-        draw_rectangle(0, 188, CS_W, 194, false);
+        draw_rectangle(0, 158, CS_W, 164, false);
         draw_set_color(global.cs_chao);
-        draw_rectangle(0, 194, CS_W, CS_H, false);
+        draw_rectangle(0, 164, CS_W, CS_H, false);
         draw_set_color(global.cs_chao2);
-        for (var tx = 0; tx < CS_W; tx += 32) draw_rectangle(tx, 194, tx + 1, CS_H, false);
-        draw_set_color(global.cs_mad);
-        draw_rectangle(0, 194, CS_W, 197, false);
-        for (var t2 = 8; t2 < CS_W; t2 += 64) {
-            draw_set_color(global.cs_chao2);
-            draw_rectangle(t2, 200, t2 + 1, CS_H, false);
+        for (var fp = -7; fp <= 7; fp++) {
+            var _offset = fp * 28;
+            draw_line(CS_W / 2 + _offset / 2, 164, CS_W / 2 + _offset, CS_H);
         }
+        for (var fy = 184; fy <= 224; fy += 20) {
+            draw_line(0, fy, CS_W, fy);
+        }
+        draw_set_color(global.cs_mad);
+        draw_rectangle(0, 164, CS_W, 167, false);
 
         casa_draw_portas();
         casa_detalhes_cena();
