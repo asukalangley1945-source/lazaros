@@ -15,6 +15,7 @@
 function station_init() {
     global.station_active = false;
     global.st_surf = -1;
+    car_cutscene_init();
     global.st_mode = "inicio";     // "inicio", "loop" ou "volta" (quem chama station_start define depois)
     global.st_brief_loop = -1;     // em que loop o policial já explicou o caso
     global.st_note = "O caso: um homem foi encontrado morto na casa azul, ao lado da praça, ontem às 21h07. O relógio da sala parou na hora exata. Falar com os moradores da praça e examinar a casa.";
@@ -56,10 +57,15 @@ function station_start() {
 function station_finish() {
     global.station_active = false;
     som_toca("snd_porta_fecha");
-    if (global.st_mode == "loop") global.msg = "Já sei disso. Parece que já vivi este momento antes...";
-    else if (global.st_mode == "volta") global.msg = "Lazaros volta para a praça.";
-    else global.msg = "Lazaros sai da delegacia. A praça está logo à frente.";
-    global.msg_timer = 240;
+    if (global.st_mode == "loop") {
+        global.msg = "Já sei disso. Parece que já vivi este momento antes...";
+        global.msg_timer = 240;
+    } else if (global.st_mode == "volta") {
+        global.msg = "Lazaros volta para a praça.";
+        global.msg_timer = 240;
+    } else {
+        car_cutscene_start();
+    }
 }
 
 // Pode sair pela porta? (depois de ouvir o caso; quem volta no meio do dia sai quando quiser)
@@ -423,4 +429,205 @@ function loop_flash_draw() {
     draw_set_alpha(clamp(_a, 0, 1));
     draw_rectangle(0, 0, 1278, 720, false);
     draw_set_alpha(1);
+}
+
+// ============================================================================
+// Cutscene de carro: Lazaros sai da delegacia e dirige ate a cidade do crime,
+// justificando a passagem do dia ate a noite (20:30).
+// ============================================================================
+function car_cutscene_init() {
+    global.car_active = false;
+    global.car_t = 0;
+    global.car_dur = 360;
+    global.car_hora0 = 8 * 60;
+    global.car_surf = -1;
+}
+
+function car_cutscene_start() {
+    global.car_active = true;
+    global.car_t = 0;
+    global.car_dur = 360;
+    global.car_hora0 = max(global.hora, 8 * 60);
+    if (global.car_hora0 >= 20 * 60 + 30) global.car_hora0 = 9 * 60;
+}
+
+function car_portrait_lazaros(_x, _y) {
+    var _spr = asset_get_index("spr_lazaros_down");
+    if (_spr != -1) {
+        draw_sprite_part_ext(_spr, 0, 0, 0, 16, 20, _x + 12, _y + 10, 7.5, 7.5, c_white, 1);
+    }
+}
+
+function car_cutscene_finish() {
+    global.car_active = false;
+    global.hora = 20 * 60 + 30;
+    dialog_start("Detetive Lazaros", [
+        "{emo:neutro}Demorou muito para chegar aqui... A estrada inteira ate esta cidade e ja caiu a noite.",
+        "{emo:neutro}A casa azul fica perto da praca. Melhor comecar a investigar logo."
+    ], -1, -1);
+    global.dlg_port_fn = car_portrait_lazaros;
+}
+
+function car_cutscene_step() {
+    global.car_t += 1;
+    var _p = clamp(global.car_t / global.car_dur, 0, 1);
+    // Avanca o relogio ao longo da viagem ate 20:30
+    global.hora = lerp(global.car_hora0, 20 * 60 + 30, _p);
+
+    if (global.car_t > 20 && (keyboard_check_pressed(vk_space) || keyboard_check_pressed(vk_enter) || keyboard_check_pressed(ord("E")))) {
+        car_cutscene_finish();
+        return;
+    }
+    if (global.car_t >= global.car_dur) {
+        car_cutscene_finish();
+    }
+}
+
+function car_cutscene_draw() {
+    var _sw = 426;
+    var _sh = 240;
+    if (!surface_exists(global.car_surf)) {
+        global.car_surf = surface_create(_sw, _sh);
+    }
+    surface_set_target(global.car_surf);
+
+    var _p = clamp(global.car_t / global.car_dur, 0, 1);
+
+    // Ceu muda do dia -> entardecer -> noite
+    var _sky_day    = make_color_rgb(138, 162, 176);
+    var _sky_dusk   = make_color_rgb(186, 98, 62);
+    var _sky_night  = make_color_rgb(16, 20, 34);
+    var _sky = (_p < 0.5)
+        ? merge_color(_sky_day, _sky_dusk, _p * 2)
+        : merge_color(_sky_dusk, _sky_night, (_p - 0.5) * 2);
+
+    draw_clear(_sky);
+
+    // Faixa do horizonte
+    var _hor_col = (_p < 0.5)
+        ? merge_color(make_color_rgb(198, 202, 184), make_color_rgb(228, 136, 72), _p * 2)
+        : merge_color(make_color_rgb(228, 136, 72), make_color_rgb(36, 42, 62), (_p - 0.5) * 2);
+    draw_set_color(_hor_col);
+    draw_rectangle(0, 95, _sw, 146, false);
+
+    // Estrelas surgindo conforme anoitece
+    if (_p > 0.55) {
+        draw_set_alpha((_p - 0.55) / 0.45);
+        draw_set_color(make_color_rgb(230, 232, 210));
+        for (var s = 0; s < 18; s++) {
+            var _sx = (s * 67 + 29) mod _sw;
+            var _sy = (s * 41 + 11) mod 90;
+            draw_point(_sx, _sy);
+        }
+        draw_set_alpha(1);
+    }
+
+    // Silhuetas de arvores e morros em paralaxe
+    var _hill_col = merge_color(make_color_rgb(56, 68, 52), make_color_rgb(16, 18, 24), _p);
+    draw_set_color(_hill_col);
+    var _scroll_far = (global.car_t * 1.4) mod 80;
+    for (var i = -1; i < 7; i++) {
+        var _hx = i * 80 - _scroll_far;
+        draw_triangle(_hx, 146, _hx + 40, 112 + ((i mod 2) * 8), _hx + 85, 146, false);
+    }
+
+    // Postes da estrada passando rapido + luzes acendendo ao anoitecer
+    var _scroll_pole = (global.car_t * 5.2) mod 140;
+    for (var j = -1; j < 5; j++) {
+        var _px = j * 140 - _scroll_pole;
+        draw_set_color(make_color_rgb(34, 34, 36));
+        draw_rectangle(_px, 98, _px + 2, 152, false);
+        draw_rectangle(_px - 4, 98, _px + 2, 100, false);
+        if (_p > 0.45) {
+            draw_set_alpha(0.32 * ((_p - 0.45) / 0.55));
+            draw_set_color(make_color_rgb(240, 185, 92));
+            draw_triangle(_px - 2, 100, _px - 20, 152, _px + 16, 152, false);
+            draw_set_alpha(1);
+        }
+    }
+
+    // Estrada de asfalto
+    draw_set_color(merge_color(make_color_rgb(52, 54, 56), make_color_rgb(20, 22, 26), _p));
+    draw_rectangle(0, 146, _sw, _sh, false);
+
+    // Faixa amarela central da estrada
+    draw_set_color(make_color_rgb(198, 162, 66));
+    var _scroll_lane = (global.car_t * 6.5) mod 48;
+    for (var l = -1; l < 11; l++) {
+        var _lx = l * 48 - _scroll_lane;
+        draw_rectangle(_lx, 184, _lx + 24, 187, false);
+    }
+
+    // Viatura policial andando da esquerda para a direita (com leve balanco)
+    var _bob = (floor(global.car_t / 6) mod 2);
+    var _cx = floor(lerp(90, 185, min(1, _p * 1.2)));
+    var _cy = 158 + _bob;
+
+    // Sombra no asfalto
+    draw_set_alpha(0.45);
+    draw_set_color(c_black);
+    draw_rectangle(_cx - 40, 178, _cx + 42, 184, false);
+    draw_set_alpha(1);
+
+    // Farois iluminando a estrada conforme escurece
+    if (_p > 0.35) {
+        draw_set_alpha(0.35 * ((_p - 0.35) / 0.65));
+        draw_set_color(make_color_rgb(255, 232, 160));
+        draw_triangle(_cx + 40, _cy + 8, _cx + 150, _cy - 6, _cx + 150, _cy + 24, false);
+        draw_set_alpha(1);
+    }
+
+    // Carroceria da viatura (preta e branca/prata)
+    draw_set_color(make_color_rgb(20, 22, 26));
+    draw_rectangle(_cx - 38, _cy + 2, _cx + 38, _cy + 16, false);
+    draw_set_color(make_color_rgb(214, 218, 222));
+    draw_rectangle(_cx - 14, _cy + 2, _cx + 14, _cy + 15, false); // Porta branca
+    draw_set_color(make_color_rgb(26, 28, 34));
+    draw_rectangle(_cx - 22, _cy - 10, _cx + 18, _cy + 2, false); // Teto/cabine
+
+    // Janela e silhueta do Lazaros dirigindo
+    draw_set_color(make_color_rgb(76, 94, 112));
+    draw_rectangle(_cx - 18, _cy - 8, _cx + 14, _cy + 1, false);
+    draw_set_color(make_color_rgb(18, 20, 24));
+    draw_rectangle(_cx - 1, _cy - 6, _cx + 6, _cy + 1, false);
+
+    // Giroflex no teto
+    var _sirene = (floor(global.car_t / 8) mod 2 == 0)
+        ? make_color_rgb(210, 54, 54)
+        : make_color_rgb(64, 128, 224);
+    draw_set_color(_sirene);
+    draw_rectangle(_cx - 5, _cy - 13, _cx + 3, _cy - 10, false);
+
+    // Rodas girando
+    draw_set_color(make_color_rgb(14, 14, 16));
+    draw_circle(_cx - 22, _cy + 17, 7, false);
+    draw_circle(_cx + 22, _cy + 17, 7, false);
+    draw_set_color(make_color_rgb(156, 162, 168));
+    draw_circle(_cx - 22, _cy + 17, 3, false);
+    draw_circle(_cx + 22, _cy + 17, 3, false);
+
+    // Relogio discreto no canto superior direito mostrando o tempo passar
+    var _hh = floor(global.hora / 60);
+    var _mm = floor(global.hora mod 60);
+    var _htxt = ((_hh < 10) ? "0" : "") + string(_hh) + ":" + ((_mm < 10) ? "0" : "") + string(_mm);
+    draw_set_font(fnt_jogo_peq);
+    draw_set_halign(fa_right);
+    draw_set_valign(fa_top);
+    draw_set_color(make_color_rgb(217, 227, 184));
+    draw_text(_sw - 12, 10, _htxt + "   [ESPACO] Pular");
+    draw_set_halign(fa_left);
+
+    // Fade de entrada e saida
+    var _fade = 0;
+    if (global.car_t < 24) _fade = 1 - (global.car_t / 24);
+    else if (global.car_t > global.car_dur - 24) _fade = (global.car_t - (global.car_dur - 24)) / 24;
+    if (_fade > 0) {
+        draw_set_alpha(clamp(_fade, 0, 1));
+        draw_set_color(c_black);
+        draw_rectangle(0, 0, _sw, _sh, false);
+        draw_set_alpha(1);
+    }
+
+    surface_reset_target();
+    draw_surface_ext(global.car_surf, 0, 0, 3, 3, 0, c_white, 1);
 }

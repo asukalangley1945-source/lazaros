@@ -52,6 +52,15 @@ if (global.mu_open) {
     exit;
 }
 
+// Cutscene de carro: delegacia -> cidade do crime
+if (global.car_active) {
+    car_cutscene_draw();
+    luz_gui_draw();
+    if (global.pause_open) menu_pause_draw();
+    menu_cursor_draw();
+    exit;
+}
+
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();

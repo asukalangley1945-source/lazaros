@@ -34,7 +34,7 @@ if (!_inv_was_open && inventory_toggle_pressed()
     && !global.me_open && !global.pause_open
     && !global.nb_open && !global.mu_open
     && !global.dlg_open && !global.in_open
-    && !global.chase_active && !global.porta_active
+    && !global.chase_active && !global.car_active && !global.porta_active
     && !global.int_zoom && !global.cs_zoom
     && global.time_loop_flash <= 0
     && (!global.casa_active || (global.cs_troca <= 0 && global.cs_entrada <= 0 && !(global.cs_fase == 0 && global.cs_t < 30)))
@@ -107,6 +107,12 @@ if (global.mu_open) {
 }
 if (!global.inv_open && keyboard_check_pressed(ord("M"))) {
     mural_open();
+    exit;
+}
+
+// Cutscene de carro (delegacia -> cidade do crime)
+if (global.car_active) {
+    car_cutscene_step();
     exit;
 }
 
