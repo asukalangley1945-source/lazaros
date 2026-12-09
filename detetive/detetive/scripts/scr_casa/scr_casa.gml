@@ -1013,17 +1013,21 @@ function casa_draw() {
         draw_rectangle(0, 0, CS_W, CS_H, false);
         draw_set_alpha(1);
     }
+    if (global.cs_geladeira) casa_geladeira_pinta();
     surface_reset_target();
 
     // amplia 3x, sem suavizar
     draw_set_color(c_black);
     draw_rectangle(0, 0, 1278, 720, false);
     gpu_set_texfilter(false);
-    draw_surface_ext(global.cs_surf, 0, CS_OFF, CS_Z, CS_Z, 0, c_white, 1);
-
-    casa_draw_ui();
-    if (global.cs_zoom) casa_zoom_draw();
-    if (global.cs_geladeira) casa_geladeira_draw();
+    if (global.cs_geladeira) {
+        draw_surface_ext(global.cs_surf, 0, 0, CS_Z, CS_Z, 0, c_white, 1);
+        casa_geladeira_ui();
+    } else {
+        draw_surface_ext(global.cs_surf, 0, CS_OFF, CS_Z, CS_Z, 0, c_white, 1);
+        casa_draw_ui();
+        if (global.cs_zoom) casa_zoom_draw();
+    }
 }
 
 function casa_draw_portas() {
@@ -1721,64 +1725,164 @@ function casa_rows(_rows, _pal, _left, _top, _passo = 2) {
     }
 }
 
-function casa_geladeira_draw() {
-    draw_set_color(c_black);
-    draw_set_alpha(0.86);
-    draw_rectangle(0, 0, 1278, 720, false);
+function casa_geladeira_pinta() {
+    draw_clear_alpha(make_color_rgb(8, 10, 11), 1);
     draw_set_alpha(1);
 
-    // O espaço quase vazio e a única porção dão o tom sem texto explicativo.
-    draw_set_color(make_color_rgb(30, 34, 32));
-    draw_rectangle(354, 72, 924, 564, false);
-    draw_set_color(make_color_rgb(185, 190, 174));
-    draw_rectangle(370, 88, 908, 548, false);
-    draw_set_color(make_color_rgb(66, 75, 70));
-    draw_rectangle(392, 110, 886, 526, false);
-    draw_set_color(make_color_rgb(217, 227, 184));
-    draw_rectangle(404, 122, 874, 514, false);
-    draw_set_color(make_color_rgb(166, 177, 154));
-    draw_rectangle(410, 128, 868, 508, false);
+    // O enquadramento estreito, as paredes em perspectiva e a porta aberta.
+    draw_set_color(make_color_rgb(20, 25, 25));
+    draw_rectangle(38, 0, 390, 240, false);
+    draw_set_color(make_color_rgb(55, 66, 62));
+    draw_rectangle(47, 0, 374, 240, false);
+    draw_set_color(make_color_rgb(34, 43, 42));
+    draw_triangle(51, 18, 99, 42, 99, 211, false);
+    draw_triangle(51, 18, 99, 211, 57, 230, false);
+    draw_triangle(373, 18, 329, 42, 329, 211, false);
+    draw_triangle(373, 18, 329, 211, 370, 230, false);
+    draw_set_color(make_color_rgb(75, 90, 79));
+    draw_triangle(51, 18, 373, 18, 329, 43, false);
+    draw_triangle(51, 18, 329, 43, 99, 43, false);
+    draw_set_color(make_color_rgb(44, 55, 51));
+    draw_rectangle(99, 43, 329, 211, false);
+    draw_set_color(make_color_rgb(67, 82, 71));
+    draw_triangle(57, 230, 99, 211, 329, 211, false);
+    draw_triangle(57, 230, 329, 211, 370, 230, false);
 
-    // Uma garrafa quase vazia e um recipiente com uma porção.
-    draw_set_color(make_color_rgb(220, 218, 196));
-    draw_rectangle(458, 153, 492, 218, false);
-    draw_set_color(make_color_rgb(108, 120, 101));
-    draw_rectangle(466, 143, 484, 154, false);
-    draw_set_color(make_color_rgb(188, 193, 172));
-    draw_rectangle(462, 190, 488, 195, false);
-    draw_set_color(make_color_rgb(84, 94, 86));
-    draw_rectangle(422, 238, 856, 248, false);
+    // Luz fria no teto e manchas fixas na parede, sem ruído animado.
+    draw_set_color(make_color_rgb(102, 125, 102));
+    draw_rectangle(145, 26, 278, 39, false);
+    draw_set_color(make_color_rgb(176, 202, 157));
+    draw_rectangle(157, 28, 268, 35, false);
+    draw_set_alpha(0.3);
+    draw_set_color(make_color_rgb(191, 216, 168));
+    draw_triangle(145, 35, 278, 35, 212, 83, false);
+    draw_set_alpha(1);
+    for (var i = 0; i < 32; i++) {
+        var _sx = 105 + ((i * 37 + 13) mod 214);
+        var _sy = 48 + ((i * 23 + 7) mod 153);
+        draw_set_color((i mod 3 == 0)
+            ? make_color_rgb(55, 69, 61) : make_color_rgb(48, 61, 55));
+        draw_rectangle(_sx, _sy, _sx + 1 + (i mod 3), _sy + 1, false);
+    }
 
-    draw_set_color(make_color_rgb(133, 140, 124));
-    draw_rectangle(666, 270, 744, 310, false);
-    draw_set_color(make_color_rgb(202, 205, 184));
-    draw_rectangle(672, 264, 738, 274, false);
-    draw_set_color(make_color_rgb(103, 113, 101));
-    draw_rectangle(422, 328, 856, 338, false);
+    // Prateleiras de vidro, com uma garrafa, um pote e uma refeicao guardada.
+    draw_set_color(make_color_rgb(24, 31, 31));
+    draw_rectangle(89, 92, 345, 104, false);
+    draw_rectangle(89, 151, 345, 164, false);
+    draw_rectangle(89, 207, 345, 220, false);
+    draw_set_color(make_color_rgb(139, 158, 136));
+    draw_rectangle(91, 91, 342, 96, false);
+    draw_rectangle(91, 150, 342, 154, false);
+    draw_rectangle(91, 206, 342, 210, false);
+    draw_set_color(make_color_rgb(91, 109, 99));
+    draw_rectangle(98, 97, 338, 100, false);
+    draw_rectangle(98, 155, 338, 159, false);
+    draw_rectangle(98, 211, 338, 215, false);
 
-    draw_set_color(make_color_rgb(213, 211, 190));
-    draw_rectangle(643, 364, 773, 388, false);
-    draw_set_color(make_color_rgb(146, 117, 76));
-    draw_rectangle(676, 367, 740, 383, false);
-    draw_set_color(make_color_rgb(116, 128, 111));
-    draw_rectangle(422, 430, 856, 440, false);
-    draw_set_color(make_color_rgb(90, 101, 94));
-    draw_rectangle(374, 88, 390, 548, false);
-    draw_rectangle(908, 88, 924, 548, false);
+    draw_set_color(make_color_rgb(35, 43, 42));
+    draw_rectangle(119, 57, 153, 91, false);
+    draw_set_color(make_color_rgb(109, 111, 91));
+    draw_rectangle(122, 61, 150, 90, false);
+    draw_set_color(make_color_rgb(65, 48, 43));
+    draw_rectangle(117, 55, 155, 61, false);
+    draw_set_color(make_color_rgb(95, 55, 45));
+    draw_rectangle(129, 70, 143, 82, false);
+    draw_set_color(make_color_rgb(55, 65, 62));
+    draw_rectangle(211, 69, 285, 91, false);
+    draw_set_color(make_color_rgb(104, 119, 109));
+    draw_rectangle(215, 73, 281, 89, false);
+    draw_set_color(make_color_rgb(38, 48, 53));
+    draw_rectangle(208, 66, 288, 73, false);
+    draw_set_color(make_color_rgb(113, 103, 75));
+    draw_rectangle(225, 82, 272, 88, false);
 
+    // Caixa de leite e a sobra de uma refeicao no prato.
+    draw_set_color(make_color_rgb(31, 41, 47));
+    draw_rectangle(115, 116, 159, 151, false);
+    draw_triangle(115, 116, 137, 103, 159, 116, false);
+    draw_set_color(make_color_rgb(93, 111, 112));
+    draw_rectangle(120, 117, 154, 147, false);
+    draw_set_color(make_color_rgb(166, 171, 151));
+    draw_rectangle(123, 123, 152, 140, false);
+    draw_set_color(make_color_rgb(36, 49, 58));
+    draw_rectangle(119, 141, 155, 149, false);
+    draw_set_color(make_color_rgb(36, 45, 43));
+    draw_rectangle(226, 138, 297, 151, false);
+    draw_set_color(make_color_rgb(153, 161, 143));
+    draw_ellipse(226, 134, 296, 150, false);
+    draw_set_color(make_color_rgb(108, 99, 71));
+    draw_ellipse(249, 130, 282, 146, false);
+    draw_set_color(make_color_rgb(77, 89, 72));
+    draw_ellipse(257, 132, 275, 143, false);
+
+    // A gaveta inferior quase vazia.
+    draw_set_color(make_color_rgb(29, 38, 37));
+    draw_rectangle(91, 177, 343, 207, false);
+    draw_set_color(make_color_rgb(53, 67, 57));
+    draw_rectangle(99, 181, 334, 202, false);
+    draw_set_color(make_color_rgb(67, 84, 60));
+    draw_triangle(145, 198, 162, 183, 184, 198, false);
+    draw_triangle(159, 198, 178, 181, 203, 198, false);
+    draw_set_color(make_color_rgb(93, 105, 68));
+    draw_rectangle(216, 184, 286, 199, false);
+
+    // Bolsos da porta: poucos condimentos e uma garrafa escura.
+    draw_set_color(make_color_rgb(36, 45, 44));
+    draw_triangle(353, 17, 426, 4, 426, 236, false);
+    draw_triangle(353, 17, 426, 236, 353, 221, false);
+    draw_set_color(make_color_rgb(66, 79, 74));
+    draw_triangle(361, 25, 421, 14, 421, 228, false);
+    draw_triangle(361, 25, 421, 228, 361, 214, false);
+    draw_set_color(make_color_rgb(26, 35, 35));
+    draw_rectangle(356, 84, 426, 92, false);
+    draw_rectangle(357, 151, 426, 159, false);
+    draw_rectangle(359, 207, 426, 215, false);
+    draw_set_color(make_color_rgb(124, 132, 117));
+    draw_rectangle(359, 83, 426, 86, false);
+    draw_rectangle(360, 150, 426, 153, false);
+    draw_rectangle(362, 206, 426, 209, false);
+
+    draw_set_color(make_color_rgb(51, 43, 39));
+    draw_rectangle(365, 66, 389, 82, false);
+    draw_set_color(make_color_rgb(112, 99, 72));
+    draw_rectangle(367, 69, 387, 80, false);
+    draw_set_color(make_color_rgb(58, 45, 41));
+    draw_rectangle(396, 40, 411, 81, false);
+    draw_rectangle(393, 50, 414, 76, false);
+    draw_set_color(make_color_rgb(74, 67, 47));
+    draw_rectangle(399, 35, 408, 43, false);
+    draw_set_color(make_color_rgb(37, 57, 46));
+    draw_rectangle(366, 170, 390, 202, false);
+    draw_rectangle(371, 160, 386, 175, false);
+    draw_set_color(make_color_rgb(76, 80, 57));
+    draw_rectangle(373, 155, 384, 162, false);
+    draw_set_color(make_color_rgb(90, 72, 52));
+    draw_rectangle(367, 188, 390, 195, false);
+
+    // Borda escura e vinheta para manter o foco no interior iluminado.
+    draw_set_color(make_color_rgb(20, 27, 27));
+    draw_rectangle(39, 0, 54, 240, false);
+    draw_rectangle(374, 0, 390, 240, false);
+    draw_set_color(c_black);
+    draw_set_alpha(0.48);
+    draw_rectangle(0, 0, 27, 240, false);
+    draw_rectangle(399, 0, 426, 240, false);
+    draw_set_alpha(1);
+}
+
+function casa_geladeira_ui() {
+    draw_set_color(c_black);
+    draw_set_alpha(0.72);
+    draw_rectangle(1014, 660, 1264, 710, false);
+    draw_set_alpha(1);
     draw_set_font(fnt_jogo_peq);
+    draw_set_halign(fa_right);
+    draw_set_valign(fa_middle);
+    draw_set_color(global.cs_pale);
+    draw_text(1248, 685, "E / Esc: fechar");
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
-    draw_set_color(global.cs_orange);
-    draw_text(394, 34, "DENTRO DA GELADEIRA");
-    draw_set_color(global.cs_pale);
-    draw_text(394, 581, "Uma porcao guardada para hoje. As outras prateleiras estao vazias.");
-    draw_set_halign(fa_right);
-    draw_set_color(global.cs_orange);
-    draw_text(884, 614, "E / Esc: fechar");
-    draw_set_halign(fa_left);
     draw_set_color(c_white);
-    draw_set_alpha(1);
 }
 
 function casa_zoom_draw() {
