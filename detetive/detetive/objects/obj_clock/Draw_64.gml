@@ -21,6 +21,7 @@ if (global.porta_active) {
 if (global.casa_active) {
     casa_draw();
     luz_gui_draw();
+    if (global.pause_open) menu_pause_draw();
     exit;
 }
 
@@ -38,6 +39,7 @@ if (global.station_active) {
     if (global.nb_open) notebook_draw();
     loop_flash_draw();
     luz_gui_draw();
+    if (global.pause_open) menu_pause_draw();
     exit;
 }
 
@@ -45,6 +47,7 @@ if (global.station_active) {
 if (global.chase_active) {
     chase_draw();
     luz_gui_draw();
+    if (global.pause_open) menu_pause_draw();
     exit;
 }
 
@@ -53,6 +56,7 @@ if (global.interior) {
     interior_draw();
     if (global.nb_open) notebook_draw();
     luz_gui_draw();
+    if (global.pause_open) menu_pause_draw();
     exit;
 }
 

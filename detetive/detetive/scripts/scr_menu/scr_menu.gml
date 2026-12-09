@@ -61,9 +61,8 @@ function menu_start() {
 function menu_pause_pode_abrir() {
     return !global.me_open && !global.pause_open && !global.dlg_open
         && !global.in_open && !global.nb_open && !global.mu_open
-        && !global.casa_active && !global.station_active && !global.chase_active
-        && !global.interior && !global.porta_active && !global.int_zoom
-        && !global.cs_zoom && global.theory_mode == 0 && global.time_loop_flash <= 0;
+        && !global.porta_active && !global.int_zoom && !global.cs_zoom
+        && global.theory_mode == 0 && global.time_loop_flash <= 0;
 }
 
 function menu_pause_abrir() {
