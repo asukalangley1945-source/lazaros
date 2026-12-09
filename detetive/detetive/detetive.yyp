@@ -176,7 +176,7 @@
     {"id":{"name":"spr_cosme_left","path":"sprites/spr_cosme_left/spr_cosme_left.yy",},},
     {"id":{"name":"spr_cosme_right","path":"sprites/spr_cosme_right/spr_cosme_right.yy",},},
     {"id":{"name":"spr_cosme_up","path":"sprites/spr_cosme_up/spr_cosme_up.yy",},},
-    {"id":{"name":"spr_geladeira_int","path":"sprites/spr_geladeira_int/spr_geladeira_int.yy",},}
+    {"id":{"name":"spr_geladeira_int","path":"sprites/spr_geladeira_int/spr_geladeira_int.yy",},},
     {"id":{"name":"spr_joao_down","path":"sprites/spr_joao_down/spr_joao_down.yy",},},
     {"id":{"name":"spr_joao_left","path":"sprites/spr_joao_left/spr_joao_left.yy",},},
     {"id":{"name":"spr_joao_right","path":"sprites/spr_joao_right/spr_joao_right.yy",},},

@@ -364,7 +364,9 @@ def atualiza_yyp():
     linhas = texto.split('\n')
     eh_sp = lambda l: bool(re.search(r'"path":"sprites/', l)) and _nome_recurso(l).startswith('spr_')
     idx = [i for i, l in enumerate(linhas) if eh_sp(l)]
-    linha = '    {"id":{"name":"%s","path":"sprites/%s/%s.yy",},}' % (nome, nome, nome)
+    # ATENCAO: a virgula no fim e obrigatoria — sem ela o recurso quebra o JSON
+    # do .yyp quando nao e o ultimo do array (foi o que corrompeu o projeto).
+    linha = '    {"id":{"name":"%s","path":"sprites/%s/%s.yy",},},' % (nome, nome, nome)
     linhas.append(linha)
     sprites = sorted([l for l in linhas if eh_sp(l)],
                      key=lambda l: _nome_recurso(l).lower())
