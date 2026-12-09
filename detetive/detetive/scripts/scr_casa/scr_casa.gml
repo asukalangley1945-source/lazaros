@@ -499,7 +499,7 @@ function casa_itens() {
             ];
         case "sala":
             return [
-                { nome: "porta_corredor", x: 72, w: 18, porta: true, base: 188 },
+                { nome: "porta_corredor", x: 72, porta_x: 42, w: 18, porta: true, base: 188 },
                 { nome: "poltrona", x: 144, w: 22 },
                 { nome: "radio", x: 89, w: 16 },
                 { nome: "quadro", x: 278, w: 32, dito: "O mapa tem dois alfinetes e uma lista curta presa por baixo.", zoom: true, zx: 292, zy: 78, titulo: "O quadro de trabalho" },
@@ -1011,7 +1011,7 @@ function casa_draw_portas() {
     for (var i = 0; i < array_length(_itens); i++) {
         var _it = _itens[i];
         if (!variable_struct_exists(_it, "porta")) continue;
-        var _x = _it.x;
+        var _x = variable_struct_exists(_it, "porta_x") ? _it.porta_x : _it.x;
         var _base = _it.base;
         var _top = _base - 62;
 
