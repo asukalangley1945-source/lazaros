@@ -20,3 +20,4 @@ depth = -y;
 door_hint = 0;   // 1 = perto da porta que abre, 2 = perto da porta trancada
 passo_dist = 0;  // distância andada desde o último passo (som) -- só usa sem sprite
 passo_quadro = -1;  // último quadro do sprite em que o passo foi tocado (-1 = parado)
+sprint_dust = [];   // poeirinha nos pés ao correr com Shift

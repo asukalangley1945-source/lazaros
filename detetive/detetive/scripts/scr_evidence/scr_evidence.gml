@@ -466,45 +466,37 @@ function inventory_draw_icon(_item, _cx, _cy) {
         draw_rectangle(_cx + 7, _cy, _cx + 8, _cy + 2, false);
         return;
     }
-    // Envelope / Bilhete
+    // Envelope / Bilhete (usa sprites quando disponiveis)
     if (_id == "envelope_fechado" || _id == "bilhete_envelope") {
-        var _c = (_id == "bilhete_envelope") ? make_color_rgb(235, 224, 186) : make_color_rgb(205, 192, 156);
-        draw_set_color(_c);
-        draw_rectangle(_cx - 8, _cy - 5, _cx + 8, _cy + 5, false);
-        draw_set_color(make_color_rgb(76, 68, 54));
-        draw_line(_cx - 8, _cy - 5, _cx, _cy + 1);
-        draw_line(_cx + 8, _cy - 5, _cx, _cy + 1);
-        if (_id == "bilhete_envelope") {
-            draw_set_color(make_color_rgb(184, 72, 62));
-            draw_rectangle(_cx - 5, _cy + 1, _cx + 5, _cy + 2, false);
+        var _spr_env = asset_get_index((_id == "bilhete_envelope") ? "spr_item_bilhete" : "spr_item_envelope");
+        if (_spr_env != -1) {
+            draw_sprite_ext(_spr_env, 0, _cx, _cy, 1, 1, 0, c_white, 1);
+            return;
         }
-        return;
     }
     // Casaco / Distintivo policial
     if (_id == "casaco_policial") {
-        draw_set_color(make_color_rgb(217, 174, 72));
-        draw_rectangle(_cx - 6, _cy - 6, _cx + 6, _cy + 4, false);
-        draw_rectangle(_cx - 3, _cy + 5, _cx + 3, _cy + 7, false);
-        draw_set_color(make_color_rgb(42, 48, 56));
-        draw_rectangle(_cx - 2, _cy - 3, _cx + 2, _cy + 1, false);
-        return;
+        var _spr_dis = asset_get_index("spr_item_distintivo");
+        if (_spr_dis != -1) {
+            draw_sprite_ext(_spr_dis, 0, _cx, _cy, 1, 1, 0, c_white, 1);
+            return;
+        }
     }
     // Relogio
     if (_id == "relogio" || _id == "relogio2" || _id == "tercelho") {
-        draw_set_color(make_color_rgb(212, 206, 186));
-        draw_circle(_cx, _cy, 7, false);
-        draw_set_color(make_color_rgb(30, 32, 30));
-        draw_circle(_cx, _cy, 7, true);
-        draw_line(_cx, _cy, _cx, _cy - 4);
-        draw_line(_cx, _cy, _cx + 3, _cy + 1);
-        return;
+        var _spr_rel = asset_get_index("spr_item_relogio");
+        if (_spr_rel != -1) {
+            draw_sprite_ext(_spr_rel, 0, _cx, _cy, 1, 1, 0, c_white, 1);
+            return;
+        }
     }
     // Xicara
     if (_id == "xicara" || _id == "xicara2") {
-        draw_set_color(make_color_rgb(218, 214, 198));
-        draw_rectangle(_cx - 5, _cy - 3, _cx + 4, _cy + 5, false);
-        draw_rectangle(_cx + 5, _cy - 1, _cx + 7, _cy + 3, true);
-        return;
+        var _spr_xic = asset_get_index("spr_item_xicara");
+        if (_spr_xic != -1) {
+            draw_sprite_ext(_spr_xic, 0, _cx, _cy, 1, 1, 0, c_white, 1);
+            return;
+        }
     }
     // Cachecol / Fio vermelho
     if (_id == "cachecol" || _id == "fio") {
@@ -604,6 +596,16 @@ function inventory_step() {
                 _clicked_slot = s;
             }
             break;
+        }
+    }
+
+    // Examinar item focado direto na jaqueta (tecla F)
+    if (keyboard_check_pressed(ord("F"))) {
+        var _fitem = _slots[global.inv_selected];
+        if (!is_undefined(_fitem)) {
+            global.inv_msg = _fitem.nome + ": " + _fitem.desc;
+            global.inv_msg_t = 220;
+            som_toca("snd_clique");
         }
     }
 

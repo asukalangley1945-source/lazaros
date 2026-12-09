@@ -1,6 +1,16 @@
 // ===== obj_player: EVENTO DRAW =====
 // Desenha em posição inteira para os pixels não tremerem
 draw_set_font(fnt_jogo_peq);
+if (array_length(sprint_dust) > 0) {
+    draw_set_color(make_color_rgb(186, 182, 164));
+    for (var di = 0; di < array_length(sprint_dust); di++) {
+        var _d = sprint_dust[di];
+        draw_set_alpha(_d.alpha);
+        draw_circle(floor(_d.x), floor(_d.y), _d.r, false);
+    }
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
 if (has_sprites) {
     draw_sprite_ext(sprite_index, image_index, floor(x), floor(y), 1, 1, 0, global.actor_tint, 1);
 } else {

@@ -70,7 +70,20 @@ if (has_sprites && _moving) {
     var _q = floor(image_index) mod 4;
     if (_q != passo_quadro) {
         passo_quadro = _q;
-        if (_q == 0 || _q == 2) som_toca(som_passo_nome(), 0);
+        if (_q == 0 || _q == 2) {
+            som_toca(som_passo_nome(), 0);
+            if (_sprint) {
+                som_toca("snd_poeira", 0, false, 0.12);
+                array_push(sprint_dust, {
+                    x: x + random_range(-3, 3),
+                    y: y + random_range(-2, 1),
+                    r: random_range(1.6, 2.6),
+                    alpha: 0.55,
+                    vx: -vel_x * 0.25,
+                    vy: -0.15
+                });
+            }
+        }
     }
 } else if (!has_sprites && _moving) {
     passo_dist += point_distance(0, 0, vel_x, vel_y);
@@ -81,6 +94,16 @@ if (has_sprites && _moving) {
 } else {
     passo_quadro = -1;
     passo_dist = 0;
+}
+
+// Atualiza poeirinha da corrida
+for (var di = array_length(sprint_dust) - 1; di >= 0; di--) {
+    var _d = sprint_dust[di];
+    _d.x += _d.vx;
+    _d.y += _d.vy;
+    _d.r += 0.05;
+    _d.alpha -= 0.035;
+    if (_d.alpha <= 0) array_delete(sprint_dust, di, 1);
 }
 
 // Portas das casas (os pés do jogador logo abaixo da porta)

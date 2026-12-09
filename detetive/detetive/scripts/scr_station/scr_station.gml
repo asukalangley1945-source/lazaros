@@ -444,6 +444,7 @@ function car_cutscene_init() {
     global.car_dur = 360;
     global.car_hora0 = 8 * 60;
     global.car_surf = -1;
+    global.car_snd_id = -1;
 }
 
 function car_cutscene_start() {
@@ -452,6 +453,15 @@ function car_cutscene_start() {
     global.car_dur = 360;
     global.car_hora0 = max(global.hora, 8 * 60);
     if (global.car_hora0 >= 20 * 60 + 30) global.car_hora0 = 9 * 60;
+    som_toca("snd_porta_fecha", 0, false, 0.35);
+    var _snd = asset_get_index("snd_transito");
+    if (_snd != -1) {
+        if (global.car_snd_id != -1 && audio_is_playing(global.car_snd_id)) {
+            audio_stop_sound(global.car_snd_id);
+        }
+        var _vol = variable_global_exists("snd_vol") ? global.snd_vol : 1;
+        global.car_snd_id = audio_play_sound(_snd, 8, true, 0.35 * _vol);
+    }
 }
 
 function car_portrait_lazaros(_x, _y) {
@@ -463,6 +473,11 @@ function car_portrait_lazaros(_x, _y) {
 
 function car_cutscene_finish() {
     global.car_active = false;
+    if (global.car_snd_id != -1 && audio_is_playing(global.car_snd_id)) {
+        audio_stop_sound(global.car_snd_id);
+    }
+    global.car_snd_id = -1;
+    som_toca("snd_porta_abre", 0, false, 0.35);
     global.hora = 20 * 60 + 30;
     dialog_start("Detetive Lazaros", [
         "{emo:neutro}Demorou muito para chegar aqui... A estrada inteira ate esta cidade e ja caiu a noite.",
