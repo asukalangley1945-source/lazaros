@@ -79,7 +79,7 @@ function station_talk() {
     var _lines;
     if (!global.st_briefed) {
         _lines = [
-            "{emo:neutro}Bom dia, detetive Lazaros. Chegou na hora: temos um assassinato.",
+            "{emo:neutro}Boa noite, detetive Lazaros. O dia passou; a cidade silenciou, mas temos um assassinato.",
             "{emo:neutro}Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
             "{emo:neutro}O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
             "{emo:neutro}Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",

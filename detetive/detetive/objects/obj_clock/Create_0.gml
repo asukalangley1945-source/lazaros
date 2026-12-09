@@ -51,8 +51,8 @@ lp_monta_mundo();
 // M8 — bilhetes do detetive: os bilhetes do loop 0 (MEMORIA)
 nb_notes_monta(global.loop);
 
-// 10 minutos reais = 18 horas de jogo (06:00 até 24:00)
-minutos_por_passo = (18 * 60) / (10 * 60 * game_get_speed(gamespeed_fps));
+// 10 minutos reais = 3h30 de jogo (20:30 até 24:00)
+minutos_por_passo = (210) / (10 * 60 * game_get_speed(gamespeed_fps));
 
 // Câmera com zoom 3x (visão de 426x240 mostrada em 1278x720), pixels nítidos
 gpu_set_texfilter(false);

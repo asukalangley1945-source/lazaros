@@ -182,7 +182,7 @@ function lp_novo() {
     lp_monta_mundo();
 
     // 5. hora, tint e mundo atual
-    global.hora = 6 * 60;
+    global.hora = 20 * 60 + 30;
     // M15 — o terceiro tempo recomeça junto com o dia
     global.tercelho = { loop: global.loop, min: 0, rotulo: "tempo do loop " + string(global.loop) };
     if (instance_exists(obj_background)) obj_background.set_loop(global.loop);

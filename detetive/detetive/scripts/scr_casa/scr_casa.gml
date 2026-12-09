@@ -33,6 +33,7 @@ function casa_init() {
     // --- superfícies ---
     global.cs_surf = -1;
     global.cs_zoom = false;
+    global.cs_geladeira = false;
     global.cs_entrada = 0;
     global.cs_zoom_x = 0;
     global.cs_zoom_y = 0;
@@ -211,6 +212,7 @@ function casa_start(_novo = true) {
 
     global.casa_active = true;
     global.cs_zoom = false;
+    global.cs_geladeira = false;
     global.cs_entrada = 0;
     global.cs_troca = 0;       // 0 = sem transição; >0 = contando a passagem de porta
     global.cs_para = "";       // cena de destino da transição
@@ -254,6 +256,7 @@ function casa_revisita() {
 
     global.casa_active = true;
     global.cs_zoom = false;
+    global.cs_geladeira = false;
     global.cs_entrada = 24;
     global.cs_troca = 0;
     global.cs_para = "";
@@ -291,6 +294,7 @@ function casa_finish() {
     global.prologo.feito = true;
     global.prologo.saida = true;
     global.prologo.cena = "delegacia";
+    global.hora = 20 * 60 + 30;
     if (instance_exists(obj_player)) {
         obj_player.x = global.spawn_x;
         obj_player.y = global.spawn_y;
@@ -344,6 +348,14 @@ function casa_checkpoint() {
 // ============================================================================
 
 function casa_step() {
+    if (global.cs_geladeira) {
+        if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)
+            || keyboard_check_pressed(vk_escape)) {
+            global.cs_geladeira = false;
+        }
+        return;
+    }
+
     global.cs_t += 1;
     var _p = global.prologo;
     global.cs_y = CS_FEET;
@@ -588,6 +600,11 @@ function casa_usa(_it) {
         return;
     }
 
+    if (_n == "geladeira") {
+        casa_geladeira_abrir();
+        return;
+    }
+
     switch (_n) {
         case "porta_banheiro": casa_troca_cena("banheiro"); return;
         case "porta_quarto": casa_troca_cena("quarto"); return;
@@ -643,10 +660,6 @@ function casa_usa(_it) {
             _p.msg = "A toalha seca no mesmo gancho de sempre.";
             som_toca("snd_clique_metalico", 0, false, 0.18);
             break;
-        case "geladeira":
-            _p.msg = "Leite, mostarda e um pote sem etiqueta. Melhor deixar fechado.";
-            som_toca("snd_bau_abre", 0, false, 0.24);
-            break;
         case "chaleira": case "cafe":
             if (!_p.cafe) {
                 _p.cafe = true;
@@ -701,6 +714,7 @@ function casa_usa_revisita(_it) {
     var _n = _it.nome;
 
     switch (_n) {
+        case "geladeira": casa_geladeira_abrir(); return;
         case "porta_banheiro": casa_troca_cena("banheiro"); return;
         case "porta_quarto": casa_troca_cena("quarto"); return;
         case "porta_cozinha": casa_troca_cena("cozinha"); return;
@@ -733,6 +747,11 @@ function casa_usa_revisita(_it) {
     }
     _p.msg_t = 220;
     casa_checkpoint();
+}
+
+function casa_geladeira_abrir() {
+    global.cs_geladeira = true;
+    global.prologo.hint_t = 0;
 }
 
 function casa_texto_loop(_it) {
@@ -1004,6 +1023,7 @@ function casa_draw() {
 
     casa_draw_ui();
     if (global.cs_zoom) casa_zoom_draw();
+    if (global.cs_geladeira) casa_geladeira_draw();
 }
 
 function casa_draw_portas() {
@@ -1699,6 +1719,66 @@ function casa_rows(_rows, _pal, _left, _top, _passo = 2) {
             draw_rectangle(_x, _y, _x + _passo - 1, _y + _passo - 1, false);
         }
     }
+}
+
+function casa_geladeira_draw() {
+    draw_set_color(c_black);
+    draw_set_alpha(0.86);
+    draw_rectangle(0, 0, 1278, 720, false);
+    draw_set_alpha(1);
+
+    // O espaço quase vazio e a única porção dão o tom sem texto explicativo.
+    draw_set_color(make_color_rgb(30, 34, 32));
+    draw_rectangle(354, 72, 924, 564, false);
+    draw_set_color(make_color_rgb(185, 190, 174));
+    draw_rectangle(370, 88, 908, 548, false);
+    draw_set_color(make_color_rgb(66, 75, 70));
+    draw_rectangle(392, 110, 886, 526, false);
+    draw_set_color(make_color_rgb(217, 227, 184));
+    draw_rectangle(404, 122, 874, 514, false);
+    draw_set_color(make_color_rgb(166, 177, 154));
+    draw_rectangle(410, 128, 868, 508, false);
+
+    // Uma garrafa quase vazia e um recipiente com uma porção.
+    draw_set_color(make_color_rgb(220, 218, 196));
+    draw_rectangle(458, 153, 492, 218, false);
+    draw_set_color(make_color_rgb(108, 120, 101));
+    draw_rectangle(466, 143, 484, 154, false);
+    draw_set_color(make_color_rgb(188, 193, 172));
+    draw_rectangle(462, 190, 488, 195, false);
+    draw_set_color(make_color_rgb(84, 94, 86));
+    draw_rectangle(422, 238, 856, 248, false);
+
+    draw_set_color(make_color_rgb(133, 140, 124));
+    draw_rectangle(666, 270, 744, 310, false);
+    draw_set_color(make_color_rgb(202, 205, 184));
+    draw_rectangle(672, 264, 738, 274, false);
+    draw_set_color(make_color_rgb(103, 113, 101));
+    draw_rectangle(422, 328, 856, 338, false);
+
+    draw_set_color(make_color_rgb(213, 211, 190));
+    draw_rectangle(643, 364, 773, 388, false);
+    draw_set_color(make_color_rgb(146, 117, 76));
+    draw_rectangle(676, 367, 740, 383, false);
+    draw_set_color(make_color_rgb(116, 128, 111));
+    draw_rectangle(422, 430, 856, 440, false);
+    draw_set_color(make_color_rgb(90, 101, 94));
+    draw_rectangle(374, 88, 390, 548, false);
+    draw_rectangle(908, 88, 924, 548, false);
+
+    draw_set_font(fnt_jogo_peq);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(global.cs_orange);
+    draw_text(394, 34, "DENTRO DA GELADEIRA");
+    draw_set_color(global.cs_pale);
+    draw_text(394, 581, "Uma porcao guardada para hoje. As outras prateleiras estao vazias.");
+    draw_set_halign(fa_right);
+    draw_set_color(global.cs_orange);
+    draw_text(884, 614, "E / Esc: fechar");
+    draw_set_halign(fa_left);
+    draw_set_color(c_white);
+    draw_set_alpha(1);
 }
 
 function casa_zoom_draw() {
