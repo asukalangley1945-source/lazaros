@@ -195,7 +195,9 @@ function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0, _pisca = fa
         for (var c = 1; c <= _n; c++) {
             var _ch = string_char_at(_line, c);
             if (_ch == ".") continue;
-            draw_set_color((_pisca && _ch == "E") ? _pal[$ "S"] : _pal[$ _ch]);   // olho fechado ao piscar
+            var _cor_ch = (_pisca && _ch == "E" && variable_struct_exists(_pal, "S")) ? "S" : _ch;
+            if (!variable_struct_exists(_pal, _cor_ch)) continue;
+            draw_set_color(_pal[$ _cor_ch]);
             var _cc = _flip ? (_n - c + 1) : c;
             var _x = _left + (_cc - 1) * CH_U;
             var _y = _top + r * CH_U;

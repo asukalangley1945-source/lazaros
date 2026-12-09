@@ -1636,8 +1636,11 @@ function casa_personagem_pijama(_x, _feet, _pose, _flip) {
     }
     gpu_set_blendmode(bm_add);
     draw_set_alpha(0.16);
-    station_rows(global.cs_pijama_body, global.noir_pal_luz_laz, _left + 2, _top - _bob, _flip, 18);
-    station_rows(global.cs_pijama_legs[$ _pose], global.noir_pal_luz_laz, _left + 2,
+    if (!variable_global_exists("noir_pal_luz_pijama")) {
+        global.noir_pal_luz_pijama = noir_pal_luz(global.cs_pal_pijama);
+    }
+    station_rows(global.cs_pijama_body, global.noir_pal_luz_pijama, _left + 2, _top - _bob, _flip, 18);
+    station_rows(global.cs_pijama_legs[$ _pose], global.noir_pal_luz_pijama, _left + 2,
         _top + 21 * CH_U, _flip, 18);
     draw_set_alpha(1);
     gpu_set_blendmode(bm_normal);
