@@ -2821,3 +2821,156 @@ iluminacao variada") enquanto a P1-P4 era feita. Conflitos resolvidos em:
 - alteracoes_resumo.txt: os blocos da main (PARTES 56 e 57 de 2026-12-07)
   passaram a frente; os da tarefa de reforma foram renumerados para 58-62.
 Validador estatico: ver abaixo.
+
+================================================================================
+PARTE 64 — GELADEIRA EM PIXEL ART (spr_geladeira_int)
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
+================================================================================
+
+AUDITORIA
+- casa_geladeira_pinta() (scr_casa.gml) desenhava o interior da geladeira por
+  draw_rectangle/draw_triangle/draw_ellipse: 146 linhas de forma vetorial, na
+  mesma superficie 426x240 ampliada 3x. O jogo e pixel art; a geladeira destoava.
+- Nao existia sprite do interior. As caixas de clique (casa_geladeira_item_em)
+  cobrem 8 itens: geleia, marmita, leite, pao, verduras, mostarda, vinho, azeite.
+
+O QUE MUDOU
+1. NOVO arte/gerador/gerar_geladeira_pixel.py
+   - Desenha o interior em pixel art 426x240 (PIL), paleta fechada de 21 cores,
+     quantizada no fim. Replica o enquadramento original: caixa em perspectiva,
+     painel de fundo com textura, luz fria no teto (cone em dithering), tres
+     prateleiras de vidro, gaveta inferior, porta aberta com tres bolsos.
+   - Os 8 itens nas MESMAS caixas de clique do codigo (geleia 116,54-156,92 etc.).
+   - Vinheta nas bordas, como a do codigo.
+   - Escreve sprites/spr_geladeira_int/ (1 quadro + 1 camada + .yy, origin 0,0)
+     e registra no detetive.yyp. Preview 2x em arte/gerador/preview_geladeira.png.
+2. scr_casa.gml: casa_geladeira_pinta() de 146 linhas para 4
+   (limpa a surface, draw_sprite, realce). As caixas de clique nao mudaram.
+
+MEDIÇÃO (PIL, preview 2x -> 426x240)
+- 22 cores na imagem (paleta fechada).
+- Cada caixa de clique tem a cor do item: geleia 237 px de (95,55,45),
+  marmita (166,171,151)+(113,103,75), leite (93,111,112)+rotulo, pao
+  (150,120,80) 288 px, verduras (93,105,68) 414 px, mostarda (60,60,45),
+  vinho garrafa escura (5,5,5)/(15,15,15), azeite (93,105,68).
+
+ARQUIVOS ALTERADOS
+- arte/gerador/gerar_geladeira_pixel.py (novo)
+- arte/gerador/preview_geladeira.png (novo, preview 2x)
+- detetive/detetive/sprites/spr_geladeira_int/ (novo: quadro + camada + .yy)
+- detetive/detetive/detetive.yyp (entrada nova; 193 recursos)
+- detetive/detetive/scripts/scr_casa/scr_casa.gml (casa_geladeira_pinta)
+- detetive/detetive/Agents.md
+- detetive/alteracoes_resumo.txt (PARTE 64)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (39 .gml, 7 objetos, 193 recursos).
+- .yy do sprite valida como JSON (426x240, origin 0, 1 frame, 1 camada).
+- NÃO houve compilação/execução no GameMaker (IDE ausente no sandbox).
+- A VALIDAR NA IDE: abrir a casa, clicar na geladeira e confirmar que o sprite
+  carrega, que os 8 cliques acertam o item certo e que o realce continua por cima.
+
+================================================================================
+PARTE 65 — CORTINA DO QUARTO: FECHADA NO INÍCIO, ABRE COM E E A LUZ ENTRA
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
+================================================================================
+
+PEDIDO
+- "deixa a cortina do quarto fechada quando o jogo começar, aí dá pra abrir
+  com E e a luz entrar".
+
+AUDITORIA (o que estava errado)
+- A luz do quarto subia SOZINHA: casa_step() fazia
+  `global.cs_luz = clamp(global.cs_luz + 0.0016, 0, 1)` todo quadro, cortina
+  aberta ou não. Em ~10 s o quarto clareava e a cortina "abriria" sem o jogador.
+- O desenho da cortina era o contrário do esperado: `casa_draw_janela()` usava
+  `_ab = 11 * _l`, então com luz 0 (escuro) a cortina tinha largura 0 — ou seja,
+  a janela ficava LIMPA no escuro, e a cortina só aparecia quando a luz subia.
+- O escurecimento do quarto (`_esc`) só valia para `cs_fase < 3`; na fase 3
+  (controle do jogador) o quarto ficava claro mesmo com a cortina fechada.
+
+O QUE MUDOU (scr_casa.gml)
+1. casa_step(): a luz é a cortina.
+   - cortina aberta -> `cs_luz + 0.008` por quadro (~2,5 s até 1);
+   - cortina fechada -> `cs_luz - 0.02` (cai rápido).
+   Não sobe mais sozinha.
+2. case "janela" em casa_usa(): com E, `cortina = true`, mensagem
+   "A cortina corre. A manhã entra no quarto." e `snd_vidro`. Removido o
+   `global.cs_luz = 1` (a luz agora entra aos poucos).
+3. casa_draw_janela(): cortina FECHADA em `luz 0` e recolhida em `luz 1`
+   (`_meia = 3 + (1 - _l) * (ww/2 + 6)`), com pregas em cs_tec2.
+4. casa_interage(): o hint da janela vira "E: abrir a cortina" enquanto fechada.
+5. Mensagem da fase 2: "Em pé. A / D ou setas: andar. E na janela: abrir a
+   cortina." (antes dizia "A luz já subiu").
+6. `_esc` em casa_draw(): passa a valer para o quarto em qualquer fase,
+   acompanhando a luz.
+7. casa_limpa_flags() zera `luz` junto com `cortina`; casa_revisita() começa
+   com a cortina fechada (luz 0).
+8. preview_casa.py: o mesmo desenho da cortina, para a medição continuar
+   espelhando o GML.
+
+MEDIÇÃO / SIMULAÇÃO
+- Cortina fechada: luz fica 0,000 por 600 quadros (não sobe mais).
+- Depois do E: 0,24 em 30 quadros, 0,48 em 60, 0,72 em 90, 1,00 em ~150
+  (~2,5 s a 60 q/s).
+- Preview da janela (3x): com a cortina fechada a janela fica (50,47,40) —
+  o tecido TEC (150,140,120) sob o escuro de 0,66; aberta, (242,240,206) — o
+  céu do dia.
+
+ARQUIVOS ALTERADOS
+- detetive/detetive/scripts/scr_casa/scr_casa.gml
+- detetive/detetive/Agents.md
+- arte/gerador/preview_casa.py
+- detetive/alteracoes_resumo.txt (PARTE 65)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (39 .gml, 7 objetos, 193 recursos).
+- NÃO houve compilação/execução no GameMaker (IDE ausente no sandbox).
+- A VALIDAR NA IDE: começar o prólogo e confirmar que o quarto nasce escuro com
+  a cortina fechada, que ela NÃO abre sozinha, que o hint diz "abrir a cortina",
+  que E corre a cortina e a luz entra em ~2,5 s, e que o quarto continua escuro
+  na fase 3 se a cortina não for aberta.
+
+================================================================================
+PARTE 66 — A JANELA DA COZINHA TAMBÉM FECHADA ATÉ ABRIR
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
+================================================================================
+
+PEDIDO
+- "todas as outras janelas da casa tem que estar fechadas até abrir".
+
+AUDITORIA
+- A casa do prólogo tem DUAS janelas: a do quarto e a da cozinha (a sala, o
+  corredor e o banheiro não têm janela; o que há no banheiro é uma toalha).
+- A da cozinha era desenhada pela MESMA casa_draw_janela(), mas não tinha item
+  em casa_itens() e por isso não dava para abrir: ficava com a cortina do quarto
+  (cs_luz), o que é incoerente — abrir a do quarto abria a da cozinha junto.
+
+O QUE MUDOU (scr_casa.gml)
+1. casa_draw_janela(_aberta): recebe o quanto a janela está aberta. O quarto
+   passa global.cs_luz; a cozinha passa global.cs_janela_coz. As duas cortinas
+   ficaram independentes.
+2. Estado novo: global.prologo.janela_coz (flag) + global.cs_janela_coz (0..1).
+   casa_init zera; casa_start restaura do save; casa_limpa_flags zera (a revisita
+   recomeça fechada); o Step sobe 0.008/quadro com a janela aberta e cai 0.02
+   com ela fechada, como a do quarto.
+3. Item janela_coz na cozinha (x 308, w 10), antes da geladeira; a geladeira
+   virou x 340/w 16 para não disputar a área. case "janela_coz" em casa_usa()
+   abre com E (mensagem + snd_vidro); hint "E: abrir a janela" enquanto fechada.
+
+MEDIÇÃO
+- Posições da cozinha sem sobreposição: gaveta 86..118, chaleira 224..248,
+  café 262..286, janela_coz 298..318, geladeira 324..356, porta 372..408.
+- A janela é a mesma geometria do quarto (294..338), então o contraste medido
+  na PARTE 65 vale: fechada (31,23,14), aberta (242,240,206).
+
+ARQUIVOS ALTERADOS
+- detetive/detetive/scripts/scr_casa/scr_casa.gml
+- detetive/detetive/Agents.md
+- detetive/alteracoes_resumo.txt (PARTE 66)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (39 .gml, 7 objetos, 193 recursos).
+- NÃO houve compilação/execução no GameMaker (IDE ausente no sandbox).
+- A VALIDAR NA IDE: na cozinha, a janela nasce fechada, o hint diz "abrir a
+  janela", E abre e a luz entra; e a do quarto não abre mais a da cozinha.

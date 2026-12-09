@@ -77,10 +77,16 @@ r(wx + 4, wy + 32, wx + 15, wy + wh - 1, rua)
 r(wx + 24, wy + 40, wx + 35, wy + wh - 1, rua)
 r(wx + ww // 2 - 1, wy, wx + ww // 2, wy + wh - 1, MAD)
 r(wx, wy + wh // 2 - 1, wx + ww - 1, wy + wh // 2, MAD)
-ab = int(11 * LUZ)
+# cortina: FECHADA com o quarto escuro (LUZ 0), corre para as bordas com a luz
+meia = 3 + int((1 - LUZ) * (ww / 2 + 6))
 r(wx - 9, wy - 9, wx + ww + 8, wy - 6, TEC)
-r(wx - 9, wy - 5, wx - 9 + ab, wy + wh - 1, TEC)
-r(wx + ww + 9 - ab, wy - 5, wx + ww + 8, wy + wh - 1, TEC)
+r(wx - 9, wy - 5, wx - 9 + meia, wy + wh - 1, MAD2)
+r(wx + ww + 9 - meia, wy - 5, wx + ww + 8, wy + wh - 1, MAD2)
+for p in range(1, 4):
+    f1 = wx - 9 + meia * p // 4
+    f2 = wx + ww + 9 - meia + meia * p // 4
+    r(f1, wy - 5, f1, wy + wh - 1, MAD)
+    r(f2, wy - 5, f2, wy + wh - 1, MAD)
 # facho de luz
 fx = wx + ww // 2
 d.polygon([(fx * CS_Z, (wy + wh) * CS_Z), ((fx + 8) * CS_Z, (wy + wh) * CS_Z),
