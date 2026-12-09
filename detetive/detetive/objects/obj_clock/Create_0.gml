@@ -66,6 +66,7 @@ surface_resize(application_surface, 1278, 720);
 display_set_gui_size(1278, 720);
 window_set_size(1278, 720);
 window_center();
+window_set_cursor(cr_none);
 
 // Mundo (chão + cenário)
 instance_create_layer(0, 0, "Instances", obj_background);

@@ -541,3 +541,48 @@ function menu_pause_draw() {
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
 }
+
+function menu_cursor_draw() {
+    if (global.time_loop_flash > 0) return;
+
+    var _mx = device_mouse_x_to_gui(0);
+    var _my = device_mouse_y_to_gui(0);
+    if (_mx < 0 || _my < 0 || _mx >= display_get_gui_width()
+        || _my >= display_get_gui_height()) return;
+
+    var _ink = make_color_rgb(26, 28, 25);
+    var _pale = make_color_rgb(217, 227, 184);
+    var _orange = make_color_rgb(217, 119, 47);
+    var _head = [1, 3, 5, 7, 9, 11, 11, 9, 7];
+    var _offset = [0, 0, 0, 0, 0, 0, 0, 1, 2];
+
+    draw_set_alpha(1);
+    draw_set_color(_ink);
+    for (var i = 0; i < array_length(_head); i++) {
+        draw_rectangle(_mx + _offset[i], _my + i,
+                       _mx + _offset[i] + _head[i] - 1, _my + i, false);
+    }
+
+    for (var i = 1; i < array_length(_head); i++) {
+        draw_set_color(_pale);
+        draw_rectangle(_mx + _offset[i] + 1, _my + i,
+                       _mx + _offset[i] + _head[i] - 2, _my + i, false);
+    }
+
+    draw_set_color(_ink);
+    draw_rectangle(_mx + 3, _my + 3, _mx + 6, _my + 6, false);
+    draw_set_color(_orange);
+    draw_rectangle(_mx + 4, _my + 4, _mx + 5, _my + 5, false);
+
+    draw_set_color(_ink);
+    draw_rectangle(_mx + 6, _my + 8, _mx + 8, _my + 9, false);
+    draw_rectangle(_mx + 7, _my + 10, _mx + 9, _my + 11, false);
+    draw_rectangle(_mx + 8, _my + 12, _mx + 10, _my + 13, false);
+    draw_rectangle(_mx + 9, _my + 14, _mx + 11, _my + 15, false);
+    draw_set_color(_pale);
+    draw_rectangle(_mx + 7, _my + 9, _mx + 7, _my + 9, false);
+    draw_rectangle(_mx + 8, _my + 11, _mx + 8, _my + 11, false);
+    draw_rectangle(_mx + 9, _my + 13, _mx + 9, _my + 13, false);
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+}

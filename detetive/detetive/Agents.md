@@ -242,7 +242,8 @@ Atue como desenvolvedor do projeto, mas mantenha cada tarefa estritamente dentro
 - `interior_pinta_geral()`: parede com papel de parede/rachadura/humidade, rodapé, chão de tábuas com juntas e veios, luz da janela, sofá, janela com cortinas e parapeito, fotografia, relógio, quadro, mesinha com gaveta entreaberta e bule, mesa de centro, estante, cristaleira, tapete, corpo, porta, luminária e luz.
 - `interior_pinta_detalhe()`: camada de 1 unidade (só na lupa, que amplia 2,5x) — veios, poeira do parapeito, marca de dedo, tampa traseira do relógio, anotação do livro, data do jornal, rosto raspado, fio do cachecol, recibo, fio de cabelo.
 - `interior_pinta_cena()` pinta as duas superfícies e só repinta quando `global.int_sujou`; `int_estado()` resume o estado de que a arte depende (loop, chase_done, pistas, c2, cachecol) e `interior_step` marca `int_sujou` quando muda.
-- Cursor: `interior_draw` desenha uma lupa no mouse (sem texto "Examinar"); fica laranja sobre algo examinável.
+- Cursor: `menu_cursor_draw()` (scr_menu, chamado pelo Draw GUI do obj_clock) desenha um ponteiro pixel art com detalhe âmbar; a ponta coincide com `device_mouse_*_to_gui`. `window_set_cursor(cr_none)` esconde o cursor do sistema dentro da janela. Na lupa do zoom da casa, o anel existente substitui o ponteiro; durante o clarão do loop e a transição da porta, o cursor não é desenhado.
+- Cursor da lupa: `interior_draw` desenha um anel no mouse (sem texto "Examinar"); fica laranja sobre algo examinável.
 - Novos decorativos examináveis: `sofa`, `foto`, `cristaleira` (com `texto`/`texto2`/`por_loop`, via M9).
 - Áreas clicáveis inalteradas; as novas áreas correspondem aos elementos desenhados.
 - Prévia renderizada por script: `detetive/preview_casa_fase1.png` (artefato, não é recurso do jogo).

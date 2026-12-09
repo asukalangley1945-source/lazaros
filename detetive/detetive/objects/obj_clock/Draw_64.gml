@@ -7,6 +7,7 @@ draw_set_font(fnt_jogo);
 if (global.me_open) {
     menu_draw();
     luz_gui_draw();
+    menu_cursor_draw();
     exit;
 }
 
@@ -22,6 +23,7 @@ if (global.casa_active) {
     casa_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
+    if (global.cs_troca <= 0) menu_cursor_draw();
     exit;
 }
 
@@ -30,6 +32,7 @@ if (global.mu_open) {
     mural_draw();
     loop_flash_draw();
     luz_gui_draw();
+    menu_cursor_draw();
     exit;
 }
 
@@ -40,6 +43,7 @@ if (global.station_active) {
     loop_flash_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
+    menu_cursor_draw();
     exit;
 }
 
@@ -48,6 +52,7 @@ if (global.chase_active) {
     chase_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
+    menu_cursor_draw();
     exit;
 }
 
@@ -57,6 +62,7 @@ if (global.interior) {
     if (global.nb_open) notebook_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
+    if (!global.int_zoom || global.nb_open) menu_cursor_draw();
     exit;
 }
 
@@ -103,3 +109,4 @@ draw_set_color(c_white);
 
 // O painel de pausa fica acima da interface normal do jogo.
 if (global.pause_open) menu_pause_draw();
+menu_cursor_draw();
