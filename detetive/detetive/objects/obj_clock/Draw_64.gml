@@ -23,7 +23,8 @@ if (global.casa_active) {
     casa_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
-    if (global.cs_troca <= 0) menu_cursor_draw();
+    if (global.cs_troca <= 0 && global.cs_entrada <= 0
+        && !(global.cs_fase == 0 && global.cs_t < 30)) menu_cursor_draw();
     exit;
 }
 
