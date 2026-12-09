@@ -144,6 +144,8 @@ function casa_normaliza_estado() {
             global.prologo[$ _nome] = _padrao[$ _nome];
         }
     }
+    if (!is_real(global.prologo.luz)) global.prologo.luz = _padrao.luz;
+    else global.prologo.luz = clamp(global.prologo.luz, 0, 1);
 }
 
 function casa_paletas() {
@@ -1042,12 +1044,6 @@ function casa_draw_frentes_porta() {
             draw_rectangle(40, 136, 52, 156, false);
             draw_set_color(global.cs_mad);
             draw_rectangle(42, 140, 52, 148, false);
-            break;
-        case "sala":
-            draw_set_color(global.cs_mad2);
-            draw_rectangle(52, 156, 92, 172, false);
-            draw_set_color(global.cs_chao2);
-            draw_rectangle(62, 172, 70, 188, false);
             break;
     }
 }
