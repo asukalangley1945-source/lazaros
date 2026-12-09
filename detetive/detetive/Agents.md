@@ -22,11 +22,16 @@ Atue como desenvolvedor do projeto, mas mantenha cada tarefa estritamente dentro
    As pastas `sprites/`, `tilesets/`, `options/` e `rooms/` não são proibidas por padrão, mas mudanças nelas exigem necessidade clara e escopo controlado. Há procedimentos de geração existentes para tileset, fontes, retratos, personagens e sons (veja as seções correspondentes).
 4. Antes de editar, leia os arquivos envolvidos. Depois de editar, releia e confira a sintaxe.
 5. Não invente funções do GameMaker. Se não tiver certeza que existe, diga.
-6. Termine sempre listando: arquivos alterados, o que mudou e como eu testo.
+6. Termine sempre listando: arquivos alterados, o que mudou e como eu testo. **Rode
+   `python3 arte/gerador/validar.py` antes de entregar** (balanceamento, superfícies, órfãos, `.yyp`).
 7. **Mantenha este Agents.md em dia.** Ele é a memória do projeto: se uma mecânica, script,
    gerador ou fluxo mudou, atualize a seção correspondente **na mesma tarefa** (fluxo do jogo,
    lista de scripts, sons, geradores, seções por sistema). Documentação atrasada faz a próxima
    sessão trabalhar em cima de informação errada.
+8. **Confira os eventos órfãos.** Um `.gml` na pasta do objeto só existe para o jogo se o
+   `.yy` do objeto registrar aquele evento (Create/Step/Draw/Draw GUI). `Draw_0.gml` e
+   `Draw_64.gml` são dois eventos diferentes: o 64 é o Draw GUI; o outro, o Draw normal.
+   Se o `.yy` não registra, o arquivo está morto — remova em vez de deixar versão duplicada.
 
 ## Armadilhas de GML (erros que já aconteceram aqui)
 - Operadores: `&&`, `||`, `!`. Nunca "e"/"ou". Comparar com `==`.
@@ -296,10 +301,12 @@ Atue como desenvolvedor do projeto, mas mantenha cada tarefa estritamente dentro
 - **Medição (PIL, espelhando o código):** `arte/gerador/preview_casa.py` — mediana 36 (luz 5%) → 58 (40%) → 97 (100%).
 
 ## Geradores de assets e recursos (o que o agente pode rodar)
+- **`arte/gerador/validar.py`** — validação estática, **rode sempre antes de entregar**: balanceamento de chaves/parênteses (ignorando strings e comentários), `surface_set_target`/`reset` por função, **arquivos de evento órfãos** (`.gml` que o `.yy` do objeto não registra — o GameMaker não executa) e a integridade do `.yyp` (recursos dentro do array, sem duplicatas, com arquivo). Sai com código 1 se achar problema. Ex.: um `Draw_0.gml` órfão em `obj_theory` existed e foi removido.
 - `arte/gerador/montar_scripts_yy.py` — cria o `.yy` de cada `scripts/<nome>/<nome>.gml` e registra no `.yyp` (idempotente). **Sem este registro o script não existe para o jogo.**
 - `arte/gerador/montar_sons_yy.py` — move o `.wav`/`.mp3` solto para `sounds/snd_<nome>/`, escreve o `.yy` e registra no `.yyp`. Lê só a raiz de `sounds/` (não recursivo).
 - `arte/gerador/gerar_sons_prologo.py` — síntese numpy 44.100 Hz mono 16 bits (`snd_passaro`, `snd_transito`, `snd_chaleira`, `snd_agua`, `snd_cachorro`).
 - `arte/gerador/gerar_sprites_laterais_lazaros.py` — torsos laterais do Lazaros (`spr_lazaros_lateral_body`, `spr_lazaros_pijama_lateral_body`) para as cenas laterais (casa, delegacia, perseguição).
+- `arte/gerador/validar.py` — ver o topo desta seção.
 - `arte/gerador/gerar_tileset.py` (PNG + prévia), `gerar_fonte.py` (fontes), `gerar_personagens.py` + `montar_sprites_npc.py`, `gerar_retratos.py` + `montar_sprites_port.py`, `montar_sprites_retratos.py`.
 - **Cuidado:** `montar_sons_yy.py` e `montar_scripts_yy.py` inserem a entrada nova **antes** do `],` que fecha o array `resources`. Inserir depois deixava o recurso fora do array (o GameMaker não enxergava o som/script). Se um recurso "não aparece" na IDE, confira isto.
 - **Limitação do sandbox:** não há IDE GameMaker — a validação é estática (balanceamento, parser de `if/else`, superfícies) e por medição de pixels (PIL/numpy). Nunca declarar "compilei" ou "rodei" sem ter rodado.
