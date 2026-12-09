@@ -34,6 +34,7 @@ function casa_init() {
     global.cs_surf = -1;
     global.cs_zoom = false;
     global.cs_geladeira = false;
+    global.cs_geladeira_sel = "";
     global.cs_entrada = 0;
     global.cs_zoom_x = 0;
     global.cs_zoom_y = 0;
@@ -352,6 +353,12 @@ function casa_step() {
         if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)
             || keyboard_check_pressed(vk_escape)) {
             global.cs_geladeira = false;
+            global.cs_geladeira_sel = "";
+        } else if (mouse_check_button_pressed(mb_left)) {
+            var _mx = device_mouse_x_to_gui(0) / CS_Z;
+            var _my = device_mouse_y_to_gui(0) / CS_Z;
+            var _item = casa_geladeira_item_em(_mx, _my);
+            if (_item != "") global.cs_geladeira_sel = _item;
         }
         return;
     }
@@ -751,6 +758,7 @@ function casa_usa_revisita(_it) {
 
 function casa_geladeira_abrir() {
     global.cs_geladeira = true;
+    global.cs_geladeira_sel = "";
     global.prologo.hint_t = 0;
 }
 
@@ -1859,6 +1867,8 @@ function casa_geladeira_pinta() {
     draw_set_color(make_color_rgb(90, 72, 52));
     draw_rectangle(367, 188, 390, 195, false);
 
+    if (global.cs_geladeira_sel != "") casa_geladeira_realce();
+
     // Borda escura e vinheta para manter o foco no interior iluminado.
     draw_set_color(make_color_rgb(20, 27, 27));
     draw_rectangle(39, 0, 54, 240, false);
@@ -1870,18 +1880,87 @@ function casa_geladeira_pinta() {
     draw_set_alpha(1);
 }
 
+function casa_geladeira_item_em(_x, _y) {
+    if (point_in_rectangle(_x, _y, 116, 54, 156, 92)) return "geleia";
+    if (point_in_rectangle(_x, _y, 207, 64, 289, 94)) return "marmita";
+    if (point_in_rectangle(_x, _y, 113, 101, 161, 153)) return "leite";
+    if (point_in_rectangle(_x, _y, 224, 128, 299, 152)) return "pao";
+    if (point_in_rectangle(_x, _y, 137, 179, 207, 203)) return "verduras";
+    if (point_in_rectangle(_x, _y, 360, 64, 392, 84)) return "mostarda";
+    if (point_in_rectangle(_x, _y, 391, 33, 416, 83)) return "vinho";
+    if (point_in_rectangle(_x, _y, 360, 153, 393, 204)) return "azeite";
+    return "";
+}
+
+function casa_geladeira_realce() {
+    var _x1 = 0, _y1 = 0, _x2 = 0, _y2 = 0;
+    switch (global.cs_geladeira_sel) {
+        case "geleia":   _x1 = 116; _y1 = 54;  _x2 = 156; _y2 = 92;  break;
+        case "marmita":  _x1 = 207; _y1 = 64;  _x2 = 289; _y2 = 94;  break;
+        case "leite":    _x1 = 113; _y1 = 101; _x2 = 161; _y2 = 153; break;
+        case "pao":      _x1 = 224; _y1 = 128; _x2 = 299; _y2 = 152; break;
+        case "verduras": _x1 = 137; _y1 = 179; _x2 = 207; _y2 = 203; break;
+        case "mostarda": _x1 = 360; _y1 = 64;  _x2 = 392; _y2 = 84;  break;
+        case "vinho":    _x1 = 391; _y1 = 33;  _x2 = 416; _y2 = 83;  break;
+        case "azeite":   _x1 = 360; _y1 = 153; _x2 = 393; _y2 = 204; break;
+        default: return;
+    }
+
+    draw_set_color(make_color_rgb(217, 227, 184));
+    draw_rectangle(_x1, _y1, _x2, _y2, true);
+}
+
 function casa_geladeira_ui() {
     draw_set_color(c_black);
-    draw_set_alpha(0.72);
-    draw_rectangle(1014, 660, 1264, 710, false);
+    draw_set_alpha(0.82);
+    draw_rectangle(0, 642, 1278, 720, false);
     draw_set_alpha(1);
     draw_set_font(fnt_jogo_peq);
-    draw_set_halign(fa_right);
-    draw_set_valign(fa_middle);
-    draw_set_color(global.cs_pale);
-    draw_text(1248, 685, "E / Esc: fechar");
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
+    var _titulo = "EXAMINE A GELADEIRA";
+    var _texto = "Clique em um alimento para saber o que e.";
+    switch (global.cs_geladeira_sel) {
+        case "geleia":
+            _titulo = "GELEIA";
+            _texto = "O pote esta quase vazio; a tampa tem uma mancha seca.";
+            break;
+        case "marmita":
+            _titulo = "MARMITA";
+            _texto = "Uma porcao guardada para hoje, fechada no pote.";
+            break;
+        case "leite":
+            _titulo = "LEITE";
+            _texto = "A caixa esta quase vazia. So resta um pouco no fundo.";
+            break;
+        case "pao":
+            _titulo = "PEDACO DE PAO";
+            _texto = "Um pedaco ressecado, deixado sozinho no prato.";
+            break;
+        case "verduras":
+            _titulo = "VERDURAS";
+            _texto = "Folhas esquecidas, ja murchas na gaveta.";
+            break;
+        case "mostarda":
+            _titulo = "MOSTARDA";
+            _texto = "O vidro pequeno ainda guarda um pouco de molho.";
+            break;
+        case "vinho":
+            _titulo = "VINHO";
+            _texto = "Uma garrafa fechada, guardada ha tempo demais.";
+            break;
+        case "azeite":
+            _titulo = "AZEITE";
+            _texto = "A garrafa escura esta quase no fim.";
+            break;
+    }
+    draw_set_color(global.cs_orange);
+    draw_text(24, 648, _titulo);
+    draw_set_color(global.cs_pale);
+    draw_text(24, 674, _texto);
+    draw_set_halign(fa_right);
+    draw_text(1248, 674, "E / Esc: fechar");
+    draw_set_halign(fa_left);
     draw_set_color(c_white);
 }
 
