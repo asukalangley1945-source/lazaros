@@ -19,8 +19,25 @@ if (global.pause_open) {
     menu_pause_step();
     exit;
 }
+
+// Inventario (tecla I): responde sozinho e bloqueia o movimento, preservando
+// os demais estados especiais como mural, caderno, dialogo e telas laterais.
+if (global.inv_open) {
+    inventory_step();
+    exit;
+}
+
 if (keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir()) {
     menu_pause_abrir();
+    exit;
+}
+if (keyboard_check_pressed(ord("I"))
+    && !global.me_open && !global.pause_open && !global.casa_active
+    && !global.interior && !global.nb_open && !global.mu_open
+    && !global.dlg_open && !global.chase_active && !global.station_active
+    && !global.porta_active
+    && (instance_exists(obj_theory) == false || global.theory_mode == 0)) {
+    inventory_open();
     exit;
 }
 

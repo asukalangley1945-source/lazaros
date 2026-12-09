@@ -51,6 +51,14 @@ if (global.mu_open) {
     exit;
 }
 
+// Inventario: roupa policial do Lazaros se abre e revela somente itens adquiridos.
+if (global.inv_open) {
+    inventory_draw();
+    luz_gui_draw();
+    menu_cursor_draw();
+    exit;
+}
+
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();
@@ -98,6 +106,11 @@ draw_set_halign(fa_left);
 draw_set_valign(fa_top);
 draw_set_color(c_white);
 draw_text(16, 16, _txt);
+draw_set_font(fnt_jogo_peq);
+draw_set_halign(fa_right);
+draw_set_color(make_color_rgb(217, 227, 184));
+draw_text(_gw - 16, 16, "I  INVENTARIO");
+draw_set_halign(fa_left);
 
 
 // Mensagem na parte de baixo da tela

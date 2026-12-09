@@ -293,3 +293,192 @@ function ev_define() {
     array_push(global.ev_rules, { a: "xicara2", b: "xicara",  tipo: "ANOMALIA"   });
     array_push(global.ev_rules, { a: "chao2",   b: "chao",    tipo: "ANOMALIA"   });
 }
+
+// Inventario do Lazaros. Usa a memoria existente de evidencias: nao cria um
+// segundo estoque nem mostra pistas que ainda nao foram adquiridas.
+function inventory_init() {
+    global.inv_open = false;
+    global.inv_anim = 0;
+    global.inv_selected = 0;
+    global.inv_scroll = 0;
+    global.surface_inventory = -1;
+}
+
+function inventory_open() {
+    if (global.inv_open) return;
+    global.inv_open = true;
+    global.inv_anim = 0;
+    global.inv_selected = 0;
+    global.inv_scroll = 0;
+    som_toca("snd_saco_abre", 0, false, 0.35);
+}
+
+function inventory_close() {
+    if (!global.inv_open) return;
+    global.inv_open = false;
+    som_toca("snd_caderno_fechar", 0, false, 0.35);
+}
+
+function inventory_category_color(_category) {
+    if (_category == "Objeto") return make_color_rgb(217, 119, 47);
+    if (_category == "Anomalia") return make_color_rgb(184, 92, 92);
+    if (_category == "Testemunha") return make_color_rgb(127, 146, 114);
+    if (_category == "Pista") return make_color_rgb(194, 154, 72);
+    return make_color_rgb(217, 227, 184);
+}
+
+function inventory_step() {
+    global.inv_anim = min(1, global.inv_anim + 0.045);
+
+    var _lista = ev_lista();
+    if (array_length(_lista) == 0) global.inv_selected = 0;
+    else {
+        if (ui_action_pressed("down")) {
+            global.inv_selected = min(array_length(_lista) - 1, global.inv_selected + 1);
+            som_toca("snd_clique");
+        }
+        if (ui_action_pressed("up")) {
+            global.inv_selected = max(0, global.inv_selected - 1);
+            som_toca("snd_clique");
+        }
+        if (keyboard_check_pressed(ord("A")) || keyboard_check_pressed(vk_left)) {
+            global.inv_selected = max(0, global.inv_selected - 1);
+            som_toca("snd_clique");
+        }
+        if (keyboard_check_pressed(ord("D")) || keyboard_check_pressed(vk_right)) {
+            global.inv_selected = min(array_length(_lista) - 1, global.inv_selected + 1);
+            som_toca("snd_clique");
+        }
+
+        if (global.inv_selected < global.inv_scroll) global.inv_scroll = global.inv_selected;
+        if (global.inv_selected >= global.inv_scroll + 5) global.inv_scroll = global.inv_selected - 4;
+    }
+
+    if (keyboard_check_pressed(ord("I"))
+        || ui_action_pressed("cancel")
+        || keyboard_check_pressed(vk_escape)) {
+        inventory_close();
+    }
+}
+
+function inventory_draw() {
+    var _sw = 426;
+    var _sh = 240;
+
+    if (!surface_exists(global.surface_inventory)) {
+        global.surface_inventory = surface_create(_sw, _sh);
+    }
+    surface_set_target(global.surface_inventory);
+    draw_clear_alpha(make_color_rgb(26, 28, 25), 0.96);
+
+    draw_set_font(fnt_jogo_peq);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_alpha(1);
+
+    draw_set_color(make_color_rgb(217, 119, 47));
+    draw_rectangle(0, 0, _sw, 3, false);
+    draw_set_color(make_color_rgb(217, 227, 184));
+    draw_text(12, 10, "INVENTARIO");
+    draw_set_color(make_color_rgb(127, 146, 114));
+    draw_text(12, 24, "I  FECHAR");
+
+    var _spr = asset_get_index("spr_lazaros_down");
+    var _cx = 83;
+    var _feet = 218;
+    var _scale = 5.5;
+    var _gap = _spr != -1 ? floor(20 * global.inv_anim) : 0;
+
+    if (_spr != -1) {
+        if (global.inv_anim <= 0) {
+            draw_sprite_ext(_spr, 0, _cx, _feet, _scale, _scale, 0, c_white, 1);
+        } else {
+            draw_sprite_part_ext(_spr, 0, 0, 0, 8, 32,
+                _cx - 44 - _gap, _feet - 176, _scale, _scale, c_white, 1);
+            draw_sprite_part_ext(_spr, 0, 8, 0, 8, 32,
+                _cx + _gap, _feet - 176, _scale, _scale, c_white, 1);
+
+            var _inner = make_color_rgb(83, 74, 68);
+            draw_set_color(_inner);
+            draw_rectangle(_cx - 12 - _gap * 0.15, _feet - 132,
+                           _cx + 12 + _gap * 0.15, _feet - 48, false);
+        }
+
+        // O que aparece no bolso acompanha a quantidade real possuida.
+        var _lista = ev_lista();
+        var _shown = min(array_length(_lista), 3);
+        for (var p = 0; p < _shown; p++) {
+            var _id = _lista[p];
+            var _e = global.ev[$ _id];
+            var _ix = _cx - 27 + p * 27;
+            var _iy = _feet - 82 - floor(sin(p * 1.7) * 8);
+            var _pocket_alpha = global.inv_anim;
+            draw_set_alpha(_pocket_alpha);
+            draw_set_color(inventory_category_color(_e.categoria));
+            draw_rectangle(_ix - 8, _iy - 8, _ix + 8, _iy + 8, false);
+            draw_set_alpha(1);
+            draw_set_color(make_color_rgb(26, 28, 25));
+            draw_set_halign(fa_center);
+            draw_set_valign(fa_middle);
+            var _mark = string_copy(_e.nome, 1, 1);
+            draw_text(_ix, _iy, _mark);
+            draw_set_halign(fa_left);
+            draw_set_valign(fa_top);
+        }
+    } else {
+        draw_set_color(make_color_rgb(217, 227, 184));
+        draw_rectangle(_cx - 22, _feet - 176, _cx + 22, _feet, false);
+    }
+
+    var _lista = ev_lista();
+    var _panel_x = 174;
+    var _panel_w = 240;
+    draw_set_color(make_color_rgb(18, 20, 18));
+    draw_rectangle(_panel_x, 36, _panel_x + _panel_w, 226, false);
+    draw_set_color(make_color_rgb(217, 119, 47));
+    draw_rectangle(_panel_x, 36, _panel_x + _panel_w, 38, false);
+
+    if (array_length(_lista) == 0) {
+        draw_set_color(make_color_rgb(217, 227, 184));
+        draw_text(_panel_x + 10, 52, "Nenhum item adquirido.");
+        draw_set_color(make_color_rgb(127, 146, 114));
+        draw_text_ext(_panel_x + 10, 72,
+            "Examine pistas e ouca testemunhas para encontrar o que o Lazaros pode guardar.",
+            10, _panel_w - 20);
+    } else {
+        var _visible = min(5, array_length(_lista) - global.inv_scroll);
+        for (var i = 0; i < _visible; i++) {
+            var _idx = global.inv_scroll + i;
+            var _id = _lista[_idx];
+            var _e = global.ev[$ _id];
+            var _y = 46 + i * 30;
+            var _selected = (_idx == global.inv_selected);
+
+            if (_selected) {
+                draw_set_color(make_color_rgb(217, 119, 47));
+                draw_rectangle(_panel_x + 6, _y - 2, _panel_x + _panel_w - 6, _y + 26, false);
+                draw_set_color(make_color_rgb(26, 28, 25));
+            } else {
+                draw_set_color(make_color_rgb(54, 58, 50));
+                draw_rectangle(_panel_x + 6, _y - 2, _panel_x + _panel_w - 6, _y + 26, false);
+                draw_set_color(make_color_rgb(217, 227, 184));
+            }
+
+            draw_set_halign(fa_left);
+            draw_set_valign(fa_top);
+            draw_set_font(fnt_jogo_peq);
+            draw_text(_panel_x + 12, _y + 3, _e.nome);
+            draw_set_color(_selected ? make_color_rgb(26, 28, 25) : inventory_category_color(_e.categoria));
+            draw_text(_panel_x + 12, _y + 15, _e.categoria);
+
+            if (_selected) {
+                var _dy = 205;
+                draw_set_color(make_color_rgb(217, 227, 184));
+                draw_text_ext(_panel_x + 10, _dy - 5, _e.desc, 9, _panel_w - 20);
+            }
+        }
+    }
+
+    surface_reset_target();
+    draw_surface_ext(global.surface_inventory, 0, 0, 3, 3, 0, c_white, 1);
+}
