@@ -1035,9 +1035,11 @@ function casa_draw() {
         casa_draw_personagem();
     }
 
-    // O quarto é o único cômodo que escurece: a claridade dele é a cortina, e
-    // a cortina é a luz (cs_luz). Os outros cômodos não têm esse escurecimento.
-    var _esc = (global.prologo.cena == "quarto") ? (1 - global.cs_luz) * 0.66 : 0;
+    // Quarto e cozinha escurecem com suas cortinas fechadas; abrir a janela
+    // deixa a luz entrar gradualmente.
+    var _luz_janela = (global.prologo.cena == "quarto") ? global.cs_luz
+                    : ((global.prologo.cena == "cozinha") ? global.cs_janela_coz : 1);
+    var _esc = (1 - _luz_janela) * 0.66;
     if (_esc > 0.01) {
         draw_set_color(c_black);
         draw_set_alpha(_esc);
