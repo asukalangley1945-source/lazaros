@@ -2506,3 +2506,11 @@ só em scripts/scr_luz/scr_luz.gml (assinaturas das funções preservadas):
 A VALIDAR NO GAMEMAKER: o tom geral da praça (tint mais neutro) e se os postes
 oscilam de forma discreta. Para voltar ao azul, reverter luz_tint.
 Validador estático: OK (arte/gerador/validar.py). Compilação não executada.
+
+PARTE 57 — RUAS: janelas das casas com iluminações diferentes (2026-12-09)
+- scr_luz.gml: luz_prop_brilho("H") agora usa luz_janela(): cada casa tem janelas
+  acesas, apagadas, fracas ou com TV fria que cintila (estado por posição da casa,
+  sem random). Respingo de luz aditivo em volta do vidro. Barato: 2 retângulos +
+  2 círculos por casa visível.
+- A VALIDAR: se as casas da praça variam e se a TV cintila de forma discreta.
+  Validador estático OK; compilação não executada.

@@ -141,13 +141,36 @@ function luz_prop_brilho(_kind, _x, _y) {
         gpu_set_blendmode(bm_normal);
         draw_set_alpha(1);
     } else if (_kind == "H") {
-        // janelas acesas nas casas
-        draw_set_color(make_color_rgb(255, 198, 96));
-        draw_set_alpha(0.5);
-        draw_rectangle(_x + 18, _y - 70, _x + 22, _y - 65, false);
-        draw_rectangle(_x + 58, _y - 52, _x + 62, _y - 47, false);
-        draw_set_alpha(1);
+        // janelas das casas: cada casa tem as suas (acesa, apagada, fraca ou TV fria)
+        var _h = floor(_x * 7 + _y * 3) mod 12;
+        var _w1 = _h mod 3;            // 0 acesa, 1 apagada, 2 fraca
+        var _w2 = (_h + 1) mod 4;      // 3 = televisao ligada
+        luz_janela(_x + 20, _y - 67, _w1, 0);
+        luz_janela(_x + 60, _y - 49, (_w2 == 3) ? 3 : (_w2 mod 3), _x);
     }
+}
+
+// Uma janela de casa. _estado: 0 acesa (lampada), 1 apagada, 2 fraca, 3 televisao (luz fria que cintila)
+function luz_janela(_cx, _cy, _estado, _fase) {
+    var _cor = make_color_rgb(255, 198, 96);
+    var _a = 0.5;
+    if (_estado == 1) { _a = 0.07; }
+    else if (_estado == 2) { _a = 0.26; }
+    else if (_estado == 3) {
+        _cor = make_color_rgb(150, 196, 206);
+        _a = (sin(current_time * 0.011 + _fase) > 0.35) ? 0.55 : 0.32;
+    }
+    draw_set_color(_cor);
+    draw_set_alpha(_a);
+    draw_rectangle(_cx - 2, _cy - 2, _cx + 2, _cy + 3, false);
+    if (_estado != 1) {
+        // um respingo suave de luz em volta do vidro
+        gpu_set_blendmode(bm_add);
+        draw_set_alpha(_a * 0.12);
+        draw_circle(_cx, _cy, 7, false);
+        gpu_set_blendmode(bm_normal);
+    }
+    draw_set_alpha(1);
 }
 
 // ---------- tela (Draw GUI): granulado + letterbox ----------
