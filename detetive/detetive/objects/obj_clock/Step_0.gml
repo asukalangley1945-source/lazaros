@@ -20,18 +20,17 @@ if (global.pause_open) {
     exit;
 }
 
-// Inventario (tecla I): responde sozinho e bloqueia o movimento, preservando
-// os demais estados especiais como mural, caderno, dialogo e telas laterais.
+// Inventario em tempo real (tecla I ou Select/Back): nao pausa a acao ao redor.
+var _inv_was_open = global.inv_open;
 if (global.inv_open) {
     inventory_step();
-    exit;
 }
 
-if (keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir()) {
+if (!_inv_was_open && keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir()) {
     menu_pause_abrir();
     exit;
 }
-if (keyboard_check_pressed(ord("I"))
+if (!_inv_was_open && inventory_toggle_pressed()
     && !global.me_open && !global.pause_open
     && !global.nb_open && !global.mu_open
     && !global.dlg_open && !global.in_open
@@ -42,7 +41,6 @@ if (keyboard_check_pressed(ord("I"))
     && (!global.station_active || global.st_state == 1)
     && (instance_exists(obj_theory) == false || global.theory_mode == 0)) {
     inventory_open();
-    exit;
 }
 
 // F9: save manual (MEM + L + contadores + MUNDO)
@@ -107,7 +105,7 @@ if (global.mu_open) {
     mural_step();
     exit;
 }
-if (keyboard_check_pressed(ord("M"))) {
+if (!global.inv_open && keyboard_check_pressed(ord("M"))) {
     mural_open();
     exit;
 }
@@ -118,7 +116,7 @@ if (global.station_active) {
         notebook_step();
         exit;
     }
-    if (keyboard_check_pressed(vk_tab) && global.st_state == 1 && !global.dlg_open) {
+    if (!global.inv_open && keyboard_check_pressed(vk_tab) && global.st_state == 1 && !global.dlg_open) {
         notebook_open();
         exit;
     }
@@ -137,7 +135,7 @@ if (global.nb_open) {
     notebook_step();
     exit;
 }
-if (keyboard_check_pressed(vk_tab)) {
+if (!global.inv_open && keyboard_check_pressed(vk_tab)) {
     notebook_open();
     exit;
 }
@@ -154,7 +152,7 @@ if (global.dlg_open) {
     else dialog_step();
     exit;
 }
-if (instance_exists(obj_theory) && keyboard_check_pressed(ord("T"))) {
+if (!global.inv_open && instance_exists(obj_theory) && keyboard_check_pressed(ord("T"))) {
     if (global.theory_mode == 0) {
         global.theory_mode = 1;
         global.theory_selected = -1;

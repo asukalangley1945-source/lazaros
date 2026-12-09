@@ -32,21 +32,14 @@ if (global.porta_active) {
     exit;
 }
 
-// Inventario: roupa policial do Lazaros se abre e revela somente itens adquiridos.
-if (global.inv_open) {
-    inventory_draw();
-    luz_gui_draw();
-    menu_cursor_draw();
-    exit;
-}
-
 // Prólogo: a casa do Lazaros (não deixa interfaces da praça cobrirem a cena)
 if (global.casa_active) {
     casa_draw();
+    if (global.inv_open) inventory_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
-    if (global.cs_troca <= 0 && global.cs_entrada <= 0
-        && !(global.cs_fase == 0 && global.cs_t < 30)) menu_cursor_draw();
+    if (global.inv_open || (global.cs_troca <= 0 && global.cs_entrada <= 0
+        && !(global.cs_fase == 0 && global.cs_t < 30))) menu_cursor_draw();
     exit;
 }
 
@@ -63,6 +56,7 @@ if (global.mu_open) {
 if (global.station_active) {
     station_draw();
     if (global.nb_open) notebook_draw();
+    if (global.inv_open) inventory_draw();
     loop_flash_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
@@ -83,9 +77,10 @@ if (global.chase_active) {
 if (global.interior) {
     interior_draw();
     if (global.nb_open) notebook_draw();
+    if (global.inv_open) inventory_draw();
     luz_gui_draw();
     if (global.pause_open) menu_pause_draw();
-    if (!global.int_zoom || global.nb_open) menu_cursor_draw();
+    if (!global.int_zoom || global.nb_open || global.inv_open) menu_cursor_draw();
     exit;
 }
 
@@ -131,6 +126,9 @@ if (global.dlg_open) {
 
 // Caderno (Tab abre e fecha)
 if (global.nb_open) notebook_draw();
+
+// Inventario em tempo real (tecla I ou Select/Back)
+if (global.inv_open) inventory_draw();
 
 // Clarão do loop (por cima de tudo)
 loop_flash_draw();

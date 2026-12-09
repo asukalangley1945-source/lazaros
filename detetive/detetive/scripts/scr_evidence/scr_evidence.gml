@@ -294,14 +294,29 @@ function ev_define() {
     array_push(global.ev_rules, { a: "chao2",   b: "chao",    tipo: "ANOMALIA"   });
 }
 
-// Inventario do Lazaros. Usa a memoria existente de evidencias: nao cria um
-// segundo estoque nem mostra pistas que ainda nao foram adquiridas.
+// Inventario do Lazaros em tempo real (estilo jaqueta aberta).
+// Sem pausar o mundo ao redor: 5 espacos na aba esquerda, 4 na direita,
+// bolsos fixos para itens-chave e combinacao direta na jaqueta.
 function inventory_init() {
     global.inv_open = false;
     global.inv_anim = 0;
     global.inv_selected = 0;
-    global.inv_scroll = 0;
+    global.inv_combine_src = -1;
+    global.inv_msg = "";
+    global.inv_msg_t = 0;
+    global.inv_crafted = {};
     global.surface_inventory = -1;
+}
+
+function inventory_toggle_pressed() {
+    if (keyboard_check_pressed(ord("I"))) return true;
+    var _count = gamepad_get_device_count();
+    for (var i = 0; i < _count; i++) {
+        if (gamepad_is_connected(i) && gamepad_button_check_pressed(i, gp_select)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 function inventory_open() {
@@ -309,13 +324,16 @@ function inventory_open() {
     global.inv_open = true;
     global.inv_anim = 0;
     global.inv_selected = 0;
-    global.inv_scroll = 0;
+    global.inv_combine_src = -1;
+    global.inv_msg = "";
+    global.inv_msg_t = 0;
     som_toca("snd_saco_abre", 0, false, 0.35);
 }
 
 function inventory_close() {
     if (!global.inv_open) return;
     global.inv_open = false;
+    global.inv_combine_src = -1;
     som_toca("snd_caderno_fechar", 0, false, 0.35);
 }
 
@@ -324,192 +342,453 @@ function inventory_category_color(_category) {
     if (_category == "Anomalia") return make_color_rgb(184, 92, 92);
     if (_category == "Testemunha") return make_color_rgb(127, 146, 114);
     if (_category == "Pista") return make_color_rgb(194, 154, 72);
+    if (_category == "Combinado") return make_color_rgb(225, 185, 95);
     return make_color_rgb(217, 227, 184);
 }
 
-function inventory_lista() {
-    var _itens = [];
-    if (variable_global_exists("prologo") && is_struct(global.prologo)) {
-        if (variable_struct_exists(global.prologo, "chave") && global.prologo.chave) {
-            array_push(_itens, {
-                nome: "Chaves de casa",
-                categoria: "Objeto",
-                desc: "As chaves da casa do Lazaros. Estavam onde deixou ontem."
-            });
-        }
-        if (variable_struct_exists(global.prologo, "casaco") && global.prologo.casaco) {
-            array_push(_itens, {
-                nome: "Casaco policial",
-                categoria: "Objeto",
-                desc: "O casaco do uniforme, ainda com cheiro de chuva."
-            });
-        }
-        if (variable_struct_exists(global.prologo, "correio") && global.prologo.correio) {
-            array_push(_itens, {
-                nome: "Envelope sem remetente",
-                categoria: "Objeto",
-                desc: "Um envelope fechado encontrado junto com uma conta vencida."
-            });
+// Monta os 12 espacos da jaqueta:
+//   0..4  -> 5 espacos modulares do lado esquerdo
+//   5..8  -> 4 bolsos do lado direito
+//   9..11 -> 3 bolsos fixos para itens-chave
+function inventory_slots() {
+    var _slots = array_create(12, undefined);
+
+    // Bolsos fixos (9..11): itens-chave pessoais
+    var _has_chave = variable_global_exists("prologo") && is_struct(global.prologo)
+                  && variable_struct_exists(global.prologo, "chave") && global.prologo.chave;
+    var _has_casaco = variable_global_exists("prologo") && is_struct(global.prologo)
+                   && variable_struct_exists(global.prologo, "casaco") && global.prologo.casaco;
+    var _has_correio = variable_global_exists("prologo") && is_struct(global.prologo)
+                    && variable_struct_exists(global.prologo, "correio") && global.prologo.correio;
+
+    if (_has_chave) {
+        _slots[9] = {
+            id: "chave_casa", nome: "Chaves de casa", categoria: "Objeto",
+            desc: "As chaves da casa do Lazaros. Estavam no aparador."
+        };
+    }
+    if (_has_casaco) {
+        _slots[10] = {
+            id: "casaco_policial", nome: "Casaco policial", categoria: "Objeto",
+            desc: "O casaco do uniforme, ainda com cheiro de chuva."
+        };
+    }
+    if (_has_correio) {
+        if (variable_struct_exists(global.inv_crafted, "bilhete_envelope") && global.inv_crafted.bilhete_envelope) {
+            _slots[11] = {
+                id: "bilhete_envelope", nome: "Bilhete do envelope", categoria: "Combinado",
+                desc: "Aberto com a chave: 'Nao confie no relogio da praca as 21h07.'"
+            };
+        } else {
+            _slots[11] = {
+                id: "envelope_fechado", nome: "Envelope fechado", categoria: "Objeto",
+                desc: "Envelope sem remetente. Pode ser aberto com algo pontiagudo."
+            };
         }
     }
 
+    // Evidencias adquiridas distribuidas entre lado esquerdo (5) e direito (4)
     var _ev_ids = ev_lista();
+    var _left_idx = 0;
+    var _right_idx = 5;
     for (var i = 0; i < array_length(_ev_ids); i++) {
-        array_push(_itens, global.ev[$ _ev_ids[i]]);
+        var _e = global.ev[$ _ev_ids[i]];
+        var _is_right = (_e.categoria == "Testemunha" || _e.categoria == "Pista");
+        if (!_is_right && _left_idx <= 4) {
+            _slots[_left_idx++] = _e;
+        } else if (_is_right && _right_idx <= 8) {
+            _slots[_right_idx++] = _e;
+        } else if (_left_idx <= 4) {
+            _slots[_left_idx++] = _e;
+        } else if (_right_idx <= 8) {
+            _slots[_right_idx++] = _e;
+        }
     }
-    return _itens;
+
+    return _slots;
+}
+
+function inventory_slot_rect(_idx) {
+    // Coordenadas na superficie 426x240 da jaqueta aberta em 1a pessoa (POV olhando para baixo)
+    if (_idx >= 0 && _idx <= 4) {
+        // Lado esquerdo: 5 espacos (2 coldres superiores + 3 encaixes inferiores)
+        switch (_idx) {
+            case 0: return [68, 76, 102, 114];
+            case 1: return [106, 86, 138, 122];
+            case 2: return [66, 128, 92, 166];
+            case 3: return [96, 132, 120, 166];
+            case 4: return [124, 132, 148, 166];
+        }
+    }
+    if (_idx >= 5 && _idx <= 8) {
+        // Lado direito: 4 bolsos de couro (2 superiores + 2 inferiores)
+        switch (_idx) {
+            case 5: return [288, 80, 322, 118];
+            case 6: return [326, 74, 360, 114];
+            case 7: return [288, 128, 322, 166];
+            case 8: return [326, 130, 360, 166];
+        }
+    }
+    // Bolsos fixos (9..11): faixa do cinto / parte inferior da jaqueta (itens-chave)
+    var _fk = _idx - 9;
+    var _x = 152 + _fk * 42;
+    var _y = 172;
+    return [_x, _y, _x + 36, _y + 28];
+}
+
+function inventory_draw_icon(_item, _cx, _cy) {
+    var _id = _item.id;
+    // Chaves de casa
+    if (_id == "chave_casa") {
+        draw_set_color(make_color_rgb(218, 182, 92));
+        draw_circle(_cx - 4, _cy - 2, 4, true);
+        draw_rectangle(_cx, _cy - 3, _cx + 8, _cy - 1, false);
+        draw_rectangle(_cx + 4, _cy, _cx + 5, _cy + 3, false);
+        draw_rectangle(_cx + 7, _cy, _cx + 8, _cy + 2, false);
+        return;
+    }
+    // Envelope / Bilhete
+    if (_id == "envelope_fechado" || _id == "bilhete_envelope") {
+        var _c = (_id == "bilhete_envelope") ? make_color_rgb(235, 224, 186) : make_color_rgb(205, 192, 156);
+        draw_set_color(_c);
+        draw_rectangle(_cx - 8, _cy - 5, _cx + 8, _cy + 5, false);
+        draw_set_color(make_color_rgb(76, 68, 54));
+        draw_line(_cx - 8, _cy - 5, _cx, _cy + 1);
+        draw_line(_cx + 8, _cy - 5, _cx, _cy + 1);
+        if (_id == "bilhete_envelope") {
+            draw_set_color(make_color_rgb(184, 72, 62));
+            draw_rectangle(_cx - 5, _cy + 1, _cx + 5, _cy + 2, false);
+        }
+        return;
+    }
+    // Casaco / Distintivo policial
+    if (_id == "casaco_policial") {
+        draw_set_color(make_color_rgb(217, 174, 72));
+        draw_rectangle(_cx - 6, _cy - 6, _cx + 6, _cy + 4, false);
+        draw_rectangle(_cx - 3, _cy + 5, _cx + 3, _cy + 7, false);
+        draw_set_color(make_color_rgb(42, 48, 56));
+        draw_rectangle(_cx - 2, _cy - 3, _cx + 2, _cy + 1, false);
+        return;
+    }
+    // Relogio
+    if (_id == "relogio" || _id == "relogio2" || _id == "tercelho") {
+        draw_set_color(make_color_rgb(212, 206, 186));
+        draw_circle(_cx, _cy, 7, false);
+        draw_set_color(make_color_rgb(30, 32, 30));
+        draw_circle(_cx, _cy, 7, true);
+        draw_line(_cx, _cy, _cx, _cy - 4);
+        draw_line(_cx, _cy, _cx + 3, _cy + 1);
+        return;
+    }
+    // Xicara
+    if (_id == "xicara" || _id == "xicara2") {
+        draw_set_color(make_color_rgb(218, 214, 198));
+        draw_rectangle(_cx - 5, _cy - 3, _cx + 4, _cy + 5, false);
+        draw_rectangle(_cx + 5, _cy - 1, _cx + 7, _cy + 3, true);
+        return;
+    }
+    // Cachecol / Fio vermelho
+    if (_id == "cachecol" || _id == "fio") {
+        draw_set_color(make_color_rgb(178, 54, 48));
+        draw_rectangle(_cx - 7, _cy - 4, _cx + 7, _cy, false);
+        draw_rectangle(_cx - 2, _cy, _cx + 2, _cy + 7, false);
+        return;
+    }
+    // Testemunhas (silhueta)
+    if (_item.categoria == "Testemunha") {
+        draw_set_color(make_color_rgb(127, 146, 114));
+        draw_circle(_cx, _cy - 3, 4, false);
+        draw_rectangle(_cx - 6, _cy + 2, _cx + 6, _cy + 7, false);
+        return;
+    }
+    // Padrao por categoria
+    draw_set_color(inventory_category_color(_item.categoria));
+    draw_rectangle(_cx - 7, _cy - 7, _cx + 7, _cy + 7, false);
+    draw_set_color(make_color_rgb(20, 22, 20));
+    draw_set_halign(fa_center);
+    draw_set_valign(fa_middle);
+    draw_text(_cx, _cy, string_copy(_item.nome, 1, 1));
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+}
+
+function inventory_try_combine(_slots, _a, _b) {
+    if (_a == _b || _a < 0 || _b < 0) return false;
+    var _ia = _slots[_a];
+    var _ib = _slots[_b];
+    if (is_undefined(_ia) || is_undefined(_ib)) return false;
+
+    // Combinacao fisica na jaqueta: Chaves + Envelope fechado -> Bilhete aberto
+    if ((_ia.id == "chave_casa" && _ib.id == "envelope_fechado")
+        || (_ib.id == "chave_casa" && _ia.id == "envelope_fechado")) {
+        global.inv_crafted.bilhete_envelope = true;
+        global.inv_msg = "Combinado: Envelope aberto com as chaves!";
+        global.inv_msg_t = 180;
+        som_toca("snd_caderno_abrir", 0, false, 0.35);
+        return true;
+    }
+
+    // Combinacao de evidencias diretamente na jaqueta
+    if (variable_struct_exists(global.ev, _ia.id) && variable_struct_exists(global.ev, _ib.id)) {
+        var _tipo = ev_relacao_declarada(_ia.id, _ib.id);
+        if (_tipo != "") {
+            ev_conecta(_ia.id, _ib.id, _tipo);
+            global.inv_msg = "Conexao na jaqueta: " + _tipo;
+            global.inv_msg_t = 180;
+            som_toca("snd_clique_metalico", 0, false, 0.35);
+            return true;
+        }
+    }
+
+    global.inv_msg = "Esses itens nao se combinam.";
+    global.inv_msg_t = 120;
+    som_toca("snd_clique");
+    return false;
 }
 
 function inventory_step() {
-    global.inv_anim = min(1, global.inv_anim + 0.045);
+    global.inv_anim = min(1, global.inv_anim + 0.08);
+    if (global.inv_msg_t > 0) global.inv_msg_t--;
 
-    var _lista = inventory_lista();
-    if (array_length(_lista) == 0) global.inv_selected = 0;
-    else {
-        if (ui_action_pressed("down")) {
-            global.inv_selected = min(array_length(_lista) - 1, global.inv_selected + 1);
-            som_toca("snd_clique");
-        }
-        if (ui_action_pressed("up")) {
-            global.inv_selected = max(0, global.inv_selected - 1);
-            som_toca("snd_clique");
-        }
-        if (keyboard_check_pressed(ord("A")) || keyboard_check_pressed(vk_left)) {
-            global.inv_selected = max(0, global.inv_selected - 1);
-            som_toca("snd_clique");
-        }
-        if (keyboard_check_pressed(ord("D")) || keyboard_check_pressed(vk_right)) {
-            global.inv_selected = min(array_length(_lista) - 1, global.inv_selected + 1);
-            som_toca("snd_clique");
-        }
+    var _slots = inventory_slots();
 
-        if (global.inv_selected < global.inv_scroll) global.inv_scroll = global.inv_selected;
-        if (global.inv_selected >= global.inv_scroll + 5) global.inv_scroll = global.inv_selected - 4;
+    // Navegacao entre os 12 espacos (teclado / gamepad)
+    if (ui_action_pressed("down")) {
+        if (global.inv_selected <= 4) global.inv_selected = min(4, global.inv_selected + 2);
+        else if (global.inv_selected <= 8) global.inv_selected = min(8, global.inv_selected + 2);
+        som_toca("snd_clique");
+    }
+    if (ui_action_pressed("up")) {
+        if (global.inv_selected <= 4) global.inv_selected = max(0, global.inv_selected - 2);
+        else if (global.inv_selected <= 8) global.inv_selected = max(5, global.inv_selected - 2);
+        else global.inv_selected = 2;
+        som_toca("snd_clique");
+    }
+    if (keyboard_check_pressed(ord("A")) || keyboard_check_pressed(vk_left)) {
+        global.inv_selected = (global.inv_selected + 11) mod 12;
+        som_toca("snd_clique");
+    }
+    if (keyboard_check_pressed(ord("D")) || keyboard_check_pressed(vk_right)) {
+        global.inv_selected = (global.inv_selected + 1) mod 12;
+        som_toca("snd_clique");
     }
 
-    if (keyboard_check_pressed(ord("I"))
+    // Selecao e hover por mouse (escala 3x da superficie 426x240)
+    var _mx = device_mouse_x_to_gui(0) / 3;
+    var _my = device_mouse_y_to_gui(0) / 3;
+    var _clicked_slot = -1;
+    for (var s = 0; s < 12; s++) {
+        var _r = inventory_slot_rect(s);
+        if (_mx >= _r[0] && _mx <= _r[2] && _my >= _r[1] && _my <= _r[3]) {
+            if (mouse_check_button_pressed(mb_left) || mouse_check_button_pressed(mb_right)) {
+                global.inv_selected = s;
+                _clicked_slot = s;
+            }
+            break;
+        }
+    }
+
+    // Combinar itens diretamente na jaqueta (C, E/Enter ou clique)
+    var _combine_key = keyboard_check_pressed(ord("C"))
+                    || keyboard_check_pressed(vk_enter)
+                    || keyboard_check_pressed(ord("E"))
+                    || mouse_check_button_pressed(mb_right)
+                    || (_clicked_slot >= 0 && global.inv_combine_src >= 0);
+
+    var _pad_combine = false;
+    var _pcount = gamepad_get_device_count();
+    for (var p = 0; p < _pcount; p++) {
+        if (gamepad_is_connected(p) && (gamepad_button_check_pressed(p, gp_face3) || gamepad_button_check_pressed(p, gp_face1))) {
+            _pad_combine = true;
+        }
+    }
+
+    if (_combine_key || _pad_combine) {
+        var _sel_item = _slots[global.inv_selected];
+        if (global.inv_combine_src < 0) {
+            if (!is_undefined(_sel_item)) {
+                global.inv_combine_src = global.inv_selected;
+                global.inv_msg = "Selecione outro item para combinar com " + _sel_item.nome + ".";
+                global.inv_msg_t = 180;
+                som_toca("snd_clique");
+            }
+        } else if (global.inv_combine_src == global.inv_selected) {
+            global.inv_combine_src = -1;
+            global.inv_msg = "Combinacao cancelada.";
+            global.inv_msg_t = 90;
+        } else {
+            inventory_try_combine(_slots, global.inv_combine_src, global.inv_selected);
+            global.inv_combine_src = -1;
+        }
+    }
+
+    if (inventory_toggle_pressed()
         || ui_action_pressed("cancel")
         || keyboard_check_pressed(vk_escape)) {
-        inventory_close();
+        if (global.inv_combine_src >= 0 && !inventory_toggle_pressed()) {
+            global.inv_combine_src = -1;
+        } else {
+            inventory_close();
+        }
     }
 }
 
 function inventory_draw() {
     var _sw = 426;
     var _sh = 240;
+    var _open = global.inv_anim;
 
     if (!surface_exists(global.surface_inventory)) {
         global.surface_inventory = surface_create(_sw, _sh);
     }
     surface_set_target(global.surface_inventory);
-    draw_clear_alpha(make_color_rgb(26, 28, 25), 0.96);
+    // Mundo em tempo real visivel nos cantos superiores atras dos ombros
+    draw_clear_alpha(make_color_rgb(10, 11, 10), 0.42 * _open);
+
+    var _pull = floor((1 - _open) * 64);
+
+    // Paleta couro gasto / jaqueta policial em 1a pessoa (POV)
+    var _leather_dark = make_color_rgb(38, 28, 22);
+    var _leather_mid  = make_color_rgb(64, 46, 35);
+    var _lining_col   = make_color_rgb(86, 62, 44);
+    var _pouch_col    = make_color_rgb(104, 74, 50);
+    var _stitch_col   = make_color_rgb(44, 32, 24);
+    var _shirt_col    = make_color_rgb(18, 18, 19);
+    var _pants_col    = make_color_rgb(48, 44, 40);
+    var _skin_col     = make_color_rgb(198, 148, 122);
+    var _skin_shadow  = make_color_rgb(154, 108, 86);
+
+    draw_set_alpha(_open);
+
+    // Peito escuro (camisa preta vista de cima para baixo)
+    draw_set_color(_shirt_col);
+    draw_rectangle(110, 0, 316, 162, false);
+
+    // Queixo / pescoco no topo central (olhando para baixo)
+    draw_set_color(_skin_shadow);
+    draw_rectangle(197, 0, 229, 7, false);
+    draw_set_color(_skin_col);
+    draw_rectangle(200, 0, 226, 5, false);
+
+    // Calca e cinto na base central
+    draw_set_color(_pants_col);
+    draw_rectangle(124, 162, 302, _sh, false);
+    draw_set_color(make_color_rgb(62, 42, 30));
+    draw_rectangle(128, 154, 298, 165, false); // Cinto
+    draw_set_color(make_color_rgb(156, 152, 146));
+    draw_rectangle(204, 153, 222, 166, true);  // Fivela do cinto
+    draw_rectangle(205, 154, 221, 165, true);
+
+    // Ombros / bracos saindo das bordas inferiores laterais
+    draw_set_color(_leather_mid);
+    draw_triangle(0, 148, 0, _sh, 54 - _pull, 118, false);
+    draw_triangle(_sw, 148, _sw, _sh, 372 + _pull, 118, false);
+
+    // Aba esquerda da jaqueta (couro + forro interno com 5 espacos)
+    draw_set_color(_leather_dark);
+    draw_triangle(140 - _pull, 0, 44 - _pull, 82, 148 - _pull, 188, false);
+    draw_triangle(44 - _pull, 82, 40 - _pull, _sh, 148 - _pull, 188, false);
+    draw_triangle(40 - _pull, _sh, 148 - _pull, _sh, 148 - _pull, 188, false);
+
+    draw_set_color(_lining_col);
+    draw_rectangle(54 - _pull, 62, 150 - _pull, 174, false);
+    draw_set_color(_leather_mid);
+    draw_rectangle(44 - _pull, 62, 54 - _pull, 182, false); // Borda dobrada pela mao
+
+    // Aba direita da jaqueta (couro + forro interno com 4 bolsos)
+    draw_set_color(_leather_dark);
+    draw_triangle(286 + _pull, 0, 382 + _pull, 82, 278 + _pull, 188, false);
+    draw_triangle(382 + _pull, 82, 386 + _pull, _sh, 278 + _pull, 188, false);
+    draw_triangle(386 + _pull, _sh, 278 + _pull, _sh, 278 + _pull, 188, false);
+
+    draw_set_color(_lining_col);
+    draw_rectangle(276 + _pull, 62, 372 + _pull, 174, false);
+    draw_set_color(_leather_mid);
+    draw_rectangle(372 + _pull, 62, 382 + _pull, 182, false); // Borda dobrada pela mao
+
+    // Gola do casaco no topo
+    draw_set_color(_leather_mid);
+    draw_triangle(136, 0, 196, 0, 152, 46, false);
+    draw_triangle(230, 0, 290, 0, 274, 46, false);
+
+    // Maos puxando as duas abas do casaco
+    // Mao esquerda
+    draw_set_color(_skin_shadow);
+    draw_rectangle(16 - _pull, 102, 46 - _pull, 134, false);
+    draw_set_color(_skin_col);
+    draw_rectangle(20 - _pull, 104, 48 - _pull, 130, false);
+    draw_rectangle(44 - _pull, 106, 54 - _pull, 126, false); // Dedos segurando a aba
+    // Mao direita
+    draw_set_color(_skin_shadow);
+    draw_rectangle(380 + _pull, 102, 410 + _pull, 134, false);
+    draw_set_color(_skin_col);
+    draw_rectangle(378 + _pull, 104, 406 + _pull, 130, false);
+    draw_rectangle(372 + _pull, 106, 382 + _pull, 126, false); // Dedos segurando a aba
+
+    // Bolsos fixos na faixa inferior (itens-chave)
+    draw_set_color(_leather_dark);
+    draw_rectangle(146, 168 + _pull, 280, 204 + _pull, false);
+    draw_set_color(_stitch_col);
+    draw_rectangle(146, 168 + _pull, 280, 204 + _pull, true);
 
     draw_set_font(fnt_jogo_peq);
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
-    draw_set_alpha(1);
 
-    draw_set_color(make_color_rgb(217, 119, 47));
-    draw_rectangle(0, 0, _sw, 3, false);
-    draw_set_color(make_color_rgb(217, 227, 184));
-    draw_text(12, 10, "INVENTARIO");
-    draw_set_color(make_color_rgb(127, 146, 114));
-    draw_text(12, 24, "I  FECHAR");
+    var _slots = inventory_slots();
 
-    var _spr = asset_get_index("spr_lazaros_down");
-    var _cx = 83;
-    var _feet = 218;
-    var _scale = 5.5;
-    var _gap = _spr != -1 ? floor(20 * global.inv_anim) : 0;
+    for (var s = 0; s < 12; s++) {
+        var _r = inventory_slot_rect(s);
+        var _dx = (s <= 4) ? -_pull : ((s <= 8) ? _pull : 0);
+        var _dy = (s >= 9) ? _pull : 0;
+        var _x1 = _r[0] + _dx;
+        var _y1 = _r[1] + _dy;
+        var _x2 = _r[2] + _dx;
+        var _y2 = _r[3] + _dy;
+        var _item = _slots[s];
+        var _selected = (s == global.inv_selected);
+        var _is_src = (s == global.inv_combine_src);
 
-    if (_spr != -1) {
-        if (global.inv_anim <= 0) {
-            draw_sprite_ext(_spr, 0, _cx, _feet, _scale, _scale, 0, c_white, 1);
+        // Coldre/bolso de couro
+        draw_set_color(is_undefined(_item) ? _stitch_col : _pouch_col);
+        draw_rectangle(_x1, _y1 + 6, _x2, _y2, false);
+        draw_set_color(make_color_rgb(28, 22, 18));
+        draw_rectangle(_x1, _y1 + 6, _x2, _y2, true);
+
+        if (_is_src) {
+            draw_set_color(make_color_rgb(240, 160, 55));
+            draw_rectangle(_x1 - 1, _y1 - 1, _x2 + 1, _y2 + 1, true);
+        } else if (_selected) {
+            draw_set_color(make_color_rgb(225, 228, 190));
+            draw_rectangle(_x1 - 1, _y1 - 1, _x2 + 1, _y2 + 1, true);
+        }
+
+        if (!is_undefined(_item)) {
+            var _cx = (_x1 + _x2) * 0.5;
+            var _cy = (_y1 + _y2) * 0.5 - 2;
+            inventory_draw_icon(_item, _cx, _cy);
+        }
+    }
+
+    // Faixa discreta na base apenas quando ha item selecionado ou combinacao
+    var _cur = _slots[global.inv_selected];
+    if ((global.inv_msg_t > 0 && global.inv_msg != "") || !is_undefined(_cur)) {
+        draw_set_alpha(0.84 * _open);
+        draw_set_color(make_color_rgb(16, 15, 14));
+        draw_rectangle(44, 210, _sw - 44, 236, false);
+        draw_set_alpha(_open);
+        if (global.inv_msg_t > 0 && global.inv_msg != "") {
+            draw_set_color(make_color_rgb(240, 160, 55));
+            draw_text(52, 218, global.inv_msg);
         } else {
-            draw_sprite_part_ext(_spr, 0, 0, 0, 8, 32,
-                _cx - 44 - _gap, _feet - 176, _scale, _scale, c_white, 1);
-            draw_sprite_part_ext(_spr, 0, 8, 0, 8, 32,
-                _cx + _gap, _feet - 176, _scale, _scale, c_white, 1);
-
-            var _inner = make_color_rgb(83, 74, 68);
-            draw_set_color(_inner);
-            draw_rectangle(_cx - 12 - _gap * 0.15, _feet - 132,
-                           _cx + 12 + _gap * 0.15, _feet - 48, false);
-        }
-
-        // O que aparece no bolso acompanha a quantidade real possuida.
-        var _lista = inventory_lista();
-        var _shown = min(array_length(_lista), 3);
-        for (var p = 0; p < _shown; p++) {
-            var _e = _lista[p];
-            var _ix = _cx - 27 + p * 27;
-            var _iy = _feet - 82 - floor(sin(p * 1.7) * 8);
-            var _pocket_alpha = global.inv_anim;
-            draw_set_alpha(_pocket_alpha);
-            draw_set_color(inventory_category_color(_e.categoria));
-            draw_rectangle(_ix - 8, _iy - 8, _ix + 8, _iy + 8, false);
-            draw_set_alpha(1);
-            draw_set_color(make_color_rgb(26, 28, 25));
-            draw_set_halign(fa_center);
-            draw_set_valign(fa_middle);
-            var _mark = string_copy(_e.nome, 1, 1);
-            draw_text(_ix, _iy, _mark);
-            draw_set_halign(fa_left);
-            draw_set_valign(fa_top);
-        }
-    } else {
-        draw_set_color(make_color_rgb(217, 227, 184));
-        draw_rectangle(_cx - 22, _feet - 176, _cx + 22, _feet, false);
-    }
-
-    var _lista = inventory_lista();
-    var _panel_x = 174;
-    var _panel_w = 240;
-    draw_set_color(make_color_rgb(18, 20, 18));
-    draw_rectangle(_panel_x, 36, _panel_x + _panel_w, 226, false);
-    draw_set_color(make_color_rgb(217, 119, 47));
-    draw_rectangle(_panel_x, 36, _panel_x + _panel_w, 38, false);
-
-    if (array_length(_lista) == 0) {
-        draw_set_color(make_color_rgb(217, 227, 184));
-        draw_text(_panel_x + 10, 52, "Nenhum item adquirido.");
-        draw_set_color(make_color_rgb(127, 146, 114));
-        draw_text_ext(_panel_x + 10, 72,
-            "Examine pistas e ouca testemunhas para encontrar o que o Lazaros pode guardar.",
-            10, _panel_w - 20);
-    } else {
-        var _visible = min(5, array_length(_lista) - global.inv_scroll);
-        for (var i = 0; i < _visible; i++) {
-            var _idx = global.inv_scroll + i;
-            var _e = _lista[_idx];
-            var _y = 46 + i * 30;
-            var _selected = (_idx == global.inv_selected);
-
-            if (_selected) {
-                draw_set_color(make_color_rgb(217, 119, 47));
-                draw_rectangle(_panel_x + 6, _y - 2, _panel_x + _panel_w - 6, _y + 26, false);
-                draw_set_color(make_color_rgb(26, 28, 25));
-            } else {
-                draw_set_color(make_color_rgb(54, 58, 50));
-                draw_rectangle(_panel_x + 6, _y - 2, _panel_x + _panel_w - 6, _y + 26, false);
-                draw_set_color(make_color_rgb(217, 227, 184));
-            }
-
-            draw_set_halign(fa_left);
-            draw_set_valign(fa_top);
-            draw_set_font(fnt_jogo_peq);
-            draw_text(_panel_x + 12, _y + 3, _e.nome);
-            draw_set_color(_selected ? make_color_rgb(26, 28, 25) : inventory_category_color(_e.categoria));
-            draw_text(_panel_x + 12, _y + 15, _e.categoria);
-
-            if (_selected) {
-                var _dy = 205;
-                draw_set_color(make_color_rgb(217, 227, 184));
-                draw_text_ext(_panel_x + 10, _dy - 5, _e.desc, 9, _panel_w - 20);
-            }
+            draw_set_color(inventory_category_color(_cur.categoria));
+            draw_text(52, 212, _cur.nome);
+            draw_set_color(make_color_rgb(200, 206, 182));
+            draw_text(52, 224, string_copy(_cur.desc, 1, 52));
         }
     }
 
+    draw_set_alpha(1);
     surface_reset_target();
     draw_surface_ext(global.surface_inventory, 0, 0, 3, 3, 0, c_white, 1);
 }
