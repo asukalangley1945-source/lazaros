@@ -4,6 +4,12 @@
 draw_set_font(fnt_jogo);
 
 if (global.ui.manual_override) {
+    // O dialogo CRPG pode abrir sobre a praca: mantem a mesma vinheta do mundo
+    // (as cenas laterais ja tem a propria e nao devem receber outra).
+    if (!(global.me_open || global.porta_active || global.casa_active || global.mu_open
+          || global.station_active || global.chase_active || global.interior)) {
+        luz_vinheta();
+    }
     ui_dispatch_draw();
     luz_gui_draw();
     menu_cursor_draw();

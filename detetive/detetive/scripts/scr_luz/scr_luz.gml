@@ -307,21 +307,24 @@ function luz_cinema() {
 }
 
 // Vinheta da exploracao: as bordas afundam em preto, sem moldura visivel.
-// Gradiente por retangulo colorido (alpha por vertice) em vez de degraus, para
-// nao aparecerem faixas. Desenhada no Draw GUI, antes do HUD, para o texto
-// continuar legivel.
+// Faixas sobrepostas com draw_rectangle (recurso ja usado em todo o projeto)
+// em vez de cor por vertice: 24 degraus de 6 px ficam lisos na tela 3x.
+// Desenhada no Draw GUI, antes do HUD, para o texto continuar legivel.
 function luz_vinheta() {
     var _gw = display_get_gui_width();
     var _gh = display_get_gui_height();
+    var _passos = 24;
     var _prof = 150;
-    var _borda = make_color_rgba(0, 0, 0, 0.22);
-    var _meio = make_color_rgba(0, 0, 0, 0);
-    draw_set_alpha(1);
-    // col1 topo-esquerda, col2 topo-direita, col3 base-direita, col4 base-esquerda
-    draw_rectangle_colour(0, 0, _gw - 1, _prof, _borda, _borda, _meio, _meio, false);
-    draw_rectangle_colour(0, _gh - 1 - _prof, _gw - 1, _gh - 1, _meio, _meio, _borda, _borda, false);
-    draw_rectangle_colour(0, 0, _prof, _gh - 1, _borda, _meio, _meio, _borda, false);
-    draw_rectangle_colour(_gw - 1 - _prof, 0, _gw - 1, _gh - 1, _meio, _borda, _borda, _meio, false);
+    draw_set_color(c_black);
+    for (var i = 0; i < _passos; i++) {
+        var _t = i / _passos;
+        draw_set_alpha(0.019 * (1 - _t));
+        var _d = _prof * _t;
+        draw_rectangle(0, 0, _gw - 1, _d, false);
+        draw_rectangle(0, _gh - 1 - _d, _gw - 1, _gh - 1, false);
+        draw_rectangle(0, 0, _d, _gh - 1, false);
+        draw_rectangle(_gw - 1 - _d, 0, _gw - 1, _gh - 1, false);
+    }
     draw_set_alpha(1);
     draw_set_color(c_white);
 }

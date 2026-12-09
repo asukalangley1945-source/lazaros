@@ -888,7 +888,9 @@ function interior_pinta_sala() {
     interior_line(640, 330, 700, 332, 1, P.mad_neg);
 
     // ---------- luz da janela (fria) ----------
-    int_rect_a(80, 306, 230, 400, P.vidro, 0.10);
+    // O mesmo fator da poça dinâmica: o vidro e o chão não discordam no loop.
+    var _ext = interior_luz_externa((variable_global_exists("loop") && is_real(global.loop)) ? floor(global.loop) : 0);
+    int_rect_a(80, 306, 230, 400, P.vidro, 0.10 * _ext);
     int_rect_a(140, 306, 148, 400, P.sombra, 0.10);
     int_rect_a(190, 306, 198, 400, P.sombra, 0.10);
 
@@ -1388,13 +1390,19 @@ function interior_poca(_cx, _cy, _r, _c1, _c2, _c3, _a) {
     gpu_set_blendmode(bm_normal);
 }
 
+// Fator da luz que vem da rua, por loop: 0 normal, 1 fraca, 2 forte.
+// Usado no vidro pintado e na poça dinâmica para os dois não divergirem.
+function interior_luz_externa(_loop) {
+    var _cyc = _loop mod 3;
+    return (_cyc == 1) ? 0.55 : ((_cyc == 2) ? 1.0 : 0.8);
+}
+
 // Luz só onde existe fonte: o abajur da sala (que apaga/fraqueja por loop), a
 // janela da sala, a janela alta da cozinha e a fresta da porta do corredor.
 // A luz de fora varia por loop — a rua não está igual a cada ciclo.
 function interior_noite_luz() {
     var _loop = (variable_global_exists("loop") && is_real(global.loop)) ? floor(global.loop) : 0;
-    var _cyc = _loop mod 3;                        // 0 normal, 1 fraca, 2 forte
-    var _ext = (_cyc == 1) ? 0.55 : ((_cyc == 2) ? 1.0 : 0.8);
+    var _ext = interior_luz_externa(_loop);
     _ext *= 1 + 0.05 * sin(current_time / 500);    // respiração lenta, nunca pisca
 
     var _frio1 = make_color_rgb(14, 24, 34);
@@ -1409,7 +1417,7 @@ function interior_noite_luz() {
         var _lv = int_v("luz");
         var _la = (_lv == 1) ? 0 : ((_lv == 2) ? 0.45 : 1);
         if (_la > 0) {
-            var _f = (1 + 0.04 * sin(current_time / 200)) * _la;
+            var _f = (0.96 + 0.04 * sin(current_time / 200)) * _la;
             interior_poca(INT_OX + 400, INT_OY + 370, 150,
                           _quente1, _quente2, _quente3, _f);
         }
