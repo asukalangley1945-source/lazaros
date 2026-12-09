@@ -261,48 +261,51 @@ function interior_init() {
         { t: "Alguém está repetindo essa cena até ela ficar perfeita.", ok: true, f: "Os rastros sugerem que este crime não aconteceu uma vez só." }
     ];
 
-    // ---------- Fase 1: paleta da casa (derivada das cores do spr_tiles) ----------
+    // ---------- paleta da casa: NOITE ÂMBAR ----------
+    // Parede, chão, tecido e metal saem do verde-sálvia/azulado e vêm para o
+    // âmbar queimado. O FRIQUE fica onde a direção pede contraste: vidro/janela
+    // (vidro) e o azul da noite. Madeiras, luz e o fio vermelho não mudam.
     global.int_pal = {
         ink:      make_color_rgb(26, 28, 25),
-        pale:     make_color_rgb(217, 227, 184),
-        chalk:    make_color_rgb(241, 239, 226),
-        papel:    make_color_rgb(230, 224, 196),
+        pale:     make_color_rgb(216, 201, 161),
+        chalk:    make_color_rgb(236, 223, 196),
+        papel:    make_color_rgb(224, 207, 170),
         mad_esc:  make_color_rgb(76, 48, 30),
         mad_med:  make_color_rgb(120, 76, 44),
         mad_clar: make_color_rgb(150, 100, 60),
         mad_neg:  make_color_rgb(46, 40, 36),
-        pare_clar: make_color_rgb(127, 146, 114),
-        pare_esc:  make_color_rgb(104, 102, 122),
-        reboco:   make_color_rgb(80, 82, 90),
-        asso_esc: make_color_rgb(62, 62, 102),
-        asso_med: make_color_rgb(70, 70, 122),
-        asso_clar:make_color_rgb(84, 84, 128),
-        tecido:   make_color_rgb(127, 146, 114),
-        tec_esc:  make_color_rgb(84, 84, 128),
-        tec_clar: make_color_rgb(150, 166, 138),
-        metal:    make_color_rgb(80, 82, 90),
-        met_esc:  make_color_rgb(44, 46, 50),
+        pare_clar: make_color_rgb(148, 124,  92),
+        pare_esc:  make_color_rgb(103,  88,  73),
+        reboco:   make_color_rgb(93, 83, 71),
+        asso_esc: make_color_rgb(58, 60, 72),
+        asso_med: make_color_rgb(66, 64, 80),
+        asso_clar:make_color_rgb(78, 74, 90),
+        tecido:   make_color_rgb(141, 117,  84),
+        tec_esc:  make_color_rgb(94, 80, 72),
+        tec_clar: make_color_rgb(172, 147, 109),
+        metal:    make_color_rgb(89, 81, 71),
+        met_esc:  make_color_rgb(48, 46, 44),
         vidro:    make_color_rgb(72, 116, 158),
         luz:      make_color_rgb(255, 198, 96),
         luz2:     make_color_rgb(224, 106, 38),
         fio:      make_color_rgb(190, 46, 52),
-        marca:    make_color_rgb(52, 52, 96),
+        marca:    make_color_rgb(66, 59, 64),
         sombra:   make_color_rgb(10, 11, 9)
     };
     // Paleta das matrizes de texto (1 caractere = 1 pixel; a escala vem de global.int_f)
     global.int_mpal = {
         K: make_color_rgb(26, 28, 25),
-        T: make_color_rgb(127, 146, 114),
-        E: make_color_rgb(84, 84, 128),
-        t: make_color_rgb(150, 166, 138),
+        T: make_color_rgb(148, 124, 92),
+        E: make_color_rgb(94, 80, 72),
+        t: make_color_rgb(172, 147, 109),
         M: make_color_rgb(120, 76, 44),
         m: make_color_rgb(150, 100, 60),
-        P: make_color_rgb(217, 227, 184),
+        P: make_color_rgb(216, 201, 161),
         V: make_color_rgb(72, 116, 158),
-        v: make_color_rgb(104, 102, 122),
+        v: make_color_rgb(103, 88, 73),
         L: make_color_rgb(255, 198, 96),
-        A: make_color_rgb(80, 82, 90),
-        a: make_color_rgb(44, 46, 50),
+        A: make_color_rgb(89, 81, 71),
+        a: make_color_rgb(48, 46, 44),
         F: make_color_rgb(190, 46, 52),
         B: make_color_rgb(46, 40, 36)
     };
@@ -1047,6 +1050,9 @@ function interior_pinta_sala() {
     interior_circle(296, 330, 4, P.chalk);
     interior_rect(404, 378, 422, 390, P.mad_neg);          // sapato torto
     if (int_v("sapato") == 2) interior_rect(404, 394, 422, 406, P.mad_neg);   // o par
+    // facho quente da luminária caindo sobre o corpo: é para onde o olho vai primeiro
+    int_rect_a(190, 310, 430, 440, P.luz, 0.07);
+    int_rect_a(212, 332, 408, 428, P.luz, 0.07);
 
     // ---------- chão: limpeza que não deu conta ----------
     if (!global.chase_done) {
@@ -1085,7 +1091,7 @@ function interior_pinta_sala() {
     var _lv = int_v("luz");
     if (_lv == 1) int_rect_a(372, 40, 428, 62, P.sombra, 0.55);   // apagada
     else {
-        var _la = (_lv == 2) ? 0.05 : 0.09;                       // fraca ou normal
+        var _la = (_lv == 2) ? 0.06 : 0.13;                       // fraca ou normal
         int_rect_a(340, 60, 460, 200, P.luz, _la);
         int_rect_a(360, 60, 440, 180, P.luz, _la);
         int_rect_a(380, 60, 420, 160, P.luz, _la);
@@ -1310,9 +1316,9 @@ function interior_pinta_detalhe() {
 
 // Vista de perto: um recorte ampliado da cena (pixelado, como o resto do jogo)
 function interior_zoom_draw() {
-    var _pale = make_color_rgb(217, 227, 184);
+    var _pale = make_color_rgb(216, 201, 161);
     var _orange = make_color_rgb(217, 119, 47);
-    var _slate = make_color_rgb(70, 70, 122);
+    var _slate = make_color_rgb(96, 80, 72);
     var _t = global.int_zt;                 // 0..1, a lupa entra devagar
 
     var _sw = INT_ZW / INT_ZZ;
@@ -1360,11 +1366,12 @@ function interior_zoom_draw() {
 }
 
 // ---------- Noite Âmbar ----------
-// A casa recebe o mesmo frio da rua, só que mais leve: a vista de perto é onde
-// as pistas se leem, então o escuro não pode engolir o detalhe. A luz da
-// luminária continua quente por cima do frio.
+// A casa acompanha o âmbar da rua (luz_tint), só que mais clara: a vista de
+// perto é onde as pistas se leem, então o escuro não pode engolir o detalhe.
+// A luz da luminária continua quente por cima do âmbar.
 function interior_noite_tint() {
-    return make_color_rgb(168, 178, 198);
+    var _loop = variable_global_exists("loop") ? global.loop : 0;
+    return merge_color(luz_tint(_loop), c_white, 0.22);
 }
 
 // Poça de luz quente no chão, sob a luminária (a cena já tem os cones de luz;
@@ -1382,12 +1389,12 @@ function interior_noite_luz() {
 // Chamada pelo obj_clock no evento Draw GUI quando global.interior for true
 function interior_draw() {
     var _ink = make_color_rgb(26, 28, 25);
-    var _sage = make_color_rgb(127, 146, 114);
-    var _slate = make_color_rgb(70, 70, 122);
-    var _pale = make_color_rgb(217, 227, 184);
+    var _sage = make_color_rgb(150, 124, 92);   // moldura da cena (âmbar)
+    var _slate = make_color_rgb(96, 80, 72);     // botões (marrom escuro)
+    var _pale = make_color_rgb(216, 201, 161);
     var _orange = make_color_rgb(217, 119, 47);
     var _brown = make_color_rgb(75, 58, 42);
-    var _chalk = make_color_rgb(241, 239, 226);
+    var _chalk = make_color_rgb(236, 223, 196);
     var _gx = device_mouse_x_to_gui(0);
     var _gy = device_mouse_y_to_gui(0);
     var _sx = _gx - INT_OX;
@@ -1435,7 +1442,7 @@ function interior_draw() {
     }
 
     // --- fala do Lazaros ---
-    draw_set_color(make_color_rgb(36, 39, 34));
+    draw_set_color(make_color_rgb(34, 31, 27));
     draw_rectangle(20, 540, 840, 700, false);
     draw_set_color(_orange);
     draw_rectangle(20, 540, 24, 700, false);
@@ -1444,7 +1451,7 @@ function interior_draw() {
 
     // --- caderno (clique ou Tab para abrir) ---
     var _over = (global.int_stage == 0 && interior_hit(_gx, _gy, 860, 90, 1258, 500));
-    draw_set_color(make_color_rgb(36, 39, 34));
+    draw_set_color(make_color_rgb(34, 31, 27));
     draw_rectangle(860, 90, 1258, 500, false);
     notebook_icon(981, _over ? 142 : 150, 6);
     draw_set_halign(fa_center);
@@ -1463,12 +1470,12 @@ function interior_draw() {
     draw_text(860, 508, _conta);
 
     // --- botões ---
-    var _grey = make_color_rgb(85, 85, 85);
+    var _grey = make_color_rgb(92, 84, 74);
     var _can_talk = (!global.int_talked && global.clues_found >= 3);
     var _can_close = (global.clues_found >= 6 && global.int_talked);
     if (global.chase_done) _can_close = (global.c2_count >= global.c2_total && !global.case2_done);
-    interior_button(860, 540, 1258, 580, "Falar com a vizinha", _can_talk ? _orange : _grey, _can_talk ? _ink : make_color_rgb(170, 170, 170), _can_talk && interior_hit(_gx, _gy, 860, 540, 1258, 580));
-    interior_button(860, 590, 1258, 630, "Fechar o caso", _can_close ? _orange : _grey, _can_close ? _ink : make_color_rgb(170, 170, 170), _can_close && interior_hit(_gx, _gy, 860, 590, 1258, 630));
+    interior_button(860, 540, 1258, 580, "Falar com a vizinha", _can_talk ? _orange : _grey, _can_talk ? _ink : make_color_rgb(176, 162, 138), _can_talk && interior_hit(_gx, _gy, 860, 540, 1258, 580));
+    interior_button(860, 590, 1258, 630, "Fechar o caso", _can_close ? _orange : _grey, _can_close ? _ink : make_color_rgb(176, 162, 138), _can_close && interior_hit(_gx, _gy, 860, 590, 1258, 630));
     interior_button(860, 640, 1258, 680, "Sair da casa (Esc)", _slate, _chalk, interior_hit(_gx, _gy, 860, 640, 1258, 680));
 
     // --- escolher teoria ---

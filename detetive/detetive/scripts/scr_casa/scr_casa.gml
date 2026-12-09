@@ -202,12 +202,28 @@ function casa_variante() {
 //  Início / fim
 // ============================================================================
 
+// Flags de rotina são POR VISITA. Sem isso a revisita herda o café, o casaco e
+// a cortina da manhã anterior e a casa volta "suja" para o save.
+function casa_limpa_flags() {
+    global.prologo.casaco = false;
+    global.prologo.chave = false;
+    global.prologo.cafe = false;
+    global.prologo.rosto = false;
+    global.prologo.cortina = false;
+    global.prologo.correio = false;
+    global.prologo.radio = false;
+    global.prologo.saida = false;
+}
+
 function casa_start(_novo = true) {
     if (_novo) {
         global.prologo = casa_estado_novo();
         global.hora = global.cs_hora0;
     }
     casa_normaliza_estado();
+    // Só na revisita. O save do meio do PRÓLOGO (feito == false) usa as flags
+    // como progresso da manhã — resetar ali apagaria o que já foi feito.
+    if (!_novo && global.prologo.revisita) casa_limpa_flags();
     global.prologo.y = CS_FEET;
     if (global.prologo.feito && !global.prologo.revisita) return;
 
@@ -243,6 +259,9 @@ function casa_revisita() {
     casa_normaliza_estado();
     if (casa_loop_atual() < 1 || !global.prologo.feito || global.casa_active) return false;
 
+    // A visita recomeça com a casa limpa (casaco/chave/café/rosto/cortina/saída);
+    // vestido fica true abaixo, porque a revisita é já com a farda.
+    casa_limpa_flags();
     global.prologo.revisita = true;
     global.prologo.cena = "sala";
     global.prologo.fase = 3;
