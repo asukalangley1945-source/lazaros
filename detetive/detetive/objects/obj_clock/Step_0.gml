@@ -7,6 +7,7 @@ if (global.me_open) {
 
 // F9: save manual (MEM + L + contadores + MUNDO)
 if (keyboard_check_pressed(vk_f9)) {
+    if (global.casa_active) casa_sync_state();
     var _salvou = sv_gravar();
     if (global.casa_active) {
         global.prologo.msg = _salvou ? "Save gravado." : "Nao foi possivel salvar.";

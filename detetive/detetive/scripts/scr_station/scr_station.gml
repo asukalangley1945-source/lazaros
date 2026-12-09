@@ -187,10 +187,11 @@ function station_step() {
 }
 
 // ---------- desenho (surface 426x240, ampliada 3x sem suavizar) ----------
-function station_rows(_rows, _pal, _left, _top, _flip) {
+function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0) {
     for (var r = 0; r < array_length(_rows); r++) {
         var _line = _rows[r];
         var _n = string_length(_line);
+        if (_columns > 0) _n = min(_n, _columns);
         for (var c = 1; c <= _n; c++) {
             var _ch = string_char_at(_line, c);
             if (_ch == ".") continue;
@@ -203,15 +204,15 @@ function station_rows(_rows, _pal, _left, _top, _flip) {
     }
 }
 
-function station_char(_x, _body, _pal, _pose, _flip) {
+function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET) {
     var _sx = floor(_x);
     draw_set_color(c_black);
     draw_set_alpha(0.35);
-    draw_ellipse(_sx - 18, ST_FEET - 3, _sx + 18, ST_FEET + 3, false);
+    draw_ellipse(_sx - 18, _feet - 3, _sx + 18, _feet + 3, false);
     draw_set_alpha(1);
     var _bob = (_pose == "meio") ? 2 : 0;
     var _left = _sx - 9 * CH_U;
-    var _top = ST_FEET - 31 * CH_U;
+    var _top = _feet - 31 * CH_U;
     station_rows(_body, _pal, _left, _top - _bob, _flip);
     station_rows(global.ch_legs[$ _pose], _pal, _left, _top + 21 * CH_U, _flip);
 }

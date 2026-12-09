@@ -57,7 +57,7 @@ confirmadas antes de acusar.
 
 | Controle | Ação |
 |---|---|
-| `WASD` ou setas | Andar (na abertura lateral, `A/D` ou esquerda/direita) |
+| `WASD` ou setas | Andar; na casa lateral, `W/S` também levam ao fundo e à frente |
 | `E` | Examinar, interagir, falar ou entrar |
 | `Tab` | Abrir/fechar o caderno |
 | `M` | Abrir/fechar o mural de investigação |
