@@ -1618,35 +1618,22 @@ function casa_draw_personagem() {
     }
     var _resp = (!global.cs_moving && sin(current_time / 560) > 0.3) ? 1 : 0;
     station_char(_x, global.ch_body_laz, global.ch_pal_laz, _pose, _flip, _feet, _resp,
-        (current_time mod 3300) < 120, global.noir_pal_luz_laz, 0.16);
+        (current_time mod 3300) < 120, global.noir_pal_luz_laz, 0.16,
+        asset_get_index("spr_lazaros_lateral_body"));
 }
 
 function casa_personagem_pijama(_x, _feet, _pose, _flip) {
-    draw_set_color(c_black);
-    draw_set_alpha(0.35);
-    draw_ellipse(_x - 18, _feet - 3, _x + 18, _feet + 3, false);
-    draw_set_alpha(1);
     var _idle = (!global.cs_moving && sin(current_time / 560) > 0.3) ? 1 : 0;
     var _pisca = (current_time mod 3300) < 120;
-    var _bob = ((_pose == "meio") ? 2 : 0) + _idle;
-    var _left = floor(_x) - 9 * CH_U;
-    var _top = _feet - 31 * CH_U;
     if (!variable_global_exists("noir_pal_luz_laz")) {
         global.noir_pal_luz_laz = noir_pal_luz(global.ch_pal_laz);
     }
-    gpu_set_blendmode(bm_add);
-    draw_set_alpha(0.16);
     if (!variable_global_exists("noir_pal_luz_pijama")) {
         global.noir_pal_luz_pijama = noir_pal_luz(global.cs_pal_pijama);
     }
-    station_rows(global.cs_pijama_body, global.noir_pal_luz_pijama, _left + 2, _top - _bob, _flip, 18);
-    station_rows(global.cs_pijama_legs[$ _pose], global.noir_pal_luz_pijama, _left + 2,
-        _top + 21 * CH_U, _flip, 18);
-    draw_set_alpha(1);
-    gpu_set_blendmode(bm_normal);
-    station_rows(global.cs_pijama_body, global.cs_pal_pijama, _left, _top - _bob, _flip, 18, _pisca);
-    station_rows(global.cs_pijama_legs[$ _pose], global.cs_pal_pijama, _left,
-        _top + 21 * CH_U, _flip, 18);
+    station_char(_x, global.cs_pijama_body, global.cs_pal_pijama, _pose, _flip, _feet, _idle,
+        _pisca, global.noir_pal_luz_pijama, 0.16,
+        asset_get_index("spr_lazaros_pijama_lateral_body"), global.cs_pijama_legs[$ _pose]);
 }
 
 // Matrizes de pixel-art em passo configurável, sem flip.

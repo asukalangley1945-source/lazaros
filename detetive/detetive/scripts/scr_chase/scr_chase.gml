@@ -163,8 +163,8 @@ function chase_init_chars() {
     var _lazaros = [
         "......HHHHHH......", "....HHHHHHHHHH....", "...HHHhhhhHHHHH...", "...HHHHHHHHHHHH...", "...HHHHHHSSSSSS...",
         "...HHHHHSSSSSSS...", "...HHHHHSSSSESS...", "...HHHHsSSSSESSS..", "....HHHsSSSSSSS...", ".....HsSSSSSSSS...",
-        "......sssSSSSS....", ".......ssSS.......", ".....CCCCWWW......", "....CCcccCCWT.....", "...CCCccCCCCT.....",
-        "...CCCccdCCGT.....", "...CCCccdCCCC.....", "...CCCccdCCCC.....", "...CCCCcdCCCC.....", "...CCCCSSCCCC.....",
+        "......sssSSSSS....", ".......ssSS.......", ".....CCCCWWW......", "....CCcccCCWTaS...", "...CCCccCCCCTAS...",
+        "...CCCccdCCGTaAS..", "...CCCccdCCCCaAS..", "...CCCccdCCCCaAS..", "...CCCCcdCCCCaS...", "...CCCCSSCCCC.....",
         "...CCCCSSCCCC....."];
     var _assassino = [
         "......CCCCC.......", "....CCCCCCCCC.....", "...CCcccCCCCCC....", "..CCccCCCCCCCCC...", "..CCcCCCCKKKKKC...",
@@ -180,6 +180,7 @@ function chase_init_chars() {
         H: make_color_rgb(217, 119, 47),  h: make_color_rgb(176, 88, 34),
         S: make_color_rgb(232, 180, 138), s: make_color_rgb(196, 142, 108), E: make_color_rgb(26, 28, 25),
         C: make_color_rgb(44, 46, 44),    c: make_color_rgb(70, 74, 70),    d: make_color_rgb(24, 25, 24),
+        A: make_color_rgb(102, 120, 144), a: make_color_rgb(72, 88, 112),
         W: make_color_rgb(217, 227, 184), T: make_color_rgb(18, 18, 16),    G: make_color_rgb(220, 192, 84),
         P: make_color_rgb(46, 46, 70),    p: make_color_rgb(30, 30, 48),    B: make_color_rgb(16, 14, 16)
     };
@@ -206,7 +207,7 @@ function chase_rows(_rows, _pal, _left, _top) {
 }
 
 // _pose: "parado", "passoA", "meio", "passoB" ou "pulo"
-function chase_char(_x, _z, _body, _pal, _pose) {
+function chase_char(_x, _z, _body, _pal, _pose, _sprite = -1) {
     var _sx = floor(_x - global.ch_cx);
     var _sombra = max(8, 18 - _z / 4);
     draw_set_color(c_black);
@@ -216,7 +217,11 @@ function chase_char(_x, _z, _body, _pal, _pose) {
     var _bob = (_pose == "meio") ? 2 : 0;
     var _left = _sx - 9 * CH_U;
     var _top = floor(CH_FEET - _z) - 31 * CH_U;
-    chase_rows(_body, _pal, _left, _top - _bob);
+    if (_sprite != -1) {
+        draw_sprite_ext(_sprite, 0, _sx, _top - _bob, CH_U, CH_U, 0, c_white, 1);
+    } else {
+        chase_rows(_body, _pal, _left, _top - _bob);
+    }
     chase_rows(global.ch_legs[$ _pose], _pal, _left, _top + 21 * CH_U);
 }
 
@@ -439,7 +444,8 @@ function chase_draw() {
     var _pp = "parado";
     if (global.ch_pz > 0) _pp = "pulo";
     else if (global.ch_state == 1 && (keyboard_check(vk_right) || keyboard_check(ord("D")))) _pp = chase_pose(floor(global.ch_anim));
-    chase_char(global.ch_px, global.ch_pz, global.ch_body_laz, global.ch_pal_laz, _pp);
+    chase_char(global.ch_px, global.ch_pz, global.ch_body_laz, global.ch_pal_laz, _pp,
+        asset_get_index("spr_lazaros_lateral_body"));
 
     // vinheta nas bordas
     draw_set_color(c_black);

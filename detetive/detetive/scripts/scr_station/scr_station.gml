@@ -206,7 +206,7 @@ function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0, _pisca = fa
     }
 }
 
-function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0, _pisca = false, _pal_luz = undefined, _luz_alpha = 0.5) {
+function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0, _pisca = false, _pal_luz = undefined, _luz_alpha = 0.5, _sprite = -1, _legs = undefined) {
     var _sx = floor(_x);
     draw_set_color(c_black);
     draw_set_alpha(0.35);
@@ -215,17 +215,28 @@ function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0,
     var _bob = ((_pose == "meio") ? 2 : 0) + _idle;      // _idle: respiração (1 pixel)
     var _left = _sx - 9 * CH_U;
     var _top = _feet - 31 * CH_U;
+    var _legs_rows = is_undefined(_legs) ? global.ch_legs[$ _pose] : _legs;
     // luz de contorno: cópia laranja somada, deslocada para a direita (lado da janela), por trás do personagem
     if (!is_undefined(_pal_luz)) {
         gpu_set_blendmode(bm_add);
         draw_set_alpha(_luz_alpha);
-        station_rows(_body, _pal_luz, _left + 2, _top - _bob, _flip);
-        station_rows(global.ch_legs[$ _pose], _pal_luz, _left + 2, _top + 21 * CH_U, _flip);
+        if (_sprite != -1) {
+            draw_sprite_ext(_sprite, 0, _sx + CH_U, _top - _bob, _flip ? -CH_U : CH_U,
+                CH_U, 0, make_color_rgb(255, 176, 96), _luz_alpha);
+        } else {
+            station_rows(_body, _pal_luz, _left + 2, _top - _bob, _flip);
+        }
+        station_rows(_legs_rows, _pal_luz, _left + 2, _top + 21 * CH_U, _flip);
         draw_set_alpha(1);
         gpu_set_blendmode(bm_normal);
     }
-    station_rows(_body, _pal, _left, _top - _bob, _flip, 0, _pisca);
-    station_rows(global.ch_legs[$ _pose], _pal, _left, _top + 21 * CH_U, _flip);
+    if (_sprite != -1) {
+        draw_sprite_ext(_sprite, _pisca ? 1 : 0, _sx, _top - _bob,
+            _flip ? -CH_U : CH_U, CH_U, 0, c_white, 1);
+    } else {
+        station_rows(_body, _pal, _left, _top - _bob, _flip, 0, _pisca);
+    }
+    station_rows(_legs_rows, _pal, _left, _top + 21 * CH_U, _flip);
 }
 
 function station_draw() {
@@ -326,7 +337,7 @@ function station_draw() {
     station_char(global.st_px, global.ch_body_laz, global.noir_pal_laz, _pose, global.st_face < 0, ST_FEET,
                  (!global.st_moving && sin(current_time / 560) > 0.3) ? 1 : 0,   // respira parado
                  (current_time mod 3300) < 120,                                   // pisca
-                 global.noir_pal_luz_laz);
+                 global.noir_pal_luz_laz, 0.5, asset_get_index("spr_lazaros_lateral_body"));
 
     noir_cena_estacao();   // visual noir: sombra azul, persiana, fumaça e grão (scr_noir)
 
