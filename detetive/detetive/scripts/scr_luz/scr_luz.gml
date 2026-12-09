@@ -45,7 +45,10 @@ function luz_monta(_props) {
             if (_ch == "L") {
                 array_push(global.luz_lamps, [ tx * 16 + 8, (ty + 1) * 16 ]);
             } else if (_ch == "H") {
-                array_push(global.luz_casas, [ tx * 16, (ty + 1) * 16 - 96 ]);
+                // Base da casa (mesmo y do obj_prop); as janelas ficam 67 e 49 px
+                // acima dela, como em luz_prop_brilho. Guardar a base mantém o
+                // hash das janelas igual ao usado no desenho do prop.
+                array_push(global.luz_casas, [ tx * 16, (ty + 1) * 16 ]);
             }
         }
     }
@@ -124,6 +127,16 @@ function luz_desenha() {
         luz_poca(_p[0] + 12, _p[1] + 11, _ql);
     }
 
+    // 1.2) luz das janelas acesas caindo no chao, abaixo da fachada. Usa a
+    // mesma tabela de estados do desenho (luz_janela_estado), entao o chao
+    // apaga junto quando a janela apaga e a rua muda por loop sem filtro global.
+    var _loop = variable_global_exists("loop") ? global.loop : 0;
+    for (var i = 0; i < array_length(global.luz_casas); i++) {
+        var _c = global.luz_casas[i];
+        if (_c[0] < _vx - 120 || _c[0] > _vx + _vw + 120) continue;
+        luz_janela_chao(_c[0], _c[1], _loop);
+    }
+
     // 1.5) fios entre postes da mesma fileira: detalhe urbano (o mundo não é um
     // campo vazio). O fio cai num arco curto entre as duas cabeças de poste.
     draw_set_color(make_color_rgb(34, 38, 46));
@@ -196,11 +209,10 @@ function luz_prop_brilho(_kind, _x, _y) {
         // fria) e a escolha muda por loop (global.loop), para a rua não virar
         // uma fileira de janelas iguais a cada visita.
         var _loop = variable_global_exists("loop") ? global.loop : 0;
-        var _h = floor(_x * 7 + _y * 3 + _loop * 5) mod 12;
-        var _w1 = _h mod 3;            // 0 acesa, 1 apagada, 2 fraca
-        var _w2 = (_h + 1) mod 4;      // 3 = televisao ligada
+        var _w1 = luz_janela_estado(_x, _y, 0, _loop);
+        var _w2 = luz_janela_estado(_x, _y, 1, _loop);
         luz_janela(_x + 20, _y - 67, _w1, 0);
-        luz_janela(_x + 60, _y - 49, (_w2 == 3) ? 3 : (_w2 mod 3), _x);
+        luz_janela(_x + 60, _y - 49, _w2, _x);
     }
 }
 
@@ -235,6 +247,31 @@ function luz_janela(_cx, _cy, _estado, _fase) {
     draw_set_color(c_white);
 }
 
+// Estado de uma janela da casa: 0 acesa, 1 apagada, 2 fraca, 3 televisao.
+// A escolha e deterministicamente derivada da posicao e do loop, e muda por
+// casa — e a mesma leitura usada no desenho (luz_prop_brilho) e na luz do
+// chao (luz_janela_chao), para as duas nunca discordarem.
+function luz_janela_estado(_hx, _hy, _indice, _loop) {
+    var _h = floor(_hx * 7 + _hy * 3 + _loop * 5) mod 12;
+    if (_indice == 0) return _h mod 3;
+    var _w2 = (_h + 1) mod 4;
+    return (_w2 == 3) ? 3 : (_w2 mod 3);
+}
+
+// Luz da janela caindo na rua: a fonte e a janela acesa, nao o comodo inteiro.
+// A poça fica no chao, abaixo da fachada, e some quando a janela apaga —
+// e por isso que a rua muda de leitura a cada loop sem trocar o tint global.
+function luz_janela_chao(_hx, _hy, _loop) {
+    for (var i = 0; i < 2; i++) {
+        var _estado = luz_janela_estado(_hx, _hy, i, _loop);
+        if (_estado == 1) continue;
+        var _wx = _hx + ((i == 0) ? 20 : 60);
+        var _cor = (_estado == 3) ? make_color_rgb(150, 196, 206) : make_color_rgb(255, 198, 96);
+        var _forca = (_estado == 3) ? 0.55 : ((_estado == 2) ? 0.8 : 1.15);
+        luz_piscina(_wx, _hy + 2, 26 + i * 6, _cor, _forca);
+    }
+}
+
 // ---------- tela (Draw GUI): granulado + letterbox ----------
 function luz_grain() {
     if (!global.op_grain) return;
@@ -265,6 +302,26 @@ function luz_cinema() {
     var _bar = clamp(floor(_gh * 0.075), 32, 54);
     draw_rectangle(0, 0, _gw - 1, _bar, false);
     draw_rectangle(0, _gh - _bar, _gw - 1, _gh - 1, false);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
+// Vinheta da exploracao: as bordas afundam em preto, sem moldura visivel.
+// Gradiente por retangulo colorido (alpha por vertice) em vez de degraus, para
+// nao aparecerem faixas. Desenhada no Draw GUI, antes do HUD, para o texto
+// continuar legivel.
+function luz_vinheta() {
+    var _gw = display_get_gui_width();
+    var _gh = display_get_gui_height();
+    var _prof = 150;
+    var _borda = make_color_rgba(0, 0, 0, 0.22);
+    var _meio = make_color_rgba(0, 0, 0, 0);
+    draw_set_alpha(1);
+    // col1 topo-esquerda, col2 topo-direita, col3 base-direita, col4 base-esquerda
+    draw_rectangle_colour(0, 0, _gw - 1, _prof, _borda, _borda, _meio, _meio, false);
+    draw_rectangle_colour(0, _gh - 1 - _prof, _gw - 1, _gh - 1, _meio, _meio, _borda, _borda, false);
+    draw_rectangle_colour(0, 0, _prof, _gh - 1, _borda, _meio, _meio, _borda, false);
+    draw_rectangle_colour(_gw - 1 - _prof, 0, _gw - 1, _gh - 1, _meio, _borda, _borda, _meio, false);
     draw_set_alpha(1);
     draw_set_color(c_white);
 }

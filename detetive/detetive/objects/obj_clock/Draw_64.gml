@@ -83,6 +83,9 @@ var _txt = "Dia " + string(global.dia) + "   "
          + ((_hh < 10) ? "0" : "") + string(_hh) + ":"
          + ((_mm < 10) ? "0" : "") + string(_mm);
 
+// Noite Âmbar: vinheta sobre o mundo, antes do HUD (o HUD continua legível)
+luz_vinheta();
+
 ui_context_hint_draw();
 draw_set_alpha(1);
 draw_set_halign(fa_left);
