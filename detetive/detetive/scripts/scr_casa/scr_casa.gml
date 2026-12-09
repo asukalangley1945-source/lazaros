@@ -454,16 +454,19 @@ function casa_step() {
     }
 
     // ---- fase 3: o controle é do jogador ----
-    var _h = (keyboard_check(vk_right) || keyboard_check(ord("D")))
-           - (keyboard_check(vk_left)  || keyboard_check(ord("A")));
+    var _h = global.inv_open ? 0
+           : ((keyboard_check(vk_right) || keyboard_check(ord("D")))
+            - (keyboard_check(vk_left)  || keyboard_check(ord("A"))));
+    var _sprint = keyboard_check(vk_shift);
+    var _mult = _sprint ? 1.65 : 1;
     global.cs_moving = (_h != 0);
     if (_h != 0) {
         global.cs_dir = (_h > 0) ? "right" : "left";
     }
     if (global.cs_moving) {
-        global.cs_anim += 0.22;
+        global.cs_anim += 0.22 * _mult;
         var _max_x = (_p.cena == "rua") ? CS_RUA_FIM : CS_MAX_X;
-        global.cs_x = clamp(global.cs_x + _h * 1.4, CS_MIN_X, _max_x);
+        global.cs_x = clamp(global.cs_x + _h * 1.4 * _mult, CS_MIN_X, _max_x);
         if (_p.cena == "rua") {
             global.cs_cam_x = clamp(global.cs_x - 210, 0, CS_RUA_FIM - 360);
         }
@@ -472,14 +475,14 @@ function casa_step() {
 
     // passos amarrados ao quadro do sprite
     if (global.cs_moving) {
-        global.cs_som += 1;
+        global.cs_som += _mult;
         if (global.cs_som >= 20) {
             global.cs_som = 0;
             som_toca((_p.cena == "rua") ? "snd_passo_concreto" : "snd_passo_chao", 0, false, 0.3);
         }
     } else global.cs_som = 0;
 
-    casa_interage();
+    if (!global.inv_open) casa_interage();
 
     // O retorno à casa é exploração livre: não repete as dicas da manhã.
     if (!_p.revisita) {

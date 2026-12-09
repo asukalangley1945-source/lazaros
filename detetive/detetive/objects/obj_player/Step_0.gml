@@ -21,14 +21,16 @@ if (global.ui.last_device == "gamepad") {
     if (abs(_pad_y) > 0.2) _v = _pad_y;
 }
 var _moving = (_h != 0 || _v != 0);
+var _sprint = keyboard_check(vk_shift);
+var _cur_spd = spd * (_sprint ? 1.65 : 1);
 
 // Diagonal não é mais lenta que o lado
 if (_h != 0 && _v != 0) { _h *= 0.7071; _v *= 0.7071; }
 
 // Aceleração: chega na velocidade do alvo aos poucos; sem botão, freia mais firme
 if (_moving) {
-    vel_x += (_h * spd - vel_x) * acel;
-    vel_y += (_v * spd - vel_y) * acel;
+    vel_x += (_h * _cur_spd - vel_x) * acel;
+    vel_y += (_v * _cur_spd - vel_y) * acel;
 } else {
     vel_x *= freio;
     vel_y *= freio;
@@ -57,7 +59,7 @@ if (has_sprites) {
         case "right": sprite_index = spr_right; break;
     }
     // A animação acompanha a velocidade real (não congela no meio do arranque)
-    var _rapidez = min(1, point_distance(0, 0, vel_x, vel_y) / spd);
+    var _rapidez = min(1.65, point_distance(0, 0, vel_x, vel_y) / spd);
     image_speed = _moving ? (0.55 + 0.45 * _rapidez) : 0;
     if (!_moving) image_index = 0;
 }

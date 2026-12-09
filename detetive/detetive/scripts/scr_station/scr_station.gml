@@ -157,19 +157,22 @@ function station_step() {
         return;
     }
 
-    var _h = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
+    var _h = global.inv_open ? 0
+           : ((keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A"))));
+    var _sprint = keyboard_check(vk_shift);
+    var _mult = _sprint ? 1.65 : 1;
     global.st_moving = (_h != 0);
     sfx_passos(global.st_moving);
     if (_h != 0) {
         global.st_face = _h;
-        global.st_anim += 0.2;
+        global.st_anim += 0.2 * _mult;
     }
-    global.st_px = clamp(global.st_px + _h * 1.6, 34, ST_MAXX);
+    global.st_px = clamp(global.st_px + _h * 1.6 * _mult, 34, ST_MAXX);
 
     global.st_near_pol = (global.st_px > ST_MAXX - 40);
     global.st_near_door = (global.st_px < ST_DOOR + 34);
 
-    if (keyboard_check_pressed(ord("E"))) {
+    if (!global.inv_open && keyboard_check_pressed(ord("E"))) {
         if (global.st_near_pol) {
             station_talk();
         } else if (global.st_near_door) {
