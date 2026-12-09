@@ -1591,11 +1591,12 @@ function casa_draw_personagem() {
             "....HHHsSSSSSSS...",
             ".....HsSSSSSSSS..."
         ];
-        station_rows(_cabeca, global.ch_pal_laz, _x - 9 * CH_U, _feet - 58, _flip);
+        var _resp = (sin(current_time / 680) > 0.35) ? 1 : 0;
+        station_rows(_cabeca, global.ch_pal_laz, _x - 9 * CH_U, _feet - 58 - _resp, _flip);
         draw_set_color(global.cs_tec2);
-        draw_rectangle(_x - 27, _feet - 22, _x + 27, _feet + 12, false);
+        draw_rectangle(_x - 27, _feet - 22 - _resp, _x + 27, _feet + 12, false);
         draw_set_color(global.cs_tec);
-        draw_rectangle(_x - 27, _feet - 22, _x + 27, _feet - 19, false);
+        draw_rectangle(_x - 27, _feet - 22 - _resp, _x + 27, _feet - 19 - _resp, false);
         return;
     }
 
@@ -1612,7 +1613,12 @@ function casa_draw_personagem() {
         return;
     }
 
-    station_char(_x, global.ch_body_laz, global.ch_pal_laz, _pose, _flip, _feet);
+    if (!variable_global_exists("noir_pal_luz_laz")) {
+        global.noir_pal_luz_laz = noir_pal_luz(global.ch_pal_laz);
+    }
+    var _resp = (!global.cs_moving && sin(current_time / 560) > 0.3) ? 1 : 0;
+    station_char(_x, global.ch_body_laz, global.ch_pal_laz, _pose, _flip, _feet, _resp,
+        (current_time mod 3300) < 120, global.noir_pal_luz_laz, 0.16);
 }
 
 function casa_personagem_pijama(_x, _feet, _pose, _flip) {
@@ -1620,10 +1626,22 @@ function casa_personagem_pijama(_x, _feet, _pose, _flip) {
     draw_set_alpha(0.35);
     draw_ellipse(_x - 18, _feet - 3, _x + 18, _feet + 3, false);
     draw_set_alpha(1);
-    var _bob = (_pose == "meio") ? 2 : 0;
+    var _idle = (!global.cs_moving && sin(current_time / 560) > 0.3) ? 1 : 0;
+    var _pisca = (current_time mod 3300) < 120;
+    var _bob = ((_pose == "meio") ? 2 : 0) + _idle;
     var _left = floor(_x) - 9 * CH_U;
     var _top = _feet - 31 * CH_U;
-    station_rows(global.cs_pijama_body, global.cs_pal_pijama, _left, _top - _bob, _flip, 18);
+    if (!variable_global_exists("noir_pal_luz_laz")) {
+        global.noir_pal_luz_laz = noir_pal_luz(global.ch_pal_laz);
+    }
+    gpu_set_blendmode(bm_add);
+    draw_set_alpha(0.16);
+    station_rows(global.cs_pijama_body, global.noir_pal_luz_laz, _left + 2, _top - _bob, _flip, 18);
+    station_rows(global.cs_pijama_legs[$ _pose], global.noir_pal_luz_laz, _left + 2,
+        _top + 21 * CH_U, _flip, 18);
+    draw_set_alpha(1);
+    gpu_set_blendmode(bm_normal);
+    station_rows(global.cs_pijama_body, global.cs_pal_pijama, _left, _top - _bob, _flip, 18, _pisca);
     station_rows(global.cs_pijama_legs[$ _pose], global.cs_pal_pijama, _left,
         _top + 21 * CH_U, _flip, 18);
 }

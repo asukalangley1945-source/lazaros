@@ -187,7 +187,7 @@ function station_step() {
 }
 
 // ---------- desenho (surface 426x240, ampliada 3x sem suavizar) ----------
-function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0) {
+function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0, _pisca = false) {
     for (var r = 0; r < array_length(_rows); r++) {
         var _line = _rows[r];
         var _n = string_length(_line);
@@ -195,7 +195,7 @@ function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0) {
         for (var c = 1; c <= _n; c++) {
             var _ch = string_char_at(_line, c);
             if (_ch == ".") continue;
-            draw_set_color(_pal[$ _ch]);
+            draw_set_color((_pisca && _ch == "E") ? _pal[$ "S"] : _pal[$ _ch]);   // olho fechado ao piscar
             var _cc = _flip ? (_n - c + 1) : c;
             var _x = _left + (_cc - 1) * CH_U;
             var _y = _top + r * CH_U;
@@ -204,16 +204,25 @@ function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0) {
     }
 }
 
-function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET) {
+function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0, _pisca = false, _pal_luz = undefined, _luz_alpha = 0.5) {
     var _sx = floor(_x);
     draw_set_color(c_black);
     draw_set_alpha(0.35);
     draw_ellipse(_sx - 18, _feet - 3, _sx + 18, _feet + 3, false);
     draw_set_alpha(1);
-    var _bob = (_pose == "meio") ? 2 : 0;
+    var _bob = ((_pose == "meio") ? 2 : 0) + _idle;      // _idle: respiração (1 pixel)
     var _left = _sx - 9 * CH_U;
     var _top = _feet - 31 * CH_U;
-    station_rows(_body, _pal, _left, _top - _bob, _flip);
+    // luz de contorno: cópia laranja somada, deslocada para a direita (lado da janela), por trás do personagem
+    if (!is_undefined(_pal_luz)) {
+        gpu_set_blendmode(bm_add);
+        draw_set_alpha(_luz_alpha);
+        station_rows(_body, _pal_luz, _left + 2, _top - _bob, _flip);
+        station_rows(global.ch_legs[$ _pose], _pal_luz, _left + 2, _top + 21 * CH_U, _flip);
+        draw_set_alpha(1);
+        gpu_set_blendmode(bm_normal);
+    }
+    station_rows(_body, _pal, _left, _top - _bob, _flip, 0, _pisca);
     station_rows(global.ch_legs[$ _pose], _pal, _left, _top + 21 * CH_U, _flip);
 }
 
@@ -281,9 +290,14 @@ function station_draw() {
     // luminárias
     chase_lamp(120);
     chase_lamp(330);
+    noir_janela(354, 64, 410, 130);   // janela com persiana, de noite
 
     // policial atrás da mesa (olhando para o Lazaros)
-    station_char(ST_POL, global.st_body_pol, global.st_pal_pol, "parado", true);
+    if (!variable_global_exists("noir_pal_luz_pol")) noir_prepara_paletas();
+    station_char(ST_POL, global.st_body_pol, global.st_pal_pol, "parado", true, ST_FEET,
+                 (sin(current_time / 620 + 1.3) > 0.35) ? 1 : 0,      // respira
+                 ((current_time + 900) mod 3600) < 130,                // pisca
+                 global.noir_pal_luz_pol);                             // luz de contorno
 
     // mesa do policial (na frente do policial)
     chase_r(262, 166, 352, 206, make_color_rgb(92, 58, 34));
@@ -297,11 +311,22 @@ function station_draw() {
     chase_r(336, 152, 344, 162, make_color_rgb(204, 204, 200));
     chase_r(337, 152, 343, 155, make_color_rgb(60, 36, 24));
     chase_r(296, 162, 312, 166, make_color_rgb(226, 190, 80));
+    // cinzeiro com cigarro aceso (a fumaça sai daqui)
+    chase_r(316, 158, 326, 162, make_color_rgb(110, 112, 116));
+    chase_r(317, 156, 324, 157, make_color_rgb(230, 230, 220));
+    chase_r(325, 156, 326, 157, make_color_rgb(236, 80, 44));
 
     // Lazaros
     var _poses = ["passoA", "meio", "passoB", "meio"];
     var _pose = global.st_moving ? _poses[floor(global.st_anim) mod 4] : "parado";
-    station_char(global.st_px, global.ch_body_laz, global.ch_pal_laz, _pose, global.st_face < 0);
+    noir_tom_estacao();   // a sombra azul cobre o cenário; o Lazaros vem depois, já com cores escuras e luz de contorno
+    noir_sombra_chao(global.st_px, ST_FEET);
+    station_char(global.st_px, global.ch_body_laz, global.noir_pal_laz, _pose, global.st_face < 0, ST_FEET,
+                 (!global.st_moving && sin(current_time / 560) > 0.3) ? 1 : 0,   // respira parado
+                 (current_time mod 3300) < 120,                                   // pisca
+                 global.noir_pal_luz_laz);
+
+    noir_cena_estacao();   // visual noir: sombra azul, persiana, fumaça e grão (scr_noir)
 
     // vinheta
     draw_set_color(c_black);

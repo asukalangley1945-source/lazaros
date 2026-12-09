@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"scr_noir",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"scr_noir",
+  "parent":{
+    "name":"detetive",
+    "path":"detetive.yyp",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

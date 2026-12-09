@@ -49,6 +49,7 @@
     {"id":{"name":"scr_notebook","path":"scripts/scr_notebook/scr_notebook.yy",},},
     {"id":{"name":"scr_replay","path":"scripts/scr_replay/scr_replay.yy",},},
     {"id":{"name":"scr_save","path":"scripts/scr_save/scr_save.yy",},},
+    {"id":{"name":"scr_noir","path":"scripts/scr_noir/scr_noir.yy",},},
     {"id":{"name":"scr_station","path":"scripts/scr_station/scr_station.yy",},},
     {"id":{"name":"scr_timeline","path":"scripts/scr_timeline/scr_timeline.yy",},},
     {"id":{"name":"scr_world","path":"scripts/scr_world/scr_world.yy",},},

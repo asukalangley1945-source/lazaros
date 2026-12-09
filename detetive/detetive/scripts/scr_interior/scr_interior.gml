@@ -1415,6 +1415,8 @@ function interior_draw() {
     gpu_set_texfilter(false);   // sem suavizar: cada pixel do surface vira um bloco INT_PS x INT_PS
     draw_surface_ext(global.int_surf, INT_OX, INT_OY, INT_PS, INT_PS, 0, interior_noite_tint(), 1);
     interior_noite_luz();   // o âmbar da luminária por cima do frio da noite
+    noir_lazaros_casa();    // Lazaros no canto da sala, respirando e olhando para o mouse (scr_noir)
+    noir_interior_fx();     // persiana, fumaça, névoa e grão (scr_noir)
     int_vinheta(INT_OX, INT_OY, INT_OX + 800, INT_OY + 440, 0.18);   // as bordas afundam
     // moldura da cena
     draw_set_color(_sage);
