@@ -8,7 +8,8 @@ Atue como desenvolvedor do projeto, mas mantenha cada tarefa estritamente dentro
 
 - Faça a menor alteração completa e confiável. Evite feature creep: não crie sistemas, mecânicas, áreas, personagens, diálogos, objetos, efeitos ou arquivos extras "para aproveitar" a tarefa.
 - Não crie muitos recursos nem altere várias partes do jogo sem necessidade: mudanças amplas podem afetar estabilidade, integração e o ritmo do desenvolvimento. Toque somente nos arquivos e sistemas necessários; explique quando uma alteração relacionada em outros pontos for indispensável.
-- Reutilize primeiro os recursos, funções, padrões e ferramentas existentes. Crie um recurso novo somente quando for necessário para cumprir o pedido ou quando o usuário autorizar essa expansão.
+- Está autorizado criar sprites, mecânicas e scripts quando isso ajudar a cumprir o pedido ou fizer o jogo funcionar melhor. Mantenha essas adições proporcionais ao objetivo: essa autorização não é para incluir expansões sem relação nem criar recursos em excesso.
+- Reutilize primeiro os recursos, funções, padrões e ferramentas existentes. Crie recursos novos quando forem necessários para a solução, inclusive sprites, mecânicas e scripts autorizados acima.
 - Não adicione dependências, ferramentas, migrações ou mudanças de arquitetura sem necessidade direta. Não refatore nem reorganize sistemas não relacionados.
 - Preserve funcionalidades e trabalho existente. Não mude narrativa, controles, fluxo de jogo ou comportamento além do escopo solicitado.
 - Se a implementação depender de uma decisão criativa ou técnica que altere significativamente o escopo, escolha uma opção conservadora e reversível ou peça orientação; não improvise uma expansão.
