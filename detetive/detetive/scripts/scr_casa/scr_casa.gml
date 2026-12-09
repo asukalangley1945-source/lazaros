@@ -16,7 +16,6 @@
 #macro CS_FEET 206
 #macro CS_MAX_X 392
 #macro CS_MIN_X 22
-#macro CS_MIN_Y 164
 #macro CS_ZOOM 2
 #macro CS_ZX 319
 #macro CS_ZY 150
@@ -198,6 +197,7 @@ function casa_start(_novo = true) {
         global.hora = global.cs_hora0;
     }
     casa_normaliza_estado();
+    global.prologo.y = CS_FEET;
     if (global.prologo.feito && !global.prologo.revisita) return;
 
     global.casa_active = true;
@@ -209,7 +209,7 @@ function casa_start(_novo = true) {
     global.cs_t = _novo ? 0 : global.prologo.t;
     global.cs_luz = _novo ? 0 : global.prologo.luz;
     global.cs_x = _novo ? 120 : global.prologo.x;
-    global.cs_y = _novo ? CS_FEET : global.prologo.y;
+    global.cs_y = CS_FEET;
     global.cs_cam_x = _novo ? 0 : global.prologo.cam_x;
     global.cs_dir = "down";
     global.cs_anim = 0;
@@ -237,7 +237,7 @@ function casa_revisita() {
     global.prologo.t = 0;
     global.prologo.luz = 1;
     global.prologo.x = 390;
-    global.prologo.y = 170;
+    global.prologo.y = CS_FEET;
     global.prologo.vestido = true;
     global.prologo.cam_x = 0;
     global.prologo.msg = "";
@@ -252,7 +252,7 @@ function casa_revisita() {
     global.cs_t = 0;
     global.cs_luz = 1;
     global.cs_x = 390;
-    global.cs_y = 170;
+    global.cs_y = CS_FEET;
     global.cs_cam_x = 0;
     global.cs_dir = "left";
     global.cs_anim = 0;
@@ -315,6 +315,7 @@ function casa_revisita_sair() {
 // Copia o estado jogável para o save sem gravar a cada passo de movimento.
 function casa_sync_state() {
     if (!variable_global_exists("prologo") || !global.casa_active) return;
+    global.cs_y = CS_FEET;
     global.prologo.fase = global.cs_fase;
     global.prologo.t = global.cs_t;
     global.prologo.luz = global.cs_luz;
@@ -336,6 +337,7 @@ function casa_checkpoint() {
 function casa_step() {
     global.cs_t += 1;
     var _p = global.prologo;
+    global.cs_y = CS_FEET;
     if (global.cs_entrada > 0) global.cs_entrada -= 1;
 
     // O relógio continua avançando no mesmo ritmo em todas as cenas e transições.
@@ -394,23 +396,14 @@ function casa_step() {
     // ---- fase 3: o controle é do jogador ----
     var _h = (keyboard_check(vk_right) || keyboard_check(ord("D")))
            - (keyboard_check(vk_left)  || keyboard_check(ord("A")));
-    var _v = 0;
-    if (_p.cena != "rua") {
-        _v = (keyboard_check(vk_down) || keyboard_check(ord("S")))
-           - (keyboard_check(vk_up) || keyboard_check(ord("W")));
-    }
-    if (_h != 0 && _v != 0) { _h *= 0.7071; _v *= 0.7071; }
-    global.cs_moving = (_h != 0 || _v != 0);
+    global.cs_moving = (_h != 0);
     if (_h != 0) {
         global.cs_dir = (_h > 0) ? "right" : "left";
-    } else if (_v != 0) {
-        global.cs_dir = (_v > 0) ? "down" : "up";
     }
     if (global.cs_moving) {
         global.cs_anim += 0.22;
         var _max_x = (_p.cena == "rua") ? CS_RUA_FIM : CS_MAX_X;
         global.cs_x = clamp(global.cs_x + _h * 1.4, CS_MIN_X, _max_x);
-        if (_p.cena != "rua") global.cs_y = clamp(global.cs_y + _v * 1.1, CS_MIN_Y, CS_FEET);
         if (_p.cena == "rua") {
             global.cs_cam_x = clamp(global.cs_x - 210, 0, CS_RUA_FIM - 360);
         }
@@ -466,43 +459,43 @@ function casa_itens() {
                 { nome: "foto", x: 258, w: 16, dito: "A foto na beira do rio está torta. Faz tempo que não vejo as duas.", zoom: true, zx: 258, zy: 94, titulo: "A fotografia do rio" },
                 { nome: "roupa", x: 282, w: 10, dito: "A camisa de ontem. Amanhã eu junto." },
                 { nome: "janela", x: 316, w: 22, dito: "A rua está acordando antes de mim." },
-                { nome: "porta_banheiro", x: 375, w: 18, y: 174, porta: true, base: 164 }
+                { nome: "porta_banheiro", x: 375, w: 18, porta: true, base: 188 }
             ];
         case "banheiro":
             return [
-                { nome: "porta_quarto", x: 72, w: 18, y: 168, porta: true, base: 164 },
+                { nome: "porta_quarto", x: 72, w: 18, porta: true, base: 188 },
                 { nome: "espelho", x: 130, w: 20 },
                 { nome: "pia", x: 214, w: 24 },
                 { nome: "rejunte", x: 278, w: 12, dito: "Uma linha escura atravessa o rejunte; o azulejo ao lado está inteiro.", zoom: true, zx: 278, zy: 104, titulo: "O rejunte do azulejo" },
                 { nome: "toalha", x: 334, w: 16 },
-                { nome: "porta_cozinha", x: 390, w: 18, y: 178, porta: true, base: 164 }
+                { nome: "porta_cozinha", x: 390, w: 18, porta: true, base: 188 }
             ];
         case "cozinha":
             return [
-                { nome: "porta_banheiro", x: 32, w: 18, y: 178, porta: true, base: 164 },
+                { nome: "porta_banheiro", x: 32, w: 18, porta: true, base: 188 },
                 { nome: "gaveta", x: 102, w: 16, dito: "A gaveta não fecha até o fim. Um papel ficou preso no trilho.", zoom: true, zx: 102, zy: 123, titulo: "A fresta da gaveta" },
                 { nome: "geladeira", x: 336, w: 22 },
                 { nome: "chaleira", x: 236, w: 12 },
                 { nome: "cafe", x: 274, w: 12 },
                 { nome: "carta", x: 166, w: 14, dito: "Uma conta vencida e um envelope sem remetente. Guardo o envelope fechado.", zoom: true, zx: 166, zy: 160, titulo: "O envelope sem remetente" },
-                { nome: "porta_corredor", x: 390, w: 18, y: 168, porta: true, base: 164 }
+                { nome: "porta_corredor", x: 390, w: 18, porta: true, base: 188 }
             ];
         case "corredor":
             return [
-                { nome: "porta_cozinha", x: 95, w: 18, y: 168, porta: true, base: 164 },
+                { nome: "porta_cozinha", x: 95, w: 18, porta: true, base: 188 },
                 { nome: "casaco", x: 126, w: 18 },
                 { nome: "chaves", x: 205, w: 18 },
                 { nome: "correspondencia", x: 266, w: 22, dito: "A conta está dobrada no mesmo vinco; o envelope continua fechado.", zoom: true, zx: 266, zy: 166, titulo: "A correspondência" },
-                { nome: "porta_sala", x: 350, w: 18, y: 180, porta: true, base: 164 }
+                { nome: "porta_sala", x: 350, w: 18, porta: true, base: 188 }
             ];
         case "sala":
             return [
-                { nome: "porta_corredor", x: 72, w: 18, y: 180, porta: true, base: 164 },
+                { nome: "porta_corredor", x: 72, w: 18, porta: true, base: 188 },
                 { nome: "poltrona", x: 144, w: 22 },
                 { nome: "radio", x: 89, w: 16 },
                 { nome: "quadro", x: 278, w: 32, dito: "O mapa tem dois alfinetes e uma lista curta presa por baixo.", zoom: true, zx: 292, zy: 78, titulo: "O quadro de trabalho" },
                 { nome: "foto_sala", x: 366, w: 14, dito: "A fotografia ficou de frente para quem entra. Ninguém aparece no enquadramento.", zoom: true, zx: 366, zy: 90, titulo: "A fotografia na sala" },
-                { nome: "porta_rua", x: 390, w: 20, y: 168, porta: true, base: 164 }
+                { nome: "porta_rua", x: 390, w: 20, porta: true, base: 188 }
             ];
         case "rua":
             return [
@@ -525,9 +518,6 @@ function casa_interage() {
     for (var i = 0; i < array_length(_itens); i++) {
         var _it = _itens[i];
         var _perto = abs(_px - _it.x) <= _it.w;
-        if (_perto && variable_struct_exists(_it, "y")) {
-            _perto = abs(global.cs_y - _it.y) <= 10;
-        }
         if (_perto) {
             _achou = _it.nome;
             _p.hint = "E: " + casa_verbo(_it.nome);
@@ -852,7 +842,7 @@ function casa_porta_entrada(_cena, _origem) {
     for (var i = 0; i < array_length(_itens); i++) {
         var _it = _itens[i];
         if (_it.nome == _nome && variable_struct_exists(_it, "porta")) {
-            return [_it.x, min(_it.y + 12, CS_FEET)];
+            return [_it.x, CS_FEET];
         }
     }
     return [CS_MIN_X + 20, CS_FEET];
@@ -907,31 +897,26 @@ function casa_draw() {
         draw_set_color(global.cs_teto);
         draw_rectangle(0, 0, CS_W, 26, false);
         draw_set_color(_parede);
-        draw_rectangle(0, 26, CS_W, 158, false);
+        draw_rectangle(0, 26, CS_W, 192, false);
         draw_set_color(global.cs_parede2);
         for (var wx = 0; wx < CS_W; wx += 32) {
-            draw_rectangle(wx + 6, 142, wx + 9, 145, false);
             draw_rectangle(wx + 6, 150, wx + 9, 153, false);
+            draw_rectangle(wx + 6, 158, wx + 9, 161, false);
         }
-        draw_rectangle(0, 158, CS_W, 164, false);
+        draw_rectangle(0, 188, CS_W, 194, false);
         draw_set_color(global.cs_chao);
-        draw_rectangle(0, 164, CS_W, CS_H, false);
+        draw_rectangle(0, 194, CS_W, CS_H, false);
         draw_set_color(global.cs_chao2);
-        for (var fp = -7; fp <= 7; fp++) {
-            var _offset = fp * 28;
-            draw_line(CS_W / 2 + _offset / 2, 164, CS_W / 2 + _offset, CS_H);
-        }
-        for (var fy = 184; fy <= 224; fy += 20) {
-            draw_line(0, fy, CS_W, fy);
-        }
+        for (var tx = 0; tx < CS_W; tx += 32) draw_rectangle(tx, 194, tx + 1, CS_H, false);
         draw_set_color(global.cs_mad);
-        draw_rectangle(0, 164, CS_W, 167, false);
+        draw_rectangle(0, 194, CS_W, 197, false);
+        for (var t2 = 8; t2 < CS_W; t2 += 64) {
+            draw_set_color(global.cs_chao2);
+            draw_rectangle(t2, 200, t2 + 1, CS_H, false);
+        }
 
         casa_draw_portas();
         casa_detalhes_cena();
-        var _em_fundo = (global.cs_y < 176);
-        if (_em_fundo) casa_draw_personagem();
-
         switch (global.prologo.cena) {
             case "quarto":
                 casa_draw_janela();
@@ -942,7 +927,7 @@ function casa_draw() {
             case "corredor": casa_draw_corredor(); break;
             case "sala": casa_draw_sala(); break;
         }
-        if (!_em_fundo) casa_draw_personagem();
+        casa_draw_personagem();
     }
 
     // Só o quarto começa escuro; a claridade não apaga nos outros cômodos.
@@ -993,7 +978,6 @@ function casa_draw() {
     gpu_set_texfilter(false);
     draw_surface_ext(global.cs_surf, 0, CS_OFF, CS_Z, CS_Z, 0, c_white, 1);
 
-    if (global.prologo.cena == "quarto") casa_luz_tela();
     casa_draw_ui();
     if (global.cs_zoom) casa_zoom_draw();
 }
@@ -1501,10 +1485,10 @@ function casa_draw_janela() {
     // facho de luz no chão
     var _fx = _wx + _ww / 2;
     gpu_set_blendmode(bm_add);
-    draw_set_alpha(0.16 + 0.26 * _l);
+    draw_set_alpha(0.06 + 0.10 * _l);
     draw_set_color(make_color_rgb(186, 180, 142));
-    draw_triangle(_fx - 8, _wy + _wh, _fx + 8, _wy + _wh, _fx + 30, 194, false);
-    draw_triangle(_fx - 8, _wy + _wh, _fx - 22, 194, _fx + 30, 194, false);
+    draw_triangle(_fx - 5, _wy + _wh, _fx + 5, _wy + _wh, _fx + 20, 194, false);
+    draw_triangle(_fx - 5, _wy + _wh, _fx - 20, 194, _fx + 20, 194, false);
     gpu_set_blendmode(bm_normal);
     draw_set_alpha(1);
 }
@@ -1693,18 +1677,6 @@ function casa_zoom_draw() {
     draw_set_alpha(1);
 }
 
-// a luz da manhã na tela (por cima da cena ampliada)
-function casa_luz_tela() {
-    var _l = global.cs_luz;
-    var _sx = (294 + 22) * CS_Z;
-    gpu_set_blendmode(bm_add);
-    draw_set_alpha(0.06 + 0.14 * _l);
-    draw_set_color(make_color_rgb(196, 190, 152));
-    draw_circle(_sx, 196 * CS_Z + CS_OFF, 150, false);
-    gpu_set_blendmode(bm_normal);
-    draw_set_alpha(1);
-}
-
 // nome da cena, em caixa alta (como "DELEGACIA" na delegacia)
 function casa_nome_cena() {
     switch (global.prologo.cena) {
@@ -1741,7 +1713,7 @@ function casa_draw_ui() {
     draw_set_color(global.cs_pale);
     draw_text(24, 618, _rua
         ? "A / D ou setas: caminhar    E: observar / entrar    F9: salvar"
-        : "A / D: andar    W / S: ir ao fundo / frente    E: examinar / passar");
+        : "A / D ou setas: andar    E: examinar / passar");
 
     // Comentário contextual ou próximo passo, sem cobrir a cena.
     draw_set_font(fnt_jogo);
