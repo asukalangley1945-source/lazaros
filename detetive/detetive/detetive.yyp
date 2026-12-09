@@ -212,6 +212,8 @@
     {"id":{"name":"Sprite21_3","path":"sprites/Sprite21_3/Sprite21_3.yy",},},
     {"id":{"name":"Sprite21_4","path":"sprites/Sprite21_4/Sprite21_4.yy",},},
     {"id":{"name":"TileSet1","path":"tilesets/TileSet1/TileSet1.yy",},},
+    {"id":{"name":"scr_dialogue_system","path":"scripts/scr_dialogue_system/scr_dialogue_system.yy",},},
+    {"id":{"name":"scr_ui_system","path":"scripts/scr_ui_system/scr_ui_system.yy",},},
   ],
   "resourceType":"GMProject",
   "resourceVersion":"2.0",

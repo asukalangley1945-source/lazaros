@@ -2489,7 +2489,33 @@ LIMITAÇÕES
   do que a IDE realmente montou.
 
 ================================================================================
-PARTE 56 — CASA LIMPA NA REVISITA
+PARTE 56 — ILUMINAÇÃO: paleta mais equilibrada, granulado estável, queda de luz
+Data: 2026-12-09
+================================================================================
+Auditoria: o prompt "Reformulação Visual Completa" já estava em grande parte
+implementado (PARTES 46–55: casa habitada, Noite Âmbar no mundo e nas cenas
+laterais, menu, prólogo). Faltavam três pontos da Fase 1 do prompt, feitos aqui,
+só em scripts/scr_luz/scr_luz.gml (assinaturas das funções preservadas):
+1) luz_tint e global.actor_tint: tons menos azulados (verde-cinza no loop 0,
+   avermelhado no 1, amarelado no 2, frio e desbotado no 3+). Quem usa: tileset,
+   obj_player, obj_npc, scr_chase (todos via luz_tint/actor_tint, sem mudança).
+2) luz_grain: posições deterministas (sem irandom no Draw); o padrão muda ~10x/s.
+3) NOVAS luz_intensidade(dist, raio, forca) (queda quadrática) e luz_oscila(fase)
+   (oscilação de ±2,5% só da fonte). O brilho dos postes agora oscila de leve,
+   cada um com fase própria. Colisão/movimento intactos.
+A VALIDAR NO GAMEMAKER: o tom geral da praça (tint mais neutro) e se os postes
+oscilam de forma discreta. Para voltar ao azul, reverter luz_tint.
+Validador estático: OK (arte/gerador/validar.py). Compilação não executada.
+
+PARTE 57 — RUAS: janelas das casas com iluminações diferentes (2026-12-07)
+- scr_luz.gml: luz_prop_brilho("H") agora usa luz_janela(): cada casa tem janelas
+  acesas, apagadas, fracas ou com TV fria que cintila (estado por posição da casa,
+  sem random). Respingo de luz aditivo em volta do vidro. Barato: 2 retângulos +
+  2 círculos por casa visível.
+- A VALIDAR: se as casas da praça variam e se a TV cintila de forma discreta.
+  Validador estático OK; compilação não executada.
+
+PARTE 58 — CASA LIMPA NA REVISITA
 Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros (merge de origin/main em 80e35c7)
 ================================================================================
 
@@ -2532,7 +2558,7 @@ VALIDACAO
 - Nao ha teste de runtime: o sandbox nao tem a IDE. Conferir na IDE.
 
 ================================================================================
-PARTE 57 — PRIORIDADE 1: IDENTIDADE VISUAL DO MUNDO (NOITE ÂMBAR)
+PARTE 59 — PRIORIDADE 1: IDENTIDADE VISUAL DO MUNDO (NOITE ÂMBAR)
 Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros · SEM commit (pedido: não commitar)
 ================================================================================
 
@@ -2611,7 +2637,7 @@ EFEITOS COLATERAIS / ATENÇÃO
   oscilando. Aceitável, mas é o comportamento novo.
 
 ================================================================================
-PARTE 58 — PRIORIDADE 2: CASA DO CRIME (NOITE ÂMBAR)
+PARTE 60 — PRIORIDADE 2: CASA DO CRIME (NOITE ÂMBAR)
 Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros · SEM commit
 ================================================================================
 
@@ -2675,7 +2701,7 @@ PENDENTE / PRÓXIMO
   narrativa ambiental, não de paleta.
 
 ================================================================================
-PARTE 59 — PRIORIDADE 3: RUAS/EXTERIORES (PROFUNDIDADE E DETALHE URBANO)
+PARTE 61 — PRIORIDADE 3: RUAS/EXTERIORES (PROFUNDIDADE E DETALHE URBANO)
 Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros · SEM commit
 ================================================================================
 
@@ -2726,7 +2752,7 @@ PENDENTE / PRÓXIMO (Prioridade 4 — sprites e personagens)
   personagens 16x32 (9-17 cores).
 
 ================================================================================
-PARTE 60 — PRIORIDADE 4: SPRITE PRÓPRIO DO LAZAROS
+PARTE 62 — PRIORIDADE 4: SPRITE PRÓPRIO DO LAZAROS
 Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
 ================================================================================
 
@@ -2775,3 +2801,23 @@ PENDENTE / PRÓXIMO (Prioridade 5 — retratos e diálogos)
   escala de cor incompatível com os personagens 16x32 (9–17 cores). A spec pede
   retratos com consistência de iluminação e identidade, sem quebrar o avanço,
   as escolhas, as evidencias e as expressoes atuais.
+
+================================================================================
+PARTE 63 — MERGE DE origin/main (UI/UX + ruas) NA BRANCH
+Data: 2026-12-08
+================================================================================
+A main tinha avancado (36dc088 "UI/UX", ebde4dd "Ruas: janelas das casas com
+iluminacao variada") enquanto a P1-P4 era feita. Conflitos resolvidos em:
+- scripts/scr_luz/scr_luz.gml
+  - luz_tint()/actor_tint: mantida a paleta Noite Ambar da P1 (a da main era o
+    verde-cinza da versao anterior). O tint neutro devolveria o verde-cinza para
+    o ator, fora da paleta.
+  - nucleo do poste: mantido o degrade da P1; o "0.09 * _osc" da main apagava o
+    nucleo para ~2/255 (era inversivemente escuro) — a variavel _osc ficou sem
+    uso e foi removida.
+  - janelas: adotada a funcao luz_janela() da main (acesa/apagada/fraca/TV fria)
+    acrescida da variacao por global.loop, que a P3 pedia.
+  - luz_grain: metodo da main (passo 100 ms) combinado com a quantizacao do HEAD.
+- alteracoes_resumo.txt: os blocos da main (PARTES 56 e 57 de 2026-12-07)
+  passaram a frente; os da tarefa de reforma foram renumerados para 58-62.
+Validador estatico: ver abaixo.

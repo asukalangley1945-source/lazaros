@@ -10,6 +10,8 @@ function luz_init() {
     global.world_tint = luz_tint(global.loop);
     // Personagens: mesmo multiply do mundo, mas um pouco mais claros, para
     // não afundarem na sombra (o mundo é âmbar; o ator acompanha o âmbar).
+    // O neutro (172,170,172) da main foi trocado pelo âmbar: o multiply neutro
+    // devolveria o verde-cinza do mundo para o ator, fora da paleta Noite Âmbar.
     global.actor_tint = make_color_rgb(196, 172, 138);
     global.luz_lamps = [];
     global.luz_casas = [];
@@ -47,6 +49,19 @@ function luz_monta(_props) {
             }
         }
     }
+}
+
+// Queda de intensidade com a distancia: I = forca * (1 - d/R)^2 (0 fora do alcance)
+function luz_intensidade(_dist, _raio, _forca) {
+    if (_dist >= _raio) return 0;
+    var _t = 1 - (_dist / _raio);
+    return _forca * _t * _t;
+}
+
+// Oscilacao discreta de uma lampada antiga (so desta fonte, nunca da tela toda).
+// _fase tira a sincronia entre fontes: use algo da posicao.
+function luz_oscila(_fase) {
+    return 1 + sin(current_time * 0.004 + _fase) * 0.025;
 }
 
 // ---------- luz no chao ----------
@@ -171,20 +186,39 @@ function luz_prop_brilho(_kind, _x, _y) {
         gpu_set_blendmode(bm_normal);
         draw_set_alpha(1);
     } else if (_kind == "H") {
-        // Janelas acesas: QUAIS acendem depende da casa (e muda por loop), para
-        // a rua não virar uma fileira de janelas iguais. Três posições possíveis.
+        // janelas das casas: cada casa tem as suas (acesa, apagada, fraca ou TV
+        // fria) e a escolha muda por loop (global.loop), para a rua não virar
+        // uma fileira de janelas iguais a cada visita.
         var _loop = variable_global_exists("loop") ? global.loop : 0;
-        var _seed = (floor(_x) * 7 + floor(_y) * 13 + _loop * 3) mod 100;
-        var _j = [ [18, -70], [58, -52], [38, -30] ];
-        draw_set_color(make_color_rgb(255, 198, 96));
-        for (var i = 0; i < 3; i++) {
-            if ((_seed + i * 37) mod 100 < 34) continue;   // ~2/3 das casas acesas
-            draw_set_alpha(0.5);
-            draw_rectangle(_x + _j[i][0], _y + _j[i][1],
-                           _x + _j[i][0] + 4, _y + _j[i][1] + 5, false);
-        }
-        draw_set_alpha(1);
+        var _h = floor(_x * 7 + _y * 3 + _loop * 5) mod 12;
+        var _w1 = _h mod 3;            // 0 acesa, 1 apagada, 2 fraca
+        var _w2 = (_h + 1) mod 4;      // 3 = televisao ligada
+        luz_janela(_x + 20, _y - 67, _w1, 0);
+        luz_janela(_x + 60, _y - 49, (_w2 == 3) ? 3 : (_w2 mod 3), _x);
     }
+}
+
+// Uma janela de casa. _estado: 0 acesa (lampada), 1 apagada, 2 fraca, 3 televisao (luz fria que cintila)
+function luz_janela(_cx, _cy, _estado, _fase) {
+    var _cor = make_color_rgb(255, 198, 96);
+    var _a = 0.5;
+    if (_estado == 1) { _a = 0.07; }
+    else if (_estado == 2) { _a = 0.26; }
+    else if (_estado == 3) {
+        _cor = make_color_rgb(150, 196, 206);
+        _a = (sin(current_time * 0.011 + _fase) > 0.35) ? 0.55 : 0.32;
+    }
+    draw_set_color(_cor);
+    draw_set_alpha(_a);
+    draw_rectangle(_cx - 2, _cy - 2, _cx + 2, _cy + 3, false);
+    if (_estado != 1) {
+        // um respingo suave de luz em volta do vidro
+        gpu_set_blendmode(bm_add);
+        draw_set_alpha(_a * 0.12);
+        draw_circle(_cx, _cy, 7, false);
+        gpu_set_blendmode(bm_normal);
+    }
+    draw_set_alpha(1);
 }
 
 // ---------- tela (Draw GUI): granulado + letterbox ----------
@@ -193,12 +227,15 @@ function luz_grain() {
     draw_set_color(make_color_rgb(255, 240, 210));
     // Determinístico: a posição deriva do índice e de um tempo QUANTIZADO, então
     // o granulado é estável em vez de "dançar" a cada quadro (irandom por frame
-    // deixava o ruído instável e sujava a imagem).
+    // deixava o ruído instável e sujava a imagem). O deslocamento é grande por
+    // passo para o padrão mudar de fato a cada ~0,1 s.
     var _t = current_time >> 4;
     for (var i = 0; i < 100; i++) {
+        var _px = (i * 97 + (i mod 7) * 13 + _sem * 211) mod 1279;
+        var _py = (i * 53 + (i mod 11) * 17 + _sem * 131) mod 719;
         draw_set_alpha(0.02 + (i mod 4) * 0.010);
-        var _px = (i * 97 + (i mod 7) * 13 + _t * 7919) mod 1278;
-        var _py = (i * 53 + (i mod 11) * 17 + _t * 104729) mod 720;
+        var _px = (i * 97 + (i mod 7) * 13 + _t * 211) mod 1279;
+        var _py = (i * 53 + (i mod 11) * 17 + _t * 131) mod 719;
         draw_point(_px, _py);
     }
     draw_set_alpha(1);

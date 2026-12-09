@@ -3,9 +3,17 @@
 // padrao, que so cobre ASCII e corta os acentos.
 draw_set_font(fnt_jogo);
 
+if (global.ui.manual_override) {
+    ui_dispatch_draw();
+    luz_gui_draw();
+    menu_cursor_draw();
+    exit;
+}
+
 // Menu principal: por cima de tudo (o mundo fica lá, escurecido, esperando)
 if (global.me_open) {
     menu_draw();
+    ui_options_warning_draw();
     luz_gui_draw();
     menu_cursor_draw();
     exit;
@@ -75,6 +83,7 @@ var _txt = "Dia " + string(global.dia) + "   "
          + ((_hh < 10) ? "0" : "") + string(_hh) + ":"
          + ((_mm < 10) ? "0" : "") + string(_mm);
 
+ui_context_hint_draw();
 draw_set_alpha(1);
 draw_set_halign(fa_left);
 draw_set_valign(fa_top);

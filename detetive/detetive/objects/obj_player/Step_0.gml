@@ -3,7 +3,8 @@
 if (global.me_open || global.pause_open
     || (keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir())
     || global.casa_active || global.interior || global.nb_open || global.dlg_open
-    || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active) {
+    || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active
+    || global.ui.blocks_gameplay()) {
     image_speed = 0;
     vel_x = 0;
     vel_y = 0;
@@ -13,6 +14,12 @@ if (global.me_open || global.pause_open
 
 var _h = (keyboard_check(vk_right) || keyboard_check(ord("D"))) - (keyboard_check(vk_left) || keyboard_check(ord("A")));
 var _v = (keyboard_check(vk_down)  || keyboard_check(ord("S"))) - (keyboard_check(vk_up)   || keyboard_check(ord("W")));
+if (global.ui.last_device == "gamepad") {
+    var _pad_x = ui_axis_x();
+    var _pad_y = ui_axis_y();
+    if (abs(_pad_x) > 0.2) _h = _pad_x;
+    if (abs(_pad_y) > 0.2) _v = _pad_y;
+}
 var _moving = (_h != 0 || _v != 0);
 
 // Diagonal não é mais lenta que o lado
@@ -81,7 +88,11 @@ else if (abs(x - (42 * 16 + 48)) < 20 && y >= 14 * 16 && y < 14 * 16 + 28) door_
 else if (point_distance(x, y, global.spawn_x, global.spawn_y) < 22) door_hint = 3;           // entrada sul da praça: volta para a delegacia
 
 // Examinar / entrar (E)
-if (keyboard_check_pressed(ord("E"))) {
+var _interact_pressed = keyboard_check_pressed(ord("E"));
+if (!_interact_pressed && global.ui.pad_id >= 0) {
+    _interact_pressed = gamepad_button_check_pressed(global.ui.pad_id, gp_face1);
+}
+if (_interact_pressed) {
     if (door_hint == 1) {
         porta_start();          // animação da porta abrindo antes de entrar na casa
     } else if (door_hint == 2) {
