@@ -936,7 +936,6 @@ function casa_draw() {
             draw_rectangle(t2, 200, t2 + 1, CS_H, false);
         }
 
-        casa_draw_portas();
         casa_detalhes_cena();
         switch (global.prologo.cena) {
             case "quarto":
@@ -948,6 +947,8 @@ function casa_draw() {
             case "corredor": casa_draw_corredor(); break;
             case "sala": casa_draw_sala(); break;
         }
+        casa_draw_portas();
+        casa_draw_frentes_porta();
         casa_draw_personagem();
     }
 
@@ -1024,6 +1025,30 @@ function casa_draw_portas() {
         draw_rectangle(_x + 7, _base - 30, _x + 10, _base - 26, false);
         draw_set_color(global.cs_papel2);
         draw_rectangle(_x - 20, _base - 3, _x + 20, _base, false);
+    }
+}
+
+function casa_draw_frentes_porta() {
+    switch (global.prologo.cena) {
+        case "banheiro":
+            draw_set_color(c_white);
+            draw_rectangle(370, 154, 376, 180, false);
+            draw_set_color(make_color_rgb(130, 144, 136));
+            draw_rectangle(370, 177, 384, 191, false);
+            break;
+        case "cozinha":
+            draw_set_color(global.cs_mad2);
+            draw_rectangle(48, 122, 52, 134, false);
+            draw_rectangle(40, 136, 52, 156, false);
+            draw_set_color(global.cs_mad);
+            draw_rectangle(42, 140, 52, 148, false);
+            break;
+        case "sala":
+            draw_set_color(global.cs_mad2);
+            draw_rectangle(52, 156, 92, 172, false);
+            draw_set_color(global.cs_chao2);
+            draw_rectangle(62, 172, 70, 188, false);
+            break;
     }
 }
 
