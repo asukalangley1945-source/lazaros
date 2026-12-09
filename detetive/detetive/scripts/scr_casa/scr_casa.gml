@@ -50,7 +50,8 @@ function casa_init() {
 
     // --- máquina do despertar ---
     global.cs_fase = 0;            // 0 adormecido | 1 sentar | 2 em pé | 3 livre
-    global.cs_luz = 0;             // 0..1 luz da manhã
+    global.cs_luz = 0;             // 0..1 luz da manhã (a cortina do quarto)
+    global.cs_janela_coz = 0;      // 0..1 a janela da cozinha (a sua cortina)
     global.cs_pe = 0;              // 0 deitado, 1 em pé (a subida do corpo)
 
     // --- personagem ---
@@ -130,7 +131,8 @@ function casa_init() {
 function casa_estado_novo() {
     return {
         cena: "quarto", feito: false, casaco: false, chave: false, cafe: false, vestido: false,
-        rosto: false, cortina: false, correio: false, radio: false, saida: false,
+        rosto: false, cortina: false, janela_coz: false,
+        correio: false, radio: false, saida: false,
         revisita: false, visitas: [], inspecoes: [],
         fase: 0, t: 0, luz: 0, x: 120, y: CS_FEET, cam_x: 0, andou: false,
         msg: "", msg_t: 0, hint: "", hint_t: 0, avisos: 600
@@ -210,6 +212,7 @@ function casa_limpa_flags() {
     global.prologo.cafe = false;
     global.prologo.rosto = false;
     global.prologo.cortina = false;
+    global.prologo.janela_coz = false;
     global.prologo.luz = 0;
     global.prologo.correio = false;
     global.prologo.radio = false;
@@ -237,6 +240,8 @@ function casa_start(_novo = true) {
     global.cs_fase = _novo ? 0 : global.prologo.fase;
     global.cs_t = _novo ? 0 : global.prologo.t;
     global.cs_luz = _novo ? 0 : global.prologo.luz;
+    global.cs_janela_coz = (_novo || !variable_struct_exists(global.prologo, "janela_coz"))
+        ? 0 : (global.prologo.janela_coz ? 1 : 0);
     global.cs_x = _novo ? 120 : global.prologo.x;
     global.cs_y = CS_FEET;
     global.cs_cam_x = _novo ? 0 : global.prologo.cam_x;
@@ -292,7 +297,8 @@ function casa_revisita() {
     global.cs_pe = 1;
     global.cs_som = 0;
     global.cs_andou = true;
-    global.cs_luz = 0;   // a cortina fecha de novo: a luz é a cortina
+    global.cs_luz = 0;         // a cortina do quarto fecha de novo
+    global.cs_janela_coz = 0;  // e a janela da cozinha volta a fechar
 
     casa_registra_visita();
     casa_ambiente(false);
@@ -394,6 +400,9 @@ function casa_step() {
     // manhã entra aos poucos. (Antes subia sozinha, e a cortina abria sem E.)
     if (global.prologo.cortina) global.cs_luz = clamp(global.cs_luz + 0.008, 0, 1);
     else global.cs_luz = clamp(global.cs_luz - 0.02, 0, 1);
+    // A janela da cozinha tem a mesma regra: a luz de lá é a cortina de lá.
+    if (global.prologo.janela_coz) global.cs_janela_coz = clamp(global.cs_janela_coz + 0.008, 0, 1);
+    else global.cs_janela_coz = clamp(global.cs_janela_coz - 0.02, 0, 1);
 
     // transição de porta: só ela responde
     if (global.cs_troca > 0) { casa_troca_step(); return; }
@@ -525,7 +534,8 @@ function casa_itens() {
             return [
                 { nome: "porta_banheiro", x: 32, w: 18, porta: true, base: 188 },
                 { nome: "gaveta", x: 102, w: 16, dito: "A gaveta não fecha até o fim. Um papel ficou preso no trilho.", zoom: true, zx: 102, zy: 123, titulo: "A fresta da gaveta" },
-                { nome: "geladeira", x: 336, w: 22 },
+                { nome: "janela_coz", x: 308, w: 10, dito: "A janela da cozinha está fechada. Lá fora, o prédio acorda." },
+                { nome: "geladeira", x: 340, w: 16 },
                 { nome: "chaleira", x: 236, w: 12 },
                 { nome: "cafe", x: 274, w: 12 },
                 { nome: "carta", x: 166, w: 14, dito: "Uma conta vencida e um envelope sem remetente. Guardo o envelope fechado.", zoom: true, zx: 166, zy: 160, titulo: "O envelope sem remetente" },
@@ -573,6 +583,7 @@ function casa_interage() {
             _achou = _it.nome;
             _p.hint = "E: " + casa_verbo(_it.nome);
             if (_it.nome == "janela" && !_p.cortina) _p.hint = "E: abrir a cortina";
+            if (_it.nome == "janela_coz" && !_p.janela_coz) _p.hint = "E: abrir a janela";
             _p.hint_t = 4;
             if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)) casa_usa(_it);
             break;
@@ -585,10 +596,22 @@ function casa_verbo(_nome) {
     switch (_nome) {
         case "cama":    return "lembrar da noite";
         case "janela":  return "olhar a rua";
+        case "janela_coz": return "abrir a janela";
         case "livro":   return "ver o livro";
         case "relogio": return "olhar o relógio";
         case "foto":    return "olhar a foto";
         case "marca_parede": return "examinar a parede";
+        case "janela_coz":
+            if (!_p.janela_coz) {
+                _p.janela_coz = true;
+                _p.msg = "A janela da cozinha abre. O dia entra junto com o cheiro da rua.";
+                _p.msg_t = 220;
+                som_toca("snd_vidro", 0, false, 0.3);
+            } else {
+                _p.msg = "A cozinha já está clara.";
+                _p.msg_t = 180;
+            }
+            break;
         case "guarda_roupa": return "vestir a farda";
         case "rejunte": return "olhar o azulejo";
         case "gaveta": return "olhar a gaveta";
@@ -999,7 +1022,7 @@ function casa_draw() {
         casa_detalhes_cena();
         switch (global.prologo.cena) {
             case "quarto":
-                casa_draw_janela();
+                casa_draw_janela(global.cs_luz);
                 casa_draw_mobilia();
                 break;
             case "banheiro": casa_draw_banheiro(); break;
@@ -1292,7 +1315,7 @@ function casa_draw_banheiro() {
 }
 
 function casa_draw_cozinha() {
-    casa_draw_janela();
+    casa_draw_janela(global.cs_janela_coz);
     // Armários gastos, bancada e louça usada no café da manhã.
     draw_set_color(global.cs_mad2);
     draw_rectangle(48, 74, 120, 134, false);
@@ -1564,8 +1587,8 @@ function casa_draw_rua() {
 }
 
 // a janela: a manhã entrando pelo chão
-function casa_draw_janela() {
-    var _l = global.cs_luz;
+function casa_draw_janela(_aberta) {
+    var _l = _aberta;
     var _wx = 294, _wy = 56, _ww = 44, _wh = 58;
 
     draw_set_color(global.cs_mad2);

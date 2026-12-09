@@ -2930,3 +2930,47 @@ TESTES / VALIDAÇÃO
   a cortina fechada, que ela NÃO abre sozinha, que o hint diz "abrir a cortina",
   que E corre a cortina e a luz entra em ~2,5 s, e que o quarto continua escuro
   na fase 3 se a cortina não for aberta.
+
+================================================================================
+PARTE 66 — A JANELA DA COZINHA TAMBÉM FECHADA ATÉ ABRIR
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
+================================================================================
+
+PEDIDO
+- "todas as outras janelas da casa tem que estar fechadas até abrir".
+
+AUDITORIA
+- A casa do prólogo tem DUAS janelas: a do quarto e a da cozinha (a sala, o
+  corredor e o banheiro não têm janela; o que há no banheiro é uma toalha).
+- A da cozinha era desenhada pela MESMA casa_draw_janela(), mas não tinha item
+  em casa_itens() e por isso não dava para abrir: ficava com a cortina do quarto
+  (cs_luz), o que é incoerente — abrir a do quarto abria a da cozinha junto.
+
+O QUE MUDOU (scr_casa.gml)
+1. casa_draw_janela(_aberta): recebe o quanto a janela está aberta. O quarto
+   passa global.cs_luz; a cozinha passa global.cs_janela_coz. As duas cortinas
+   ficaram independentes.
+2. Estado novo: global.prologo.janela_coz (flag) + global.cs_janela_coz (0..1).
+   casa_init zera; casa_start restaura do save; casa_limpa_flags zera (a revisita
+   recomeça fechada); o Step sobe 0.008/quadro com a janela aberta e cai 0.02
+   com ela fechada, como a do quarto.
+3. Item janela_coz na cozinha (x 308, w 10), antes da geladeira; a geladeira
+   virou x 340/w 16 para não disputar a área. case "janela_coz" em casa_usa()
+   abre com E (mensagem + snd_vidro); hint "E: abrir a janela" enquanto fechada.
+
+MEDIÇÃO
+- Posições da cozinha sem sobreposição: gaveta 86..118, chaleira 224..248,
+  café 262..286, janela_coz 298..318, geladeira 324..356, porta 372..408.
+- A janela é a mesma geometria do quarto (294..338), então o contraste medido
+  na PARTE 65 vale: fechada (31,23,14), aberta (242,240,206).
+
+ARQUIVOS ALTERADOS
+- detetive/detetive/scripts/scr_casa/scr_casa.gml
+- detetive/detetive/Agents.md
+- detetive/alteracoes_resumo.txt (PARTE 66)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (39 .gml, 7 objetos, 193 recursos).
+- NÃO houve compilação/execução no GameMaker (IDE ausente no sandbox).
+- A VALIDAR NA IDE: na cozinha, a janela nasce fechada, o hint diz "abrir a
+  janela", E abre e a luz entra; e a do quarto não abre mais a da cozinha.
