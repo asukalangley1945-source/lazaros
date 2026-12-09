@@ -8,18 +8,23 @@ function luz_init() {
     global.op_grain = true;        // granulado sutil (F2 desliga)
     global.op_letterbox = true;    // barras cinematograficas (F3 desliga)
     global.world_tint = luz_tint(global.loop);
-    global.actor_tint = make_color_rgb(164, 172, 190);   // personagens: luar
+    // Personagens: mesmo multiply do mundo, mas um pouco mais claros, para
+    // não afundarem na sombra (o mundo é âmbar; o ator acompanha o âmbar).
+    global.actor_tint = make_color_rgb(196, 172, 138);
     global.luz_lamps = [];
     global.luz_casas = [];
 }
 
-// O mundo a noite: sombras frias. Cada loop desloca o tom (e perceptivel).
+// NOITE ÂMBAR: o mundo é multiplicado por estas cores. O tint é um multiply
+// (draw_sprite_part_ext), então a cor manda no tom e no brilho ao mesmo tempo.
+// 0 âmbar natural · 1 mais dessaturado/aveludado · 2 mais amarelo e contrastado
+// · 3 frio e desbotado (o loop "errado"). Medido por arte/gerador/preview_mundo.py.
 function luz_tint(_loop) {
     var _a = [
-        make_color_rgb(124, 134, 164),   // 0: noite fria
-        make_color_rgb(132, 120, 136),   // 1: mais fechado
-        make_color_rgb(136, 108, 100),   // 2: mais quente
-        make_color_rgb( 94,  96, 116)    // 3+: escuro e frio
+        make_color_rgb(176, 142,  88),   // 0: âmbar quente, noite habitável
+        make_color_rgb(172, 124,  88),   // 1: dessaturado, mais seco
+        make_color_rgb(196, 150,  78),   // 2: amarelo, contraste maior
+        make_color_rgb(116, 122, 140)    // 3+: frio, desbotado, estranho
     ];
     if (!is_real(_loop) || _loop < 0 || _loop != floor(_loop)) _loop = 0;
     return _a[clamp(_loop, 0, 3)];
@@ -45,14 +50,19 @@ function luz_monta(_props) {
 }
 
 // ---------- luz no chao ----------
-// Um conjunto de circulos concentricos em modo aditivo: o centro acumula mais.
-function luz_piscina(_x, _y, _r, _cor, _a) {
+// Queda quadratica: I(d) = _forca * (1 - d/_r)^2. Aproximada por 8 discos
+// aditivos — o disco i (raio _r*i/8) recebe alpha _forca*(1-(i-1)/8)/8, e a
+// soma dos discos que cobrem o pixel dá o perfil. _forca é o PICO, não o alpha
+// de cada disco. O núcleo quente é o que faz a fonte ler como luz de verdade.
+function luz_piscina(_x, _y, _r, _cor, _forca) {
     gpu_set_blendmode(bm_add);
     draw_set_color(_cor);
     for (var i = 1; i <= 8; i++) {
-        draw_set_alpha(_a);
+        draw_set_alpha(_forca * (1 - (i - 1) / 8) / 8);
         draw_circle(_x, _y, _r * i / 8, false);
     }
+    draw_set_alpha(_forca * 0.62);
+    draw_circle(_x, _y, _r * 0.22, false);
     gpu_set_blendmode(bm_normal);
     draw_set_alpha(1);
 }
@@ -77,14 +87,45 @@ function luz_desenha() {
     var _ql = make_color_rgb(255, 198, 96);      // luz quente (tungsteno)
     var _t = current_time;
 
-    // 1) luz dos postes: um cone no chao + duas pocas que o refletem
+    // 0) sombra de ambiente: longe dos postes o mundo afunda. Os cones são
+    // desenhados DEPOIS, em aditivo, e é isso que separa a área iluminada da
+    // sombra — a luz tem dono, não é um campo uniforme.
+    draw_set_color(c_black);
+    draw_set_alpha(0.12);
+    draw_rectangle(_vx, _vy, _vx + _vw, _vy + _vh, false);
+    draw_set_alpha(1);
+
+    // 1) luz dos postes: um cone no chao + duas pocas que o refletem.
+    // A intensidade oscila devagar (lâmpada antiga), com fase própria por poste —
+    // nunca um flicker rápido, que vira caricatura.
     for (var i = 0; i < array_length(global.luz_lamps); i++) {
         var _p = global.luz_lamps[i];
         if (_p[0] < _vx - 90 || _p[0] > _vx + _vw + 90) continue;
-        luz_piscina(_p[0], _p[1], 46, _ql, 0.055);
+        var _fl = 1 + sin(_t * 0.004 + _p[0] * 0.7) * 0.06;
+        luz_piscina(_p[0], _p[1], 46, _ql, 2.4 * _fl);
         luz_poca(_p[0] - 14, _p[1] + 7, _ql);
         luz_poca(_p[0] + 12, _p[1] + 11, _ql);
     }
+
+    // 1.5) fios entre postes da mesma fileira: detalhe urbano (o mundo não é um
+    // campo vazio). O fio cai num arco curto entre as duas cabeças de poste.
+    draw_set_color(make_color_rgb(34, 38, 46));
+    draw_set_alpha(0.9);
+    for (var i = 0; i < array_length(global.luz_lamps) - 1; i++) {
+        var _a = global.luz_lamps[i];
+        var _b = global.luz_lamps[i + 1];
+        if (_b[1] != _a[1]) continue;                 // fileiras diferentes: sem emenda
+        if (_a[0] > _vx + _vw + 40 || _b[0] < _vx - 40) continue;
+        var _fy = _a[1] - 44;
+        for (var k = 0; k < 12; k++) {
+            var _t0 = k / 12, _t1 = (k + 1) / 12;
+            var _x0 = _a[0] + (_b[0] - _a[0]) * _t0;
+            var _x1 = _a[0] + (_b[0] - _a[0]) * _t1;
+            draw_line(_x0, _fy + 4 * _t0 * (1 - _t0) * 12,
+                      _x1, _fy + 4 * _t1 * (1 - _t1) * 12);
+        }
+    }
+    draw_set_alpha(1);
 
     // 2) nevoa baixa: tres faixas que deslizam devagar, sem emendar na borda
     var _nf = make_color_rgb(150, 160, 180);
@@ -116,22 +157,32 @@ function luz_desenha() {
 // ---------- brilho proprio de cada prop (Called by obj_prop, depois do sprite) ----------
 function luz_prop_brilho(_kind, _x, _y) {
     if (_kind == "L") {
-        // o poste aceso: um ponto quente no topo
+        // o poste aceso: um ponto quente no topo, com a mesma oscilação do cone
         var _ql = make_color_rgb(255, 198, 96);
+        var _fl = 1 + sin(current_time * 0.004 + _x * 0.7) * 0.06;
         gpu_set_blendmode(bm_add);
         draw_set_color(_ql);
         for (var i = 1; i <= 6; i++) {
-            draw_set_alpha(0.09);
+            draw_set_alpha(1.2 * (1 - (i - 1) / 6) / 6 * _fl);
             draw_circle(_x + 8, _y - 44, 14 * i / 6, false);
         }
+        draw_set_alpha(0.6 * _fl);
+        draw_circle(_x + 8, _y - 44, 5, false);
         gpu_set_blendmode(bm_normal);
         draw_set_alpha(1);
     } else if (_kind == "H") {
-        // janelas acesas nas casas
+        // Janelas acesas: QUAIS acendem depende da casa (e muda por loop), para
+        // a rua não virar uma fileira de janelas iguais. Três posições possíveis.
+        var _loop = variable_global_exists("loop") ? global.loop : 0;
+        var _seed = (floor(_x) * 7 + floor(_y) * 13 + _loop * 3) mod 100;
+        var _j = [ [18, -70], [58, -52], [38, -30] ];
         draw_set_color(make_color_rgb(255, 198, 96));
-        draw_set_alpha(0.5);
-        draw_rectangle(_x + 18, _y - 70, _x + 22, _y - 65, false);
-        draw_rectangle(_x + 58, _y - 52, _x + 62, _y - 47, false);
+        for (var i = 0; i < 3; i++) {
+            if ((_seed + i * 37) mod 100 < 34) continue;   // ~2/3 das casas acesas
+            draw_set_alpha(0.5);
+            draw_rectangle(_x + _j[i][0], _y + _j[i][1],
+                           _x + _j[i][0] + 4, _y + _j[i][1] + 5, false);
+        }
         draw_set_alpha(1);
     }
 }
@@ -140,9 +191,15 @@ function luz_prop_brilho(_kind, _x, _y) {
 function luz_grain() {
     if (!global.op_grain) return;
     draw_set_color(make_color_rgb(255, 240, 210));
+    // Determinístico: a posição deriva do índice e de um tempo QUANTIZADO, então
+    // o granulado é estável em vez de "dançar" a cada quadro (irandom por frame
+    // deixava o ruído instável e sujava a imagem).
+    var _t = current_time >> 4;
     for (var i = 0; i < 100; i++) {
         draw_set_alpha(0.02 + (i mod 4) * 0.010);
-        draw_point(irandom(1278), irandom(720));
+        var _px = (i * 97 + (i mod 7) * 13 + _t * 7919) mod 1278;
+        var _py = (i * 53 + (i mod 11) * 17 + _t * 104729) mod 720;
+        draw_point(_px, _py);
     }
     draw_set_alpha(1);
 }

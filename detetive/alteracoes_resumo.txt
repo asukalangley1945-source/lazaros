@@ -2530,3 +2530,248 @@ VALIDACAO
 - python3 arte/gerador/validar.py -> OK (37 .gml, 7 objetos, 190 recursos,
   108 sons, 0 problemas).
 - Nao ha teste de runtime: o sandbox nao tem a IDE. Conferir na IDE.
+
+================================================================================
+PARTE 57 — PRIORIDADE 1: IDENTIDADE VISUAL DO MUNDO (NOITE ÂMBAR)
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros · SEM commit (pedido: não commitar)
+================================================================================
+
+AUDITORIA (o que já existia)
+- scr_luz.gml já era o sistema central (luz_init/tint/monta/piscina/poca/
+  desenha/prop_brilho/grain/cinema/gui_draw). Nenhum sistema novo foi criado.
+- A direção "Noite Âmbar" já estava aprovada (diretoria_de_arte.md) e a Fase 0
+  entregue; faltava aplicar a paleta âmbar ao mundo e dar fonte à luz.
+- docs de arte: direcao_de_arte.md, direcao_de_arte_fase0.md, spec_tileset_noturno.md.
+
+DIAGNÓSTICO MEDIDO (preview_mundo.py, cam 179,100 — praça com poste e casas)
+| métrica            | antes (loop 0)      | referência Tails Noir |
+|--------------------|---------------------|-----------------------|
+| luminância mediana | 48,0                | 31,8 – 47,2           |
+| % escuro (<60)     | 79%                 | 64 – 72%              |
+| % claro (>160)     | 0%                  | 1 – 3%                |
+| média RGB          | (46,43,51) FRIA     | marrons quentes       |
+| % pixels quentes   | 17,5%               | —                     |
+| mapa 8x8 (máx)     | 87 (poste)          | até 144               |
+Problema: o mundo era frio (B>R) e não tinha nenhum ponto claro — a luz não
+tinha fonte visível.
+
+O QUE MUDOU (scripts/scr_luz/scr_luz.gml)
+1. luz_tint(): paleta Noite Âmbar por loop (era azulada):
+   0 (176,142,88) âmbar natural · 1 (172,124,88) dessaturado ·
+   2 (196,150,78) amarelo/contraste · 3+ (116,122,140) frio e estranho.
+   (também afeta scr_chase, que usa a mesma função — intencional.)
+2. actor_tint: (164,172,190) luar frio -> (196,172,138) âmbar, para os
+   personagens pertencerem ao mundo (antes destacavam-se como azuis).
+3. luz_piscina(): de 8 círculos de alpha fixo para queda quadrática
+   I(d)=_forca*(1-d/r)^2 (8 discos aditivos com alpha _forca*(1-(i-1)/8)/8)
+   + núcleo quente (0,62*_forca). _forca passou a ser o PICO.
+4. luz_desenha(): cone do poste com oscilação lenta e determinística
+   (1 + sin(t*0,004 + x*0,7)*0,06) — sem flicker rápido.
+5. luz_prop_brilho(): poste com núcleo quente e a mesma oscilação; janelas
+   das casas agora VARIAM por casa e por loop (3 posições possíveis, ~2/3
+   acesas) — antes eram sempre as mesmas 2 janelas.
+6. luz_grain(): determinístico (posição deriva do índice + tempo quantizado
+   current_time>>4) no lugar de irandom() por quadro, que deixava o ruído
+   instável.
+
+MEDIÇÃO DEPOIS (mesmo preview, paleta lida do GML)
+| loop | tint            | mediana | escuro | claro | média RGB        | quente |
+|------|-----------------|---------|--------|-------|------------------|--------|
+| 0    | (176,142,88)    | 53,0    | 65%    | 1%    | (66,46,29)       | 53,7%  |
+| 1    | (172,124,88)    | 49,0    | 73%    | 1%    | (65,41,29)       | 51,1%  |
+| 2    | (196,150,78)    | 56,0    | 55%    | 1%    | (74,49,26)       | 58,6%  |
+| 3    | (116,122,140)   | 44,0    | 87%    | 0%    | (45,40,45)       | 21,9%  |
+O poste agora lê como fonte: mapa 8x8 sobe de 87 para 132 (loop 0).
+Loop 3 é perceptivelmente mais frio (quente cai de ~54% para 22%).
+
+NOVO: arte/gerador/preview_mundo.py
+- renderiza a praça em PIL com as mesmas primitivas (tiles + world_hash +
+  world_tint, props, cones aditivos, poças, névoa, chuva, janelas) e mede
+  luminância mediana, % escuro, % claro, média RGB, % quente e mapa 8x8.
+- LÊ a paleta de luz_tint() do scr_luz.gml, então a medição acompanha o código.
+- args: [loop] [cam_x] [cam_y] [tint r,g,b] · env FORCA/NUCLEO (defaults = GML).
+
+ARQUIVOS ALTERADOS
+- detetive/detetive/scripts/scr_luz/scr_luz.gml
+- detetive/detetive/Agents.md (scr_luz documentado)
+- arte/gerador/preview_mundo.py (novo)
+- detetive/alteracoes_resumo.txt (PARTE 57)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (37 .gml, 7 objetos, 190 recursos).
+- preview_mundo.py: 4 loops medidos antes/depois (tabela acima).
+- NÃO houve compilação nem execução no GameMaker (a IDE não está no sandbox).
+
+EFEITOS COLATERAIS / ATENÇÃO
+- O tint é um multiplier: o mundo ficou mais claro que antes (mediana 48->53 no
+  loop 0). Se ficar claro demais na tela, baixar o tint (não o pós-processo).
+- luz_tint é usada por scr_chase: as cenas laterais de perseguição também mudam.
+- As janelas das casas mudam com global.loop; em loop 3 quase nenhuma acende.
+- A oscilação usa current_time (não o relógio do jogo): em pausa a luz continua
+  oscilando. Aceitável, mas é o comportamento novo.
+
+================================================================================
+PARTE 58 — PRIORIDADE 2: CASA DO CRIME (NOITE ÂMBAR)
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros · SEM commit
+================================================================================
+
+AUDITORIA
+- scr_interior.gml (casa do crime, noturna) ja tinha um sistema de luz proprio:
+  luminaria com 3 estados (int_v("luz")), poca quente (interior_noite_luz),
+  vinheta, persiana/fumaca/nevoa/grao (scr_noir) e a janela fria como contraste.
+- Problema: a paleta era a verde-salvia da fase anterior (pare_clar/tecido 127,146,114;
+  asso 84,84,128) e interior_noite_tint() era FRIA (168,178,198) — a casa
+  contradizia a rua âmbar. Nenhum sistema novo foi criado.
+
+MEDIÇÃO (arte/gerador/medir_paleta.py, scr_interior.gml)
+| métrica              | antes              | depois             |
+|----------------------|--------------------|--------------------|
+| temperatura R-B      | +30                | +48                |
+| quentes              | 49%                | 70%                |
+| frias                | 19%                | 6%                 |
+| verde-sálvia         | 24%                | 7% (só ink/sombra) |
+| luminância min/méd/max | 10 / 89 / 238    | 10 / 86 / 224      |
+O contraste da paleta foi preservado (min 10, max 224).
+
+O QUE MUDOU (scripts/scr_interior/scr_interior.gml)
+1. int_pal: parede, chão, tecido, metal, reboco, marca -> âmbar queimado.
+   vidro (72,116,158) fica FRIO de propósito (janela/TV), e asso_* seguem
+   cinza-azulado escuro (o azulejo da cozinha, como a direção pede).
+2. int_mpal: as mesmas migrações para as matrizes de texto.
+3. interior_noite_tint(): (168,178,198) -> merge_color(luz_tint(loop), c_white, 0.22).
+   A casa acompanha o âmbar do loop e fica mais clara que a rua (as pistas têm
+   de continuar legíveis na vista de perto).
+4. interior_draw: moldura da cena (150,124,92), botões (96,80,72), painéis
+   (34,31,27), cinzas (92,84,74)/(176,162,138); interior_zoom_draw idem.
+5. Luminária mais presente: _la 0.09 -> 0.13 (normal) e 0.05 -> 0.06 (fraca).
+6. Facho quente da luminária sobre o corpo (int_rect_a com P.luz, 2 camadas):
+   o olho vai para o corpo primeiro, como a direção pede.
+
+NOVO: arte/gerador/medir_paleta.py
+- extrai make_color_rgb de um .gml e mede temperatura (R-B), % quentes/frias/
+  neutras, % verde-sálvia e luminância min/méd/max. Permite comparar antes/depois.
+
+ARQUIVOS ALTERADOS
+- detetive/detetive/scripts/scr_interior/scr_interior.gml
+- detetive/detetive/Agents.md (seção da casa documentada)
+- arte/gerador/medir_paleta.py (novo)
+- detetive/alteracoes_resumo.txt (PARTE 58)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (37 .gml, 7 objetos, 190 recursos).
+- medir_paleta.py: antes/depois na tabela acima.
+- NÃO houve compilação/execução no GameMaker (IDE ausente no sandbox).
+
+LIMITAÇÃO
+- A medição da casa é de PALETA, não de cena renderizada: o scr_interior
+  desenha por primitivas em surface e não há preview em PIL da cena completo
+  (só do prólogo, preview_casa.py). O conjunto visual precisa de olho na IDE.
+
+PENDENTE / PRÓXIMO
+- scr_casa (prólogo, manhã) ainda é 42% verde-sálvia (R-B +19) e scr_station
+  21% — coerência de paleta entre as cenas laterais.
+- Conteúdo de ambientação da spec (geladeira com alimentos vencidos, papéis
+  escondidos, objetos fora do lugar, variações por ciclo) — é a parte de
+  narrativa ambiental, não de paleta.
+
+================================================================================
+PARTE 59 — PRIORIDADE 3: RUAS/EXTERIORES (PROFUNDIDADE E DETALHE URBANO)
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros · SEM commit
+================================================================================
+
+AUDITORIA
+- O tileset noturno JA esta aplicado: o PNG de sprites/spr_tiles e identico ao
+  gerado por arte/gerador/gerar_tileset.py (verificado por diff de pixels), e as
+  sombras de contato ja estao embutidas nos props (sombra_contato no gerador).
+  Nenhum asset foi recriado.
+- Faltava profundidade: o mundo era um campo uniforme (o mapa 8x8 tinha variancia
+  baixa) e nao havia detalhe urbano por codigo.
+
+O QUE MUDOU (scripts/scr_luz/scr_luz.gml)
+1. Sombra de ambiente: um retangulo preto a 0.12 sobre a visao, ANTES dos cones.
+   Como os cones sao aditivos e viem depois, a area iluminada se separa da
+   sombra — a luz passa a ter dono (regra 1 da direcao de arte).
+2. Poste mais forte: luz_piscina(..., 2.4) (era 1.6). Com a base mais escura, o
+  cone precisa subir para a fonte ler como fonte.
+3. Cabeca do poste (luz_prop_brilho): pico 0.8 -> 1.2, nucleo 0.4 -> 0.6.
+4. Fios entre postes da mesma fileira (arco de 12 segmentos, cor 34,38,46):
+   detalhe urbano pedido na spec ("fios e estruturas urbanas"). Sem emenda entre
+   fileiras diferentes e com corte pela camera.
+
+MEDIÇÃO (preview_mundo.py, cam 179,100 — praça com poste e casas)
+| loop | mediana | escuro | claro | quente | poste (mapa 8x8) | sombra (min) |
+|------|---------|--------|-------|--------|-------------------|---------------|
+| 0    | 47      | 78%    | 1%    | 46,2%  | 164               | 19            |
+| 1    | 44      | 85%    | 1%    | 43,8%  | 160               | 19            |
+| 2    | 51      | 70%    | 1%    | 53,4%  | 167               | 20            |
+| 3    | 39      | 93%    | 1%    | 12,1%  | 159               | 18            |
+Antes (PARTE 57/58): mediana 48-56, poste 87-132, sombra minima 9-11.
+Agora a fonte é 159-167 contra uma sombra de 18-20 — contraste de ~9x.
+
+ARQUIVOS ALTERADOS
+- detetive/detetive/scripts/scr_luz/scr_luz.gml
+- arte/gerador/preview_mundo.py (sombra de ambiente + fios + defaults 2.4/1.5/0.12)
+- detetive/detetive/Agents.md
+- detetive/alteracoes_resumo.txt (PARTE 59)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (37 .gml, 7 objetos, 190 recursos).
+- preview_mundo.py: 4 loops medidos (tabela acima).
+- NÃO houve compilação/execução no GameMaker (IDE ausente no sandbox).
+
+PENDENTE / PRÓXIMO (Prioridade 4 — sprites e personagens)
+- spr_lazaros_* e spr_joao_* sao identicos (direcao_de_arte_fase0 A.4): o
+  protagonista nao tem sprite proprio. E o unico achado critico em aberto.
+- Retratos (80x80, milhares de cores) em escala de cor incompativel com os
+  personagens 16x32 (9-17 cores).
+
+================================================================================
+PARTE 60 — PRIORIDADE 4: SPRITE PRÓPRIO DO LAZAROS
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros
+================================================================================
+
+AUDITORIA (direcao_de_arte_fase0 A.4)
+- spr_lazaros_* e spr_joao_* eram o MESMO sprite: dos 8 quadros de
+  spr_joao_down, 4 tinham hash identico aos 4 de spr_lazaros_down. O
+  protagonista nao tinha identidade. Paleta do Joao: (36,38,36),
+  (88,118,74) VERDE, (217,119,47), (124,86,54), (232,180,138), (30,30,42).
+
+O QUE MUDOU
+1. gerar_personagens.py: nova entrada 'lazaros' em CHARS.
+   - cabelo ambar (217,119,47) / (150,74,26)
+   - casaco escoco (44,46,44) / (30,32,30)
+   - camisa clara (217,227,184), pele (232,180,138), calca (40,42,44)
+   - sem chapeu: o sprite lateral (spr_lazaros_lateral_body, ja em casa,
+     delegacia e perseguicao) mostra CABELO, entao o 16x32 acompanha para o
+     personagem nao mudar de aparencia entre as cenas.
+2. NOVO arte/gerador/gerar_sprite_lazaros.py: chama montar_sprites_npc.monta
+   ('lazaros'), o mesmo montador dos NPCs (UUID fixo, 1 camada + 4 quadros,
+   .yy no formato do projeto). As entradas de spr_lazaros_* ja estavam no
+   detetive.yyp — o .yyp nao mudou.
+3. Sprites regerados: sprites/spr_lazaros_{down,up,left,right}/ (4 quadros cada).
+
+MEDIÇÃO
+- spr_lazaros_down: 13 cores, 1578 px opacos (4 quadros), sem nenhum verde.
+  Ambares no centro da cabeca: y 2..8, x 2..13. Casaco y 12..22.
+- spr_joao_down: 28 cores, com verde (88,118,74) em 312 px.
+- Previa: arte/personagens/previa_lazaros.png (Lazaros novo em cima, João embaixo).
+
+ARQUIVOS ALTERADOS
+- arte/gerador/gerar_personagens.py (CHARS['lazaros'])
+- arte/gerador/gerar_sprite_lazaros.py (novo)
+- detetive/detetive/sprites/spr_lazaros_{down,up,left,right}/ (quadros + .yy)
+- arte/personagens/previa_lazaros.png (artefato de comparação)
+- detetive/detetive/Agents.md
+- detetive/alteracoes_resumo.txt (PARTE 60)
+
+TESTES / VALIDAÇÃO
+- python3 arte/gerador/validar.py -> OK (37 .gml, 7 objetos, 190 recursos).
+- 4 quadros por direção confirmados; .yy com os 4 frames + camada.
+- NÃO houve compilação/execução no GameMaker (IDE ausente no sandbox).
+- O sprite precisa ser VISTO na IDE (não tenho leitura de imagem).
+
+PENDENTE / PRÓXIMO (Prioridade 5 — retratos e diálogos)
+- Os retratos spr_port_* (80x80, 2.378–3.634 cores, anti-aliasing) estão em
+  escala de cor incompatível com os personagens 16x32 (9–17 cores). A spec pede
+  retratos com consistência de iluminação e identidade, sem quebrar o avanço,
+  as escolhas, as evidencias e as expressoes atuais.
