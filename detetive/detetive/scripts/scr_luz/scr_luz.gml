@@ -8,7 +8,7 @@ function luz_init() {
     global.op_grain = true;        // granulado sutil (F2 desliga)
     global.op_letterbox = true;    // barras cinematograficas (F3 desliga)
     global.world_tint = luz_tint(global.loop);
-    global.actor_tint = make_color_rgb(164, 172, 190);   // personagens: luar
+    global.actor_tint = make_color_rgb(172, 170, 172);   // personagens: neutro, sem o azul de antes
     global.luz_lamps = [];
     global.luz_casas = [];
 }
@@ -16,10 +16,10 @@ function luz_init() {
 // O mundo a noite: sombras frias. Cada loop desloca o tom (e perceptivel).
 function luz_tint(_loop) {
     var _a = [
-        make_color_rgb(124, 134, 164),   // 0: noite fria
-        make_color_rgb(132, 120, 136),   // 1: mais fechado
-        make_color_rgb(136, 108, 100),   // 2: mais quente
-        make_color_rgb( 94,  96, 116)    // 3+: escuro e frio
+        make_color_rgb(140, 142, 148),   // 0: noite verde-cinza, quase neutra
+        make_color_rgb(142, 128, 128),   // 1: dessaturada e levemente avermelhada
+        make_color_rgb(150, 130, 108),   // 2: amarelada, mais contraste com as luzes
+        make_color_rgb(104, 108, 120)    // 3+: fria, desbotada e estranha
     ];
     if (!is_real(_loop) || _loop < 0 || _loop != floor(_loop)) _loop = 0;
     return _a[clamp(_loop, 0, 3)];
@@ -42,6 +42,19 @@ function luz_monta(_props) {
             }
         }
     }
+}
+
+// Queda de intensidade com a distancia: I = forca * (1 - d/R)^2 (0 fora do alcance)
+function luz_intensidade(_dist, _raio, _forca) {
+    if (_dist >= _raio) return 0;
+    var _t = 1 - (_dist / _raio);
+    return _forca * _t * _t;
+}
+
+// Oscilacao discreta de uma lampada antiga (so desta fonte, nunca da tela toda).
+// _fase tira a sincronia entre fontes: use algo da posicao.
+function luz_oscila(_fase) {
+    return 1 + sin(current_time * 0.004 + _fase) * 0.025;
 }
 
 // ---------- luz no chao ----------
@@ -120,8 +133,9 @@ function luz_prop_brilho(_kind, _x, _y) {
         var _ql = make_color_rgb(255, 198, 96);
         gpu_set_blendmode(bm_add);
         draw_set_color(_ql);
+        var _osc = luz_oscila(_x * 0.37 + _y * 0.11);
         for (var i = 1; i <= 6; i++) {
-            draw_set_alpha(0.09);
+            draw_set_alpha(0.09 * _osc);
             draw_circle(_x + 8, _y - 44, 14 * i / 6, false);
         }
         gpu_set_blendmode(bm_normal);
@@ -140,9 +154,13 @@ function luz_prop_brilho(_kind, _x, _y) {
 function luz_grain() {
     if (!global.op_grain) return;
     draw_set_color(make_color_rgb(255, 240, 210));
+    // posicoes deterministas (sem irandom no Draw); o padrao muda a cada ~0,1 s
+    var _sem = floor(current_time / 100) mod 37;
     for (var i = 0; i < 100; i++) {
+        var _px = (i * 97 + (i mod 7) * 13 + _sem * 211) mod 1279;
+        var _py = (i * 53 + (i mod 11) * 17 + _sem * 131) mod 719;
         draw_set_alpha(0.02 + (i mod 4) * 0.010);
-        draw_point(irandom(1278), irandom(720));
+        draw_point(_px, _py);
     }
     draw_set_alpha(1);
 }

@@ -2487,3 +2487,22 @@ LIMITAÇÕES
 - O validador é estático: não compila nem executa o jogo (o sandbox não tem a
   IDE). A detecção de órfãos é por comparação de eventos do .yy, não por leitura
   do que a IDE realmente montou.
+
+================================================================================
+PARTE 56 — ILUMINAÇÃO: paleta mais equilibrada, granulado estável, queda de luz
+Data: 2026-12-09
+================================================================================
+Auditoria: o prompt "Reformulação Visual Completa" já estava em grande parte
+implementado (PARTES 46–55: casa habitada, Noite Âmbar no mundo e nas cenas
+laterais, menu, prólogo). Faltavam três pontos da Fase 1 do prompt, feitos aqui,
+só em scripts/scr_luz/scr_luz.gml (assinaturas das funções preservadas):
+1) luz_tint e global.actor_tint: tons menos azulados (verde-cinza no loop 0,
+   avermelhado no 1, amarelado no 2, frio e desbotado no 3+). Quem usa: tileset,
+   obj_player, obj_npc, scr_chase (todos via luz_tint/actor_tint, sem mudança).
+2) luz_grain: posições deterministas (sem irandom no Draw); o padrão muda ~10x/s.
+3) NOVAS luz_intensidade(dist, raio, forca) (queda quadrática) e luz_oscila(fase)
+   (oscilação de ±2,5% só da fonte). O brilho dos postes agora oscila de leve,
+   cada um com fase própria. Colisão/movimento intactos.
+A VALIDAR NO GAMEMAKER: o tom geral da praça (tint mais neutro) e se os postes
+oscilam de forma discreta. Para voltar ao azul, reverter luz_tint.
+Validador estático: OK (arte/gerador/validar.py). Compilação não executada.
