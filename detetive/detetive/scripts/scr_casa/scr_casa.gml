@@ -768,17 +768,16 @@ function casa_inspecao_ja_vista(_nome) {
 }
 
 function casa_zoom_abrir(_it, _texto = "") {
-    global.cs_zoom = true;
-    global.cs_zoom_x = variable_struct_exists(_it, "zx") ? _it.zx : _it.x;
-    global.cs_zoom_y = variable_struct_exists(_it, "zy") ? _it.zy : 150;
-    global.cs_zoom_nome = variable_struct_exists(_it, "titulo") ? _it.titulo : _it.nome;
-    global.cs_zoom_texto = (_texto == "") ? _it.dito : _texto;
+    global.cs_zoom = false;
+    var _p = global.prologo;
+    _p.msg = (_texto == "") ? _it.dito : _texto;
 
     if (casa_inspecao_ja_vista(_it.nome)) {
-        global.cs_zoom_texto = casa_texto_releitura(_it);
+        _p.msg = casa_texto_releitura(_it);
     } else {
-        array_push(global.prologo.inspecoes, { loop: global.loop, nome: _it.nome });
+        array_push(_p.inspecoes, { loop: global.loop, nome: _it.nome });
     }
+    _p.msg_t = 260;
     som_toca("snd_item", 0, false, 0.22);
     casa_checkpoint();
 }
