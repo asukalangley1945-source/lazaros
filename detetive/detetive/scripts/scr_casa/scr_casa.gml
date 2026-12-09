@@ -210,6 +210,7 @@ function casa_limpa_flags() {
     global.prologo.cafe = false;
     global.prologo.rosto = false;
     global.prologo.cortina = false;
+    global.prologo.luz = 0;
     global.prologo.correio = false;
     global.prologo.radio = false;
     global.prologo.saida = false;
@@ -266,10 +267,10 @@ function casa_revisita() {
     global.prologo.cena = "sala";
     global.prologo.fase = 3;
     global.prologo.t = 0;
-    global.prologo.luz = 1;
     global.prologo.x = 390;
     global.prologo.y = CS_FEET;
     global.prologo.vestido = true;
+    global.prologo.luz = 0;
     global.prologo.cam_x = 0;
     global.prologo.msg = "";
     global.prologo.msg_t = 0;
@@ -282,7 +283,6 @@ function casa_revisita() {
     global.cs_para = "";
     global.cs_fase = 3;
     global.cs_t = 0;
-    global.cs_luz = 1;
     global.cs_x = 390;
     global.cs_y = CS_FEET;
     global.cs_cam_x = 0;
@@ -292,6 +292,7 @@ function casa_revisita() {
     global.cs_pe = 1;
     global.cs_som = 0;
     global.cs_andou = true;
+    global.cs_luz = 0;   // a cortina fecha de novo: a luz é a cortina
 
     casa_registra_visita();
     casa_ambiente(false);
@@ -389,7 +390,10 @@ function casa_step() {
 
     // O relógio continua avançando no mesmo ritmo em todas as cenas e transições.
     global.hora += minutos_por_passo;
-    global.cs_luz = clamp(global.cs_luz + 0.0016, 0, 1);
+    // A luz do quarto é a cortina: fechada, o quarto fica escuro; aberta, a
+    // manhã entra aos poucos. (Antes subia sozinha, e a cortina abria sem E.)
+    if (global.prologo.cortina) global.cs_luz = clamp(global.cs_luz + 0.008, 0, 1);
+    else global.cs_luz = clamp(global.cs_luz - 0.02, 0, 1);
 
     // transição de porta: só ela responde
     if (global.cs_troca > 0) { casa_troca_step(); return; }
@@ -422,7 +426,7 @@ function casa_step() {
             global.cs_fase = 3;
             global.cs_pe = 1;
             global.cs_x = 162;
-            _p.msg = "A luz já subiu. A / D ou setas: andar. E: observar.";
+            _p.msg = "Em pé. A / D ou setas: andar. E na janela: abrir a cortina.";
             _p.msg_t = 260;
             casa_checkpoint();
         }
@@ -568,6 +572,7 @@ function casa_interage() {
         if (_perto) {
             _achou = _it.nome;
             _p.hint = "E: " + casa_verbo(_it.nome);
+            if (_it.nome == "janela" && !_p.cortina) _p.hint = "E: abrir a cortina";
             _p.hint_t = 4;
             if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)) casa_usa(_it);
             break;
@@ -658,9 +663,16 @@ function casa_usa(_it) {
             return;
         case "delegacia": casa_finish(); return;
         case "janela":
-            _p.msg = _p.cortina ? "A claridade já tomou o quarto." : "O prédio em frente ainda tem as luzes acesas.";
-            if (!_p.cortina) { _p.cortina = true; global.cs_luz = 1; som_toca("snd_vidro", 0, false, 0.3); }
-            else som_toca("snd_passaro", 0, false, 0.16);
+            if (!_p.cortina) {
+                _p.cortina = true;
+                _p.msg = "A cortina corre. A manhã entra no quarto.";
+                _p.msg_t = 220;
+                som_toca("snd_vidro", 0, false, 0.3);
+            } else {
+                _p.msg = "A claridade já tomou o quarto.";
+                _p.msg_t = 180;
+                som_toca("snd_passaro", 0, false, 0.16);
+            }
             break;
         case "guarda_roupa":
             if (!_p.vestido) {
@@ -1000,9 +1012,9 @@ function casa_draw() {
         casa_draw_personagem();
     }
 
-    // Só o quarto começa escuro; a claridade não apaga nos outros cômodos.
-    var _esc = (global.prologo.cena == "quarto" && global.cs_fase < 3)
-        ? (1 - global.cs_luz) * 0.66 : 0;
+    // O quarto é o único cômodo que escurece: a claridade dele é a cortina, e
+    // a cortina é a luz (cs_luz). Os outros cômodos não têm esse escurecimento.
+    var _esc = (global.prologo.cena == "quarto") ? (1 - global.cs_luz) * 0.66 : 0;
     if (_esc > 0.01) {
         draw_set_color(c_black);
         draw_set_alpha(_esc);
@@ -1569,12 +1581,24 @@ function casa_draw_janela() {
     draw_set_color(global.cs_mad);
     draw_rectangle(_wx + _ww / 2 - 1, _wy, _wx + _ww / 2, _wy + _wh, false);
     draw_rectangle(_wx, _wy + _wh / 2 - 1, _wx + _ww, _wy + _wh / 2, false);
-    // cortina: abre com a luz
-    var _ab = 11 * _l;
-    draw_set_color(global.cs_tec);
+    // cortina: FECHADA com o quarto escuro (luz 0) e corre para as bordas quando
+    // a manhã entra (luz 1). As pregas acompanham a dobra. (Antes o caminho era
+    // o contrário: escuro = janela limpa.)
     draw_rectangle(_wx - 9, _wy - 9, _wx + _ww + 9, _wy - 5, false);
-    draw_rectangle(_wx - 9, _wy - 5, _wx - 9 + _ab, _wy + _wh, false);
-    draw_rectangle(_wx + _ww + 9 - _ab, _wy - 5, _wx + _ww + 9, _wy + _wh, false);
+    var _meia = 3 + (1 - _l) * (_ww / 2 + 6);
+    // A cortina e mais escura que o ceu de proposito: no quarto escuro, um
+    // tecido claro (cs_tec) ficava da mesma luminancia que o ceu e a janela
+    // fechada parecia aberta.
+    draw_set_color(global.cs_mad2);
+    draw_rectangle(_wx - 9, _wy - 5, _wx - 9 + _meia, _wy + _wh, false);
+    draw_rectangle(_wx + _ww + 9 - _meia, _wy - 5, _wx + _ww + 9, _wy + _wh, false);
+    draw_set_color(global.cs_mad);
+    for (var _p = 1; _p <= 3; _p++) {
+        var _f1 = _wx - 9 + _meia * _p / 4;
+        var _f2 = _wx + _ww + 9 - _meia + _meia * _p / 4;
+        draw_rectangle(_f1, _wy - 5, _f1, _wy + _wh, false);
+        draw_rectangle(_f2, _wy - 5, _f2, _wy + _wh, false);
+    }
     // facho de luz no chão
     var _fx = _wx + _ww / 2;
     gpu_set_blendmode(bm_add);
@@ -1753,150 +1777,14 @@ function casa_rows(_rows, _pal, _left, _top, _passo = 2) {
 }
 
 function casa_geladeira_pinta() {
-    draw_clear_alpha(make_color_rgb(8, 10, 11), 1);
+    // O interior e um sprite de pixel art (spr_geladeira_int, 426x240), gerado
+    // por arte/gerador/gerar_geladeira_pixel.py no lugar do desenho por
+    // draw_rectangle. As caixas de clique de casa_geladeira_item_em() batem com
+    // os itens do sprite; o realce continua por cima.
+    draw_clear_alpha(c_black, 1);
     draw_set_alpha(1);
-
-    // O enquadramento estreito, as paredes em perspectiva e a porta aberta.
-    draw_set_color(make_color_rgb(20, 25, 25));
-    draw_rectangle(38, 0, 390, 240, false);
-    draw_set_color(make_color_rgb(55, 66, 62));
-    draw_rectangle(47, 0, 374, 240, false);
-    draw_set_color(make_color_rgb(34, 43, 42));
-    draw_triangle(51, 18, 99, 42, 99, 211, false);
-    draw_triangle(51, 18, 99, 211, 57, 230, false);
-    draw_triangle(373, 18, 329, 42, 329, 211, false);
-    draw_triangle(373, 18, 329, 211, 370, 230, false);
-    draw_set_color(make_color_rgb(75, 90, 79));
-    draw_triangle(51, 18, 373, 18, 329, 43, false);
-    draw_triangle(51, 18, 329, 43, 99, 43, false);
-    draw_set_color(make_color_rgb(44, 55, 51));
-    draw_rectangle(99, 43, 329, 211, false);
-    draw_set_color(make_color_rgb(67, 82, 71));
-    draw_triangle(57, 230, 99, 211, 329, 211, false);
-    draw_triangle(57, 230, 329, 211, 370, 230, false);
-
-    // Luz fria no teto e manchas fixas na parede, sem ruído animado.
-    draw_set_color(make_color_rgb(102, 125, 102));
-    draw_rectangle(145, 26, 278, 39, false);
-    draw_set_color(make_color_rgb(176, 202, 157));
-    draw_rectangle(157, 28, 268, 35, false);
-    draw_set_alpha(0.3);
-    draw_set_color(make_color_rgb(191, 216, 168));
-    draw_triangle(145, 35, 278, 35, 212, 83, false);
-    draw_set_alpha(1);
-    for (var i = 0; i < 32; i++) {
-        var _sx = 105 + ((i * 37 + 13) mod 214);
-        var _sy = 48 + ((i * 23 + 7) mod 153);
-        draw_set_color((i mod 3 == 0)
-            ? make_color_rgb(55, 69, 61) : make_color_rgb(48, 61, 55));
-        draw_rectangle(_sx, _sy, _sx + 1 + (i mod 3), _sy + 1, false);
-    }
-
-    // Prateleiras de vidro, com uma garrafa, um pote e uma refeicao guardada.
-    draw_set_color(make_color_rgb(24, 31, 31));
-    draw_rectangle(89, 92, 345, 104, false);
-    draw_rectangle(89, 151, 345, 164, false);
-    draw_rectangle(89, 207, 345, 220, false);
-    draw_set_color(make_color_rgb(139, 158, 136));
-    draw_rectangle(91, 91, 342, 96, false);
-    draw_rectangle(91, 150, 342, 154, false);
-    draw_rectangle(91, 206, 342, 210, false);
-    draw_set_color(make_color_rgb(91, 109, 99));
-    draw_rectangle(98, 97, 338, 100, false);
-    draw_rectangle(98, 155, 338, 159, false);
-    draw_rectangle(98, 211, 338, 215, false);
-
-    draw_set_color(make_color_rgb(35, 43, 42));
-    draw_rectangle(119, 57, 153, 91, false);
-    draw_set_color(make_color_rgb(109, 111, 91));
-    draw_rectangle(122, 61, 150, 90, false);
-    draw_set_color(make_color_rgb(65, 48, 43));
-    draw_rectangle(117, 55, 155, 61, false);
-    draw_set_color(make_color_rgb(95, 55, 45));
-    draw_rectangle(129, 70, 143, 82, false);
-    draw_set_color(make_color_rgb(55, 65, 62));
-    draw_rectangle(211, 69, 285, 91, false);
-    draw_set_color(make_color_rgb(104, 119, 109));
-    draw_rectangle(215, 73, 281, 89, false);
-    draw_set_color(make_color_rgb(38, 48, 53));
-    draw_rectangle(208, 66, 288, 73, false);
-    draw_set_color(make_color_rgb(113, 103, 75));
-    draw_rectangle(225, 82, 272, 88, false);
-
-    // Caixa de leite e a sobra de uma refeicao no prato.
-    draw_set_color(make_color_rgb(31, 41, 47));
-    draw_rectangle(115, 116, 159, 151, false);
-    draw_triangle(115, 116, 137, 103, 159, 116, false);
-    draw_set_color(make_color_rgb(93, 111, 112));
-    draw_rectangle(120, 117, 154, 147, false);
-    draw_set_color(make_color_rgb(166, 171, 151));
-    draw_rectangle(123, 123, 152, 140, false);
-    draw_set_color(make_color_rgb(36, 49, 58));
-    draw_rectangle(119, 141, 155, 149, false);
-    draw_set_color(make_color_rgb(36, 45, 43));
-    draw_rectangle(226, 138, 297, 151, false);
-    draw_set_color(make_color_rgb(153, 161, 143));
-    draw_ellipse(226, 134, 296, 150, false);
-    draw_set_color(make_color_rgb(108, 99, 71));
-    draw_ellipse(249, 130, 282, 146, false);
-    draw_set_color(make_color_rgb(77, 89, 72));
-    draw_ellipse(257, 132, 275, 143, false);
-
-    // A gaveta inferior quase vazia.
-    draw_set_color(make_color_rgb(29, 38, 37));
-    draw_rectangle(91, 177, 343, 207, false);
-    draw_set_color(make_color_rgb(53, 67, 57));
-    draw_rectangle(99, 181, 334, 202, false);
-    draw_set_color(make_color_rgb(67, 84, 60));
-    draw_triangle(145, 198, 162, 183, 184, 198, false);
-    draw_triangle(159, 198, 178, 181, 203, 198, false);
-    draw_set_color(make_color_rgb(93, 105, 68));
-    draw_rectangle(216, 184, 286, 199, false);
-
-    // Bolsos da porta: poucos condimentos e uma garrafa escura.
-    draw_set_color(make_color_rgb(36, 45, 44));
-    draw_triangle(353, 17, 426, 4, 426, 236, false);
-    draw_triangle(353, 17, 426, 236, 353, 221, false);
-    draw_set_color(make_color_rgb(66, 79, 74));
-    draw_triangle(361, 25, 421, 14, 421, 228, false);
-    draw_triangle(361, 25, 421, 228, 361, 214, false);
-    draw_set_color(make_color_rgb(26, 35, 35));
-    draw_rectangle(356, 84, 426, 92, false);
-    draw_rectangle(357, 151, 426, 159, false);
-    draw_rectangle(359, 207, 426, 215, false);
-    draw_set_color(make_color_rgb(124, 132, 117));
-    draw_rectangle(359, 83, 426, 86, false);
-    draw_rectangle(360, 150, 426, 153, false);
-    draw_rectangle(362, 206, 426, 209, false);
-
-    draw_set_color(make_color_rgb(51, 43, 39));
-    draw_rectangle(365, 66, 389, 82, false);
-    draw_set_color(make_color_rgb(112, 99, 72));
-    draw_rectangle(367, 69, 387, 80, false);
-    draw_set_color(make_color_rgb(58, 45, 41));
-    draw_rectangle(396, 40, 411, 81, false);
-    draw_rectangle(393, 50, 414, 76, false);
-    draw_set_color(make_color_rgb(74, 67, 47));
-    draw_rectangle(399, 35, 408, 43, false);
-    draw_set_color(make_color_rgb(37, 57, 46));
-    draw_rectangle(366, 170, 390, 202, false);
-    draw_rectangle(371, 160, 386, 175, false);
-    draw_set_color(make_color_rgb(76, 80, 57));
-    draw_rectangle(373, 155, 384, 162, false);
-    draw_set_color(make_color_rgb(90, 72, 52));
-    draw_rectangle(367, 188, 390, 195, false);
-
+    draw_sprite(spr_geladeira_int, 0, 0, 0);
     if (global.cs_geladeira_sel != "") casa_geladeira_realce();
-
-    // Borda escura e vinheta para manter o foco no interior iluminado.
-    draw_set_color(make_color_rgb(20, 27, 27));
-    draw_rectangle(39, 0, 54, 240, false);
-    draw_rectangle(374, 0, 390, 240, false);
-    draw_set_color(c_black);
-    draw_set_alpha(0.48);
-    draw_rectangle(0, 0, 27, 240, false);
-    draw_rectangle(399, 0, 426, 240, false);
-    draw_set_alpha(1);
 }
 
 function casa_geladeira_item_em(_x, _y) {
