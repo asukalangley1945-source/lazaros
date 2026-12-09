@@ -204,6 +204,9 @@ function ui_action_pressed(_action) {
     if (keyboard_check_pressed(_binding)) return true;
     if (_action == "confirm"
         && (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space))) return true;
+    // W/S acompanham as setas na navegacao vertical (menus, dialogos e listas).
+    if (_action == "up" && keyboard_check_pressed(ord("W"))) return true;
+    if (_action == "down" && keyboard_check_pressed(ord("S"))) return true;
 
     var _count = gamepad_get_device_count();
     for (var i = 0; i < _count; i++) {

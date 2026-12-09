@@ -16,6 +16,8 @@ function menu_init() {
     global.pause_open = false;
     global.pause_sel = 0;
     global.pause_msg = "";
+    global.pause_tela = 0;   // 0 = pausa, 1 = opcoes
+    global.pause_opt = 0;    // linha marcada nas opcoes
     global.me_t = 0;         // relogio da animacao
     global.me_surf = -1;     // a cena estatica (criada na primeira draw)
     global.me_chuva = [];
@@ -69,19 +71,25 @@ function menu_pause_abrir() {
     global.pause_open = true;
     global.pause_sel = 0;
     global.pause_msg = "";
+    global.pause_tela = 0;
+    global.pause_opt = 0;
 }
 
 function menu_pause_opcoes() {
-    return ["Continuar", "Salvar", "Voltar ao menu principal"];
+    return ["Continuar", "Salvar", "Opções", "Voltar ao menu principal"];
 }
 
 function menu_pause_op_rect(_i) {
-    var _y = 318 + _i * 58;
+    var _y = 314 + _i * 52;
     return [382, _y - 8, 896, _y + 42];
 }
 
 function menu_pause_step() {
-    if (keyboard_check_pressed(vk_escape)) {
+    if (global.pause_tela == 1) {
+        menu_options_step();
+        return;
+    }
+    if (ui_action_pressed("cancel")) {
         global.pause_open = false;
         return;
     }
@@ -100,7 +108,7 @@ function menu_pause_step() {
     var _gx = device_mouse_x_to_gui(0);
     var _gy = device_mouse_y_to_gui(0);
     var _escolha = -1;
-    if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)) {
+    if (ui_action_pressed("confirm")) {
         _escolha = global.pause_sel;
     } else if (mouse_check_button_pressed(mb_left)) {
         for (var i = 0; i < _n; i++) {
@@ -122,9 +130,97 @@ function menu_pause_step() {
             global.pause_msg = sv_gravar() ? "Save gravado." : "Nao foi possivel salvar.";
             break;
         case 2:
+            global.pause_tela = 1;
+            global.pause_opt = 0;
+            global.pause_msg = "";
+            break;
+        case 3:
             global.pause_open = false;
             menu_start();
             break;
+    }
+}
+
+// ---------- opcoes (acessibilidade) ----------
+// Valores persistidos em ui_options.json por ui_options_save(); o jogo le
+// text_scale/typewriter_cps/panel_alpha/ui_volume em todos os desenhos de UI.
+function menu_opt_defs() {
+    return [
+        { key: "text_scale",     label: "Tamanho do texto",     min: 0.8,  max: 1.5, step: 0.05 },
+        { key: "typewriter_cps", label: "Velocidade do texto",  min: 20,   max: 90,  step: 4 },
+        { key: "panel_alpha",    label: "Opacidade do painel",  min: 0.55, max: 1,   step: 0.05 },
+        { key: "ui_volume",      label: "Volume da interface",  min: 0,    max: 1,   step: 0.1 }
+    ];
+}
+
+function menu_opt_rect(_i) {
+    var _y = 320 + _i * 44;
+    return [382, _y, 896, _y + 38];
+}
+
+function menu_opt_value_text(_def) {
+    var _v = global.ui.options[$ _def.key];
+    if (_def.key == "typewriter_cps") return string(round(_v)) + " letras/s";
+    return string(round(_v * 100)) + "%";
+}
+
+function menu_opt_apply(_def, _dir) {
+    var _v = global.ui.options[$ _def.key];
+    var _passo = _def.step * _dir;
+    var _novo = clamp(_v + _passo, _def.min, _def.max);
+    // encaixa no passo para nao acumular erro de ponto flutuante
+    _novo = _def.min + round((_novo - _def.min) / _def.step) * _def.step;
+    global.ui.options[$ _def.key] = clamp(_novo, _def.min, _def.max);
+    som_toca("snd_clique", 0, false, global.ui.options.ui_volume);
+}
+
+function menu_options_close() {
+    global.pause_tela = 0;
+    if (ui_options_save()) global.pause_msg = "Opções salvas.";
+    else global.pause_msg = global.ui.options_error;
+    som_toca("snd_clique_tonal");
+}
+
+function menu_options_step() {
+    var _defs = menu_opt_defs();
+    var _n = array_length(_defs);
+    if (ui_action_pressed("cancel")) {
+        menu_options_close();
+        return;
+    }
+
+    var _cima = keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"));
+    var _baixo = keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"));
+    if (global.ui.pad_id >= 0) {
+        _cima = _cima || gamepad_button_check_pressed(global.ui.pad_id, gp_padu);
+        _baixo = _baixo || gamepad_button_check_pressed(global.ui.pad_id, gp_padd);
+    }
+    if (_cima) {
+        global.pause_opt = (global.pause_opt - 1 + _n) mod _n;
+        som_toca("snd_selecao");
+    }
+    if (_baixo) {
+        global.pause_opt = (global.pause_opt + 1) mod _n;
+        som_toca("snd_selecao");
+    }
+
+    var _menos = keyboard_check_pressed(vk_left) || keyboard_check_pressed(ord("A"));
+    var _mais = keyboard_check_pressed(vk_right) || keyboard_check_pressed(ord("D"));
+    if (global.ui.pad_id >= 0) {
+        _menos = _menos || gamepad_button_check_pressed(global.ui.pad_id, gp_padl);
+        _mais = _mais || gamepad_button_check_pressed(global.ui.pad_id, gp_padr);
+    }
+    if (_menos) menu_opt_apply(_defs[global.pause_opt], -1);
+    if (_mais) menu_opt_apply(_defs[global.pause_opt], 1);
+
+    var _gx = device_mouse_x_to_gui(0);
+    var _gy = device_mouse_y_to_gui(0);
+    for (var i = 0; i < _n; i++) {
+        var _r = menu_opt_rect(i);
+        if (!menu_hit(_gx, _gy, _r[0], _r[1], _r[2], _r[3])) continue;
+        global.pause_opt = i;
+        if (mouse_check_button_pressed(mb_left)) menu_opt_apply(_defs[i], 1);
+        break;
     }
 }
 
@@ -489,6 +585,45 @@ function menu_draw_ajuda(_ink, _pale, _orange, _chalk) {
     draw_set_halign(fa_left);
 }
 
+function menu_options_draw() {
+    var _chalk = make_color_rgb(241, 239, 226);
+    var _texto = make_color_rgb(216, 201, 168);
+    var _orange = make_color_rgb(217, 119, 47);
+    var _defs = menu_opt_defs();
+    var _gx = device_mouse_x_to_gui(0);
+    var _gy = device_mouse_y_to_gui(0);
+
+    draw_set_font(fnt_jogo);
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_middle);
+    for (var i = 0; i < array_length(_defs); i++) {
+        var _r = menu_opt_rect(i);
+        var _sel = (i == global.pause_opt);
+        var _over = menu_hit(_gx, _gy, _r[0], _r[1], _r[2], _r[3]);
+        if (_sel || _over) {
+            draw_set_color(make_color_rgb(70, 54, 34));
+            draw_rectangle(430, _r[1] + 19, 848, _r[1] + 20, false);
+        }
+        if (_sel) {
+            draw_set_color(_orange);
+            draw_rectangle(402, _r[1] + 8, 406, _r[1] + 30, false);
+        }
+        draw_set_color((_sel || _over) ? _chalk : _texto);
+        draw_text(420, _r[1] + 19, _defs[i].label);
+        draw_set_halign(fa_right);
+        draw_text(858, _r[1] + 19, menu_opt_value_text(_defs[i]));
+        draw_set_halign(fa_left);
+    }
+
+    draw_set_font(fnt_jogo_peq);
+    draw_set_color(make_color_rgb(150, 135, 110));
+    draw_set_halign(fa_center);
+    draw_text(639, 508, "Setas: ajustar    Esc: voltar");
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_color(c_white);
+}
+
 function menu_pause_draw() {
     var _gw = display_get_gui_width();
     var _gh = display_get_gui_height();
@@ -514,9 +649,14 @@ function menu_pause_draw() {
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
     draw_set_font(fnt_menu);
-    var _titulo = "PAUSADO";
+    var _titulo = (global.pause_tela == 1) ? "OPCOES" : "PAUSADO";
     var _titulo_w = string_width(_titulo) + 3 * (string_length(_titulo) - 1);
     menu_texto(fnt_menu, _titulo, (_gw - _titulo_w) / 2, 230, _orange, 3);
+
+    if (global.pause_tela == 1) {
+        menu_options_draw();
+        return;
+    }
 
     for (var i = 0; i < array_length(_ops); i++) {
         var _r = menu_pause_op_rect(i);
@@ -537,7 +677,7 @@ function menu_pause_draw() {
     draw_set_font(fnt_jogo_peq);
     draw_set_color(make_color_rgb(150, 135, 110));
     draw_set_halign(fa_center);
-    draw_text(639, 508, global.pause_msg != "" ? global.pause_msg : "Esc: continuar");
+    draw_text(639, 528, global.pause_msg != "" ? global.pause_msg : "Esc: continuar");
     draw_set_halign(fa_left);
     draw_set_valign(fa_top);
 }

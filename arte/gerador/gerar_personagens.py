@@ -23,12 +23,6 @@ CHARS={
     legs=C(52,58,72),shoe=C(40,32,28),skirt=None,hat=C(58,86,140),glasses=False,mustache=False,scarf=None,cloak=None,face=True),
  'ritinha':dict(skin=C(226,178,138),hair=C(206,206,200),hair2=C(160,160,156),top=C(96,132,84),top2=C(74,104,66),trim=C(232,222,190),
     legs=C(226,178,138),shoe=C(90,70,50),skirt=C(120,150,96),hat=C(222,196,120),glasses=True,bun=True,mustache=False,scarf=None,cloak=None,face=True),
- # --- Lazaros: o protagonista. Cabelo âmbar (o mesmo do sprite lateral, que já
- # aparece na casa, na delegacia e na perseguição), casaco escuro e camisa clara.
- # Antes ele reusava o sprite do João (mesmo PNG), então não tinha identidade.
- 'lazaros':dict(skin=C(232,180,138),hair=C(217,119,47),hair2=C(150,74,26),top=C(44,46,44),top2=C(30,32,30),
-    trim=C(217,227,184),legs=C(40,42,44),shoe=C(18,16,16),skirt=None,
-    hat=None,glasses=False,mustache=False,scarf=None,cloak=None,face=True),
 }
 
 def build(cfg,d,f):

@@ -1366,24 +1366,65 @@ function interior_zoom_draw() {
 }
 
 // ---------- Noite Âmbar ----------
-// A casa acompanha o âmbar da rua (luz_tint), só que mais clara: a vista de
-// perto é onde as pistas se leem, então o escuro não pode engolir o detalhe.
-// A luz da luminária continua quente por cima do âmbar.
+// A casa usa um verde-frio leve; a luz artificial quente cria o contraste sem
+// escurecer os detalhes que precisam ser lidos durante a investigação.
+// O tom acompanha o loop (como o mundo), mas só 22%: a casa é feita de âmbar
+// queimado — um multiply forte do mundo apagaria as pistas.
 function interior_noite_tint() {
-    var _loop = variable_global_exists("loop") ? global.loop : 0;
-    return merge_color(luz_tint(_loop), c_white, 0.22);
+    var _base = make_color_rgb(174, 178, 168);
+    var _loop = (variable_global_exists("loop") && is_real(global.loop)) ? floor(global.loop) : 0;
+    return merge_color(_base, luz_tint(_loop), 0.22);
 }
 
-// Poça de luz quente no chão, sob a luminária (a cena já tem os cones de luz;
-// isto é o âmbar por cima do frio). Coordenadas de cena: (400, 370).
-function interior_noite_luz() {
-    var _f = 1 + 0.04 * sin(current_time / 200);
-    var _cx = INT_OX + 400, _cy = INT_OY + 370;
+// Poça aditiva de luz com miolo mais claro que a borda. _a escala o brilho
+// inteiro (0 = apagada); as cores entram como estão para a fonte manter o tom.
+function interior_poca(_cx, _cy, _r, _c1, _c2, _c3, _a) {
+    if (_a <= 0) return;
+    var _s = clamp(_a, 0, 1);
     gpu_set_blendmode(bm_add);
-    draw_circle_colour(_cx, _cy, 150 * _f, make_color_rgb(60, 44, 12), c_black, false);
-    draw_circle_colour(_cx, _cy, 88 * _f, make_color_rgb(120, 84, 24), c_black, false);
-    draw_circle_colour(_cx, _cy, 40 * _f, make_color_rgb(190, 132, 36), c_black, false);
+    draw_circle_colour(_cx, _cy, _r, merge_color(c_black, _c1, _s), c_black, false);
+    draw_circle_colour(_cx, _cy, _r * 0.6, merge_color(c_black, _c2, _s), c_black, false);
+    draw_circle_colour(_cx, _cy, _r * 0.28, merge_color(c_black, _c3, _s), c_black, false);
     gpu_set_blendmode(bm_normal);
+}
+
+// Luz só onde existe fonte: o abajur da sala (que apaga/fraqueja por loop), a
+// janela da sala, a janela alta da cozinha e a fresta da porta do corredor.
+// A luz de fora varia por loop — a rua não está igual a cada ciclo.
+function interior_noite_luz() {
+    var _loop = (variable_global_exists("loop") && is_real(global.loop)) ? floor(global.loop) : 0;
+    var _cyc = _loop mod 3;                        // 0 normal, 1 fraca, 2 forte
+    var _ext = (_cyc == 1) ? 0.55 : ((_cyc == 2) ? 1.0 : 0.8);
+    _ext *= 1 + 0.05 * sin(current_time / 500);    // respiração lenta, nunca pisca
+
+    var _frio1 = make_color_rgb(14, 24, 34);
+    var _frio2 = make_color_rgb(30, 52, 68);
+    var _frio3 = make_color_rgb(56, 92, 116);
+    var _quente1 = make_color_rgb(60, 44, 12);
+    var _quente2 = make_color_rgb(120, 84, 24);
+    var _quente3 = make_color_rgb(190, 132, 36);
+
+    if (global.int_cena == 0) {
+        // abajur: 0 normal, 1 apagada, 2 fraca (int_v)
+        var _lv = int_v("luz");
+        var _la = (_lv == 1) ? 0 : ((_lv == 2) ? 0.45 : 1);
+        if (_la > 0) {
+            var _f = (1 + 0.04 * sin(current_time / 200)) * _la;
+            interior_poca(INT_OX + 400, INT_OY + 370, 150,
+                          _quente1, _quente2, _quente3, _f);
+        }
+        // janela: a luz fria da rua cai no chão, à frente do sofá
+        interior_poca(INT_OX + 150, INT_OY + 350, 100,
+                      _frio1, _frio2, _frio3, 0.55 * _ext);
+    } else if (global.int_cena == 1) {
+        // janela alta da cozinha: poça fria junto à parede direita
+        interior_poca(INT_OX + 742, INT_OY + 345, 90,
+                      _frio1, _frio2, _frio3, 0.45 * _ext);
+    } else {
+        // corredor: a rua entra pela fresta da porta
+        interior_poca(INT_OX + 400, INT_OY + 330, 95,
+                      _frio1, _frio2, _frio3, 0.40 * _ext);
+    }
 }
 
 // Chamada pelo obj_clock no evento Draw GUI quando global.interior for true
@@ -1421,7 +1462,7 @@ function interior_draw() {
     interior_pinta_cena();
     gpu_set_texfilter(false);   // sem suavizar: cada pixel do surface vira um bloco INT_PS x INT_PS
     draw_surface_ext(global.int_surf, INT_OX, INT_OY, INT_PS, INT_PS, 0, interior_noite_tint(), 1);
-    interior_noite_luz();   // o âmbar da luminária por cima do frio da noite
+    interior_noite_luz();   // poças com fonte: abajur, janela e fresta da porta
     noir_lazaros_casa();    // Lazaros no canto da sala, respirando e olhando para o mouse (scr_noir)
     noir_interior_fx();     // persiana, fumaça, névoa e grão (scr_noir)
     int_vinheta(INT_OX, INT_OY, INT_OX + 800, INT_OY + 440, 0.18);   // as bordas afundam
