@@ -21,6 +21,7 @@ function luz_tint(_loop) {
         make_color_rgb(136, 108, 100),   // 2: mais quente
         make_color_rgb( 94,  96, 116)    // 3+: escuro e frio
     ];
+    if (!is_real(_loop) || _loop < 0 || _loop != floor(_loop)) _loop = 0;
     return _a[clamp(_loop, 0, 3)];
 }
 

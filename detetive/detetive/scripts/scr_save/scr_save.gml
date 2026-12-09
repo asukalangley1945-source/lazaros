@@ -154,6 +154,10 @@ function sv_carregar() {
     _raiz = sv_de(_raiz);
     if (!variable_struct_exists(_raiz, "mem") || !variable_struct_exists(_raiz, "L")
         || !variable_struct_exists(_raiz, "contadores")) return false;
+    var _c = _raiz.contadores;
+    if (!is_struct(_c) || !variable_struct_exists(_c, "loop")) return false;
+    var _loop = _c.loop;
+    if (!is_real(_loop) || _loop < 0 || _loop != floor(_loop)) return false;
 
     // MEM
     var _mem = _raiz.mem;
@@ -180,7 +184,6 @@ function sv_carregar() {
     global.L = _raiz.L;
 
     // contadores / estado
-    var _c = _raiz.contadores;
     global.loop = _c.loop;
     global.dia = _c.dia;
     global.hora = _c.hora;
