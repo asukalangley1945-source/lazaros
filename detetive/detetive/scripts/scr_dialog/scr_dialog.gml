@@ -24,7 +24,7 @@ function dialog_init() {
 // _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural)
 function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
     global.dlg_open = true;
-    sfx(snd_dialogo, 0.3);   // metade do volume (estava alto demais)
+    sfx(snd_dialogo, 0.3 * global.ui.options.ui_volume);
     global.dlg_name = _name;
     global.dlg_lines = [];
     global.dlg_emos = [];
@@ -78,36 +78,39 @@ function dialog_close() {
 
 function dialog_step() {
     if (global.dlg_wait > 0) { global.dlg_wait--; return; }
-    if (keyboard_check_pressed(vk_escape)) { som_toca("snd_clique_tonal"); dialog_close(); return; }
+    if (ui_action_pressed("cancel")) {
+        som_toca("snd_clique_tonal", 0, false, global.ui.options.ui_volume);
+        dialog_close();
+        return;
+    }
     // Q abre a lista de evidencias para confrontar quem esta falando
     if (global.dlg_confront && keyboard_check_pressed(ord("Q"))) { interrog_open(); return; }
 
     var _full = global.dlg_lines[global.dlg_i];
     var _len = string_length(_full);
     if (global.dlg_char < _len) {
-        global.dlg_char += 0.8;
+        global.dlg_char += global.ui.options.typewriter_cps * delta_time / 1000000;
         // o "bip" da fala: um blip a cada 2 letras, com uma das três vozes
         if (floor(global.dlg_char) >= global.dlg_voz_em + 2) {
             global.dlg_voz_em = floor(global.dlg_char);
-            som_toca_varios(["snd_voz", "snd_voz2", "snd_voz3"], 0, 0.5);   // metade do volume
+            som_toca_varios(["snd_voz", "snd_voz2", "snd_voz3"], 0, 0.5 * global.ui.options.ui_volume);
         }
     }
 
-    var _adv = keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_space)
-            || keyboard_check_pressed(vk_enter) || mouse_check_button_pressed(mb_left);
+    var _adv = ui_action_pressed("confirm") || ui_pointer_pressed();
     if (!_adv) return;
 
     if (global.dlg_char < _len) {
         global.dlg_char = _len;            // 1º aperto: mostra a fala inteira
         global.dlg_voz_em = 0;
-        som_toca("snd_clique");
+        som_toca("snd_clique", 0, false, global.ui.options.ui_volume);
     } else if (global.dlg_i < array_length(global.dlg_lines) - 1) {
         global.dlg_i += 1;                 // próxima fala
         global.dlg_char = 0;
         global.dlg_voz_em = 0;
-        som_toca("snd_clique");
+        som_toca("snd_clique", 0, false, global.ui.options.ui_volume);
     } else {
-        som_toca("snd_clique_tonal");
+        som_toca("snd_clique_tonal", 0, false, global.ui.options.ui_volume);
         dialog_close();                    // acabou
     }
 }
@@ -133,9 +136,10 @@ function dialog_wrap(_text, _maxw, _scale) {
 // Escolhe o maior tamanho de texto em que a fala inteira cabe na caixa
 function dialog_fit(_text) {
     var _cands = [2, 1.75, 1.5, 1.25, 1];
+    var _base = global.ui.options.text_scale;
     var _res = undefined;
     for (var k = 0; k < array_length(_cands); k++) {
-        var _s = _cands[k];
+        var _s = _cands[k] * _base;
         var _lines = dialog_wrap(_text, 930, _s);
         var _h = array_length(_lines) * (string_height("A") * _s + 8);
         _res = { s: _s, lines: _lines };
@@ -155,7 +159,7 @@ function dialog_draw() {
     draw_set_color(c_black);
     draw_set_alpha(0.5);
     draw_rectangle(48, 698, 1246, 706, false);
-    draw_set_alpha(0.97);
+    draw_set_alpha(global.ui.options.panel_alpha);
     draw_set_color(_ink);
     draw_rectangle(40, 490, 1238, 690, false);
     draw_set_alpha(1);

@@ -43,6 +43,8 @@ tl_seed();           // os horarios que ele ja conhece do caso
 mural_init();        // mural de investigacao (scr_mural, tecla M)
 interrog_init();     // confronto com evidencias (scr_interrogate, tecla Q)
 menu_init();         // menu principal (scr_menu)
+ui_init();           // pilha de telas, dispositivo ativo, escala GUI e opções JSON
+dialogue_init();     // grafo CRPG; o obj_clock mantém o Draw GUI
 
 // O mundo do loop 0: o que a cidade diz agora (casa + moradores). A memoria
 // do Lazaros comeca vazia; o mundo nao -- ele existe antes de ser examinado.
@@ -63,7 +65,7 @@ view_set_camera(0, cam);
 view_wport[0] = 1278;
 view_hport[0] = 720;
 surface_resize(application_surface, 1278, 720);
-display_set_gui_size(1278, 720);
+ui_gui_configure(1278, 720);
 window_set_size(1278, 720);
 window_center();
 window_set_cursor(cr_none);

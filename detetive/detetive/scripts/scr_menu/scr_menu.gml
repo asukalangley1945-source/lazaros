@@ -544,6 +544,7 @@ function menu_pause_draw() {
 
 function menu_cursor_draw() {
     if (global.time_loop_flash > 0) return;
+    if (global.ui.last_device == "gamepad") return;
 
     var _mx = device_mouse_x_to_gui(0);
     var _my = device_mouse_y_to_gui(0);

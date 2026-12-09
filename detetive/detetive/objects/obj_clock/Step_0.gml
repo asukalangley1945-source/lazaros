@@ -1,4 +1,13 @@
 // ===== obj_clock: EVENTO STEP =====
+ui_update_device();
+ui_sync_legacy();
+
+// Componentes que usam a pilha recebem entrada exclusivamente no estado do topo.
+if (global.ui.manual_override) {
+    ui_dispatch_step();
+    exit;
+}
+
 // Menu principal: enquanto ele esta aberto, o jogo inteiro espera por ele
 if (global.me_open) {
     menu_step();
