@@ -1364,7 +1364,7 @@ function interior_zoom_draw() {
 // as pistas se leem, então o escuro não pode engolir o detalhe. A luz da
 // luminária continua quente por cima do frio.
 function interior_noite_tint() {
-    return make_color_rgb(168, 178, 198);
+    return make_color_rgb(174, 178, 168);
 }
 
 // Poça de luz quente no chão, sob a luminária (a cena já tem os cones de luz;

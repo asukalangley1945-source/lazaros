@@ -8,7 +8,7 @@ function luz_init() {
     global.op_grain = true;        // granulado sutil (F2 desliga)
     global.op_letterbox = true;    // barras cinematograficas (F3 desliga)
     global.world_tint = luz_tint(global.loop);
-    global.actor_tint = make_color_rgb(172, 170, 172);   // personagens: neutro, sem o azul de antes
+    global.actor_tint = make_color_rgb(166, 164, 156);   // pele/roupa mantem calor sem amarelar o mundo
     global.luz_lamps = [];
     global.luz_casas = [];
 }
@@ -16,10 +16,10 @@ function luz_init() {
 // O mundo a noite: sombras frias. Cada loop desloca o tom (e perceptivel).
 function luz_tint(_loop) {
     var _a = [
-        make_color_rgb(140, 142, 148),   // 0: noite verde-cinza, quase neutra
-        make_color_rgb(142, 128, 128),   // 1: dessaturada e levemente avermelhada
-        make_color_rgb(150, 130, 108),   // 2: amarelada, mais contraste com as luzes
-        make_color_rgb(104, 108, 120)    // 3+: fria, desbotada e estranha
+        make_color_rgb(112, 116, 108),   // 0: noite verde-cinza com calor localizado
+        make_color_rgb(118, 104, 96),    // 1: dessaturada e levemente avermelhada
+        make_color_rgb(126, 112, 92),    // 2: ambar envelhecido, mais contraste
+        make_color_rgb(88, 94, 96)       // 3+: fria, desbotada e estranha
     ];
     if (!is_real(_loop) || _loop < 0 || _loop != floor(_loop)) _loop = 0;
     return _a[clamp(_loop, 0, 3)];
@@ -58,16 +58,19 @@ function luz_oscila(_fase) {
 }
 
 // ---------- luz no chao ----------
-// Um conjunto de circulos concentricos em modo aditivo: o centro acumula mais.
+// Uma piscina eliptica em modo aditivo, com o centro mais concentrado.
 function luz_piscina(_x, _y, _r, _cor, _a) {
     gpu_set_blendmode(bm_add);
     draw_set_color(_cor);
-    for (var i = 1; i <= 8; i++) {
-        draw_set_alpha(_a);
-        draw_circle(_x, _y, _r * i / 8, false);
+    for (var i = 8; i >= 1; i--) {
+        var _t = i / 8;
+        draw_set_alpha(_a * (1 - _t) * (1 - _t));
+        draw_ellipse(_x - _r * _t, _y - _r * 0.22 * _t,
+                     _x + _r * _t, _y + _r * 0.22 * _t, false);
     }
     gpu_set_blendmode(bm_normal);
     draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 // Uma poca: reflexo alongado da luz no chao molhado
@@ -78,6 +81,7 @@ function luz_poca(_x, _y, _cor) {
     draw_set_alpha(0.18);
     draw_ellipse(_x - 3, _y - 1, _x + 3, _y + 1, false);
     draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 // ---------- o mundo a noite (Called by obj_background Draw) ----------
@@ -94,7 +98,7 @@ function luz_desenha() {
     for (var i = 0; i < array_length(global.luz_lamps); i++) {
         var _p = global.luz_lamps[i];
         if (_p[0] < _vx - 90 || _p[0] > _vx + _vw + 90) continue;
-        luz_piscina(_p[0], _p[1], 46, _ql, 0.055);
+        luz_piscina(_p[0], _p[1], 58, _ql, 0.068);
         luz_poca(_p[0] - 14, _p[1] + 7, _ql);
         luz_poca(_p[0] + 12, _p[1] + 11, _ql);
     }
@@ -114,32 +118,38 @@ function luz_desenha() {
     }
     draw_set_alpha(1);
 
-    // 3) chuva fina
+    // 3) chuva fina e esparsa, para nao competir com a leitura do chao
     draw_set_color(make_color_rgb(190, 200, 220));
-    for (var r = 0; r < 70; r++) {
+    for (var r = 0; r < 42; r++) {
         var _sp = 0.10 + (r mod 4) * 0.02;
         var _rx = ((r * 173.3) + _t * 0.03 * (1 + (r mod 3))) mod (_vw + 40) + _vx - 20;
         var _ry = ((r * 97.7) + _t * _sp) mod (_vh + 20) + _vy - 10;
-        draw_set_alpha(0.10 + (r mod 3) * 0.04);
+        draw_set_alpha(0.07 + (r mod 3) * 0.025);
         draw_line(_rx, _ry, _rx - 1, _ry + 5);
     }
+    gpu_set_blendmode(bm_normal);
     draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 // ---------- brilho proprio de cada prop (Called by obj_prop, depois do sprite) ----------
 function luz_prop_brilho(_kind, _x, _y) {
     if (_kind == "L") {
-        // o poste aceso: um ponto quente no topo
+        // Halo discreto e nucleo definido para identificar a lampada no poste.
         var _ql = make_color_rgb(255, 198, 96);
         gpu_set_blendmode(bm_add);
         draw_set_color(_ql);
         var _osc = luz_oscila(_x * 0.37 + _y * 0.11);
-        for (var i = 1; i <= 6; i++) {
-            draw_set_alpha(0.09 * _osc);
+        for (var i = 6; i >= 1; i--) {
+            draw_set_alpha((0.018 + (6 - i) * 0.009) * _osc);
             draw_circle(_x + 8, _y - 44, 14 * i / 6, false);
         }
         gpu_set_blendmode(bm_normal);
+        draw_set_color(_ql);
+        draw_set_alpha(0.9);
+        draw_circle(_x + 8, _y - 44, 2, false);
         draw_set_alpha(1);
+        draw_set_color(c_white);
     } else if (_kind == "H") {
         // janelas das casas: cada casa tem as suas (acesa, apagada, fraca ou TV fria)
         var _h = floor(_x * 7 + _y * 3) mod 12;
@@ -153,39 +163,50 @@ function luz_prop_brilho(_kind, _x, _y) {
 // Uma janela de casa. _estado: 0 acesa (lampada), 1 apagada, 2 fraca, 3 televisao (luz fria que cintila)
 function luz_janela(_cx, _cy, _estado, _fase) {
     var _cor = make_color_rgb(255, 198, 96);
-    var _a = 0.5;
-    if (_estado == 1) { _a = 0.07; }
-    else if (_estado == 2) { _a = 0.26; }
+    var _a = 0.52;
+    if (_estado == 1) { _a = 0.045; }
+    else if (_estado == 2) { _a = 0.22; }
     else if (_estado == 3) {
         _cor = make_color_rgb(150, 196, 206);
-        _a = (sin(current_time * 0.011 + _fase) > 0.35) ? 0.55 : 0.32;
+        _a = (sin(current_time * 0.011 + _fase) > 0.35) ? 0.50 : 0.28;
+    }
+    if (_estado != 1) {
+        // Halo curto; o retangulo do vidro e desenhado depois para continuar legivel.
+        gpu_set_blendmode(bm_add);
+        draw_set_color(_cor);
+        draw_set_alpha(_a * 0.035);
+        draw_ellipse(_cx - 16, _cy - 13, _cx + 16, _cy + 17, false);
+        draw_set_alpha(_a * 0.07);
+        draw_ellipse(_cx - 9, _cy - 7, _cx + 9, _cy + 10, false);
+        gpu_set_blendmode(bm_normal);
     }
     draw_set_color(_cor);
     draw_set_alpha(_a);
-    draw_rectangle(_cx - 2, _cy - 2, _cx + 2, _cy + 3, false);
+    draw_rectangle(_cx - 3, _cy - 3, _cx + 3, _cy + 4, false);
     if (_estado != 1) {
-        // um respingo suave de luz em volta do vidro
-        gpu_set_blendmode(bm_add);
-        draw_set_alpha(_a * 0.12);
-        draw_circle(_cx, _cy, 7, false);
-        gpu_set_blendmode(bm_normal);
+        draw_set_alpha(_a * 0.55);
+        draw_rectangle(_cx - 1, _cy - 2, _cx + 1, _cy + 2, false);
     }
     draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 // ---------- tela (Draw GUI): granulado + letterbox ----------
 function luz_grain() {
     if (!global.op_grain) return;
+    var _gw = display_get_gui_width();
+    var _gh = display_get_gui_height();
     draw_set_color(make_color_rgb(255, 240, 210));
     // posicoes deterministas (sem irandom no Draw); o padrao muda a cada ~0,1 s
     var _sem = floor(current_time / 100) mod 37;
-    for (var i = 0; i < 100; i++) {
-        var _px = (i * 97 + (i mod 7) * 13 + _sem * 211) mod 1279;
-        var _py = (i * 53 + (i mod 11) * 17 + _sem * 131) mod 719;
-        draw_set_alpha(0.02 + (i mod 4) * 0.010);
+    for (var i = 0; i < 48; i++) {
+        var _px = (i * 97 + (i mod 7) * 13 + _sem * 211) mod _gw;
+        var _py = (i * 53 + (i mod 11) * 17 + _sem * 131) mod _gh;
+        draw_set_alpha(0.01 + (i mod 4) * 0.005);
         draw_point(_px, _py);
     }
     draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 // Barras cinematograficas: so nos momentos narrrativos (dialogo, perseguicao,
@@ -193,11 +214,15 @@ function luz_grain() {
 function luz_cinema() {
     if (!global.op_letterbox) return;
     if (!(global.dlg_open || global.chase_active || global.int_zoom)) return;
+    var _gw = display_get_gui_width();
+    var _gh = display_get_gui_height();
     draw_set_color(c_black);
     draw_set_alpha(1);
-    draw_rectangle(0, 0, 1277, 54, false);
-    draw_rectangle(0, 720 - 54, 1277, 719, false);
+    var _bar = clamp(floor(_gh * 0.075), 32, 54);
+    draw_rectangle(0, 0, _gw - 1, _bar, false);
+    draw_rectangle(0, _gh - _bar, _gw - 1, _gh - 1, false);
     draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 function luz_gui_draw() {
