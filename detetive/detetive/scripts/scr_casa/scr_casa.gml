@@ -321,7 +321,10 @@ function casa_finish() {
     global.prologo.feito = true;
     global.prologo.saida = true;
     global.prologo.cena = "delegacia";
-    global.hora = 20 * 60 + 30;
+    // A manhã termina na delegacia, ainda de dia. Quem atravessa o dia até as
+    // 20:30 é a cutscene de carro (station_finish -> car_cutscene_start).
+    // max(): o relógio do prólogo já correu; nunca faz a manhã voltar no tempo.
+    global.hora = max(global.hora, 8 * 60);
     if (instance_exists(obj_player)) {
         obj_player.x = global.spawn_x;
         obj_player.y = global.spawn_y;

@@ -89,7 +89,9 @@ function sv_gravar() {
             mu_pos:    sv_limpo(global.mu_pos),
             nb_loops:  variable_global_exists("nb_loops") ? sv_limpo(global.nb_loops) : [],
             nb_notes:  variable_global_exists("nb_notes") ? sv_limpo(global.nb_notes) : [],
-            theory_hipoteses: variable_global_exists("theory_hipoteses") ? sv_limpo(global.theory_hipoteses) : []
+            theory_hipoteses: variable_global_exists("theory_hipoteses") ? sv_limpo(global.theory_hipoteses) : [],
+            // Itens combinados na jaqueta (ex.: envelope aberto com as chaves)
+            inv_crafted: variable_global_exists("inv_crafted") ? sv_limpo(global.inv_crafted) : {}
         },
         L: sv_limpo(global.L),
         contadores: {
@@ -105,6 +107,12 @@ function sv_gravar() {
             station_active: global.station_active,
             st_mode: variable_global_exists("st_mode") ? global.st_mode : "inicio",
             st_brief_loop: variable_global_exists("st_brief_loop") ? global.st_brief_loop : -1,
+            // Cutscene de carro: um save no meio da viagem precisa retomar a cena
+            // e o relógio (senão o jogo volta de dia, sem delegacia nem carro).
+            car_active: variable_global_exists("car_active") ? global.car_active : false,
+            car_t: variable_global_exists("car_t") ? global.car_t : 0,
+            car_dur: variable_global_exists("car_dur") ? global.car_dur : 360,
+            car_hora0: variable_global_exists("car_hora0") ? global.car_hora0 : 8 * 60,
             casa_active: variable_global_exists("casa_active") ? global.casa_active : false,
             interior: global.interior, chase_active: global.chase_active,
             dlg_open: global.dlg_open, nb_open: global.nb_open,
@@ -179,6 +187,9 @@ function sv_carregar() {
     // M7 — hipoteses concorrentes (save antigo nao tem esta chave)
     if (variable_struct_exists(_mem, "theory_hipoteses")) global.theory_hipoteses = _mem.theory_hipoteses;
     else global.theory_hipoteses = [];
+    // Itens combinados na jaqueta (save antigo nao tem esta chave)
+    if (variable_struct_exists(_mem, "inv_crafted") && is_struct(_mem.inv_crafted)) global.inv_crafted = _mem.inv_crafted;
+    else global.inv_crafted = {};
 
     // L
     global.L = _raiz.L;
@@ -200,13 +211,23 @@ function sv_carregar() {
     global.station_active = _c.station_active;
     global.st_mode = variable_struct_exists(_c, "st_mode") ? _c.st_mode : "inicio";
     global.st_brief_loop = variable_struct_exists(_c, "st_brief_loop") ? _c.st_brief_loop : -1;
+    // Cutscene de carro (save antigo nao tem estas chaves)
+    global.car_active = variable_struct_exists(_c, "car_active") ? _c.car_active : false;
+    global.car_t = variable_struct_exists(_c, "car_t") ? _c.car_t : 0;
+    global.car_dur = variable_struct_exists(_c, "car_dur") ? _c.car_dur : 360;
+    global.car_hora0 = variable_struct_exists(_c, "car_hora0") ? _c.car_hora0 : 8 * 60;
+    if (global.car_active) car_som_inicia();
     global.casa_active = variable_struct_exists(_c, "casa_active") ? _c.casa_active : false;
     global.interior = _c.interior;
     global.chase_active = _c.chase_active;
-    global.dlg_open = _c.dlg_open;
-    global.nb_open = _c.nb_open;
-    global.theory_mode = _c.theory_mode;
-    global.mu_open = _c.mu_open;
+    // Interfaces transitórias (diálogo, caderno, mural e teoria) não são
+    // retomadas: as falas/páginas/animação não vão para o save e restaurar o
+    // estado aberto lia dados vazios. "Continuar" volta para a exploração
+    // limpa; o caderno e o mural reabrem com Tab/M.
+    global.dlg_open = false;
+    global.nb_open = false;
+    global.theory_mode = 0;
+    global.mu_open = false;
     global.time_loop_flash = _c.time_loop_flash;
     global.porta_active = _c.porta_active;
     global.spawn_x = _c.spawn_x;

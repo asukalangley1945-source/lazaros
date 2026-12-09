@@ -84,8 +84,15 @@ function station_notebook_has(_txt) {
 function station_talk() {
     var _lines;
     if (!global.st_briefed) {
+        // A chegada depois do prólogo é de manhã; o retorno do loop acontece às
+        // 20:30, e a mesma fala não pode dizer "Bom dia" à noite. Usa a mesma
+        // régua da luz da cena (st_mode "inicio" + hora < 18:00) para saves
+        // antigos que ainda guardavam a delegacia ativa às 20:30.
+        var _saudacao = (global.st_mode == "inicio" && global.hora < 18 * 60)
+            ? "{emo:neutro}Bom dia, detetive Lazaros. Acabou de chegar um chamado de assassinato numa cidade vizinha."
+            : "{emo:neutro}Boa noite, detetive Lazaros. O dia passou; a cidade silenciou, mas temos um assassinato.";
         _lines = [
-            "{emo:neutro}Bom dia, detetive Lazaros. Acabou de chegar um chamado de assassinato numa cidade vizinha.",
+            _saudacao,
             "{emo:neutro}Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
             "{emo:neutro}O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
             "{emo:neutro}Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
@@ -447,6 +454,18 @@ function car_cutscene_init() {
     global.car_snd_id = -1;
 }
 
+// Motor/estrada da viagem: toca em loop enquanto a cutscene roda. Fica em uma
+// funcao propria porque um save feito no meio da viagem tambem precisa retomar o som.
+function car_som_inicia() {
+    var _snd = asset_get_index("snd_transito");
+    if (_snd == -1) return;
+    if (global.car_snd_id != -1 && audio_is_playing(global.car_snd_id)) {
+        audio_stop_sound(global.car_snd_id);
+    }
+    var _vol = variable_global_exists("snd_vol") ? global.snd_vol : 1;
+    global.car_snd_id = audio_play_sound(_snd, 8, true, 0.35 * _vol);
+}
+
 function car_cutscene_start() {
     global.car_active = true;
     global.car_t = 0;
@@ -454,14 +473,7 @@ function car_cutscene_start() {
     global.car_hora0 = max(global.hora, 8 * 60);
     if (global.car_hora0 >= 20 * 60 + 30) global.car_hora0 = 9 * 60;
     som_toca("snd_porta_fecha", 0, false, 0.35);
-    var _snd = asset_get_index("snd_transito");
-    if (_snd != -1) {
-        if (global.car_snd_id != -1 && audio_is_playing(global.car_snd_id)) {
-            audio_stop_sound(global.car_snd_id);
-        }
-        var _vol = variable_global_exists("snd_vol") ? global.snd_vol : 1;
-        global.car_snd_id = audio_play_sound(_snd, 8, true, 0.35 * _vol);
-    }
+    car_som_inicia();
 }
 
 function car_portrait_lazaros(_x, _y) {

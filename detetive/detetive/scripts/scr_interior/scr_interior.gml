@@ -605,6 +605,9 @@ function interior_zoom_click(_gx, _gy) {
 
 // Chamada todo frame pelo obj_clock enquanto global.interior for true
 function interior_step() {
+    // O inventario aberto fica por cima da casa: nem o clique nos slots nem o
+    // Esc que fecha a jaqueta podem chegar aos objetos da cena.
+    if (global.inv_open) return;
     var _gx = device_mouse_x_to_gui(0);
     var _gy = device_mouse_y_to_gui(0);
     var _click = mouse_check_button_pressed(mb_left);

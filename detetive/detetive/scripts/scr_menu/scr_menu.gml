@@ -58,6 +58,13 @@ function menu_start() {
     global.me_open = true;
     global.me_tela = 0;
     global.me_sel = 0;
+    // Voltar ao menu encerra uma viagem de carro em andamento e para o motor.
+    if (variable_global_exists("car_snd_id") && global.car_snd_id != -1
+        && audio_is_playing(global.car_snd_id)) {
+        audio_stop_sound(global.car_snd_id);
+    }
+    if (variable_global_exists("car_snd_id")) global.car_snd_id = -1;
+    if (variable_global_exists("car_active")) global.car_active = false;
 }
 
 function menu_pause_pode_abrir() {

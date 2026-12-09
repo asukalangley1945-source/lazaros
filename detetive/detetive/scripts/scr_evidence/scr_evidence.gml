@@ -543,10 +543,14 @@ function inventory_try_combine(_slots, _a, _b) {
     if (variable_struct_exists(global.ev, _ia.id) && variable_struct_exists(global.ev, _ib.id)) {
         var _tipo = ev_relacao_declarada(_ia.id, _ib.id);
         if (_tipo != "") {
-            ev_conecta(_ia.id, _ib.id, _tipo);
-            global.inv_msg = "Conexao na jaqueta: " + _tipo;
             global.inv_msg_t = 180;
-            som_toca("snd_clique_metalico", 0, false, 0.35);
+            if (ev_conecta(_ia.id, _ib.id, _tipo)) {
+                global.inv_msg = "Conexao na jaqueta: " + _tipo;
+                som_toca("snd_clique_metalico", 0, false, 0.35);
+            } else {
+                global.inv_msg = "Esses itens ja estao conectados.";
+                som_toca("snd_negado");
+            }
             return true;
         }
     }

@@ -146,9 +146,11 @@ if (!global.inv_open && keyboard_check_pressed(vk_tab)) {
     exit;
 }
 
-// Dentro da casa o tempo para e o mouse controla a tela
+// Dentro da casa o tempo para e o mouse controla a tela.
+// Se o inventario estava aberto no inicio do frame, a casa nao responde: o Esc
+// que fecha a jaqueta nao pode sair da investigacao no mesmo toque.
 if (global.interior) {
-    interior_step();
+    if (!_inv_was_open) interior_step();
     exit;
 }
 
