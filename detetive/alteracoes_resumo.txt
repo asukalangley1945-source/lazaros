@@ -2487,3 +2487,46 @@ LIMITAÇÕES
 - O validador é estático: não compila nem executa o jogo (o sandbox não tem a
   IDE). A detecção de órfãos é por comparação de eventos do .yy, não por leitura
   do que a IDE realmente montou.
+
+================================================================================
+PARTE 56 — CASA LIMPA NA REVISITA
+Data: 2026-12-08 · Branch: arena/32e1cabb-lazaros (merge de origin/main em 80e35c7)
+================================================================================
+
+1) NOVA funcao casa_limpa_flags() em scripts/scr_casa/scr_casa.gml
+   Zera as flags de rotina da visita: casaco, chave, cafe, rosto, cortina,
+   correio, radio, saida.
+
+2) casa_start(_novo=false) chama casa_limpa_flags() — mas SO quando
+   global.prologo.revisita e verdadeiro.
+   Por que a condicao: casa_start(false) tambem e o caminho do "Continuar"
+   com save feito no meio do PROLOGO (feito == false), onde essas flags sao
+   o progresso da manha. Resetar sempre apagaria o que ja foi feito.
+
+3) casa_revisita() chama casa_limpa_flags() ao entrar na visita (e depois
+   define vestido = true, que nao esta na lista de reset).
+   Era o outro ponto de entrada da revisita: sem isso a casa continuava a
+   entrar "suja" com as flags da manha anterior.
+
+4) Agents.md: secao "Revisita" documenta casa_limpa_flags() e a condicao.
+
+CONFIRMACAO DO FLUXO DA RUA (pedido do usuario)
+- A rua termina mesmo na delegacia. O item { nome: "delegacia", x: CS_RUA_FIM-68 }
+  esta em casa_itens() para a cena "rua", e casa_usa() trata
+  `case "delegacia": casa_finish(); return;`.
+- casa_finish() e definida em scr_casa.gml e chamada APENAS nesse case
+  (grep: nenhuma outra chamada). Ela marca feito/saida, poe o Lazaros na
+  entrada sul da praca, para os sons e chama station_start() com
+  st_mode = "inicio".
+- Na revisita a saida e outra: porta_rua -> casa_revisita_sair() (devolve a
+  praca, nao a delegacia). Nao ha item "delegacia" na revisita.
+
+OBSERVACAO
+- Nao existe flag "porta" em global.prologo. As flags de rotina sao
+  casaco, chave, cafe, vestido, rosto, cortina, correio, radio, saida.
+  "Porta" foi interpretado como a flag de saida (a unica que a porta marca).
+
+VALIDACAO
+- python3 arte/gerador/validar.py -> OK (37 .gml, 7 objetos, 190 recursos,
+  108 sons, 0 problemas).
+- Nao ha teste de runtime: o sandbox nao tem a IDE. Conferir na IDE.
