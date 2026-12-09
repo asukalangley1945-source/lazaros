@@ -2,7 +2,7 @@
 // Nas telas especiais, o Lazaros do mapa fica parado; o prólogo controla cena própria.
 if (global.me_open || global.pause_open
     || (keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir())
-    || global.casa_active || global.interior || global.nb_open || global.dlg_open
+    || global.casa_active || global.interior || global.nb_open || global.inv_open || global.dlg_open
     || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active
     || global.ui.blocks_gameplay()) {
     image_speed = 0;

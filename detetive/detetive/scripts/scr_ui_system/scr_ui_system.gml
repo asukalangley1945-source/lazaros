@@ -278,6 +278,7 @@ function ui_sync_legacy() {
     if (global.interior) array_push(_stack, { state: "INSPECTION_VIEWER", payload: undefined });
     if (global.mu_open) array_push(_stack, { state: "MODAL_CLUES", payload: undefined });
     if (global.nb_open) array_push(_stack, { state: "MODAL_INVENTORY", payload: undefined });
+    if (global.inv_open) array_push(_stack, { state: "MODAL_INVENTORY", payload: undefined });
     if (global.dlg_open || global.crpg_dialogue.active) {
         array_push(_stack, { state: "DIALOGUE", payload: undefined });
     }
