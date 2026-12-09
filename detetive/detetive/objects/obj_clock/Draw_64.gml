@@ -96,3 +96,6 @@ loop_flash_draw();
 // Noite Âmbar: granulado sutil + barras cinematográficas (scr_luz)
 luz_gui_draw();
 draw_set_color(c_white);
+
+// O painel de pausa fica acima da interface normal do jogo.
+if (global.pause_open) menu_pause_draw();

@@ -5,6 +5,16 @@ if (global.me_open) {
     exit;
 }
 
+// Pausa: so abre durante o jogo livre, sem sobrepor outra tela ou interface.
+if (global.pause_open) {
+    menu_pause_step();
+    exit;
+}
+if (keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir()) {
+    menu_pause_abrir();
+    exit;
+}
+
 // F9: save manual (MEM + L + contadores + MUNDO)
 if (keyboard_check_pressed(vk_f9)) {
     if (global.casa_active) casa_sync_state();

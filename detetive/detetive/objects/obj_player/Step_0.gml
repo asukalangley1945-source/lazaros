@@ -1,6 +1,9 @@
 // ===== obj_player: EVENTO STEP =====
 // Nas telas especiais, o Lazaros do mapa fica parado; o prólogo controla cena própria.
-if (global.me_open || global.casa_active || global.interior || global.nb_open || global.dlg_open || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active) {
+if (global.me_open || global.pause_open
+    || (keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir())
+    || global.casa_active || global.interior || global.nb_open || global.dlg_open
+    || global.theory_mode != 0 || global.chase_active || global.station_active || global.porta_active) {
     image_speed = 0;
     vel_x = 0;
     vel_y = 0;

@@ -183,8 +183,15 @@ function casa_paletas() {
     };
 }
 
+function casa_loop_atual() {
+    if (!variable_global_exists("loop")) return 0;
+    var _loop = global.loop;
+    if (!is_real(_loop) || _loop < 0 || _loop != floor(_loop)) return 0;
+    return _loop;
+}
+
 function casa_variante() {
-    return global.loop mod 3;
+    return casa_loop_atual() mod 3;
 }
 
 // ============================================================================
@@ -229,7 +236,7 @@ function casa_start(_novo = true) {
 // A porta direita da praça só leva à casa depois que o prólogo foi concluído.
 function casa_revisita() {
     casa_normaliza_estado();
-    if (global.loop < 1 || !global.prologo.feito || global.casa_active) return false;
+    if (casa_loop_atual() < 1 || !global.prologo.feito || global.casa_active) return false;
 
     global.prologo.revisita = true;
     global.prologo.cena = "sala";
@@ -457,7 +464,7 @@ function casa_itens() {
                 { nome: "relogio", x: 216, w: 14, dito: "O relógio adianta cinco minutos. Nunca acerto os ponteiros." },
                 { nome: "marca_parede", x: 235, w: 8, dito: "A tinta ao redor dos pregos perdeu a cor de outro jeito.", zoom: true, zx: 235, zy: 91, titulo: "O retângulo na parede" },
                 { nome: "foto", x: 258, w: 16, dito: "A foto na beira do rio está torta. Faz tempo que não vejo as duas.", zoom: true, zx: 258, zy: 94, titulo: "A fotografia do rio" },
-                { nome: "roupa", x: 282, w: 10, dito: "A camisa de ontem. Amanhã eu junto." },
+                { nome: "guarda_roupa", x: 285, w: 9, dito: "A farda esta no guarda-roupa." },
                 { nome: "janela", x: 316, w: 22, dito: "A rua está acordando antes de mim." },
                 { nome: "porta_banheiro", x: 375, w: 18, porta: true, base: 188 }
             ];
@@ -537,6 +544,7 @@ function casa_verbo(_nome) {
         case "relogio": return "olhar o relógio";
         case "foto":    return "olhar a foto";
         case "marca_parede": return "examinar a parede";
+        case "guarda_roupa": return "vestir a farda";
         case "rejunte": return "olhar o azulejo";
         case "gaveta": return "olhar a gaveta";
         case "quadro": return "examinar o quadro";
@@ -586,7 +594,11 @@ function casa_usa(_it) {
         case "porta_sala": casa_troca_cena("sala"); return;
         case "porta_casa": casa_troca_cena("sala"); return;
         case "porta_rua":
-            _p.vestido = true;
+            if (!_p.vestido) {
+                _p.msg = "A farda ainda esta no quarto. Nao vou sair sem ela.";
+                _p.msg_t = 220;
+                return;
+            }
             if (!_p.casaco || !_p.chave) {
                 _p.casaco = true;
                 _p.chave = true;
@@ -605,7 +617,16 @@ function casa_usa(_it) {
             if (!_p.cortina) { _p.cortina = true; global.cs_luz = 1; som_toca("snd_vidro", 0, false, 0.3); }
             else som_toca("snd_passaro", 0, false, 0.16);
             break;
-        case "cama": case "livro": case "relogio": case "foto": case "roupa":
+        case "guarda_roupa":
+            if (!_p.vestido) {
+                _p.vestido = true;
+                _p.msg = "A farda estava no guarda-roupa. Agora posso sair.";
+            } else {
+                _p.msg = "A farda esta no lugar de sempre.";
+            }
+            som_toca("snd_clique_metalico", 0, false, 0.22);
+            break;
+        case "cama": case "livro": case "relogio": case "foto":
             _p.msg = _it.dito;
             som_toca((_n == "relogio") ? "snd_tique" : "snd_clique_metalico", 0, false, 0.22);
             break;
@@ -638,7 +659,6 @@ function casa_usa(_it) {
             break;
         case "casaco":
             _p.casaco = true;
-            _p.vestido = true;
             _p.msg = "O casaco ainda guarda cheiro de chuva.";
             som_toca("snd_clique_metalico", 0, false, 0.22);
             break;
@@ -714,7 +734,7 @@ function casa_usa_revisita(_it) {
 }
 
 function casa_texto_loop(_it) {
-    var _v = global.loop mod 3;
+    var _v = casa_variante();
     switch (_it.nome) {
         case "livro":
             if (_v == 0) return "A marca de café secou na mesma página; o livro continua aberto.";
@@ -753,16 +773,18 @@ function casa_texto_loop(_it) {
 }
 
 function casa_registra_visita() {
+    var _loop = casa_loop_atual();
     for (var i = 0; i < array_length(global.prologo.visitas); i++) {
-        if (global.prologo.visitas[i] == global.loop) return;
+        if (global.prologo.visitas[i] == _loop) return;
     }
-    array_push(global.prologo.visitas, global.loop);
+    array_push(global.prologo.visitas, _loop);
 }
 
 function casa_inspecao_ja_vista(_nome) {
+    var _loop = casa_loop_atual();
     for (var i = 0; i < array_length(global.prologo.inspecoes); i++) {
         var _reg = global.prologo.inspecoes[i];
-        if (_reg.loop == global.loop && _reg.nome == _nome) return true;
+        if (_reg.loop == _loop && _reg.nome == _nome) return true;
     }
     return false;
 }
@@ -775,7 +797,7 @@ function casa_zoom_abrir(_it, _texto = "") {
     if (casa_inspecao_ja_vista(_it.nome)) {
         _p.msg = casa_texto_releitura(_it);
     } else {
-        array_push(_p.inspecoes, { loop: global.loop, nome: _it.nome });
+        array_push(_p.inspecoes, { loop: casa_loop_atual(), nome: _it.nome });
     }
     _p.msg_t = 260;
     som_toca("snd_item", 0, false, 0.22);
@@ -783,7 +805,7 @@ function casa_zoom_abrir(_it, _texto = "") {
 }
 
 function casa_texto_releitura(_it) {
-    var _v = global.loop mod 3;
+    var _v = casa_variante();
     switch (_it.nome) {
         case "livro": return "A dobra continua no mesmo parágrafo. A mancha não avançou.";
         case "marca_parede": return "A borda clara ainda contorna os furos, sem marca nova.";
@@ -799,7 +821,7 @@ function casa_texto_releitura(_it) {
         case "carta": case "correspondencia": return "O envelope continua fechado; o vinco não mudou.";
         case "quadro": return "Os alfinetes continuam nos mesmos pontos deste loop.";
         case "foto_sala":
-            return (global.loop mod 3 == 2)
+            return (_v == 2)
                 ? "A poeira continua desenhando a moldura que já não está na parede."
                 : "A fotografia continua no mesmo lugar deste loop.";
     }
@@ -1563,11 +1585,16 @@ function casa_draw_mobilia() {
         ], global.cs_artpal, _fx + 13, _fy + 2, 1);
     }
 
-    // ---- roupa no chão ----
-    draw_set_color(make_color_rgb(142, 130, 104));
-    draw_rectangle(274, 188, 294, 194, false);
-    draw_set_color(make_color_rgb(112, 102, 84));
-    draw_rectangle(278, 186, 290, 190, false);
+    // ---- guarda-roupa com a farda ----
+    draw_set_color(global.cs_mad2);
+    draw_rectangle(274, 126, 296, 194, false);
+    draw_set_color(global.cs_mad);
+    draw_rectangle(277, 129, 293, 191, false);
+    draw_set_color(global.cs_mad2);
+    draw_rectangle(284, 129, 286, 191, false);
+    draw_set_color(global.cs_metal);
+    draw_rectangle(281, 157, 283, 160, false);
+    draw_rectangle(287, 157, 289, 160, false);
 
 }
 

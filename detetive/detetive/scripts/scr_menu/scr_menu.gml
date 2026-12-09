@@ -13,6 +13,9 @@ function menu_init() {
     global.me_open = false;
     global.me_tela = 0;      // 0 = menu, 1 = como jogar
     global.me_sel = 0;       // opcao marcada
+    global.pause_open = false;
+    global.pause_sel = 0;
+    global.pause_msg = "";
     global.me_t = 0;         // relogio da animacao
     global.me_surf = -1;     // a cena estatica (criada na primeira draw)
     global.me_chuva = [];
@@ -49,9 +52,81 @@ function menu_nav(_delta) {
 
 // Abre o menu (e para o jogo enquanto ele estiver aberto)
 function menu_start() {
+    global.pause_open = false;
     global.me_open = true;
     global.me_tela = 0;
     global.me_sel = 0;
+}
+
+function menu_pause_pode_abrir() {
+    return !global.me_open && !global.pause_open && !global.dlg_open
+        && !global.in_open && !global.nb_open && !global.mu_open
+        && !global.casa_active && !global.station_active && !global.chase_active
+        && !global.interior && !global.porta_active && !global.int_zoom
+        && !global.cs_zoom && global.theory_mode == 0 && global.time_loop_flash <= 0;
+}
+
+function menu_pause_abrir() {
+    global.pause_open = true;
+    global.pause_sel = 0;
+    global.pause_msg = "";
+}
+
+function menu_pause_opcoes() {
+    return ["Continuar", "Salvar", "Voltar ao menu principal"];
+}
+
+function menu_pause_op_rect(_i) {
+    var _y = 318 + _i * 58;
+    return [382, _y - 8, 896, _y + 42];
+}
+
+function menu_pause_step() {
+    if (keyboard_check_pressed(vk_escape)) {
+        global.pause_open = false;
+        return;
+    }
+
+    var _ops = menu_pause_opcoes();
+    var _n = array_length(_ops);
+    if (keyboard_check_pressed(vk_up) || keyboard_check_pressed(ord("W"))) {
+        global.pause_sel = (global.pause_sel - 1 + _n) mod _n;
+        som_toca("snd_clique");
+    }
+    if (keyboard_check_pressed(vk_down) || keyboard_check_pressed(ord("S"))) {
+        global.pause_sel = (global.pause_sel + 1) mod _n;
+        som_toca("snd_clique");
+    }
+
+    var _gx = device_mouse_x_to_gui(0);
+    var _gy = device_mouse_y_to_gui(0);
+    var _escolha = -1;
+    if (keyboard_check_pressed(vk_enter) || keyboard_check_pressed(vk_space)) {
+        _escolha = global.pause_sel;
+    } else if (mouse_check_button_pressed(mb_left)) {
+        for (var i = 0; i < _n; i++) {
+            var _r = menu_pause_op_rect(i);
+            if (menu_hit(_gx, _gy, _r[0], _r[1], _r[2], _r[3])) {
+                _escolha = i;
+                break;
+            }
+        }
+    }
+
+    if (_escolha < 0) return;
+    som_toca("snd_item");
+    switch (_escolha) {
+        case 0:
+            global.pause_open = false;
+            break;
+        case 1:
+            global.pause_msg = sv_gravar() ? "Save gravado." : "Nao foi possivel salvar.";
+            break;
+        case 2:
+            global.pause_open = false;
+            menu_start();
+            break;
+    }
 }
 
 function menu_hit(_x, _y, _x0, _y0, _x1, _y1) {
@@ -413,4 +488,57 @@ function menu_draw_ajuda(_ink, _pale, _orange, _chalk) {
     draw_set_halign(fa_center);
     draw_text(639, 520, _volta);
     draw_set_halign(fa_left);
+}
+
+function menu_pause_draw() {
+    var _gw = display_get_gui_width();
+    var _gh = display_get_gui_height();
+    var _ops = menu_pause_opcoes();
+    var _gx = device_mouse_x_to_gui(0);
+    var _gy = device_mouse_y_to_gui(0);
+    var _orange = make_color_rgb(217, 119, 47);
+    var _chalk = make_color_rgb(241, 239, 226);
+    var _texto = make_color_rgb(216, 201, 168);
+
+    draw_set_alpha(0.78);
+    draw_set_color(c_black);
+    draw_rectangle(0, 0, _gw, _gh, false);
+    draw_set_alpha(1);
+
+    draw_set_color(make_color_rgb(20, 15, 10));
+    draw_rectangle(350, 190, 928, 554, false);
+    draw_set_color(make_color_rgb(90, 66, 40));
+    draw_rectangle(358, 198, 920, 200, false);
+    draw_set_color(_orange);
+    draw_rectangle(358, 198, 504, 200, false);
+
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
+    draw_set_font(fnt_menu);
+    var _titulo = "PAUSADO";
+    var _titulo_w = string_width(_titulo) + 3 * (string_length(_titulo) - 1);
+    menu_texto(fnt_menu, _titulo, (_gw - _titulo_w) / 2, 230, _orange, 3);
+
+    for (var i = 0; i < array_length(_ops); i++) {
+        var _r = menu_pause_op_rect(i);
+        var _sel = (i == global.pause_sel);
+        var _over = menu_hit(_gx, _gy, _r[0], _r[1], _r[2], _r[3]);
+        var _label = string_upper(_ops[i]);
+        var _label_w = string_width(_label) + 2 * (string_length(_label) - 1);
+        if (_sel) {
+            draw_set_color(_orange);
+            draw_rectangle(402, _r[1] + 8, 406, _r[1] + 30, false);
+            draw_set_color(make_color_rgb(70, 54, 34));
+            draw_rectangle(430, _r[1] + 19, 848, _r[1] + 20, false);
+        }
+        menu_texto(fnt_menu, _label, (_gw - _label_w) / 2, _r[1] + 6,
+                   (_sel || _over) ? _chalk : _texto, 2);
+    }
+
+    draw_set_font(fnt_jogo_peq);
+    draw_set_color(make_color_rgb(150, 135, 110));
+    draw_set_halign(fa_center);
+    draw_text(639, 508, global.pause_msg != "" ? global.pause_msg : "Esc: continuar");
+    draw_set_halign(fa_left);
+    draw_set_valign(fa_top);
 }
