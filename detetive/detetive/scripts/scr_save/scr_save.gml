@@ -122,6 +122,10 @@ function sv_gravar() {
             spawn_x: global.spawn_x, spawn_y: global.spawn_y,
             px: instance_exists(obj_player) ? obj_player.x : -1,
             py: instance_exists(obj_player) ? obj_player.y : -1,
+            inv_equipped: variable_global_exists("inv_equipped") ? global.inv_equipped : "",
+            inv_battery: variable_global_exists("inv_battery") ? global.inv_battery : 60,
+            inv_has_batteries: variable_global_exists("inv_has_batteries") ? global.inv_has_batteries : true,
+            inv_flashlight: variable_global_exists("inv_flashlight") ? global.inv_flashlight : false,
             // Prólogo: o que ele já fez na manhã (para não repetir o prólogo)
             prologo: variable_global_exists("prologo") ? sv_limpo(global.prologo) : {}
         },
@@ -250,6 +254,10 @@ function sv_carregar() {
         obj_player.x = _c.px;
         obj_player.y = _c.py;
     }
+    if (variable_struct_exists(_c, "inv_equipped")) global.inv_equipped = _c.inv_equipped;
+    if (variable_struct_exists(_c, "inv_battery")) global.inv_battery = _c.inv_battery;
+    if (variable_struct_exists(_c, "inv_has_batteries")) global.inv_has_batteries = _c.inv_has_batteries;
+    if (variable_struct_exists(_c, "inv_flashlight")) global.inv_flashlight = _c.inv_flashlight;
 
     // Prólogo: save antigo não tem esta chave
     if (variable_struct_exists(_c, "prologo") && is_struct(_c.prologo)

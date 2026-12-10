@@ -430,6 +430,61 @@ function luz_lanterna_draw() {
     draw_set_color(c_white);
 }
 
+function luz_lanterna_pistas_draw() {
+    if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
+    if (!instance_exists(obj_player) || !instance_exists(obj_clue)) return;
+    var _ang = variable_global_exists("inv_aim_angle") ? global.inv_aim_angle : 270;
+    var _n = instance_number(obj_clue);
+    for (var i = 0; i < _n; i++) {
+        var _c = instance_find(obj_clue, i);
+        if (point_distance(obj_player.x, obj_player.y, _c.x, _c.y) > 190) continue;
+        var _dir = point_direction(obj_player.x, obj_player.y - 14, _c.x, _c.y - 6);
+        if (abs(angle_difference(_ang, _dir)) <= 28) {
+            var _gp = ui_world_to_gui(_c.x, _c.y - 6);
+            var _pulse = 0.55 + 0.45 * sin(current_time / 180);
+            draw_set_color(make_color_rgb(255, 244, 186));
+            draw_set_alpha(0.55 * _pulse);
+            draw_circle(_gp.x, _gp.y, 12, false);
+            draw_set_alpha(0.95 * _pulse);
+            draw_line(_gp.x - 9, _gp.y, _gp.x + 9, _gp.y);
+            draw_line(_gp.x, _gp.y - 9, _gp.x, _gp.y + 9);
+        }
+    }
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
+function luz_lanterna_bateria_hud() {
+    if (!variable_global_exists("inv_equipped") || global.inv_equipped != "lanterna_tatica") return;
+    if (global.inv_open || global.me_open || global.pause_open || global.nb_open || global.mu_open) return;
+
+    var _gw = display_get_gui_width();
+    var _bat = variable_global_exists("inv_battery") ? clamp(global.inv_battery, 0, 100) : 0;
+    var _bx = _gw - 122;
+    var _by = global.casa_active ? 14 : 42;
+    var _bw = 106;
+
+    draw_set_alpha(0.75);
+    draw_set_color(make_color_rgb(16, 18, 20));
+    draw_rectangle(_bx, _by, _bx + _bw, _by + 20, false);
+    draw_set_alpha(1);
+    draw_set_color(make_color_rgb(54, 58, 66));
+    draw_rectangle(_bx, _by, _bx + _bw, _by + 20, true);
+
+    var _col = (_bat <= 20) ? make_color_rgb(204, 68, 62) : (global.inv_flashlight ? make_color_rgb(240, 196, 86) : make_color_rgb(127, 146, 114));
+    draw_set_font(fnt_jogo_peq);
+    draw_set_color(make_color_rgb(217, 227, 184));
+    draw_text(_bx + 5, _by + 3, global.inv_flashlight ? "L/F ON" : "L/F");
+
+    var _bar_x = _bx + 54;
+    var _bar_w = 46;
+    draw_set_color(make_color_rgb(28, 30, 34));
+    draw_rectangle(_bar_x, _by + 6, _bar_x + _bar_w, _by + 13, false);
+    draw_set_color(_col);
+    if (_bat > 0) draw_rectangle(_bar_x, _by + 6, _bar_x + floor(_bar_w * (_bat / 100)), _by + 13, false);
+    draw_set_color(c_white);
+}
+
 function luz_gui_draw() {
     luz_grain();
     luz_cinema();

@@ -36,6 +36,7 @@ if (global.porta_active) {
 if (global.casa_active) {
     casa_draw();
     luz_lanterna_draw();
+    luz_lanterna_bateria_hud();
     if (global.inv_open) inventory_draw();
     inventory_toast_draw();
     luz_gui_draw();
@@ -67,6 +68,7 @@ if (global.car_active) {
 if (global.station_active) {
     station_draw();
     luz_lanterna_draw();
+    luz_lanterna_bateria_hud();
     if (global.nb_open) notebook_draw();
     if (global.inv_open) inventory_draw();
     inventory_toast_draw();
@@ -108,6 +110,7 @@ var _txt = "Dia " + string(global.dia) + "   "
 
 // Noite Âmbar: vinheta sobre o mundo, antes do HUD (o HUD continua legível)
 luz_lanterna_draw();
+luz_lanterna_pistas_draw();
 luz_chuva_draw();
 luz_vinheta();
 
@@ -146,6 +149,7 @@ if (global.nb_open) notebook_draw();
 // Inventario em tempo real (tecla I ou Select/Back)
 if (global.inv_open) inventory_draw();
 inventory_toast_draw();
+luz_lanterna_bateria_hud();
 
 // Guia discreto de controles no rodape (tecla H recolhe/mostra)
 if (variable_global_exists("op_controls_hud") && global.op_controls_hud

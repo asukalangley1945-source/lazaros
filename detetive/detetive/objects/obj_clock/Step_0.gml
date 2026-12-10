@@ -87,6 +87,47 @@ if (global.inv_flashlight) {
     }
 }
 
+// Reacao dos NPCs da praca ao apontar a lanterna no rosto
+if (!variable_global_exists("inv_npc_flash_cd")) global.inv_npc_flash_cd = 0;
+if (global.inv_npc_flash_cd > 0) global.inv_npc_flash_cd -= 1;
+if (global.inv_flashlight && global.inv_npc_flash_cd <= 0
+    && !global.casa_active && !global.station_active && !global.interior
+    && !global.dlg_open && !global.inv_open && instance_exists(obj_player) && instance_exists(obj_npc)) {
+    var _mgx = device_mouse_x_to_gui(0);
+    var _mgy = device_mouse_y_to_gui(0);
+    var _nn = instance_number(obj_npc);
+    for (var ni = 0; ni < _nn; ni++) {
+        var _npc = instance_find(obj_npc, ni);
+        if (point_distance(obj_player.x, obj_player.y, _npc.x, _npc.y) > 170) continue;
+        var _ng = ui_world_to_gui(_npc.x, _npc.y - 16);
+        if (point_distance(_mgx, _mgy, _ng.x, _ng.y) < 42) {
+            global.msg = _npc.npc_name + ": Ei! Tira essa luz da minha cara!";
+            global.msg_timer = 130;
+            global.inv_npc_flash_cd = 360;
+            break;
+        }
+    }
+}
+
+// Chuva ambiente sutil na praca a noite
+if (!variable_global_exists("rain_snd_id")) global.rain_snd_id = -1;
+var _in_street_rain = (!global.me_open && !global.pause_open && !global.casa_active
+    && !global.station_active && !global.interior && !global.chase_active
+    && !global.car_active && !global.porta_active
+    && (!variable_global_exists("op_rain") || global.op_rain));
+if (_in_street_rain) {
+    if (global.rain_snd_id == -1 || !audio_is_playing(global.rain_snd_id)) {
+        var _rsnd = asset_get_index("snd_whoosh_vento");
+        if (_rsnd != -1) {
+            var _vol = variable_global_exists("snd_vol") ? global.snd_vol : 1;
+            global.rain_snd_id = audio_play_sound(_rsnd, 2, true, 0.06 * _vol);
+        }
+    }
+} else if (global.rain_snd_id != -1 && audio_is_playing(global.rain_snd_id)) {
+    audio_stop_sound(global.rain_snd_id);
+    global.rain_snd_id = -1;
+}
+
 if (!_inv_was_open && keyboard_check_pressed(vk_escape) && menu_pause_pode_abrir()) {
     menu_pause_abrir();
     exit;

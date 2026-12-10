@@ -52,6 +52,7 @@ function station_start() {
     global.st_near_door = false;
     global.st_hint = "";
     global.st_hint_t = 0;
+    global.st_flash_cd = 0;
 }
 
 function station_finish() {
@@ -160,6 +161,19 @@ function station_step() {
     }
 
     if (global.st_hint_t > 0) global.st_hint_t -= 1;
+    if (variable_global_exists("st_flash_cd") && global.st_flash_cd > 0) global.st_flash_cd -= 1;
+
+    if (global.st_state == 1 && !global.dlg_open && !global.inv_open
+        && variable_global_exists("inv_flashlight") && global.inv_flashlight) {
+        var _pol_gx = ST_POL * 3;
+        var _pol_gy = (ST_FEET - 40) * 3 + ST_OFF;
+        if ((!variable_global_exists("st_flash_cd") || global.st_flash_cd <= 0)
+            && point_distance(device_mouse_x_to_gui(0), device_mouse_y_to_gui(0), _pol_gx, _pol_gy) < 62) {
+            global.st_hint = "Policial Ramos: Abaixe essa lanterna dos meus olhos, detetive!";
+            global.st_hint_t = 150;
+            global.st_flash_cd = 360;
+        }
+    }
 
     if (global.st_state == 0) {
         if (global.st_t >= 40) global.st_state = 1;

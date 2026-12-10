@@ -701,6 +701,26 @@ function menu_cursor_draw() {
     var _ink = make_color_rgb(26, 28, 25);
     var _pale = make_color_rgb(217, 227, 184);
     var _orange = make_color_rgb(217, 119, 47);
+
+    // Reticula tatica quando a lanterna esta ligada e mirando livremente
+    if (variable_global_exists("inv_flashlight") && global.inv_flashlight
+        && !global.inv_open && !global.pause_open && !global.me_open
+        && !global.nb_open && !global.mu_open && !global.dlg_open) {
+        var _r = 10;
+        draw_set_alpha(0.85);
+        draw_set_color(make_color_rgb(255, 236, 178));
+        draw_circle(_mx, _my, _r, true);
+        draw_line(_mx - _r - 4, _my, _mx - _r + 2, _my);
+        draw_line(_mx + _r - 2, _my, _mx + _r + 4, _my);
+        draw_line(_mx, _my - _r - 4, _mx, _my - _r + 2);
+        draw_line(_mx, _my + _r - 2, _mx, _my + _r + 4);
+        draw_set_color(_orange);
+        draw_rectangle(_mx - 1, _my - 1, _mx + 1, _my + 1, false);
+        draw_set_alpha(1);
+        draw_set_color(c_white);
+        return;
+    }
+
     var _head = [1, 3, 5, 7, 9, 11, 11, 9, 7];
     var _offset = [0, 0, 0, 0, 0, 0, 0, 1, 2];
 
