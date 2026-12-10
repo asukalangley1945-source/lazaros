@@ -12,8 +12,18 @@ function interrog_init() {
     global.ev_trust = {};     // M10: npc -> { medo, respeito, cumplicidade } (-5 a 5)
 }
 
+function interrog_lista() {
+    var _l = ev_lista();
+    if (variable_global_exists("inv_crafted")
+        && variable_struct_exists(global.inv_crafted, "bilhete_envelope")
+        && global.inv_crafted.bilhete_envelope) {
+        array_push(_l, "bilhete_envelope");
+    }
+    return _l;
+}
+
 function interrog_open() {
-    if (array_length(ev_lista()) == 0) {
+    if (array_length(interrog_lista()) == 0) {
         // P14: antes o interrogatorio abria em silêncio, sem nenhum aviso
         global.msg = "Ainda nao ha evidencias para apresentar.";
         global.msg_timer = 240;
@@ -98,7 +108,7 @@ function interrog_step() {
     var _gx = device_mouse_x_to_gui(0);
     var _gy = device_mouse_y_to_gui(0);
     var _click = mouse_check_button_pressed(mb_left);
-    var _lista = ev_lista();
+    var _lista = interrog_lista();
 
     if (keyboard_check_pressed(vk_escape) || keyboard_check_pressed(ord("Q"))) { interrog_close(); return; }
 
@@ -169,7 +179,7 @@ function interrog_aborda(_modo) {
 }
 
 function interrog_apresenta() {
-    var _lista = ev_lista();
+    var _lista = interrog_lista();
     if (global.in_sel < 0 || global.in_sel >= array_length(_lista)) return;
     var _id = _lista[global.in_sel];
     var _npc = global.dlg_name;
@@ -236,7 +246,7 @@ function interrog_draw() {
     var _red = make_color_rgb(190, 46, 52);
     var _gx = device_mouse_x_to_gui(0);
     var _gy = device_mouse_y_to_gui(0);
-    var _lista = ev_lista();
+    var _lista = interrog_lista();
 
     // painel por cima da caixa de diálogo
     draw_set_alpha(0.96);
@@ -261,7 +271,10 @@ function interrog_draw() {
 
     for (var i = 0; i < array_length(_lista); i++) {
         var _y0 = 200 + i * 34;
-        var _e = global.ev[$ _lista[i]];
+        var _id = _lista[i];
+        var _e = (_id == "bilhete_envelope")
+            ? { nome: "Bilhete do envelope", hora: -1, hora_txt: "" }
+            : global.ev[$ _id];
         var _sel = (i == global.in_sel);
         var _over = interrog_hit(_gx, _gy, 60, _y0, 560, _y0 + 30);
         if (_sel || _over) {
@@ -329,6 +342,9 @@ function npc_ev_data(_npc, _ev) {
         if (_ev == "maria") return {
             lines: ["{emo:raiva}A Maria? Ela fecha a banca e vai embora. Eu fiquei aqui.", "{emo:neutro}Mas... as vezes eu cochilo no banco. Nao vi nada de mais."],
             resumo: "Joao admite que cochila no banco; a afirmacao de Maria nao fecha.", confia: -1 };
+        if (_ev == "bilhete_envelope") return {
+            lines: ["{emo:assustado}Nao confie no relogio da praca? Eu... eu juro que nao mexi nos ponteiros, detetive!", "{emo:triste}Mas ja vi alguem rondando o coreto antes da hora."],
+            resumo: "Joao se assusta com o bilhete sobre o relogio da praca.", confia: 1, eixo: "medo" };
     }
     if (_npc == "Vizinha") {
         if (_ev == "porta") return {
@@ -337,6 +353,9 @@ function npc_ev_data(_npc, _ev) {
         if (_ev == "relogio") return {
             lines: ["{emo:triste}Relogio nenhum eu vi, detetive. So ouvi.", "{emo:surpreso}Mas o senhor esta dizendo que ele marcou a hora? Entao alguem mandou parar."],
             resumo: "A vizinha nao viu o relogio, mas aceita que ele marcou a hora.", confia: 1 };
+        if (_ev == "bilhete_envelope") return {
+            lines: ["{emo:assustado}Um bilhete sem remetente falando das 21h07? Isso da calafrio, detetive.", "{emo:neutro}Alguem sabia o que ia acontecer antes mesmo do crime."],
+            resumo: "A vizinha estranha quem enviou o bilhete avisando sobre as 21h07.", confia: 1, eixo: "respeito" };
     }
     if (_npc == "Maria") {
         if (_ev == "joao") return {
@@ -394,6 +413,9 @@ function npc_ev_data(_npc, _ev) {
         if (_ev == "relogio2") return {
             lines: ["{emo:surpreso}21h02? Nao... eu juro que ouvi as 21h07.", "{emo:triste}Entao o tempo mudou de verdade. Entao nao era a minha cabeca."],
             resumo: "Ritinha se convence de que o tempo mudou entre os loops.", confia: 2, eixo: "respeito" };
+        if (_ev == "bilhete_envelope") return {
+            lines: ["{emo:surpreso}Eu sempre disse que aquele relogio enganava! Quem mandou esse bilhete sabia de alguma coisa."],
+            resumo: "Ritinha reforca que o relogio da praca nao e confiavel.", confia: 1, eixo: "respeito" };
     }
     return undefined;
 }

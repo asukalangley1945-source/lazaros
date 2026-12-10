@@ -738,6 +738,12 @@ function casa_usa(_it) {
             } else _p.msg = "O café esfriou um pouco. Ainda serve.";
             break;
         case "carta": case "correspondencia":
+            if (_p.revisita) {
+                _p.correio = true;
+                _p.msg = "A marca do envelope na mesa parece mais funda do que ontem.";
+                som_toca("snd_caderno_abrir", 0, false, 0.24);
+                break;
+            }
             if (!_p.correio) inventory_notify("Envelope fechado");
             _p.correio = true;
             _p.msg = "Uma conta vencida e um envelope sem remetente. Guardo o envelope fechado.";
@@ -760,7 +766,11 @@ function casa_usa(_it) {
             break;
         case "radio":
             _p.radio = true;
-            _p.msg = "A previsão do tempo termina entre estática e um locutor distante.";
+            if (_p.revisita || casa_loop_atual() >= 1) {
+                _p.msg = "(Estática)... 21h07... o relógio da praça voltou a marcar o mesmo minuto...";
+            } else {
+                _p.msg = "A previsão do tempo termina entre estática e um locutor distante.";
+            }
             som_toca("snd_voz", 0, false, 0.2);
             break;
         case "foto_sala":

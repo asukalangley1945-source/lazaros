@@ -329,6 +329,53 @@ function luz_vinheta() {
     draw_set_color(c_white);
 }
 
+function luz_chuva_draw() {
+    if (!variable_global_exists("op_rain")) global.op_rain = true;
+    if (!global.op_rain) return;
+    var _gw = display_get_gui_width();
+    var _gh = display_get_gui_height();
+    var _t = floor(current_time / 16);
+    draw_set_color(make_color_rgb(172, 192, 214));
+    draw_set_alpha(0.20);
+    for (var i = 0; i < 42; i++) {
+        var _rx = ((i * 97 + _t * 3) mod (_gw + 80)) - 40;
+        var _ry = ((i * 71 + _t * 14) mod (_gh + 40)) - 20;
+        draw_line(_rx, _ry, _rx - 5, _ry + 14);
+    }
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
+function luz_lanterna_draw() {
+    if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
+    if (!instance_exists(obj_player)) return;
+    var _pos = ui_world_to_gui(obj_player.x, obj_player.y - 12);
+    var _dx = 0;
+    var _dy = 1;
+    switch (obj_player.facing) {
+        case "up":    _dx = 0;  _dy = -1; break;
+        case "down":  _dx = 0;  _dy = 1;  break;
+        case "left":  _dx = -1; _dy = 0;  break;
+        case "right": _dx = 1;  _dy = 0;  break;
+    }
+    var _len = 260;
+    var _spread = 95;
+    var _px = -_dy;
+    var _py = _dx;
+    var _tx = _pos.x + _dx * _len;
+    var _ty = _pos.y + _dy * _len;
+
+    draw_set_color(make_color_rgb(255, 236, 178));
+    draw_set_alpha(0.16);
+    draw_triangle(_pos.x, _pos.y,
+                  _tx + _px * _spread, _ty + _py * _spread,
+                  _tx - _px * _spread, _ty - _py * _spread, false);
+    draw_set_alpha(0.10);
+    draw_circle(_pos.x + _dx * 36, _pos.y + _dy * 36, 52, false);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
 function luz_gui_draw() {
     luz_grain();
     luz_cinema();

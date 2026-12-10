@@ -176,6 +176,8 @@
     {"id":{"name":"spr_item_bilhete","path":"sprites/spr_item_bilhete/spr_item_bilhete.yy",},},
     {"id":{"name":"spr_item_distintivo","path":"sprites/spr_item_distintivo/spr_item_distintivo.yy",},},
     {"id":{"name":"spr_item_envelope","path":"sprites/spr_item_envelope/spr_item_envelope.yy",},},
+    {"id":{"name":"spr_item_lanterna","path":"sprites/spr_item_lanterna/spr_item_lanterna.yy",},},
+    {"id":{"name":"spr_item_pilhas","path":"sprites/spr_item_pilhas/spr_item_pilhas.yy",},},
     {"id":{"name":"spr_item_relogio","path":"sprites/spr_item_relogio/spr_item_relogio.yy",},},
     {"id":{"name":"spr_item_xicara","path":"sprites/spr_item_xicara/spr_item_xicara.yy",},},
     {"id":{"name":"spr_joao_down","path":"sprites/spr_joao_down/spr_joao_down.yy",},},

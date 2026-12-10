@@ -639,6 +639,18 @@ function car_cutscene_draw() {
     draw_circle(_cx - 22, _cy + 17, 3, false);
     draw_circle(_cx + 22, _cy + 17, 3, false);
 
+    // Chuva leve caindo na estrada conforme anoitece
+    if (_p > 0.25) {
+        draw_set_alpha(0.28 * min(1, (_p - 0.25) / 0.4));
+        draw_set_color(make_color_rgb(176, 196, 218));
+        for (var r = 0; r < 28; r++) {
+            var _rx = ((r * 53 + global.car_t * 3) mod (_sw + 30)) - 15;
+            var _ry = ((r * 37 + global.car_t * 7) mod (_sh + 20)) - 10;
+            draw_line(_rx, _ry, _rx - 4, _ry + 9);
+        }
+        draw_set_alpha(1);
+    }
+
     // Relogio discreto no canto superior direito mostrando o tempo passar
     var _hh = floor(global.hora / 60);
     var _mm = floor(global.hora mod 60);

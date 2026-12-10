@@ -309,6 +309,10 @@ function inventory_init() {
     global.inv_toast = "";
     global.inv_toast_t = 0;
     global.inv_crafted = {};
+    global.inv_flashlight = false;
+    global.inv_battery = 60;
+    global.inv_has_batteries = true;
+    global.op_controls_hud = true;
     global.surface_inventory = -1;
 }
 
@@ -447,10 +451,28 @@ function inventory_slots() {
         }
     }
 
-    // Evidencias adquiridas distribuidas entre lado esquerdo (5) e direito (4)
-    var _ev_ids = ev_lista();
+    // Equipamento padrao da farda no forro (quando ja vestida)
     var _left_idx = 0;
     var _right_idx = 5;
+    if (inventory_pode_abrir()) {
+        _slots[_left_idx++] = {
+            id: "lanterna_tatica",
+            nome: "Lanterna tatica (" + string(ceil(global.inv_battery)) + "%)",
+            categoria: "Objeto",
+            desc: global.inv_flashlight ? "Ligada [L]. Ilumina a praca e cantos escuros." : "Desligada [L]. Pressione L para acender."
+        };
+        if (global.inv_has_batteries) {
+            _slots[_right_idx++] = {
+                id: "pilhas_extras",
+                nome: "Pilhas alcalinas",
+                categoria: "Objeto",
+                desc: "Par de pilhas novas. Combine [C] com a lanterna para recarregar."
+            };
+        }
+    }
+
+    // Evidencias adquiridas distribuidas entre lado esquerdo (5) e direito (4)
+    var _ev_ids = ev_lista();
     for (var i = 0; i < array_length(_ev_ids); i++) {
         var _e = global.ev[$ _ev_ids[i]];
         var _is_right = (_e.categoria == "Testemunha" || _e.categoria == "Pista");
@@ -498,6 +520,21 @@ function inventory_slot_rect(_idx) {
 
 function inventory_draw_icon(_item, _cx, _cy) {
     var _id = _item.id;
+    // Lanterna tatica e pilhas
+    if (_id == "lanterna_tatica") {
+        var _spr_lan = asset_get_index("spr_item_lanterna");
+        if (_spr_lan != -1) {
+            draw_sprite_ext(_spr_lan, 0, _cx, _cy, 1, 1, 0, c_white, 1);
+            return;
+        }
+    }
+    if (_id == "pilhas_extras") {
+        var _spr_pil = asset_get_index("spr_item_pilhas");
+        if (_spr_pil != -1) {
+            draw_sprite_ext(_spr_pil, 0, _cx, _cy, 1, 1, 0, c_white, 1);
+            return;
+        }
+    }
     // Chaves de casa (usa o sprite spr_molho_chaves quando disponivel)
     if (_id == "chave_casa") {
         var _spr_chaves = asset_get_index("spr_molho_chaves");
@@ -574,6 +611,17 @@ function inventory_try_combine(_slots, _a, _b) {
     var _ia = _slots[_a];
     var _ib = _slots[_b];
     if (is_undefined(_ia) || is_undefined(_ib)) return false;
+
+    // Combinacao fisica na jaqueta: Lanterna + Pilhas -> recarrega 100%
+    if ((_ia.id == "lanterna_tatica" && _ib.id == "pilhas_extras")
+        || (_ib.id == "lanterna_tatica" && _ia.id == "pilhas_extras")) {
+        global.inv_battery = 100;
+        global.inv_has_batteries = false;
+        global.inv_msg = "Lanterna recarregada para 100%!";
+        global.inv_msg_t = 180;
+        som_toca("snd_clique_positivo", 0, false, 0.35);
+        return true;
+    }
 
     // Combinacao fisica na jaqueta: Chaves + Envelope fechado -> Bilhete aberto
     if ((_ia.id == "chave_casa" && _ib.id == "envelope_fechado")
@@ -664,13 +712,25 @@ function inventory_step() {
         }
     }
 
-    // Examinar item focado direto na jaqueta (tecla F)
+    // Examinar ou usar item focado direto na jaqueta (tecla F)
     if (keyboard_check_pressed(ord("F"))) {
         var _fitem = _slots[global.inv_selected];
         if (!is_undefined(_fitem)) {
-            global.inv_msg = _fitem.nome + ": " + _fitem.desc;
-            global.inv_msg_t = 220;
-            som_toca("snd_clique");
+            if (_fitem.id == "lanterna_tatica") {
+                if (global.inv_battery > 0) {
+                    global.inv_flashlight = !global.inv_flashlight;
+                    global.inv_msg = global.inv_flashlight ? "Lanterna ligada." : "Lanterna desligada.";
+                    som_toca("snd_clique_metalico", 0, false, 0.3);
+                } else {
+                    global.inv_msg = "Bateria esgotada. Combine com pilhas!";
+                    som_toca("snd_negado", 0, false, 0.25);
+                }
+                global.inv_msg_t = 160;
+            } else {
+                global.inv_msg = _fitem.nome + ": " + _fitem.desc;
+                global.inv_msg_t = 220;
+                som_toca("snd_clique");
+            }
         }
     }
 

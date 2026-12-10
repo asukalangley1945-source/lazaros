@@ -105,6 +105,8 @@ var _txt = "Dia " + string(global.dia) + "   "
          + ((_mm < 10) ? "0" : "") + string(_mm);
 
 // Noite Âmbar: vinheta sobre o mundo, antes do HUD (o HUD continua legível)
+luz_lanterna_draw();
+luz_chuva_draw();
 luz_vinheta();
 
 ui_context_hint_draw();
@@ -142,6 +144,19 @@ if (global.nb_open) notebook_draw();
 // Inventario em tempo real (tecla I ou Select/Back)
 if (global.inv_open) inventory_draw();
 inventory_toast_draw();
+
+// Guia discreto de controles no rodape (tecla H recolhe/mostra)
+if (variable_global_exists("op_controls_hud") && global.op_controls_hud
+    && !global.inv_open && !global.nb_open && !global.dlg_open
+    && !global.mu_open && !global.pause_open) {
+    draw_set_font(fnt_jogo_peq);
+    draw_set_alpha(0.72);
+    draw_set_color(make_color_rgb(16, 18, 18));
+    draw_rectangle(14, _gh - 38, 636, _gh - 12, false);
+    draw_set_alpha(1);
+    draw_set_color(make_color_rgb(200, 208, 178));
+    draw_text(22, _gh - 32, "[I] Jaqueta   [Tab] Caderno   [M] Mural   [L] Lanterna   [Shift] Correr   [H] Ocultar");
+}
 
 // Clarão do loop (por cima de tudo)
 loop_flash_draw();
