@@ -310,6 +310,8 @@ function inventory_init() {
     global.inv_toast_t = 0;
     global.inv_crafted = {};
     global.inv_flashlight = false;
+    global.inv_equipped = "";
+    global.inv_aim_angle = 0;
     global.inv_battery = 60;
     global.inv_has_batteries = true;
     global.op_controls_hud = true;
@@ -452,7 +454,9 @@ function inventory_slots() {
             id: "lanterna_tatica",
             nome: "Lanterna tatica (" + string(ceil(global.inv_battery)) + "%)",
             categoria: "Objeto",
-            desc: global.inv_flashlight ? "Ligada [L]. Ilumina a praca e cantos escuros." : "Desligada [L]. Pressione L para acender."
+            desc: (global.inv_equipped == "lanterna_tatica")
+                ? "Item principal [EQUIPADO]. Use F ou L fora da jaqueta para mirar."
+                : "Aperte F para equipar como item principal e mirar com F/L."
         };
         if (global.inv_has_batteries) {
             _slots[_right_idx++] = {
@@ -686,20 +690,22 @@ function inventory_step() {
         }
     }
 
-    // Examinar ou usar item focado direto na jaqueta (tecla F)
+    // Equipar item principal ou examinar direto na jaqueta (tecla F)
     if (keyboard_check_pressed(ord("F"))) {
         var _fitem = _slots[global.inv_selected];
         if (!is_undefined(_fitem)) {
             if (_fitem.id == "lanterna_tatica") {
-                if (global.inv_battery > 0) {
-                    global.inv_flashlight = !global.inv_flashlight;
-                    global.inv_msg = global.inv_flashlight ? "Lanterna ligada." : "Lanterna desligada.";
-                    som_toca("snd_clique_metalico", 0, false, 0.3);
+                if (global.inv_equipped == "lanterna_tatica") {
+                    global.inv_equipped = "";
+                    global.inv_flashlight = false;
+                    global.inv_msg = "Lanterna desequipada.";
+                    som_toca("snd_clique");
                 } else {
-                    global.inv_msg = "Bateria esgotada. Combine com pilhas!";
-                    som_toca("snd_negado", 0, false, 0.25);
+                    global.inv_equipped = "lanterna_tatica";
+                    global.inv_msg = "Lanterna equipada! Use F ou L fora da jaqueta para mirar.";
+                    som_toca("snd_clique_positivo", 0, false, 0.35);
                 }
-                global.inv_msg_t = 160;
+                global.inv_msg_t = 180;
             } else {
                 global.inv_msg = _fitem.nome + ": " + _fitem.desc;
                 global.inv_msg_t = 220;
@@ -966,6 +972,10 @@ function inventory_draw() {
             var _cx = (_x1 + _x2) * 0.5;
             var _cy = (_y1 + _y2) * 0.5 - 1;
             inventory_draw_icon(_item, _cx, _cy);
+            if (variable_global_exists("inv_equipped") && _item.id == global.inv_equipped) {
+                draw_set_color(make_color_rgb(138, 206, 118));
+                draw_rectangle(_x2 - 6, _y1 + 7, _x2 - 2, _y1 + 11, false);
+            }
         }
     }
 
@@ -991,7 +1001,10 @@ function inventory_draw() {
         draw_text(46, 223, string_copy(_cur.desc, 1, 44));
         draw_set_halign(fa_right);
         draw_set_color(make_color_rgb(132, 144, 128));
-        draw_text(_sw - 42, 211, "[F] Usar  [C] Combinar");
+        var _fhint = (_cur.id == "lanterna_tatica")
+            ? ((global.inv_equipped == "lanterna_tatica") ? "[F] Desequipar  [C] Combinar" : "[F] Equipar  [C] Combinar")
+            : "[F] Ver  [C] Combinar";
+        draw_text(_sw - 42, 211, _fhint);
         draw_set_halign(fa_left);
     } else {
         draw_set_color(make_color_rgb(122, 134, 122));

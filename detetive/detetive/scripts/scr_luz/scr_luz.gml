@@ -350,28 +350,34 @@ function luz_lanterna_draw() {
     if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
     if (!instance_exists(obj_player)) return;
     var _pos = ui_world_to_gui(obj_player.x, obj_player.y - 12);
-    var _dx = 0;
-    var _dy = 1;
-    switch (obj_player.facing) {
-        case "up":    _dx = 0;  _dy = -1; break;
-        case "down":  _dx = 0;  _dy = 1;  break;
-        case "left":  _dx = -1; _dy = 0;  break;
-        case "right": _dx = 1;  _dy = 0;  break;
-    }
-    var _len = 260;
-    var _spread = 95;
+    var _ang = variable_global_exists("inv_aim_angle") ? global.inv_aim_angle : 270;
+    var _dx = lengthdir_x(1, _ang);
+    var _dy = lengthdir_y(1, _ang);
+    var _ox = _pos.x + _dx * 26;
+    var _oy = _pos.y + _dy * 26;
+    var _len = 340;
+    var _spread = 92;
     var _px = -_dy;
     var _py = _dx;
-    var _tx = _pos.x + _dx * _len;
-    var _ty = _pos.y + _dy * _len;
+    var _tx = _ox + _dx * _len;
+    var _ty = _oy + _dy * _len;
 
     draw_set_color(make_color_rgb(255, 236, 178));
-    draw_set_alpha(0.16);
-    draw_triangle(_pos.x, _pos.y,
+    draw_set_alpha(0.18);
+    draw_triangle(_ox, _oy,
                   _tx + _px * _spread, _ty + _py * _spread,
                   _tx - _px * _spread, _ty - _py * _spread, false);
-    draw_set_alpha(0.10);
-    draw_circle(_pos.x + _dx * 36, _pos.y + _dy * 36, 52, false);
+    // Feixe interno mais concentrado + foco no cursor
+    draw_set_alpha(0.11);
+    draw_triangle(_ox, _oy,
+                  _tx + _px * (_spread * 0.45), _ty + _py * (_spread * 0.45),
+                  _tx - _px * (_spread * 0.45), _ty - _py * (_spread * 0.45), false);
+    var _mx = device_mouse_x_to_gui(0);
+    var _my = device_mouse_y_to_gui(0);
+    draw_set_alpha(0.12);
+    draw_circle(_mx, _my, 38, false);
+    draw_set_alpha(0.08);
+    draw_circle(_ox + _dx * 28, _oy + _dy * 28, 44, false);
     draw_set_alpha(1);
     draw_set_color(c_white);
 }

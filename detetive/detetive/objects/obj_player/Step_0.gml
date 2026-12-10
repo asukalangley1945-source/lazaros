@@ -47,9 +47,16 @@ if (world_feet_free(x, _ny)) y = _ny;
 
 depth = -y;   // quem está mais abaixo aparece na frente
 
-// Direção: segue o movimento real (não só a tecla), para o sprite não trocar no ar
+// Direção: segue o movimento real (ou a mira da lanterna quando parado)
 if (abs(vel_x) > abs(vel_y)) facing = (vel_x > 0) ? "right" : "left";
 else if (abs(vel_y) > 0.05)  facing = (vel_y > 0) ? "down" : "up";
+else if (variable_global_exists("inv_flashlight") && global.inv_flashlight && variable_global_exists("inv_aim_angle")) {
+    var _ang = global.inv_aim_angle;
+    if (_ang >= 45 && _ang < 135) facing = "up";
+    else if (_ang >= 135 && _ang < 225) facing = "left";
+    else if (_ang >= 225 && _ang < 315) facing = "down";
+    else facing = "right";
+}
 
 if (has_sprites) {
     switch (facing) {
