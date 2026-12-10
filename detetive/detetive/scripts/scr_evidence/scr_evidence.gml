@@ -674,7 +674,8 @@ function inventory_step() {
     // espacos se movem e o clique tem de acompanhar a posicao desenhada.
     var _mx = device_mouse_x_to_gui(0) / 3;
     var _my = device_mouse_y_to_gui(0) / 3;
-    var _pull = floor((1 - global.inv_anim) * 64);
+    var _open = 1 - power(1 - global.inv_anim, 3);
+    var _pull = floor((1 - _open) * 72);
     var _clicked_slot = -1;
     for (var s = 0; s < 12; s++) {
         var _r = inventory_slot_rect(s);

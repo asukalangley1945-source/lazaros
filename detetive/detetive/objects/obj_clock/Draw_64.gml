@@ -35,6 +35,7 @@ if (global.porta_active) {
 // Prólogo: a casa do Lazaros (não deixa interfaces da praça cobrirem a cena)
 if (global.casa_active) {
     casa_draw();
+    luz_lanterna_draw();
     if (global.inv_open) inventory_draw();
     inventory_toast_draw();
     luz_gui_draw();
@@ -65,6 +66,7 @@ if (global.car_active) {
 // Delegacia: desenha só a cena lateral
 if (global.station_active) {
     station_draw();
+    luz_lanterna_draw();
     if (global.nb_open) notebook_draw();
     if (global.inv_open) inventory_draw();
     inventory_toast_draw();

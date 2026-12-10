@@ -35,28 +35,48 @@ if (!_inv_was_open && keyboard_check_pressed(ord("H"))
 }
 if (!_inv_was_open && (keyboard_check_pressed(ord("L")) || keyboard_check_pressed(ord("F")))
     && inventory_pode_abrir()
-    && !global.me_open && !global.pause_open && !global.casa_active
+    && !global.me_open && !global.pause_open
     && !global.interior && !global.nb_open && !global.mu_open
-    && !global.dlg_open && !global.chase_active && !global.car_active
-    && !global.station_active && !global.porta_active) {
+    && !global.dlg_open && !global.in_open && !global.chase_active && !global.car_active
+    && !global.porta_active && !global.int_zoom && !global.cs_zoom && !global.cs_geladeira
+    && (!global.casa_active || (global.cs_troca <= 0 && global.cs_entrada <= 0 && global.cs_fase == 3))
+    && (!global.station_active || global.st_state == 1)) {
     if (!variable_global_exists("inv_equipped") || global.inv_equipped != "lanterna_tatica") {
         global.inv_flashlight = false;
-        global.msg = "Selecione a lanterna como item principal na jaqueta [I].";
-        global.msg_timer = 160;
+        var _aviso = "Selecione a lanterna como item principal na jaqueta [I].";
+        if (global.casa_active && is_struct(global.prologo)) {
+            global.prologo.msg = _aviso;
+            global.prologo.msg_t = 160;
+        } else if (global.station_active) {
+            global.st_hint = _aviso;
+            global.st_hint_t = 160;
+        } else {
+            global.msg = _aviso;
+            global.msg_timer = 160;
+        }
         som_toca("snd_negado", 0, false, 0.22);
     } else if (global.inv_battery > 0) {
         global.inv_flashlight = !global.inv_flashlight;
         som_toca("snd_clique_metalico", 0, false, 0.28);
     } else {
         global.inv_flashlight = false;
-        global.msg = "Bateria da lanterna esgotada. Use pilhas na jaqueta [I].";
-        global.msg_timer = 150;
+        var _sem_bat = "Bateria da lanterna esgotada. Use pilhas na jaqueta [I].";
+        if (global.casa_active && is_struct(global.prologo)) {
+            global.prologo.msg = _sem_bat;
+            global.prologo.msg_t = 150;
+        } else if (global.station_active) {
+            global.st_hint = _sem_bat;
+            global.st_hint_t = 150;
+        } else {
+            global.msg = _sem_bat;
+            global.msg_timer = 150;
+        }
         som_toca("snd_negado", 0, false, 0.22);
     }
 }
 if (global.inv_flashlight) {
-    if (instance_exists(obj_player)) {
-        var _ppos = ui_world_to_gui(obj_player.x, obj_player.y - 12);
+    var _ppos = luz_lanterna_origem_gui();
+    if (!is_undefined(_ppos)) {
         global.inv_aim_angle = point_direction(_ppos.x, _ppos.y, device_mouse_x_to_gui(0), device_mouse_y_to_gui(0));
     }
     global.inv_battery = max(0, global.inv_battery - 0.012);
@@ -76,7 +96,7 @@ if (!_inv_was_open && inventory_toggle_pressed()
     && !global.nb_open && !global.mu_open
     && !global.dlg_open && !global.in_open
     && !global.chase_active && !global.car_active && !global.porta_active
-    && !global.int_zoom && !global.cs_zoom
+    && !global.int_zoom && !global.cs_zoom && !global.cs_geladeira
     && global.time_loop_flash <= 0
     && (!global.casa_active || (global.cs_troca <= 0 && global.cs_entrada <= 0 && !(global.cs_fase == 0 && global.cs_t < 30)))
     && (!global.station_active || global.st_state == 1)

@@ -346,17 +346,59 @@ function luz_chuva_draw() {
     draw_set_color(c_white);
 }
 
+function luz_lanterna_origem_gui() {
+    if (global.casa_active) {
+        var _rua = (variable_global_exists("prologo") && is_struct(global.prologo) && global.prologo.cena == "rua");
+        var _cam = _rua ? global.cs_cam_x : 0;
+        var _off = _rua ? 0 : CS_OFF;
+        return {
+            x: (global.cs_x - _cam) * CS_Z,
+            y: (global.cs_y - 36) * CS_Z + _off
+        };
+    }
+    if (global.station_active) {
+        return {
+            x: global.st_px * 3,
+            y: (196 - 36) * 3
+        };
+    }
+    if (instance_exists(obj_player)) {
+        return ui_world_to_gui(obj_player.x, obj_player.y - 12);
+    }
+    return undefined;
+}
+
+function luz_lanterna_braco(_sx, _sy, _len_arm = 11, _thick = 2) {
+    if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
+    if (!variable_global_exists("inv_aim_angle")) return;
+    var _ang = global.inv_aim_angle;
+    var _hx = _sx + lengthdir_x(_len_arm, _ang);
+    var _hy = _sy + lengthdir_y(_len_arm, _ang);
+    var _fx = _sx + lengthdir_x(_len_arm + 4, _ang);
+    var _fy = _sy + lengthdir_y(_len_arm + 4, _ang);
+
+    draw_set_color(make_color_rgb(24, 26, 32));
+    draw_line_width(_sx, _sy, _hx, _hy, _thick);
+    draw_set_color(make_color_rgb(198, 148, 122));
+    draw_rectangle(round(_hx) - 1, round(_hy) - 1, round(_hx) + 1, round(_hy) + 1, false);
+    draw_set_color(make_color_rgb(76, 82, 90));
+    draw_line_width(_hx, _hy, _fx, _fy, _thick);
+    draw_set_color(make_color_rgb(255, 240, 178));
+    draw_rectangle(round(_fx) - 1, round(_fy) - 1, round(_fx) + 1, round(_fy) + 1, false);
+    draw_set_color(c_white);
+}
+
 function luz_lanterna_draw() {
     if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
-    if (!instance_exists(obj_player)) return;
-    var _pos = ui_world_to_gui(obj_player.x, obj_player.y - 12);
+    var _pos = luz_lanterna_origem_gui();
+    if (is_undefined(_pos)) return;
     var _ang = variable_global_exists("inv_aim_angle") ? global.inv_aim_angle : 270;
     var _dx = lengthdir_x(1, _ang);
     var _dy = lengthdir_y(1, _ang);
-    var _ox = _pos.x + _dx * 26;
-    var _oy = _pos.y + _dy * 26;
-    var _len = 340;
-    var _spread = 92;
+    var _ox = _pos.x + _dx * 34;
+    var _oy = _pos.y + _dy * 34;
+    var _len = 360;
+    var _spread = 96;
     var _px = -_dy;
     var _py = _dx;
     var _tx = _ox + _dx * _len;
