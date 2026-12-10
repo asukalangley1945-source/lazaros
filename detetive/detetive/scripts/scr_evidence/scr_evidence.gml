@@ -438,17 +438,10 @@ function inventory_slots() {
         };
     }
     if (_has_correio) {
-        if (variable_struct_exists(global.inv_crafted, "bilhete_envelope") && global.inv_crafted.bilhete_envelope) {
-            _slots[11] = {
-                id: "bilhete_envelope", nome: "Bilhete do envelope", categoria: "Combinado",
-                desc: "Aberto com a chave: 'Nao confie no relogio da praca as 21h07.'"
-            };
-        } else {
-            _slots[11] = {
-                id: "envelope_fechado", nome: "Envelope fechado", categoria: "Objeto",
-                desc: "Envelope sem remetente. Pode ser aberto com algo pontiagudo."
-            };
-        }
+        _slots[11] = {
+            id: "envelope_fechado", nome: "Envelope sem remetente", categoria: "Objeto",
+            desc: "Envelope fechado encontrado no aparador, junto a uma conta vencida."
+        };
     }
 
     // Equipamento padrao da farda no forro (quando ja vestida)
@@ -623,25 +616,6 @@ function inventory_try_combine(_slots, _a, _b) {
         return true;
     }
 
-    // Combinacao fisica na jaqueta: Chaves + Envelope fechado -> Bilhete aberto
-    if ((_ia.id == "chave_casa" && _ib.id == "envelope_fechado")
-        || (_ib.id == "chave_casa" && _ia.id == "envelope_fechado")) {
-        global.inv_crafted.bilhete_envelope = true;
-        var _nota = "Bilhete do envelope sem remetente: \"Nao confie no relogio da praca as 21h07.\"";
-        var _tem_nota = false;
-        if (variable_global_exists("notebook") && is_array(global.notebook)) {
-            for (var n = 0; n < array_length(global.notebook); n++) {
-                if (global.notebook[n] == _nota) { _tem_nota = true; break; }
-            }
-            if (!_tem_nota) array_push(global.notebook, _nota);
-        }
-        ev_log("Lazaros", "bilhete_envelope", "Bilhete encontrado no envelope: 'Nao confie no relogio da praca as 21h07.'");
-        global.inv_msg = "Envelope aberto! Anotado no caderno.";
-        global.inv_msg_t = 200;
-        som_toca("snd_caderno_abrir", 0, false, 0.35);
-        return true;
-    }
-
     // Combinacao de evidencias diretamente na jaqueta
     if (variable_struct_exists(global.ev, _ia.id) && variable_struct_exists(global.ev, _ib.id)) {
         var _tipo = ev_relacao_declarada(_ia.id, _ib.id);
@@ -665,7 +639,7 @@ function inventory_try_combine(_slots, _a, _b) {
 }
 
 function inventory_step() {
-    global.inv_anim = min(1, global.inv_anim + 0.08);
+    global.inv_anim = min(1, global.inv_anim + 0.11);
     if (global.inv_msg_t > 0) global.inv_msg_t--;
 
     var _slots = inventory_slots();
@@ -782,104 +756,163 @@ function inventory_step() {
 function inventory_draw() {
     var _sw = 426;
     var _sh = 240;
-    var _open = global.inv_anim;
+    var _open = 1 - power(1 - global.inv_anim, 3);
 
     if (!surface_exists(global.surface_inventory)) {
         global.surface_inventory = surface_create(_sw, _sh);
     }
     surface_set_target(global.surface_inventory);
     // Mundo em tempo real visivel nos cantos superiores atras dos ombros
-    draw_clear_alpha(make_color_rgb(10, 11, 10), 0.42 * _open);
+    draw_clear_alpha(make_color_rgb(8, 9, 10), 0.44 * _open);
 
-    var _pull = floor((1 - _open) * 64);
+    var _pull = floor((1 - _open) * 72);
 
-    // Paleta preta da farda policial em 1a pessoa (POV)
-    var _leather_dark = make_color_rgb(16, 17, 20);
-    var _leather_mid  = make_color_rgb(28, 30, 35);
-    var _lining_col   = make_color_rgb(34, 37, 44);
-    var _pouch_col    = make_color_rgb(46, 50, 58);
-    var _stitch_col   = make_color_rgb(22, 24, 28);
-    var _shirt_col    = make_color_rgb(11, 12, 14);
-    var _pants_col    = make_color_rgb(24, 26, 30);
+    // Paleta preta refinada da farda policial em 1a pessoa (POV)
+    var _coat_edge    = make_color_rgb(42, 46, 54);
+    var _coat_dark    = make_color_rgb(14, 15, 18);
+    var _coat_mid     = make_color_rgb(25, 27, 32);
+    var _lining_col   = make_color_rgb(31, 34, 41);
+    var _quilt_col    = make_color_rgb(24, 26, 32);
+    var _pouch_dark   = make_color_rgb(36, 39, 46);
+    var _pouch_col    = make_color_rgb(48, 52, 62);
+    var _pouch_flap   = make_color_rgb(58, 63, 74);
+    var _stitch_col   = make_color_rgb(20, 22, 26);
+    var _shirt_col    = make_color_rgb(10, 11, 13);
+    var _pants_col    = make_color_rgb(22, 24, 28);
     var _skin_col     = make_color_rgb(198, 148, 122);
-    var _skin_shadow  = make_color_rgb(154, 108, 86);
+    var _skin_hi      = make_color_rgb(218, 170, 142);
+    var _skin_shadow  = make_color_rgb(146, 102, 78);
+    var _silver       = make_color_rgb(184, 190, 198);
 
     draw_set_alpha(_open);
 
-    // Peito escuro (camisa preta vista de cima para baixo)
+    // Peito escuro (camisa preta vista de cima para baixo) + dobra sutil
     draw_set_color(_shirt_col);
-    draw_rectangle(110, 0, 316, 162, false);
+    draw_rectangle(108, 0, 318, 164, false);
+    draw_set_color(make_color_rgb(16, 17, 20));
+    draw_rectangle(211, 0, 215, 154, false); // Linha central da camisa
 
     // Queixo / pescoco no topo central (olhando para baixo)
     draw_set_color(_skin_shadow);
-    draw_rectangle(197, 0, 229, 7, false);
+    draw_rectangle(195, 0, 231, 8, false);
     draw_set_color(_skin_col);
-    draw_rectangle(200, 0, 226, 5, false);
+    draw_rectangle(199, 0, 227, 6, false);
 
-    // Calca e cinto na base central
+    // Calca, cinto e fivela metalica na base central
     draw_set_color(_pants_col);
     draw_rectangle(124, 162, 302, _sh, false);
-    draw_set_color(make_color_rgb(62, 42, 30));
-    draw_rectangle(128, 154, 298, 165, false); // Cinto
-    draw_set_color(make_color_rgb(156, 152, 146));
-    draw_rectangle(204, 153, 222, 166, true);  // Fivela do cinto
-    draw_rectangle(205, 154, 221, 165, true);
+    draw_set_color(make_color_rgb(18, 19, 22));
+    draw_rectangle(212, 165, 214, _sh, false);
+    draw_set_color(make_color_rgb(28, 28, 30));
+    draw_rectangle(126, 153, 300, 165, false); // Cinto preto policial
+    draw_set_color(make_color_rgb(46, 48, 52));
+    draw_rectangle(126, 154, 300, 155, false);
+    draw_set_color(_silver);
+    draw_rectangle(203, 152, 223, 166, true);  // Fivela prateada
+    draw_rectangle(204, 153, 222, 165, true);
+    draw_rectangle(212, 156, 214, 162, false);
 
-    // Ombros / bracos saindo das bordas inferiores laterais
-    draw_set_color(_leather_mid);
-    draw_triangle(0, 148, 0, _sh, 54 - _pull, 118, false);
-    draw_triangle(_sw, 148, _sw, _sh, 372 + _pull, 118, false);
+    // Ombros e mangas saindo das bordas inferiores laterais
+    draw_set_color(_coat_mid);
+    draw_triangle(0, 146, 0, _sh, 54 - _pull, 118, false);
+    draw_triangle(_sw, 146, _sw, _sh, 372 + _pull, 118, false);
+    draw_set_color(_coat_edge);
+    draw_line(0, 146, 52 - _pull, 118);
+    draw_line(_sw, 146, 374 + _pull, 118);
 
-    // Aba esquerda da jaqueta (couro + forro interno com 5 espacos)
-    draw_set_color(_leather_dark);
-    draw_triangle(140 - _pull, 0, 44 - _pull, 82, 148 - _pull, 188, false);
-    draw_triangle(44 - _pull, 82, 40 - _pull, _sh, 148 - _pull, 188, false);
-    draw_triangle(40 - _pull, _sh, 148 - _pull, _sh, 148 - _pull, 188, false);
-
-    draw_set_color(_lining_col);
-    draw_rectangle(54 - _pull, 62, 150 - _pull, 174, false);
-    draw_set_color(_leather_mid);
-    draw_rectangle(44 - _pull, 62, 54 - _pull, 182, false); // Borda dobrada pela mao
-
-    // Aba direita da jaqueta (couro + forro interno com 4 bolsos)
-    draw_set_color(_leather_dark);
-    draw_triangle(286 + _pull, 0, 382 + _pull, 82, 278 + _pull, 188, false);
-    draw_triangle(382 + _pull, 82, 386 + _pull, _sh, 278 + _pull, 188, false);
-    draw_triangle(386 + _pull, _sh, 278 + _pull, _sh, 278 + _pull, 188, false);
+    // Aba esquerda da jaqueta (couro/tecido preto + forro interno acolchoado)
+    draw_set_color(_coat_dark);
+    draw_triangle(142 - _pull, 0, 44 - _pull, 82, 150 - _pull, 188, false);
+    draw_triangle(44 - _pull, 82, 38 - _pull, _sh, 150 - _pull, 188, false);
+    draw_triangle(38 - _pull, _sh, 150 - _pull, _sh, 150 - _pull, 188, false);
 
     draw_set_color(_lining_col);
-    draw_rectangle(276 + _pull, 62, 372 + _pull, 174, false);
-    draw_set_color(_leather_mid);
-    draw_rectangle(372 + _pull, 62, 382 + _pull, 182, false); // Borda dobrada pela mao
+    draw_rectangle(54 - _pull, 60, 152 - _pull, 176, false);
+    // Costura acolchoada do forro esquerdo
+    draw_set_color(_quilt_col);
+    for (var ql = 68; ql <= 144; ql += 12) {
+        draw_line(ql - _pull, 62, ql - _pull, 174);
+    }
+    draw_set_color(_coat_edge);
+    draw_rectangle(44 - _pull, 60, 54 - _pull, 186, false); // Dobra da aba esquerda
+    // Botoes metalicos na aba esquerda
+    draw_set_color(_silver);
+    draw_circle(49 - _pull, 78, 2, false);
+    draw_circle(49 - _pull, 152, 2, false);
 
-    // Gola do casaco no topo
-    draw_set_color(_leather_mid);
-    draw_triangle(136, 0, 196, 0, 152, 46, false);
-    draw_triangle(230, 0, 290, 0, 274, 46, false);
+    // Aba direita da jaqueta (couro/tecido preto + forro interno acolchoado)
+    draw_set_color(_coat_dark);
+    draw_triangle(284 + _pull, 0, 382 + _pull, 82, 276 + _pull, 188, false);
+    draw_triangle(382 + _pull, 82, 388 + _pull, _sh, 276 + _pull, 188, false);
+    draw_triangle(388 + _pull, _sh, 276 + _pull, _sh, 276 + _pull, 188, false);
 
-    // Maos puxando as duas abas do casaco
+    draw_set_color(_lining_col);
+    draw_rectangle(274 + _pull, 60, 372 + _pull, 176, false);
+    // Costura acolchoada do forro direito
+    draw_set_color(_quilt_col);
+    for (var qr = 282; qr <= 366; qr += 12) {
+        draw_line(qr + _pull, 62, qr + _pull, 174);
+    }
+    draw_set_color(_coat_edge);
+    draw_rectangle(372 + _pull, 60, 382 + _pull, 186, false); // Dobra da aba direita
+    // Botoes metalicos na aba direita
+    draw_set_color(_silver);
+    draw_circle(377 + _pull, 78, 2, false);
+    draw_circle(377 + _pull, 152, 2, false);
+
+    // Gola da farda no topo com dobra iluminada
+    draw_set_color(_coat_mid);
+    draw_triangle(134, 0, 196, 0, 152, 48, false);
+    draw_triangle(230, 0, 292, 0, 274, 48, false);
+    draw_set_color(_coat_edge);
+    draw_line(196, 0, 152, 48);
+    draw_line(230, 0, 274, 48);
+
+    // Punhos da farda + Maos detalhadas puxando as duas abas
     // Mao esquerda
+    draw_set_color(_coat_dark);
+    draw_rectangle(8 - _pull, 102, 22 - _pull, 134, false); // Punho da manga
     draw_set_color(_skin_shadow);
-    draw_rectangle(16 - _pull, 102, 46 - _pull, 134, false);
+    draw_rectangle(20 - _pull, 102, 48 - _pull, 134, false);
     draw_set_color(_skin_col);
-    draw_rectangle(20 - _pull, 104, 48 - _pull, 130, false);
-    draw_rectangle(44 - _pull, 106, 54 - _pull, 126, false); // Dedos segurando a aba
+    draw_rectangle(22 - _pull, 104, 46 - _pull, 130, false);
+    draw_set_color(_skin_hi);
+    draw_rectangle(44 - _pull, 105, 54 - _pull, 110, false); // Polegar / dedos
+    draw_rectangle(44 - _pull, 112, 55 - _pull, 117, false);
+    draw_rectangle(44 - _pull, 119, 54 - _pull, 124, false);
+    draw_set_color(_skin_shadow);
+    draw_line(44 - _pull, 111, 54 - _pull, 111);
+    draw_line(44 - _pull, 118, 54 - _pull, 118);
+
     // Mao direita
+    draw_set_color(_coat_dark);
+    draw_rectangle(404 + _pull, 102, 418 + _pull, 134, false); // Punho da manga
     draw_set_color(_skin_shadow);
-    draw_rectangle(380 + _pull, 102, 410 + _pull, 134, false);
+    draw_rectangle(378 + _pull, 102, 406 + _pull, 134, false);
     draw_set_color(_skin_col);
-    draw_rectangle(378 + _pull, 104, 406 + _pull, 130, false);
-    draw_rectangle(372 + _pull, 106, 382 + _pull, 126, false); // Dedos segurando a aba
+    draw_rectangle(380 + _pull, 104, 404 + _pull, 130, false);
+    draw_set_color(_skin_hi);
+    draw_rectangle(372 + _pull, 105, 382 + _pull, 110, false);
+    draw_rectangle(371 + _pull, 112, 382 + _pull, 117, false);
+    draw_rectangle(372 + _pull, 119, 382 + _pull, 124, false);
+    draw_set_color(_skin_shadow);
+    draw_line(372 + _pull, 111, 382 + _pull, 111);
+    draw_line(372 + _pull, 118, 382 + _pull, 118);
 
     // Bolsos fixos na faixa inferior (itens-chave)
-    draw_set_color(_leather_dark);
-    draw_rectangle(146, 168 + _pull, 280, 204 + _pull, false);
-    draw_set_color(_stitch_col);
-    draw_rectangle(146, 168 + _pull, 280, 204 + _pull, true);
+    draw_set_color(_coat_dark);
+    draw_rectangle(144, 167 + _pull, 282, 204 + _pull, false);
+    draw_set_color(_coat_edge);
+    draw_rectangle(144, 167 + _pull, 282, 204 + _pull, true);
 
+    // Rotulos sutis das secoes no forro
     draw_set_font(fnt_jogo_peq);
-    draw_set_halign(fa_left);
+    draw_set_halign(fa_center);
     draw_set_valign(fa_top);
+    draw_set_color(make_color_rgb(108, 116, 124));
+    draw_text(103 - _pull, 64, "EQUIP.");
+    draw_text(324 + _pull, 64, "PISTAS");
+    draw_set_halign(fa_left);
 
     var _slots = inventory_slots();
 
@@ -895,43 +928,74 @@ function inventory_draw() {
         var _selected = (s == global.inv_selected);
         var _is_src = (s == global.inv_combine_src);
 
-        // Coldre/bolso de couro
-        draw_set_color(is_undefined(_item) ? _stitch_col : _pouch_col);
-        draw_rectangle(_x1, _y1 + 6, _x2, _y2, false);
-        draw_set_color(make_color_rgb(28, 22, 18));
-        draw_rectangle(_x1, _y1 + 6, _x2, _y2, true);
+        // Sombra do coldre/bolso
+        draw_set_color(make_color_rgb(10, 11, 13));
+        draw_rectangle(_x1 + 1, _y1 + 7, _x2 + 1, _y2 + 2, false);
 
-        if (_is_src) {
-            draw_set_color(make_color_rgb(240, 160, 55));
-            draw_rectangle(_x1 - 1, _y1 - 1, _x2 + 1, _y2 + 1, true);
-        } else if (_selected) {
-            draw_set_color(make_color_rgb(225, 228, 190));
-            draw_rectangle(_x1 - 1, _y1 - 1, _x2 + 1, _y2 + 1, true);
+        // Corpo do bolso + aba superior
+        draw_set_color(is_undefined(_item) ? _stitch_col : _pouch_dark);
+        draw_rectangle(_x1, _y1 + 5, _x2, _y2, false);
+        if (!is_undefined(_item)) {
+            draw_set_color(_pouch_col);
+            draw_rectangle(_x1 + 1, _y1 + 6, _x2 - 1, _y2 - 1, false);
+            draw_set_color(_pouch_flap);
+            draw_rectangle(_x1, _y1 + 5, _x2, _y1 + 10, false);
+        }
+        draw_set_color(make_color_rgb(16, 18, 22));
+        draw_rectangle(_x1, _y1 + 5, _x2, _y2, true);
+
+        // Moldura de selecao em cantoneiras (mais limpa e diegetica)
+        if (_is_src || _selected) {
+            draw_set_color(_is_src ? make_color_rgb(240, 160, 55) : make_color_rgb(225, 228, 190));
+            var _c = 5;
+            // Canto superior esquerdo
+            draw_line(_x1 - 2, _y1 - 1, _x1 - 2 + _c, _y1 - 1);
+            draw_line(_x1 - 2, _y1 - 1, _x1 - 2, _y1 - 1 + _c);
+            // Canto superior direito
+            draw_line(_x2 + 2 - _c, _y1 - 1, _x2 + 2, _y1 - 1);
+            draw_line(_x2 + 2, _y1 - 1, _x2 + 2, _y1 - 1 + _c);
+            // Canto inferior esquerdo
+            draw_line(_x1 - 2, _y2 + 1, _x1 - 2 + _c, _y2 + 1);
+            draw_line(_x1 - 2, _y2 + 1 - _c, _x1 - 2, _y2 + 1);
+            // Canto inferior direito
+            draw_line(_x2 + 2 - _c, _y2 + 1, _x2 + 2, _y2 + 1);
+            draw_line(_x2 + 2, _y2 + 1 - _c, _x2 + 2, _y2 + 1);
         }
 
         if (!is_undefined(_item)) {
             var _cx = (_x1 + _x2) * 0.5;
-            var _cy = (_y1 + _y2) * 0.5 - 2;
+            var _cy = (_y1 + _y2) * 0.5 - 1;
             inventory_draw_icon(_item, _cx, _cy);
         }
     }
 
-    // Faixa discreta na base apenas quando ha item selecionado ou combinacao
+    // Faixa discreta e refinada na base
     var _cur = _slots[global.inv_selected];
-    if ((global.inv_msg_t > 0 && global.inv_msg != "") || !is_undefined(_cur)) {
-        draw_set_alpha(0.84 * _open);
-        draw_set_color(make_color_rgb(16, 15, 14));
-        draw_rectangle(44, 210, _sw - 44, 236, false);
-        draw_set_alpha(_open);
-        if (global.inv_msg_t > 0 && global.inv_msg != "") {
-            draw_set_color(make_color_rgb(240, 160, 55));
-            draw_text(52, 218, global.inv_msg);
-        } else {
-            draw_set_color(inventory_category_color(_cur.categoria));
-            draw_text(52, 212, _cur.nome);
-            draw_set_color(make_color_rgb(200, 206, 182));
-            draw_text(52, 224, string_copy(_cur.desc, 1, 52));
-        }
+    draw_set_alpha(0.88 * _open);
+    draw_set_color(make_color_rgb(14, 15, 18));
+    draw_rectangle(36, 208, _sw - 36, 237, false);
+    draw_set_alpha(_open);
+    draw_set_color(make_color_rgb(46, 50, 58));
+    draw_rectangle(36, 208, _sw - 36, 237, true);
+
+    if (global.inv_msg_t > 0 && global.inv_msg != "") {
+        draw_set_color(make_color_rgb(240, 160, 55));
+        draw_rectangle(36, 208, 39, 237, false);
+        draw_text(46, 217, global.inv_msg);
+    } else if (!is_undefined(_cur)) {
+        var _cc = inventory_category_color(_cur.categoria);
+        draw_set_color(_cc);
+        draw_rectangle(36, 208, 39, 237, false);
+        draw_text(46, 211, _cur.nome);
+        draw_set_color(make_color_rgb(196, 202, 182));
+        draw_text(46, 223, string_copy(_cur.desc, 1, 44));
+        draw_set_halign(fa_right);
+        draw_set_color(make_color_rgb(132, 144, 128));
+        draw_text(_sw - 42, 211, "[F] Usar  [C] Combinar");
+        draw_set_halign(fa_left);
+    } else {
+        draw_set_color(make_color_rgb(122, 134, 122));
+        draw_text(46, 217, "Espaco vazio   [WASD/Mouse] Navegar   [I / Select] Fechar");
     }
 
     draw_set_alpha(1);

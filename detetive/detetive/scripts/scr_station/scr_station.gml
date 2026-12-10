@@ -112,9 +112,6 @@ function station_talk() {
             array_push(_lines, "{emo:neutro}E detetive... achei isto no seu escaninho. Parece a sua letra: \"O carteiro guarda o que o loop esquece.\"");
         }
     }
-    if (variable_global_exists("inv_crafted") && variable_struct_exists(global.inv_crafted, "bilhete_envelope") && global.inv_crafted.bilhete_envelope) {
-        array_push(_lines, "{emo:assustado}Sobre esse bilhete sem remetente que voce trouxe... \"Nao confie no relogio da praca as 21h07\"? Fique de olho aberto.");
-    }
     var _port = asset_get_index("spr_port_policial");
     dialog_start("Policial Ramos", _lines, -1, _port);
     if (_port == -1) global.dlg_port_fn = station_portrait_pol;   // sem o retrato importado, desenha o busto pixelado

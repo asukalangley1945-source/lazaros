@@ -670,9 +670,14 @@ function casa_usa(_it) {
                 _p.msg_t = 220;
                 return;
             }
-            if (!_p.casaco || !_p.chave) {
+            if (!_p.chave) {
+                _p.msg = "Não posso esquecer as chaves de casa no aparador do corredor.";
+                _p.msg_t = 220;
+                som_toca("snd_negado", 0, false, 0.25);
+                return;
+            }
+            if (!_p.casaco) {
                 _p.casaco = true;
-                _p.chave = true;
                 _p.msg = "Casaco no ombro, chaves no bolso. A rotina resolve o resto.";
             } else {
                 _p.msg = "Casaco no ombro, chaves no bolso. A cidade já acordou.";
