@@ -350,16 +350,21 @@ function luz_lanterna_origem_gui() {
     if (global.casa_active) {
         var _rua = (variable_global_exists("prologo") && is_struct(global.prologo) && global.prologo.cena == "rua");
         var _cam = _rua ? global.cs_cam_x : 0;
-        var _off = _rua ? 0 : CS_OFF;
+        var _flip = (global.cs_dir == "left");
+        var _sx = global.cs_x - _cam + (_flip ? 2 * CH_U : -2 * CH_U);
+        var _sy = global.cs_y - 17 * CH_U;
         return {
-            x: (global.cs_x - _cam) * CS_Z,
-            y: (global.cs_y - 30) * CS_Z + _off
+            x: _sx * CS_Z,
+            y: _sy * CS_Z + CS_OFF
         };
     }
     if (global.station_active) {
+        var _flip = (global.st_face < 0);
+        var _sx = global.st_px + (_flip ? 2 * CH_U : -2 * CH_U);
+        var _sy = ST_FEET - 17 * CH_U;
         return {
-            x: global.st_px * 3,
-            y: (ST_FEET - 30) * 3 + ST_OFF
+            x: _sx * 3,
+            y: _sy * 3 + ST_OFF
         };
     }
     if (instance_exists(obj_player)) {
@@ -368,28 +373,24 @@ function luz_lanterna_origem_gui() {
     return undefined;
 }
 
-function luz_lanterna_braco(_sx, _sy, _len_arm = 15, _thick = 4) {
+function luz_lanterna_braco(_cx, _feet, _flip = false, _scale = CH_U) {
     if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
     if (!variable_global_exists("inv_aim_angle")) return;
     var _ang = global.inv_aim_angle;
-    var _hx = _sx + lengthdir_x(_len_arm, _ang);
-    var _hy = _sy + lengthdir_y(_len_arm, _ang);
-    var _fx = _sx + lengthdir_x(_len_arm + 6, _ang);
-    var _fy = _sy + lengthdir_y(_len_arm + 6, _ang);
 
-    // Manga escura da farda + contorno
-    draw_set_color(make_color_rgb(14, 15, 18));
-    draw_line_width(_sx, _sy, _hx, _hy, _thick + 1);
-    draw_set_color(make_color_rgb(34, 42, 62));
-    draw_line_width(_sx, _sy, _hx, _hy, _thick - 1);
-    // Mao segurando a lanterna
-    draw_set_color(make_color_rgb(198, 148, 122));
-    draw_circle(round(_hx), round(_hy), max(1, floor(_thick * 0.5)), false);
-    // Corpo da lanterna e lente acesa
-    draw_set_color(make_color_rgb(84, 92, 102));
-    draw_line_width(_hx, _hy, _fx, _fy, max(2, _thick - 1));
-    draw_set_color(make_color_rgb(255, 242, 182));
-    draw_circle(round(_fx), round(_fy), max(1, floor(_thick * 0.45)), false);
+    // Cobre o braco estatico pintado no sprite lateral antes de desenhar o braco articulado
+    var _sx = _cx + (_flip ? 2 * _scale : -2 * _scale);
+    var _sy = _feet - 17 * _scale;
+    var _ax1 = _flip ? (_cx - 1 * _scale) : (_cx - 3 * _scale);
+    var _ax2 = _flip ? (_cx + 3 * _scale) : (_cx + 1 * _scale);
+    draw_set_color(make_color_rgb(38, 40, 42));
+    draw_rectangle(_ax1, _feet - 19 * _scale, _ax2, _feet - 10 * _scale, false);
+
+    var _spr = asset_get_index("spr_lazaros_arm_lantern");
+    if (_spr != -1) {
+        var _ys = (lengthdir_x(1, _ang) < 0) ? -_scale : _scale;
+        draw_sprite_ext(_spr, 0, _sx, _sy, _scale, _ys, _ang, c_white, 1);
+    }
     draw_set_color(c_white);
 }
 

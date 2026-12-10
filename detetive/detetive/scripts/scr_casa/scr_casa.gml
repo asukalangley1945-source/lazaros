@@ -1803,7 +1803,7 @@ function casa_draw_personagem() {
     station_char(_x, global.ch_body_laz, global.ch_pal_laz, _pose, _flip, _feet, _resp,
         (current_time mod 3300) < 120, global.noir_pal_luz_laz, 0.16,
         asset_get_index("spr_lazaros_lateral_body"));
-    luz_lanterna_braco(_x + (_flip ? -3 : 3), _feet - 30, 15, 4);
+    luz_lanterna_braco(_x, _feet, _flip, CH_U);
 }
 
 function casa_personagem_pijama(_x, _feet, _pose, _flip) {

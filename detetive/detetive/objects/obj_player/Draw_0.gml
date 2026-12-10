@@ -14,24 +14,12 @@ if (array_length(sprint_dust) > 0) {
 var _aiming = (variable_global_exists("inv_flashlight") && global.inv_flashlight
             && variable_global_exists("inv_aim_angle"));
 var _arm_behind = (_aiming && facing == "up");
+var _arm_spr = asset_get_index("spr_lazaros_arm_lantern");
 
-if (_arm_behind) {
+if (_arm_behind && _arm_spr != -1) {
     var _ang = global.inv_aim_angle;
-    var _sx = floor(x) + 3;
-    var _sy = floor(y) - 14;
-    var _hx = _sx + lengthdir_x(7, _ang);
-    var _hy = _sy + lengthdir_y(7, _ang);
-    var _fx = _sx + lengthdir_x(10, _ang);
-    var _fy = _sy + lengthdir_y(10, _ang);
-    draw_set_color(make_color_rgb(30, 36, 52));
-    draw_line_width(_sx, _sy, _hx, _hy, 2);
-    draw_set_color(make_color_rgb(198, 148, 122));
-    draw_rectangle(round(_hx) - 1, round(_hy) - 1, round(_hx) + 1, round(_hy) + 1, false);
-    draw_set_color(make_color_rgb(84, 92, 102));
-    draw_line_width(_hx, _hy, _fx, _fy, 2);
-    draw_set_color(make_color_rgb(255, 242, 182));
-    draw_point(round(_fx), round(_fy));
-    draw_set_color(c_white);
+    var _ys = (lengthdir_x(1, _ang) < 0) ? -0.9 : 0.9;
+    draw_sprite_ext(_arm_spr, 0, floor(x) + 2, floor(y) - 14, 0.9, _ys, _ang, c_white, 1);
 }
 
 if (has_sprites) {
@@ -46,23 +34,11 @@ if (has_sprites) {
     draw_set_color(c_white);
 }
 
-// Braco e lanterna tatica mirando na direcao do cursor (estilo Hidden Deep)
-if (_aiming && !_arm_behind) {
+// Braco do sprite e lanterna mirando na direcao do cursor (estilo Hidden Deep)
+if (_aiming && !_arm_behind && _arm_spr != -1) {
     var _ang = global.inv_aim_angle;
-    var _sx = floor(x) + ((facing == "left") ? -3 : ((facing == "right") ? 3 : 3));
+    var _sx = floor(x) + ((facing == "left") ? 1 : ((facing == "right") ? -1 : 2));
     var _sy = floor(y) - 14;
-    var _hx = _sx + lengthdir_x(7, _ang);
-    var _hy = _sy + lengthdir_y(7, _ang);
-    var _fx = _sx + lengthdir_x(10, _ang);
-    var _fy = _sy + lengthdir_y(10, _ang);
-
-    draw_set_color(make_color_rgb(30, 36, 52));
-    draw_line_width(_sx, _sy, _hx, _hy, 2);
-    draw_set_color(make_color_rgb(198, 148, 122));
-    draw_rectangle(round(_hx) - 1, round(_hy) - 1, round(_hx) + 1, round(_hy) + 1, false);
-    draw_set_color(make_color_rgb(84, 92, 102));
-    draw_line_width(_hx, _hy, _fx, _fy, 2);
-    draw_set_color(make_color_rgb(255, 242, 182));
-    draw_point(round(_fx), round(_fy));
-    draw_set_color(c_white);
+    var _ys = (lengthdir_x(1, _ang) < 0) ? -0.9 : 0.9;
+    draw_sprite_ext(_arm_spr, 0, _sx, _sy, 0.9, _ys, _ang, c_white, 1);
 }

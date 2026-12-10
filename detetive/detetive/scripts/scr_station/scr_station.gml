@@ -359,7 +359,7 @@ function station_draw() {
                  (!global.st_moving && sin(current_time / 560) > 0.3) ? 1 : 0,   // respira parado
                  (current_time mod 3300) < 120,                                   // pisca
                  global.noir_pal_luz_laz, 0.5, asset_get_index("spr_lazaros_lateral_body"));
-    luz_lanterna_braco(global.st_px + ((global.st_face < 0) ? -3 : 3), ST_FEET - 30, 15, 4);
+    luz_lanterna_braco(global.st_px, ST_FEET, global.st_face < 0, CH_U);
 
     noir_cena_estacao(_is_day);   // visual noir / luz do dia pela persiana (scr_noir)
 
