@@ -468,6 +468,8 @@ function casa_step() {
     global.cs_moving = (_h != 0);
     if (_h != 0) {
         global.cs_dir = (_h > 0) ? "right" : "left";
+    } else if (variable_global_exists("inv_flashlight") && global.inv_flashlight && variable_global_exists("inv_aim_angle")) {
+        global.cs_dir = (lengthdir_x(1, global.inv_aim_angle) >= 0) ? "right" : "left";
     }
     if (global.cs_moving) {
         global.cs_anim += 0.22 * _mult;
@@ -1801,7 +1803,7 @@ function casa_draw_personagem() {
     station_char(_x, global.ch_body_laz, global.ch_pal_laz, _pose, _flip, _feet, _resp,
         (current_time mod 3300) < 120, global.noir_pal_luz_laz, 0.16,
         asset_get_index("spr_lazaros_lateral_body"));
-    luz_lanterna_braco(_x + (_flip ? -3 : 3), _feet - 36, 13, 3);
+    luz_lanterna_braco(_x + (_flip ? -3 : 3), _feet - 30, 15, 4);
 }
 
 function casa_personagem_pijama(_x, _feet, _pose, _flip) {

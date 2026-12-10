@@ -179,6 +179,8 @@ function station_step() {
     if (_h != 0) {
         global.st_face = _h;
         global.st_anim += 0.2 * _mult;
+    } else if (variable_global_exists("inv_flashlight") && global.inv_flashlight && variable_global_exists("inv_aim_angle")) {
+        global.st_face = (lengthdir_x(1, global.inv_aim_angle) >= 0) ? 1 : -1;
     }
     global.st_px = clamp(global.st_px + _h * 1.6 * _mult, 34, ST_MAXX);
 
@@ -357,7 +359,7 @@ function station_draw() {
                  (!global.st_moving && sin(current_time / 560) > 0.3) ? 1 : 0,   // respira parado
                  (current_time mod 3300) < 120,                                   // pisca
                  global.noir_pal_luz_laz, 0.5, asset_get_index("spr_lazaros_lateral_body"));
-    luz_lanterna_braco(global.st_px + ((global.st_face < 0) ? -3 : 3), ST_FEET - 36, 13, 3);
+    luz_lanterna_braco(global.st_px + ((global.st_face < 0) ? -3 : 3), ST_FEET - 30, 15, 4);
 
     noir_cena_estacao(_is_day);   // visual noir / luz do dia pela persiana (scr_noir)
 

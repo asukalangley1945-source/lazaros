@@ -353,38 +353,43 @@ function luz_lanterna_origem_gui() {
         var _off = _rua ? 0 : CS_OFF;
         return {
             x: (global.cs_x - _cam) * CS_Z,
-            y: (global.cs_y - 36) * CS_Z + _off
+            y: (global.cs_y - 30) * CS_Z + _off
         };
     }
     if (global.station_active) {
         return {
             x: global.st_px * 3,
-            y: (196 - 36) * 3
+            y: (ST_FEET - 30) * 3 + ST_OFF
         };
     }
     if (instance_exists(obj_player)) {
-        return ui_world_to_gui(obj_player.x, obj_player.y - 12);
+        return ui_world_to_gui(obj_player.x, obj_player.y - 14);
     }
     return undefined;
 }
 
-function luz_lanterna_braco(_sx, _sy, _len_arm = 11, _thick = 2) {
+function luz_lanterna_braco(_sx, _sy, _len_arm = 15, _thick = 4) {
     if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
     if (!variable_global_exists("inv_aim_angle")) return;
     var _ang = global.inv_aim_angle;
     var _hx = _sx + lengthdir_x(_len_arm, _ang);
     var _hy = _sy + lengthdir_y(_len_arm, _ang);
-    var _fx = _sx + lengthdir_x(_len_arm + 4, _ang);
-    var _fy = _sy + lengthdir_y(_len_arm + 4, _ang);
+    var _fx = _sx + lengthdir_x(_len_arm + 6, _ang);
+    var _fy = _sy + lengthdir_y(_len_arm + 6, _ang);
 
-    draw_set_color(make_color_rgb(24, 26, 32));
-    draw_line_width(_sx, _sy, _hx, _hy, _thick);
+    // Manga escura da farda + contorno
+    draw_set_color(make_color_rgb(14, 15, 18));
+    draw_line_width(_sx, _sy, _hx, _hy, _thick + 1);
+    draw_set_color(make_color_rgb(34, 42, 62));
+    draw_line_width(_sx, _sy, _hx, _hy, _thick - 1);
+    // Mao segurando a lanterna
     draw_set_color(make_color_rgb(198, 148, 122));
-    draw_rectangle(round(_hx) - 1, round(_hy) - 1, round(_hx) + 1, round(_hy) + 1, false);
-    draw_set_color(make_color_rgb(76, 82, 90));
-    draw_line_width(_hx, _hy, _fx, _fy, _thick);
-    draw_set_color(make_color_rgb(255, 240, 178));
-    draw_rectangle(round(_fx) - 1, round(_fy) - 1, round(_fx) + 1, round(_fy) + 1, false);
+    draw_circle(round(_hx), round(_hy), max(1, floor(_thick * 0.5)), false);
+    // Corpo da lanterna e lente acesa
+    draw_set_color(make_color_rgb(84, 92, 102));
+    draw_line_width(_hx, _hy, _fx, _fy, max(2, _thick - 1));
+    draw_set_color(make_color_rgb(255, 242, 182));
+    draw_circle(round(_fx), round(_fy), max(1, floor(_thick * 0.45)), false);
     draw_set_color(c_white);
 }
 
