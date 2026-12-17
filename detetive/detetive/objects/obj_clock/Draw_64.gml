@@ -25,6 +25,14 @@ if (global.me_open) {
     exit;
 }
 
+// Visor 3D da anomalia temporal (tecla V)
+if (variable_global_exists("anom3d_open") && global.anom3d_open) {
+    anomaly3d_draw_viewer();
+    luz_gui_draw();
+    menu_cursor_draw();
+    exit;
+}
+
 // Animação da porta: por cima de tudo (o mundo já foi desenhado)
 if (global.porta_active) {
     porta_draw();
@@ -109,6 +117,7 @@ var _txt = "Dia " + string(global.dia) + "   "
          + ((_mm < 10) ? "0" : "") + string(_mm);
 
 // Noite Âmbar: vinheta sobre o mundo, antes do HUD (o HUD continua legível)
+anomaly3d_draw_bg();
 luz_lanterna_draw();
 luz_lanterna_pistas_draw();
 luz_chuva_draw();

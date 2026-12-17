@@ -14,7 +14,10 @@
     {"$GMFolder":"","%Name":"Sounds","folderPath":"folders/Sounds.yy","name":"Sounds","resourceType":"GMFolder","resourceVersion":"2.0",},
   ],
   "ForcedPrefabProjectReferences":[],
-  "IncludedFiles":[],
+  "IncludedFiles":[
+    {"$GMIncludedFile":"","%Name":"futuristic_building.vbuf","CopyToMask":-1,"filePath":"datafiles","name":"futuristic_building.vbuf","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"futuristic_building_tex.png","CopyToMask":-1,"filePath":"datafiles","name":"futuristic_building_tex.png","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+  ],
   "isEcma":false,
   "LibraryEmitters":[],
   "MetaData":{
@@ -34,6 +37,7 @@
     {"id":{"name":"obj_prop","path":"objects/obj_prop/obj_prop.yy",},},
     {"id":{"name":"obj_theory","path":"objects/obj_theory/obj_theory.yy",},},
     {"id":{"name":"Room1","path":"rooms/Room1/Room1.yy",},},
+    {"id":{"name":"scr_3d_anomaly","path":"scripts/scr_3d_anomaly/scr_3d_anomaly.yy",},},
     {"id":{"name":"scr_audio","path":"scripts/scr_audio/scr_audio.yy",},},
     {"id":{"name":"scr_casa","path":"scripts/scr_casa/scr_casa.yy",},},
     {"id":{"name":"scr_chase","path":"scripts/scr_chase/scr_chase.yy",},},

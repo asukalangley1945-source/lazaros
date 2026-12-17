@@ -20,6 +20,23 @@ if (global.pause_open) {
     exit;
 }
 
+// Visor 3D da anomalia temporal (tecla V)
+if (variable_global_exists("anom3d_open") && global.anom3d_open) {
+    anomaly3d_step();
+    exit;
+}
+anomaly3d_step();
+
+if (!global.inv_open && keyboard_check_pressed(ord("V"))
+    && !global.me_open && !global.pause_open && !global.nb_open && !global.mu_open
+    && !global.dlg_open && !global.in_open && !global.chase_active && !global.car_active
+    && !global.porta_active && !global.int_zoom && !global.cs_zoom && !global.cs_geladeira
+    && (instance_exists(obj_theory) == false || global.theory_mode == 0)) {
+    global.anom3d_open = true;
+    som_toca("snd_item_estranho", 0, false, 0.35);
+    exit;
+}
+
 // Inventario em tempo real (tecla I ou Select/Back): nao pausa a acao ao redor.
 inventory_toast_step();
 var _inv_was_open = global.inv_open;
