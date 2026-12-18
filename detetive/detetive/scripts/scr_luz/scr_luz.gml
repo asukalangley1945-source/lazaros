@@ -15,6 +15,7 @@ function luz_init() {
     global.actor_tint = make_color_rgb(196, 172, 138);
     global.luz_lamps = [];
     global.luz_casas = [];
+    global.darkness_surf = -1;
 }
 
 // NOITE ÂMBAR: o mundo é multiplicado por estas cores. O tint é um multiply
@@ -395,39 +396,156 @@ function luz_lanterna_braco(_cx, _feet, _flip = false, _scale = CH_U) {
 }
 
 function luz_lanterna_draw() {
-    if (!variable_global_exists("inv_flashlight") || !global.inv_flashlight) return;
+    var _has_flash = (variable_global_exists("inv_flashlight") && global.inv_flashlight);
+    var _in_city = (!global.casa_active && !global.station_active && !global.interior);
+    var _dark_alpha = 0;
+
+    if (_in_city) {
+        _dark_alpha = _has_flash ? 0.72 : 0.44;
+    } else if (global.casa_active) {
+        if (_has_flash) _dark_alpha = 0.62;
+    } else if (global.station_active) {
+        var _is_day = (global.st_mode == "inicio" && global.hora < 18 * 60);
+        if (_has_flash) _dark_alpha = _is_day ? 0.50 : 0.66;
+        else if (!_is_day) _dark_alpha = 0.30;
+    }
+
     var _pos = luz_lanterna_origem_gui();
-    if (is_undefined(_pos)) return;
     var _ang = variable_global_exists("inv_aim_angle") ? global.inv_aim_angle : 270;
     var _dx = lengthdir_x(1, _ang);
     var _dy = lengthdir_y(1, _ang);
-    var _ox = _pos.x + _dx * 34;
-    var _oy = _pos.y + _dy * 34;
-    var _len = 360;
-    var _spread = 96;
     var _px = -_dy;
     var _py = _dx;
-    var _tx = _ox + _dx * _len;
-    var _ty = _oy + _dy * _len;
 
-    draw_set_color(make_color_rgb(255, 236, 178));
-    draw_set_alpha(0.18);
-    draw_triangle(_ox, _oy,
-                  _tx + _px * _spread, _ty + _py * _spread,
-                  _tx - _px * _spread, _ty - _py * _spread, false);
-    // Feixe interno mais concentrado + foco no cursor
-    draw_set_alpha(0.11);
-    draw_triangle(_ox, _oy,
-                  _tx + _px * (_spread * 0.45), _ty + _py * (_spread * 0.45),
-                  _tx - _px * (_spread * 0.45), _ty - _py * (_spread * 0.45), false);
-    var _mx = device_mouse_x_to_gui(0);
-    var _my = device_mouse_y_to_gui(0);
-    draw_set_alpha(0.12);
-    draw_circle(_mx, _my, 38, false);
-    draw_set_alpha(0.08);
-    draw_circle(_ox + _dx * 28, _oy + _dy * 28, 44, false);
-    draw_set_alpha(1);
-    draw_set_color(c_white);
+    if (_dark_alpha > 0) {
+        var _sw = 426;
+        var _sh = _in_city ? 240 : 186; // Em cenas laterais, preserva a barra inferior do HUD
+        if (!variable_global_exists("darkness_surf") || !surface_exists(global.darkness_surf)) {
+            global.darkness_surf = surface_create(_sw, 240);
+        }
+
+        surface_set_target(global.darkness_surf);
+        draw_clear_alpha(c_black, 0);
+        draw_set_color(make_color_rgb(3, 5, 12));
+        draw_set_alpha(_dark_alpha);
+        draw_rectangle(0, 0, _sw, _sh, false);
+
+        // Recorte suave da escuridao em multiplas camadas (alpha gradual, sem borda dura)
+        gpu_set_blendmode_ext(bm_zero, bm_inv_src_alpha);
+        draw_set_color(c_white);
+
+        // Aura suave ao redor do jogador
+        if (!is_undefined(_pos)) {
+            var _px0 = _pos.x / 3;
+            var _py0 = _pos.y / 3;
+            for (var r = 6; r >= 1; r--) {
+                draw_set_alpha(0.16);
+                draw_circle(_px0, _py0, r * (_has_flash ? 4.5 : 6), false);
+            }
+        }
+
+        // Postes da praca tambem iluminam a noite
+        if (_in_city && variable_global_exists("luz_lamps")) {
+            for (var i = 0; i < array_length(global.luz_lamps); i++) {
+                var _lp = ui_world_to_gui(global.luz_lamps[i][0], global.luz_lamps[i][1] - 28);
+                if (_lp.x < -140 || _lp.x > 1420 || _lp.y < -140 || _lp.y > 860) continue;
+                for (var r = 5; r >= 1; r--) {
+                    draw_set_alpha(0.18);
+                    draw_circle(_lp.x / 3, _lp.y / 3, r * 8, false);
+                }
+            }
+        }
+
+        // Cone da lanterna removendo 100% da escuridao no nucleo onde aponta
+        if (_has_flash && !is_undefined(_pos)) {
+            var _ox = (_pos.x + _dx * 30) / 3;
+            var _oy = (_pos.y + _dy * 30) / 3;
+            var _len = 165;
+            var _spread = 46;
+
+            for (var k = 6; k >= 1; k--) {
+                var _f = 0.48 + 0.10 * k;
+                var _tx = _ox + _dx * (_len * _f);
+                var _ty = _oy + _dy * (_len * _f);
+                var _sp = _spread * _f;
+                draw_set_alpha(0.26);
+                draw_triangle(_ox, _oy,
+                              _tx + _px * _sp, _ty + _py * _sp,
+                              _tx - _px * _sp, _ty - _py * _sp, false);
+            }
+
+            // Foco extra exatamente onde o cursor aponta
+            var _mx = device_mouse_x_to_gui(0) / 3;
+            var _my = device_mouse_y_to_gui(0) / 3;
+            for (var r = 5; r >= 1; r--) {
+                draw_set_alpha(0.24);
+                draw_circle(_mx, _my, r * 6, false);
+            }
+        }
+
+        gpu_set_blendmode(bm_normal);
+        draw_set_alpha(1);
+        surface_reset_target();
+
+        gpu_set_texfilter(false);
+        draw_surface_ext(global.darkness_surf, 0, 0, 3, 3, 0, c_white, 1);
+    }
+
+    // Iluminacao volumetrica aditiva + foco no cursor + particulas de poeira no facho
+    if (_has_flash && !is_undefined(_pos)) {
+        var _ox = _pos.x + _dx * 32;
+        var _oy = _pos.y + _dy * 32;
+        var _len = 450;
+        var _spread = 115;
+        var _tx = _ox + _dx * _len;
+        var _ty = _oy + _dy * _len;
+
+        gpu_set_blendmode(bm_add);
+        // 1. Halo externo quente
+        draw_set_color(make_color_rgb(255, 224, 150));
+        draw_set_alpha(0.09);
+        draw_triangle(_ox, _oy,
+                      _tx + _px * _spread, _ty + _py * _spread,
+                      _tx - _px * _spread, _ty - _py * _spread, false);
+        // 2. Feixe principal branco-quente
+        draw_set_color(make_color_rgb(255, 244, 204));
+        draw_set_alpha(0.14);
+        draw_triangle(_ox, _oy,
+                      _tx + _px * (_spread * 0.56), _ty + _py * (_spread * 0.56),
+                      _tx - _px * (_spread * 0.56), _ty - _py * (_spread * 0.56), false);
+        // 3. Nucleo concentrado
+        draw_set_color(make_color_rgb(255, 250, 228));
+        draw_set_alpha(0.11);
+        draw_triangle(_ox, _oy,
+                      _tx + _px * (_spread * 0.24), _ty + _py * (_spread * 0.24),
+                      _tx - _px * (_spread * 0.24), _ty - _py * (_spread * 0.24), false);
+
+        // Ponto de luz real no cursor
+        var _mx = device_mouse_x_to_gui(0);
+        var _my = device_mouse_y_to_gui(0);
+        draw_set_color(make_color_rgb(255, 244, 206));
+        for (var c = 3; c >= 1; c--) {
+            draw_set_alpha(0.07);
+            draw_circle(_mx, _my, c * 22, false);
+        }
+
+        // Poeira flutuando iluminada apenas dentro do cone
+        var _t = current_time * 0.001;
+        draw_set_color(make_color_rgb(255, 242, 198));
+        for (var m = 0; m < 10; m++) {
+            var _dist_f = frac(m * 0.37 + _t * 0.12) * 320 + 28;
+            var _lat = sin(_t * 1.4 + m * 2.1) * (_dist_f * 0.16);
+            var _dxm = _ox + _dx * _dist_f + _px * _lat;
+            var _dym = _oy + _dy * _dist_f + _py * _lat;
+            if (!_in_city && _dym >= 554) continue;
+            draw_set_alpha(0.24 * (1 - _dist_f / 380));
+            draw_rectangle(_dxm, _dym, _dxm + 2, _dym + 2, false);
+        }
+
+        gpu_set_blendmode(bm_normal);
+        draw_set_alpha(1);
+        draw_set_color(c_white);
+    }
 }
 
 function luz_lanterna_pistas_draw() {

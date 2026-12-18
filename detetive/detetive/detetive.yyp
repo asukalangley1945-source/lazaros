@@ -15,8 +15,8 @@
   ],
   "ForcedPrefabProjectReferences":[],
   "IncludedFiles":[
-    {"$GMIncludedFile":"","%Name":"futuristic_building.vbuf","CopyToMask":-1,"filePath":"datafiles","name":"futuristic_building.vbuf","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
     {"$GMIncludedFile":"","%Name":"futuristic_building_tex.png","CopyToMask":-1,"filePath":"datafiles","name":"futuristic_building_tex.png","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
+    {"$GMIncludedFile":"","%Name":"futuristic_building.vbuf","CopyToMask":-1,"filePath":"datafiles","name":"futuristic_building.vbuf","resourceType":"GMIncludedFile","resourceVersion":"2.0",},
   ],
   "isEcma":false,
   "LibraryEmitters":[],
