@@ -1028,6 +1028,9 @@ function casa_draw() {
         casa_draw_rua();
         casa_draw_personagem();
     } else {
+        if (global.prologo.cena == "quarto") {
+            casa_quarto_base();
+        } else {
         var _parede = global.cs_parede;
         if (global.prologo.cena == "banheiro") _parede = make_color_rgb(118, 110, 88);
         else if (global.prologo.cena == "cozinha") _parede = make_color_rgb(126, 112, 82);
@@ -1055,11 +1058,14 @@ function casa_draw() {
             draw_rectangle(t2, 200, t2 + 1, CS_H, false);
         }
 
+        }
         casa_detalhes_cena();
         switch (global.prologo.cena) {
             case "quarto":
-                casa_draw_janela(global.cs_luz);
+                casa_quarto_chao(global.cs_luz);
+                casa_draw_janela(global.cs_luz, true);
                 casa_draw_mobilia();
+                casa_quarto_feixe(global.cs_luz);
                 break;
             case "banheiro": casa_draw_banheiro(); break;
             case "cozinha": casa_draw_cozinha(); break;
@@ -1173,38 +1179,7 @@ function casa_detalhes_cena() {
 
     switch (global.prologo.cena) {
         case "quarto":
-            casa_rows([
-                "......................",
-                ".....pppppppppppp.....",
-                "...pppppppppppppppp...",
-                "..pppwwwwwwwwwwwwppp..",
-                "..ppwllllllllllllwpp..",
-                "..ppwllwwwwwwwwllwpp..",
-                "..ppwllw......wllwpp..",
-                "..ppwllw......wllwpp..",
-                "...ppwllwwwwwwllwpp...",
-                "....ppwwwwwwwwwwpp....",
-                "......pppppppppp......."
-            ], _pal, 222, 76, 1);
-            casa_rows([
-                "........................",
-                ".....f..................",
-                "......ff................",
-                "........f...............",
-                ".........ff.............",
-                "............f...........",
-                ".............ff.........",
-                "...............f........",
-                "..................ff....",
-                "....................f..."
-            ], _pal, 164, 202, 1);
-            casa_rows(["d", "d"], _pal, 246, 78, 1);
-            casa_rows(["d", "d"], _pal, 264, 78, 1);
-            if (_v == 2) {
-                casa_rows(["d", "d"], _pal, 230, 72, 1);
-                casa_rows(["d", "d"], _pal, 242, 72, 1);
-            }
-            break;
+            break;   // o quarto é desenhado em casa_quarto_base / casa_draw_mobilia
         case "banheiro":
             casa_rows([
                 "..............",
@@ -1418,12 +1393,6 @@ function casa_draw_cozinha() {
     draw_rectangle(226, 104, 252, 116, false);
     draw_set_color(make_color_rgb(136, 104, 62));
     draw_rectangle(264, 128, 278, 138, false);
-    if (global.prologo.cafe) {
-        draw_set_alpha(0.35);
-        draw_set_color(c_white);
-        draw_circle(238, 94, 8 + sin(current_time / 180) * 2, false);
-        draw_set_alpha(1);
-    }
     // Geladeira e mesa pequena.
     draw_set_color(make_color_rgb(166, 164, 142));
     draw_rectangle(312, 126, 360, 194, false);
@@ -1654,14 +1623,16 @@ function casa_draw_rua() {
 }
 
 // a janela: a manhã entrando pelo chão
-function casa_draw_janela(_aberta) {
+function casa_draw_janela(_aberta, _fria = false) {
     var _l = _aberta;
     var _wx = 294, _wy = 56, _ww = 44, _wh = 58;
 
     draw_set_color(global.cs_mad2);
     draw_rectangle(_wx - 4, _wy - 4, _wx + _ww + 4, _wy + _wh + 4, false);
     // lá fora: o céu clareia, a rua é uma silhueta
-    var _ceu = make_color_rgb(150 + 92 * _l, 152 + 88 * _l, 146 + 60 * _l);
+    // manhã fria no quarto (azulado); a cozinha mantém o céu quente
+    var _ceu = _fria ? make_color_rgb(140 + 70 * _l, 160 + 72 * _l, 172 + 72 * _l)
+                     : make_color_rgb(150 + 92 * _l, 152 + 88 * _l, 146 + 60 * _l);
     draw_set_color(_ceu);
     draw_rectangle(_wx, _wy, _wx + _ww, _wy + _wh, false);
     draw_set_color(make_color_rgb(64 + 44 * _l, 68 + 42 * _l, 62 + 36 * _l));
@@ -1712,92 +1683,286 @@ function casa_relevo(_x0, _y0, _x1, _y1) {
     draw_set_alpha(1);
 }
 
-function casa_draw_mobilia() {
-    // ---- cama ----
-    var _bx = 58, _by = 178;
-    draw_set_color(global.cs_mad2);
-    draw_rectangle(_bx - 3, _by - 6, _bx + 82, _by + 2, false);
-    draw_set_color(global.cs_mad);
-    draw_rectangle(_bx, _by + 2, _bx + 88, _by + 20, false);
-    draw_set_color(global.cs_chao2);
-    draw_rectangle(_bx, _by + 20, _bx + 88, 194, false);
-    draw_set_color(global.cs_tec);
-    draw_rectangle(_bx + 4, _by - 4, _bx + 28, _by + 8, false);
-    draw_set_color(global.cs_tec2);
-    draw_rectangle(_bx + 2, _by + 6, _bx + 86, _by + 20, false);
-    draw_set_color(global.cs_tec);
-    draw_rectangle(_bx + 2, _by + 6, _bx + 42, _by + 14, false);
-    draw_set_alpha(0.22);
-    draw_set_color(c_black);
-    draw_rectangle(_bx + 46, _by + 8, _bx + 82, _by + 18, false);
-    draw_set_alpha(1);
-    casa_rows([
-        "........................................",
-        "....v...................v...............",
-        "......vv.............vv.................",
-        ".........v...............v..............",
-        "............vv.............vv............"
-    ], global.cs_artpal, _bx + 2, _by + 8, 1);
+// ---------- quarto (prólogo) ----------
+// Manhã fria entrando pela janela contra a casa; o cômodo é frio e quase sem
+// cor, e a madeira quente fica só no chão e nos móveis. Todas as coordenadas
+// são da arte 426x240; os hotspots de casa_itens() não mudam.
 
-    // ---- criado-mudo com o livro ----
-    draw_set_color(global.cs_mad);
-    draw_rectangle(152, 160, 190, 194, false);
-    draw_set_color(global.cs_mad2);
-    draw_rectangle(155, 164, 187, 178, false);
-    draw_set_color(global.cs_papel);
-    draw_rectangle(160, 152, 182, 160, false);
-    draw_set_color(global.cs_tinta);
-    draw_rectangle(166, 154, 176, 158, false);
+// Parede, teto, rodapé e tábuas do chão.
+function casa_quarto_base() {
+    // teto e sanca
+    draw_set_color(make_color_rgb(50, 54, 52));
+    draw_rectangle(0, 0, CS_W - 1, 22, false);
+    draw_set_color(make_color_rgb(72, 76, 70));
+    draw_rectangle(0, 23, CS_W - 1, 25, false);
 
-    // ---- relógio de parede ----
-    casa_rows(global.cs_rel, global.cs_rel_pal, 210, 74);
-
-    // ---- fotografia do rio: o quadro muda de lugar, mas a imagem permanece ----
-    var _v = casa_variante();
-    var _fx = (_v == 2) ? 250 : 244;
-    var _fy = (_v == 1) ? 88 : 82;
-    casa_rows([
-        "BBBBBBBBBBBBBBBBBBBBBB",
-        "bPPPPPPPPPPPPPPPPPPPPb",
-        "bPqqqqqqqqqqqqqqqqqqPb",
-        "bPssssssssssssssssssPb",
-        "bPssssssssssssssssssPb",
-        "bPggggggggggggggggggPb",
-        "bPggGGGGggggGGGGggggPb",
-        "bPsssssddssssddsssssPb",
-        "bPsssssddssssddsssssPb",
-        "bPssssTTTTssssTTTTssPb",
-        "bPsssTTTTTTssTTTTTTsPb",
-        "bPsssTttttTssTttttTsPb",
-        "bPsssTttttTssTttttTsPb",
-        "bPqqqqqqqqqqqqqqqqqqPb",
-        "bPPPPPPPPPPPPPPPPPPPPb",
-        "BBBBBBBBBBBBBBBBBBBBBB"
-    ], global.cs_artpal, _fx, _fy, 1);
-    if (_v == 2) {
-        casa_rows([
-            "..d...",
-            "...d..",
-            "....dd",
-            ".....d"
-        ], global.cs_artpal, _fx + 13, _fy + 2, 1);
+    // papel de parede: listras verticais e um motivo pequeno
+    draw_set_color(make_color_rgb(90, 98, 92));
+    draw_rectangle(0, 26, CS_W - 1, 186, false);
+    draw_set_color(make_color_rgb(80, 88, 82));
+    for (var _x = 0; _x < CS_W; _x += 12) draw_rectangle(_x, 26, _x + 1, 186, false);
+    draw_set_color(make_color_rgb(106, 114, 106));
+    for (var _y = 34; _y < 180; _y += 24) {
+        for (var _dx = 6; _dx < CS_W; _dx += 12) draw_rectangle(_dx, _y, _dx + 1, _y + 1, false);
     }
 
-    // ---- guarda-roupa com a farda ----
-    draw_set_color(global.cs_mad2);
-    draw_rectangle(274, 126, 296, 194, false);
-    draw_set_color(global.cs_mad);
-    draw_rectangle(277, 129, 293, 191, false);
-    draw_set_color(global.cs_mad2);
-    draw_rectangle(284, 129, 286, 191, false);
-    draw_set_color(global.cs_metal);
-    draw_rectangle(281, 157, 283, 160, false);
-    draw_rectangle(287, 157, 289, 160, false);
-    casa_relevo(274, 126, 296, 194);
-    casa_relevo(58, 172, 146, 194);
-    casa_relevo(152, 152, 190, 194);
+    // manchas de umidade no canto do teto
+    draw_set_color(make_color_rgb(58, 66, 60));
+    draw_set_alpha(0.35);
+    draw_ellipse(28, 30, 84, 58, false);
+    draw_ellipse(70, 44, 112, 70, false);
+    draw_set_alpha(0.25);
+    draw_ellipse(14, 60, 40, 74, false);
+    draw_set_alpha(1);
 
+    // rodapé de madeira escura com a quina clara
+    draw_set_color(make_color_rgb(70, 56, 40));
+    draw_rectangle(0, 180, CS_W - 1, 193, false);
+    draw_set_color(make_color_rgb(110, 92, 70));
+    draw_rectangle(0, 180, CS_W - 1, 181, false);
+    draw_set_color(make_color_rgb(40, 34, 28));
+    draw_rectangle(0, 192, CS_W - 1, 193, false);
+
+    // tábuas do chão: tons alternados, juntas e veio
+    for (var _bx = 0; _bx < CS_W; _bx += 28) {
+        var _tom = ((_bx / 28) mod 2 == 0) ? make_color_rgb(104, 74, 46) : make_color_rgb(94, 66, 40);
+        draw_set_color(_tom);
+        draw_rectangle(_bx, 194, _bx + 27, CS_H - 1, false);
+        draw_set_color(make_color_rgb(60, 42, 26));
+        draw_rectangle(_bx + 27, 194, _bx + 27, CS_H - 1, false);
+        draw_set_color(make_color_rgb(84, 58, 36));
+        for (var _k = 0; _k < 3; _k++) {
+            var _gy = 200 + ((_bx * 7 + _k * 13) mod 30);
+            draw_rectangle(_bx + 4 + _k * 3, _gy, _bx + 16 + _k * 3, _gy, false);
+        }
+    }
+    // junta transversal, escalonada (tábuas de comprimentos diferentes)
+    draw_set_color(make_color_rgb(60, 42, 26));
+    for (var _jx = 14; _jx < CS_W; _jx += 56) draw_rectangle(_jx, 216, _jx, CS_H - 1, false);
+    draw_set_alpha(1);
 }
+
+// Tapete e sombras no chão (antes da mobília, para ficarem por baixo dela).
+function casa_quarto_chao(_l) {
+    draw_set_color(make_color_rgb(112, 58, 44));
+    draw_ellipse(118, 208, 300, 236, false);
+    draw_set_color(make_color_rgb(136, 74, 54));
+    draw_ellipse(130, 211, 288, 233, false);
+    draw_set_color(make_color_rgb(100, 52, 40));
+    draw_ellipse(150, 215, 268, 229, false);
+    draw_set_color(make_color_rgb(140, 84, 60));
+    draw_rectangle(162, 221, 256, 222, false);
+
+    // sombras projetadas para a esquerda (a janela fica à direita); ficam mais
+    // fortes quando a luz da manhã entra
+    draw_set_color(make_color_rgb(18, 14, 12));
+    draw_set_alpha(0.10 + 0.16 * _l);
+    draw_triangle(58, 194, 146, 194, 30, 212, false);
+    draw_triangle(146, 194, 118, 212, 30, 212, false);
+    draw_triangle(274, 194, 296, 194, 234, 214, false);
+    draw_triangle(296, 194, 256, 214, 234, 214, false);
+    draw_triangle(226, 194, 252, 194, 210, 206, false);
+    draw_triangle(252, 194, 234, 206, 210, 206, false);
+    draw_triangle(152, 194, 190, 194, 130, 208, false);
+    draw_triangle(190, 194, 150, 208, 130, 208, false);
+    // sombra de contato sob cada peça (com ou sem luz)
+    draw_set_alpha(0.30);
+    draw_rectangle(56, 192, 148, 195, false);
+    draw_rectangle(272, 192, 298, 195, false);
+    draw_rectangle(224, 192, 254, 195, false);
+    draw_rectangle(150, 192, 192, 195, false);
+    draw_set_alpha(1);
+}
+
+// Mobília e objetos. Os hotspots (cama 100, livro 171, relógio 216, marca 235,
+// foto 258, guarda-roupa 285) continuam nas mesmas posições.
+function casa_draw_mobilia() {
+    var _v = casa_variante();
+
+    // ---- cama desfeita ----
+    draw_set_color(make_color_rgb(84, 58, 36));
+    draw_rectangle(56, 146, 62, 194, false);            // cabeceira
+    draw_set_color(make_color_rgb(112, 80, 50));
+    draw_rectangle(56, 146, 57, 194, false);            // quina iluminada
+    draw_set_color(make_color_rgb(76, 52, 32));
+    draw_rectangle(58, 184, 146, 194, false);           // estrado
+    draw_set_color(make_color_rgb(84, 58, 36));
+    draw_rectangle(142, 168, 148, 194, false);          // pé do lado do rodapé
+    draw_set_color(make_color_rgb(198, 196, 186));
+    draw_rectangle(62, 170, 146, 184, false);           // colchão com lençol frio
+    draw_set_color(make_color_rgb(226, 224, 214));
+    draw_rectangle(62, 170, 146, 171, false);           // borda alta
+    draw_set_color(make_color_rgb(168, 166, 156));      // lençol amassado
+    draw_line(70, 178, 80, 174);
+    draw_line(98, 181, 112, 175);
+    draw_line(120, 180, 128, 176);
+    draw_line(84, 183, 92, 181);
+    draw_set_color(make_color_rgb(226, 222, 210));      // travesseiro
+    draw_ellipse(66, 160, 94, 172, false);
+    draw_set_color(make_color_rgb(186, 182, 170));
+    draw_rectangle(86, 164, 94, 171, false);
+    draw_set_color(make_color_rgb(150, 146, 136));
+    draw_line(72, 168, 78, 166);
+    draw_set_color(make_color_rgb(88, 102, 118));       // cobertor jogado para o lado
+    draw_rectangle(96, 164, 140, 183, false);
+    draw_set_color(make_color_rgb(116, 130, 146));
+    draw_rectangle(96, 164, 140, 165, false);
+    draw_line(104, 168, 118, 176);
+    draw_line(124, 172, 138, 166);
+    draw_set_color(make_color_rgb(70, 82, 96));         // ponta caindo da cama
+    draw_rectangle(132, 184, 140, 190, false);
+    draw_rectangle(134, 190, 138, 193, false);
+
+    // ---- criado-mudo: livro aberto, relógio, copo d'água ----
+    draw_set_color(make_color_rgb(104, 74, 44));
+    draw_rectangle(152, 158, 190, 194, false);
+    draw_set_color(make_color_rgb(128, 94, 60));
+    draw_rectangle(152, 152, 190, 158, false);          // tampo
+    draw_set_color(make_color_rgb(150, 114, 74));
+    draw_rectangle(152, 152, 190, 152, false);          // aresta iluminada
+    draw_set_color(make_color_rgb(70, 50, 30));
+    draw_rectangle(152, 170, 190, 170, false);          // gaveta
+    draw_set_color(global.cs_metal);
+    draw_rectangle(170, 174, 172, 176, false);          // puxador
+    draw_set_color(make_color_rgb(226, 220, 204));      // livro aberto
+    draw_rectangle(158, 143, 169, 151, false);
+    draw_set_color(make_color_rgb(212, 204, 186));
+    draw_rectangle(171, 143, 182, 151, false);
+    draw_set_color(make_color_rgb(70, 60, 50));
+    draw_rectangle(170, 143, 171, 151, false);          // lombada
+    draw_set_color(make_color_rgb(36, 34, 30));
+    draw_rectangle(161, 146, 167, 146, false);
+    draw_rectangle(161, 149, 167, 149, false);
+    draw_rectangle(174, 146, 180, 146, false);
+    draw_set_color(global.cs_metal);                    // despertador
+    draw_rectangle(185, 142, 190, 151, false);
+    draw_set_color(make_color_rgb(226, 220, 200));
+    draw_rectangle(186, 143, 189, 150, false);
+    draw_set_color(global.cs_tinta);
+    draw_rectangle(187, 144, 188, 145, false);
+    draw_set_color(make_color_rgb(150, 182, 196));      // copo d'água
+    draw_rectangle(152, 141, 156, 151, false);
+    draw_set_color(make_color_rgb(104, 140, 160));
+    draw_rectangle(152, 147, 156, 151, false);
+    draw_set_color(make_color_rgb(226, 240, 244));
+    draw_rectangle(153, 142, 153, 146, false);
+
+    // ---- relógio de parede (hotspot "relogio") ----
+    casa_rows(global.cs_rel, global.cs_rel_pal, 210, 74);
+
+    // ---- marca da moldura retirada: a parede ali é mais clara ----
+    draw_set_color(make_color_rgb(150, 162, 152));
+    draw_set_alpha(0.28);
+    draw_rectangle(226, 70, 243, 88, false);
+    draw_set_alpha(1);
+    draw_set_color(make_color_rgb(40, 40, 36));
+    draw_rectangle(246, 78, 246, 79, false);            // pregos
+    draw_rectangle(264, 78, 264, 79, false);
+    if (_v == 2) {
+        draw_rectangle(230, 72, 230, 73, false);
+        draw_rectangle(242, 72, 242, 73, false);
+    }
+
+    // ---- fotografia do rio (o quadro muda de lugar por loop) ----
+    var _fx = (_v == 2) ? 250 : 244;
+    var _fy = (_v == 1) ? 88 : 82;
+    draw_set_color(make_color_rgb(72, 52, 32));
+    draw_rectangle(_fx - 1, _fy - 1, _fx + 22, _fy + 24, false);    // moldura
+    draw_set_color(make_color_rgb(226, 220, 204));
+    draw_rectangle(_fx + 1, _fy + 1, _fx + 20, _fy + 22, false);    // passe-partout
+    draw_set_color(make_color_rgb(150, 176, 190));
+    draw_rectangle(_fx + 3, _fy + 3, _fx + 18, _fy + 10, false);    // céu
+    draw_set_color(make_color_rgb(84, 104, 110));
+    draw_rectangle(_fx + 3, _fy + 11, _fx + 18, _fy + 14, false);   // rio
+    draw_set_color(make_color_rgb(64, 78, 60));
+    draw_rectangle(_fx + 3, _fy + 15, _fx + 18, _fy + 20, false);   // margem
+    draw_set_color(make_color_rgb(40, 40, 36));
+    draw_rectangle(_fx + 9, _fy + 12, _fx + 10, _fy + 14, false);   // duas pessoas ao longe
+    draw_rectangle(_fx + 12, _fy + 12, _fx + 13, _fy + 14, false);
+
+    // ---- guarda-roupa com a farda ----
+    draw_set_color(make_color_rgb(104, 76, 46));
+    draw_rectangle(272, 122, 298, 126, false);          // cornija
+    draw_set_color(make_color_rgb(86, 62, 38));
+    draw_rectangle(274, 126, 296, 193, false);
+    draw_set_color(make_color_rgb(110, 84, 54));
+    draw_rectangle(274, 126, 275, 193, false);          // quina iluminada
+    draw_set_color(make_color_rgb(100, 72, 44));
+    draw_rectangle(277, 130, 283, 190, false);          // painéis
+    draw_rectangle(287, 130, 293, 190, false);
+    draw_set_color(make_color_rgb(66, 46, 28));
+    draw_rectangle(285, 126, 285, 193, false);          // junta das portas
+    draw_set_color(global.cs_metal);
+    draw_rectangle(282, 156, 283, 160, false);          // puxadores
+    draw_rectangle(287, 156, 288, 160, false);
+    draw_set_color(make_color_rgb(40, 32, 22));
+    draw_rectangle(274, 192, 296, 193, false);
+
+    // ---- cadeira com a roupa de ontem ----
+    draw_set_color(make_color_rgb(116, 82, 50));
+    draw_rectangle(226, 170, 252, 176, false);          // assento
+    draw_set_color(make_color_rgb(92, 62, 38));
+    draw_rectangle(227, 176, 229, 194, false);          // pernas
+    draw_rectangle(249, 176, 251, 194, false);
+    draw_rectangle(226, 146, 228, 170, false);          // encosto
+    draw_rectangle(250, 146, 252, 170, false);
+    draw_rectangle(226, 146, 252, 149, false);
+    draw_set_color(make_color_rgb(58, 66, 62));
+    draw_rectangle(231, 170, 247, 171, false);          // sombra da roupa no assento
+    draw_set_color(make_color_rgb(74, 84, 80));         // camisola cinza-verde no encosto
+    draw_rectangle(229, 138, 249, 158, false);
+    draw_rectangle(226, 156, 230, 174, false);          // manga caindo
+    draw_set_color(make_color_rgb(98, 110, 104));
+    draw_line(234, 142, 240, 152);
+    draw_line(240, 144, 246, 150);
+
+    // ---- sapatos largados no chão ----
+    draw_set_color(make_color_rgb(40, 30, 24));
+    draw_rectangle(206, 212, 216, 218, false);
+    draw_rectangle(212, 216, 220, 219, false);
+    draw_set_color(make_color_rgb(18, 14, 12));
+    draw_rectangle(206, 219, 220, 220, false);          // sola
+    draw_set_color(make_color_rgb(54, 40, 30));
+    draw_rectangle(226, 218, 236, 223, false);
+    draw_set_color(make_color_rgb(18, 14, 12));
+    draw_rectangle(226, 223, 237, 224, false);
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+}
+
+// Luz da manhã: entra pela janela em diagonal, pousa no chão e na cama. Sem
+// cortina aberta (cs_luz 0) o feixe some; a penumbra do canto oposto fica
+// sempre, para o quarto escuro não virar preto chapado.
+function casa_quarto_feixe(_l) {
+    // penumbra do canto da esquerda: camadas finas e pouco opacas
+    draw_set_color(make_color_rgb(20, 26, 30));
+    for (var _i = 0; _i < 6; _i++) {
+        draw_set_alpha(0.07);
+        draw_rectangle(0, 26, 70 - _i * 12, CS_H - 1, false);
+    }
+    draw_set_alpha(1);
+
+    if (_l > 0.01) {
+        gpu_set_blendmode(bm_add);
+        draw_set_color(make_color_rgb(120, 158, 184));
+        draw_set_alpha(0.10 * _l);
+        draw_triangle(296, 118, 338, 118, 130, 196, false);
+        draw_triangle(296, 118, 130, 196, 66, 196, false);
+        draw_set_color(make_color_rgb(170, 200, 218));
+        draw_set_alpha(0.07 * _l);
+        draw_triangle(306, 118, 328, 118, 170, 196, false);
+        // poça no chão e na cama onde o feixe pousa
+        draw_set_color(make_color_rgb(150, 186, 206));
+        draw_set_alpha(0.12 * _l);
+        draw_ellipse(72, 200, 142, 216, false);
+        draw_set_alpha(0.16 * _l);
+        draw_ellipse(92, 171, 140, 181, false);
+        gpu_set_blendmode(bm_normal);
+    }
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
 
 // O Lazaros usa o mesmo desenho animado da delegacia; antes de se vestir, usa pijama.
 function casa_draw_personagem() {
