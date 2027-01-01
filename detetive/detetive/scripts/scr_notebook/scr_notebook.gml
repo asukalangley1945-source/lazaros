@@ -141,7 +141,8 @@ function notebook_title(_text, _n) {
     if (_text == global.c2_texts.porta)   return "O fio vermelho";
     if (_text == global.c2_texts.xicara)  return "A xícara sumiu";
     if (_text == global.c2_texts.chao)    return "O chão mudou";
-    if (string_pos("(testemunha)", _text) > 0) return "Depoimento de João";
+    var _tag = string_pos(" (testemunha):", _text);
+    if (_tag > 0) return "Depoimento: " + string_copy(_text, 1, _tag - 1);
     var _keys = ["corpo", "janela", "relogio", "porta", "xicara", "chao"];
     var _names = ["O corpo", "A janela", "O relógio", "A porta", "A xícara", "O chão"];
     for (var i = 0; i < array_length(global.int_clues); i++) {
@@ -152,6 +153,11 @@ function notebook_title(_text, _n) {
         }
     }
     return "Anotação " + string(_n);
+}
+
+function notebook_is_testimony(_text) {
+    return string_pos("(testemunha):", _text) > 0
+        || (variable_global_exists("int_neighbor") && _text == global.int_neighbor);
 }
 
 // Quebra o texto em linhas que cabem na largura da página
@@ -244,7 +250,7 @@ function notebook_build() {
         }
     }
 
-    var _found = ev_lista();
+    var _found = inventory_evidence_list();
     array_push(_overview, { s: "PISTAS NA JAQUETA", k: 1 });
     if (array_length(_found) == 0) {
         array_push(_overview, { s: "Nenhuma pista disponivel agora.", k: 0 });
@@ -298,6 +304,44 @@ function notebook_build() {
     }
     if (array_length(_overview_page) > 0) array_push(_pages, _overview_page);
 
+    // Depoimentos ja anotados ficam agrupados aqui e nao se perdem entre loops.
+    var _witness_start_page = array_length(_pages);
+    var _witness_count = 0;
+    var _witness_page = [{ s: "DEPOIMENTOS", k: 1 }];
+    for (var w = 0; w < array_length(global.notebook); w++) {
+        var _statement = global.notebook[w];
+        if (!notebook_is_testimony(_statement)) continue;
+        _witness_count++;
+        var _tag = string_pos(" (testemunha):", _statement);
+        var _title = (_tag > 0)
+            ? "Depoimento: " + string_copy(_statement, 1, _tag - 1)
+            : notebook_title(_statement, w + 1);
+        var _body = (_tag > 0)
+            ? string_copy(_statement, _tag + string_length(" (testemunha): "), string_length(_statement))
+            : _statement;
+        var _statement_lines = notebook_wrap(_body, NB_TW - 20);
+        var _entry_rows = 1 + array_length(_statement_lines) + 1;
+        if (array_length(_witness_page) > 1 && array_length(_witness_page) + _entry_rows > _rows) {
+            array_push(_pages, _witness_page);
+            _witness_page = [{ s: "DEPOIMENTOS (CONT.)", k: 1 }];
+        }
+        array_push(_witness_page, { s: _title, k: 1 });
+        for (var wl = 0; wl < array_length(_statement_lines); wl++) {
+            if (array_length(_witness_page) >= _rows) {
+                array_push(_pages, _witness_page);
+                _witness_page = [{ s: "DEPOIMENTOS (CONT.)", k: 1 }];
+            }
+            array_push(_witness_page, { s: _statement_lines[wl], k: 3 });
+        }
+        if (array_length(_witness_page) < _rows) {
+            array_push(_witness_page, { s: "", k: 0 });
+        }
+    }
+    if (_witness_count == 0) {
+        array_push(_witness_page, { s: "Nenhum depoimento registrado.", k: 0 });
+    }
+    if (array_length(_witness_page) > 0) array_push(_pages, _witness_page);
+
     // M1 — caderno de loops: uma secao por ciclo vivido (MEMORIA).
     // Fica depois da capa e do resumo atual do caso.
     // As linhas sao quebradas (notebook_wrap) e a secao e paginada como as
@@ -329,12 +373,13 @@ function notebook_build() {
     if (_total == 0) array_push(_cur, { s: "Nada anotado ainda.", k: 0 });
 
     for (var n = 0; n < _total; n++) {
+        if (notebook_is_testimony(global.notebook[n])) continue;
         var _body = notebook_wrap(global.notebook[n], NB_TW - 16);
         var _need = array_length(_body) + 1;
         var _gap = (array_length(_cur) > 0) ? 1 : 0;
         // começa numa página nova se a anotação não couber inteira no que sobrou
         if (array_length(_cur) > 0 && array_length(_cur) + _gap + _need > _rows) {
-            array_push(_pages, _cur);
+            if (array_length(_cur) > 0 || _total == 0) array_push(_pages, _cur);
             _cur = [];
             _gap = 0;
         }
@@ -360,6 +405,10 @@ function notebook_build() {
         }
     }
 
+    if (array_length(global.notebook) > global.nb_seen
+        && notebook_is_testimony(global.notebook[array_length(global.notebook) - 1])) {
+        global.nb_last_page = _witness_start_page;
+    }
     while (array_length(_pages) < NB_MINPAG || (array_length(_pages) % 2) != 0) array_push(_pages, []);
     global.nb_pages = _pages;
 }
@@ -505,6 +554,18 @@ function notebook_art() {
     // orelha rasgada
     notebook_px(33, 10, 35, 13, _line);
     notebook_px(32, 13, 33, 15, _line);
+    // Abas coloridas marcam as secoes do caderno na borda das paginas.
+    var _tabs = [
+        make_color_rgb(194, 154, 72),
+        make_color_rgb(127, 146, 114),
+        make_color_rgb(184, 92, 92),
+        make_color_rgb(88, 82, 116)
+    ];
+    for (var t = 0; t < array_length(_tabs); t++) {
+        var _ty = 34 + t * 17;
+        notebook_px(260, _ty, 269, _ty + 7, _line);
+        notebook_px(261, _ty + 1, 268, _ty + 6, _tabs[t]);
+    }
 }
 
 // Escreve uma página num surface próprio
@@ -518,12 +579,18 @@ function notebook_render(_slot, _page) {
 
     surface_set_target(global.nb_txt[_slot]);
     draw_clear(make_color_rgb(225, 181, 152));
+    notebook_px(5, 0, 6, NB_TH, make_color_rgb(194, 132, 112));
     for (var r = 1; r <= _rows; r++) notebook_px(4, r * _lh - 1, NB_TW - 4, r * _lh, _rule);
 
     var _lines = global.nb_pages[_page];
     for (var i = 0; i < array_length(_lines); i++) {
         var _l = _lines[i];
-        draw_set_color((_l.k == 0) ? _ink : _red);
+        draw_set_color((_l.k == 3) ? make_color_rgb(88, 112, 80) : ((_l.k == 0) ? _ink : _red));
+        if (_l.k == 1) {
+            notebook_px(8, i * _lh + _lh - 2, 14, i * _lh + _lh - 1, make_color_rgb(216, 164, 84));
+        } else if (_l.k == 3) {
+            notebook_px(8, i * _lh + 3, 10, i * _lh + _lh - 2, make_color_rgb(127, 146, 114));
+        }
         if (_l.k == 2) {
             draw_set_halign(fa_center);
             draw_text(NB_TW / 2, i * _lh, _l.s);

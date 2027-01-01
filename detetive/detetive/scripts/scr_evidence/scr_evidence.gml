@@ -58,7 +58,7 @@ function ev_achar(_id, _loop = -1) {
     var _nova = !_e.achada;
     _e.achada = true;
     if (_loop >= 0 && _e.loop < 0) _e.loop = _loop;
-    if (_nova) inventory_notify(_e.nome);
+    if (_nova) inventory_notify(_e.nome, _e.categoria == "Testemunha");
 }
 
 function ev_achada(_id) {
@@ -255,6 +255,8 @@ function ev_define() {
                 "exame na sala", "Casa do crime", -1, "A vitima", "Objeto", 4);
     ev_registra("chao",    "O chao",    "Nenhuma pegada, nem do assassino, nem da vitima. Alguem limpou o chao antes de qualquer um chegar.",
                 "exame na sala", "Casa do crime", -1, "A vitima", "Local", 4);
+    ev_registra("foto",    "A fotografia", "Tres pessoas na moldura. O rosto do meio foi raspado com uma lamina.",
+                "exame na sala", "Casa do crime", -1, "A vitima", "Objeto", 2);
 
     // Testemunhas
     ev_registra("joao",    "Joao (testemunha)", "Vi alguem sair correndo da casa as 21h06, logo depois de uma porta bater forte. Nao vi o rosto.",
@@ -335,9 +337,9 @@ function inventory_init() {
     global.surface_inventory = -1;
 }
 
-function inventory_notify(_nome) {
+function inventory_notify(_nome, _testimony = false) {
     if (!variable_global_exists("inv_toast")) return;
-    global.inv_toast = _nome;
+    global.inv_toast = _testimony ? "Depoimento no caderno: " + _nome : _nome;
     global.inv_toast_t = 180;
 }
 
@@ -354,7 +356,8 @@ function inventory_toast_draw() {
 
     var _gw = display_get_gui_width();
     var _a = min(1, global.inv_toast_t / 30);
-    var _txt = "Jaqueta [I]: + " + global.inv_toast;
+    var _txt = string_pos("Depoimento no caderno:", global.inv_toast) == 1
+        ? global.inv_toast : "Jaqueta [I]: + " + global.inv_toast;
     draw_set_font(fnt_jogo_peq);
     var _tw = string_width(_txt) + 24;
     var _x1 = _gw - 16 - _tw;
@@ -437,7 +440,7 @@ function inventory_category_color(_category) {
 }
 
 function inventory_evidence_page_count() {
-    return max(1, ceil(array_length(ev_lista()) / 7));
+    return max(1, ceil(array_length(inventory_evidence_list()) / 7));
 }
 
 function inventory_change_page(_delta) {
@@ -445,7 +448,7 @@ function inventory_change_page(_delta) {
     if (_count <= 1) return false;
 
     global.inv_page = (global.inv_page + _delta + _count) mod _count;
-    global.inv_selected = (array_length(ev_lista()) > 0) ? 1 : 0;
+    global.inv_selected = (array_length(inventory_evidence_list()) > 0) ? 1 : 0;
     global.inv_combine_src = -1;
     if (!is_undefined(global.inv_combine_src_item)) {
         global.inv_msg = "Combinando com " + global.inv_combine_src_item.nome + ". Escolha outra pista.";
@@ -455,6 +458,16 @@ function inventory_change_page(_delta) {
     global.inv_msg_t = 100;
     som_toca("snd_clique");
     return true;
+}
+
+// Testemunhos ficam registrados no caderno e continuam no mural, nao nos bolsos.
+function inventory_evidence_list() {
+    var _all = ev_lista();
+    var _items = [];
+    for (var i = 0; i < array_length(_all); i++) {
+        if (global.ev[$ _all[i]].categoria != "Testemunha") array_push(_items, _all[i]);
+    }
+    return _items;
 }
 
 // Monta os 12 espacos da jaqueta:
@@ -514,7 +527,7 @@ function inventory_slots() {
     }
 
     // As pistas ocupam sete bolsos por pagina; a lanterna e as pilhas ficam fixas.
-    var _ev_ids = ev_lista();
+    var _ev_ids = inventory_evidence_list();
     var _page_count = inventory_evidence_page_count();
     global.inv_page = clamp(global.inv_page, 0, _page_count - 1);
     var _evidence_slots = [1, 2, 3, 4, 6, 7, 8];

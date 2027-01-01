@@ -123,7 +123,7 @@ function luz_desenha() {
         var _p = global.luz_lamps[i];
         if (_p[0] < _vx - 90 || _p[0] > _vx + _vw + 90) continue;
         var _fl = 1 + sin(_t * 0.004 + _p[0] * 0.7) * 0.06;
-        luz_piscina(_p[0], _p[1], 46, _ql, 2.4 * _fl);
+        luz_piscina(_p[0], _p[1], 46, _ql, 1.7 * _fl);
         luz_poca(_p[0] - 14, _p[1] + 7, _ql);
         luz_poca(_p[0] + 12, _p[1] + 11, _ql);
     }
@@ -337,11 +337,11 @@ function luz_chuva_draw() {
     var _gh = display_get_gui_height();
     var _t = floor(current_time / 16);
     draw_set_color(make_color_rgb(172, 192, 214));
-    draw_set_alpha(0.20);
-    for (var i = 0; i < 42; i++) {
-        var _rx = ((i * 97 + _t * 3) mod (_gw + 80)) - 40;
-        var _ry = ((i * 71 + _t * 14) mod (_gh + 40)) - 20;
-        draw_line(_rx, _ry, _rx - 5, _ry + 14);
+    draw_set_alpha(0.14);
+    for (var i = 0; i < 28; i++) {
+        var _rx = ((i * 97 + _t) mod (_gw + 80)) - 40;
+        var _ry = ((i * 71 + _t * 4) mod (_gh + 40)) - 20;
+        draw_line(_rx, _ry, _rx - 4, _ry + 10);
     }
     draw_set_alpha(1);
     draw_set_color(c_white);
