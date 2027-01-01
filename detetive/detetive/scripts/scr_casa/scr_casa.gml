@@ -384,10 +384,12 @@ function casa_checkpoint() {
 
 function casa_step() {
     if (global.cs_geladeira) {
+        global.cs_geladeira_t += 1;
         if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)
             || keyboard_check_pressed(vk_escape)) {
             global.cs_geladeira = false;
             global.cs_geladeira_sel = "";
+            som_toca("snd_porta_fecha_2", 0, false, 0.3);
         } else if (mouse_check_button_pressed(mb_left)) {
             var _mx = device_mouse_x_to_gui(0) / CS_Z;
             var _my = device_mouse_y_to_gui(0) / CS_Z;
@@ -838,6 +840,8 @@ function casa_usa_revisita(_it) {
 function casa_geladeira_abrir() {
     global.cs_geladeira = true;
     global.cs_geladeira_sel = "";
+    global.cs_geladeira_t = 0;      // quadros desde que a porta abriu (vapor)
+    som_toca("snd_porta_abre_2", 0, false, 0.3);
     global.prologo.hint_t = 0;
 }
 
@@ -958,6 +962,7 @@ function casa_troca_step() {
         global.prologo.msg = casa_dito_cena(global.cs_para);
         global.prologo.msg_t = 220;
     }
+    if (global.cs_troca == 44) som_toca("snd_porta_fecha", 0, false, 0.35);   // a porta de chegada fecha
     if (global.cs_troca >= 52) {
         global.cs_troca = 0;
         casa_checkpoint();
@@ -1015,12 +1020,7 @@ function casa_draw() {
 
     if (global.prologo.cena == "rua") {
         casa_draw_rua();
-        var _e = 2 / 3;
-        var _px = floor(global.cs_x - global.cs_cam_x);
-        matrix_set(matrix_world, matrix_build(_px * (1 - _e), global.cs_y * (1 - _e), 0, 0, 0, 0, _e, _e, 1));
         casa_draw_personagem();
-        matrix_set(matrix_world, matrix_build_identity());
-        casa_draw_rua_frente();
     } else {
         if (global.prologo.cena == "quarto" || global.prologo.cena == "banheiro"
             || global.prologo.cena == "cozinha" || global.prologo.cena == "sala") {
@@ -1130,28 +1130,183 @@ function casa_draw() {
     }
 }
 
+// Portas da casa. Cada porta é um item com porta: true em casa_itens(). O desenho tem
+// batente com profundidade, folha com painéis rebaixados, veio, maçaneta com sombra, soleira,
+// sombra de contato e fresta de luz do cômodo do outro lado. A folha gira na troca de cena
+// (casa_porta_amp): abre na saída, fecha na chegada.
 function casa_draw_portas() {
     var _itens = casa_itens();
     for (var i = 0; i < array_length(_itens); i++) {
         var _it = _itens[i];
         if (!variable_struct_exists(_it, "porta")) continue;
         var _x = variable_struct_exists(_it, "porta_x") ? _it.porta_x : _it.x;
-        var _base = _it.base;
-        var _top = _base - 62;
-
-        draw_set_color(global.cs_mad2);
-        draw_rectangle(_x - 20, _top - 4, _x + 20, _base, false);
-        draw_set_color(global.cs_tinta);
-        draw_rectangle(_x - 15, _top, _x + 15, _base - 2, false);
-        draw_set_color(global.cs_mad);
-        draw_rectangle(_x - 12, _top + 3, _x + 12, _base - 3, false);
-        draw_set_color(global.cs_mad2);
-        draw_rectangle(_x - 8, _top + 10, _x + 8, _base - 12, false);
-        draw_set_color(global.cs_metal);
-        draw_rectangle(_x + 7, _base - 30, _x + 10, _base - 26, false);
-        draw_set_color(global.cs_papel2);
-        draw_rectangle(_x - 20, _base - 3, _x + 20, _base, false);
+        casa_porta_desenha(_x, _it.base, _it.nome, casa_porta_amp(_it.nome));
     }
+}
+
+// Quanto a folha está aberta (0 fechada, 1 aberta). Só durante a troca de cena.
+// Quadros 1 a 25: a porta de saída (porta_<destino>) abre. A partir do quadro 26 a cena
+// muda e a porta de chegada (porta_<origem>) abre no início e fecha ao fim da troca.
+function casa_porta_amp(_nome) {
+    var _t = global.cs_troca;
+    if (_t <= 0) return 0;
+    if (_t < 26 && _nome == "porta_" + global.cs_para) {
+        return casa_suaviza(clamp(_t / 14, 0, 1));
+    }
+    if (_t >= 26 && _nome == "porta_" + global.cs_origem) {
+        return 1 - casa_suaviza(clamp((_t - 26) / 18, 0, 1));
+    }
+    return 0;
+}
+
+function casa_suaviza(_v) {
+    return _v * _v * (3 - 2 * _v);
+}
+
+// Intensidade da luz do cômodo do outro lado (0 apagado, 1 muito claro). Varia com o estado:
+// o quarto segue a cortina, a cozinha segue a janela.
+function casa_porta_luz_valor(_dest) {
+    switch (_dest) {
+        case "quarto":   return 0.25 + 0.7 * global.cs_luz;
+        case "banheiro": return 0.45;
+        case "cozinha":  return 0.35 + 0.45 * global.cs_janela_coz;
+        case "corredor": return 0.3;
+        case "sala":     return 0.18;
+        case "rua":      return 0.85;
+    }
+    return 0.3;
+}
+
+function casa_porta_luz_cor(_dest) {
+    switch (_dest) {
+        case "quarto":   return make_color_rgb(226, 184, 120);
+        case "banheiro": return make_color_rgb(190, 222, 234);
+        case "cozinha":  return make_color_rgb(240, 176, 96);
+        case "rua":      return make_color_rgb(250, 170, 90);
+        case "sala":     return make_color_rgb(160, 130, 90);
+    }
+    return make_color_rgb(200, 170, 120);
+}
+
+// Um painel rebaixado: borda escura em cima e à esquerda, clara embaixo e à direita.
+function casa_porta_painel(_x0, _y0, _x1, _y1, _cor) {
+    draw_set_color(merge_color(_cor, c_black, 0.45));
+    draw_rectangle(_x0, _y0, _x1, _y1, false);
+    draw_set_color(merge_color(_cor, c_black, 0.12));
+    draw_rectangle(_x0 + 1, _y0 + 1, _x1 - 1, _y1 - 1, false);
+    draw_set_color(merge_color(_cor, c_white, 0.16));
+    draw_rectangle(_x1, _y0, _x1, _y1, false);
+    draw_rectangle(_x0, _y1, _x1, _y1, false);
+}
+
+function casa_porta_desenha(_x, _base, _nome, _abre) {
+    var _dest = string_delete(_nome, 1, 6);          // "porta_banheiro" -> "banheiro"
+    var _rua = (_dest == "rua");
+    var _lum = casa_porta_luz_valor(_dest);
+    var _luz = casa_porta_luz_cor(_dest);
+    var _top = _base - 62;
+    var _half = _rua ? 17 : 15;
+    var _e = (_rua ? 2 : 0);                          // a porta da rua é mais pesada
+
+    // sombra projetada na parede (para a esquerda, oposta à janela) e de contato no piso
+    draw_set_color(c_black);
+    draw_set_alpha(0.22);
+    draw_triangle(_x - _half, _top, _x - _half, _base, _x - _half - 10, _base, false);
+    draw_set_alpha(0.38);
+    draw_rectangle(_x - _half - 4, _base + 1, _x + _half + 4, _base + 4, false);
+    draw_set_alpha(1);
+
+    // batente com profundidade: quina clara à esquerda, lateral escura à direita
+    draw_set_color(global.cs_tinta);
+    draw_rectangle(_x - _half - 3 - _e, _top - 4, _x + _half + 3, _base, false);
+    draw_set_color(make_color_rgb(118, 92, 62));
+    draw_rectangle(_x - _half - 3 - _e, _top - 4, _x - _half - 2 - _e, _base, false);
+    draw_rectangle(_x - _half - 3 - _e, _top - 4, _x + _half + 3, _top - 3, false);
+    draw_set_color(make_color_rgb(44, 32, 24));
+    draw_rectangle(_x + _half + 2, _top - 4, _x + _half + 3, _base, false);
+
+    // vão: escuro quando fechado; quando abre, mostra a luz do outro lado
+    draw_set_color(make_color_rgb(20, 16, 14));
+    draw_rectangle(_x - _half, _top, _x + _half, _base - 1, false);
+
+    // folha: dobradiça à esquerda, borda livre à direita; a largura encolhe ao girar
+    var _lw = floor((2 * _half - 2) * (1 - _abre * 0.82));
+    var _lx0 = _x - _half + 1;
+    var _lx1 = _lx0 + _lw;
+    var _folha = _rua ? make_color_rgb(46, 62, 58) : make_color_rgb(116, 88, 56);
+    if (_abre > 0.02) {
+        // luz do outro lado no vão aberto
+        gpu_set_blendmode(bm_add);
+        draw_set_color(_luz);
+        draw_set_alpha(_abre * (0.35 + 0.55 * _lum));
+        draw_rectangle(_lx1, _top, _x + _half, _base - 1, false);
+        gpu_set_blendmode(bm_normal);
+        draw_set_alpha(1);
+    }
+    draw_set_color(_folha);
+    draw_rectangle(_lx0, _top, _lx1, _base - 1, false);
+
+    if (_lw > 6) {
+        // painéis rebaixados (superior e inferior)
+        casa_porta_painel(_lx0 + 3, _top + 6, _lx1 - 3, _top + 26, _folha);
+        casa_porta_painel(_lx0 + 3, _top + 32, _lx1 - 3, _base - 10, _folha);
+        // veio da madeira: três traços finos e irregulares (padrão fixo, sem random)
+        draw_set_color(merge_color(_folha, c_black, 0.3));
+        draw_set_alpha(0.5);
+        draw_line(_lx0 + 2, _top + 14, _lx1 - 4, _top + 12);
+        draw_line(_lx0 + 2, _top + 44, _lx1 - 5, _top + 46);
+        draw_line(_lx0 + 3, _top + 52, _lx1 - 4, _top + 51);
+        draw_set_alpha(1);
+        // dobradiças
+        draw_set_color(global.cs_tinta);
+        draw_rectangle(_lx0, _top + 10, _lx0 + 1, _top + 14, false);
+        draw_rectangle(_lx0, _base - 22, _lx0 + 1, _base - 18, false);
+        // maçaneta de metal com sombra e rosetas
+        var _hx = _lx1 - 4;
+        var _hy = _top + 33;
+        draw_set_color(c_black);
+        draw_set_alpha(0.35);
+        draw_rectangle(_hx - 1, _hy + 2, _hx + 3, _hy + 4, false);
+        draw_set_alpha(1);
+        draw_set_color(global.cs_metal);
+        draw_rectangle(_hx - 1, _hy, _hx + 2, _hy + 3, false);
+        draw_set_color(make_color_rgb(226, 214, 170));
+        draw_rectangle(_hx - 1, _hy, _hx, _hy, false);
+        if (_rua) {
+            // porta da rua: fechadura, olho mágico e corrente
+            draw_set_color(global.cs_metal);
+            draw_rectangle(_hx - 3, _hy + 6, _hx + 3, _hy + 11, false);
+            draw_set_color(global.cs_tinta);
+            draw_rectangle(_hx, _hy + 7, _hx, _hy + 9, false);
+            var _mx = floor((_lx0 + _lx1) / 2);
+            draw_set_color(c_black);
+            draw_ellipse(_mx - 2, _top + 20, _mx + 2, _top + 25, false);
+            draw_set_color(make_color_rgb(226, 190, 120));
+            draw_rectangle(_mx - 1, _top + 21, _mx, _top + 22, false);
+            draw_set_color(make_color_rgb(120, 112, 100));
+            for (var _c = 0; _c < 5; _c++) draw_rectangle(_lx0 + 3 + _c * 2, _top + 30 + _c, _lx0 + 4 + _c * 2, _top + 31 + _c, false);
+            draw_set_color(make_color_rgb(104, 96, 84));
+            draw_rectangle(_lx0 + 3, _base - 9, _lx1 - 3, _base - 7, false);   // placa de chute
+        }
+    }
+
+    // fresta de luz: por baixo (porta fechada) e pela borda livre (dos dois lados quando abre)
+    gpu_set_blendmode(bm_add);
+    draw_set_color(_luz);
+    draw_set_alpha(0.55 * _lum * (1 - _abre * 0.5));
+    draw_rectangle(_x - _half + 2, _base - 2, _x + _half - 2, _base - 1, false);
+    draw_set_alpha(0.7 * _lum);
+    draw_rectangle(_lx1, _top + 2, _lx1, _base - 3, false);
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+
+    // soleira: uma faixa de madeira clara, com a quina iluminada
+    draw_set_color(make_color_rgb(150, 124, 92));
+    draw_rectangle(_x - _half - 3 - _e, _base, _x + _half + 3, _base + 2, false);
+    draw_set_color(make_color_rgb(186, 158, 118));
+    draw_rectangle(_x - _half - 3 - _e, _base, _x + _half + 3, _base, false);
+    draw_set_color(c_white);
+    draw_set_alpha(1);
 }
 
 
@@ -1292,124 +1447,6 @@ function casa_draw_corredor() {
 function casa_rua_ret(_x0, _y0, _x1, _y1, _cor) {
     draw_set_color(_cor);
     draw_rectangle(_x0 - global.cs_cam_x, _y0, _x1 - global.cs_cam_x, _y1, false);
-}
-
-// retângulo translúcido; _add = true soma luz
-function casa_rua_veu(_x0, _y0, _x1, _y1, _cor, _a, _add) {
-    if (_add) gpu_set_blendmode(bm_add);
-    draw_set_alpha(_a);
-    casa_rua_ret(_x0, _y0, _x1, _y1, _cor);
-    draw_set_alpha(1);
-    gpu_set_blendmode(bm_normal);
-}
-
-// letreiro 3x5: cada número é um glifo de 15 bits
-function casa_rua_texto(_txt, _cx, _y, _e, _cor) {
-    var _abc = "ACDEGIJLOPR";
-    var _g = [11245, 14627, 27502, 31143, 14699, 29847, 4714, 18727, 11114, 27556, 27565];
-    var _x = _cx - (string_length(_txt) * 4 - 1) * _e / 2;
-    for (var i = 1; i <= string_length(_txt); i++) {
-        var _n = _g[string_pos(string_char_at(_txt, i), _abc) - 1];
-        for (var b = 0; b < 15; b++) {
-            if (floor(_n / power(2, 14 - b)) mod 2 == 1) {
-                var _px = _x + (b mod 3) * _e;
-                var _py = _y + floor(b / 3) * _e;
-                casa_rua_ret(_px, _py, _px + _e - 1, _py + _e - 1, _cor);
-            }
-        }
-        _x += 4 * _e;
-    }
-}
-
-function casa_rua_janela(_x, _y, _acesa) {
-    casa_rua_ret(_x - 2, _y - 2, _x + 19, _y + 27, make_color_rgb(36, 28, 28));
-    casa_rua_ret(_x, _y, _x + 17, _y + 25, _acesa ? make_color_rgb(214, 152, 78) : make_color_rgb(52, 54, 62));
-    if (_acesa) casa_rua_ret(_x + 2, _y + 2, _x + 15, _y + 11, make_color_rgb(236, 184, 104));
-    casa_rua_ret(_x + 8, _y, _x + 9, _y + 25, make_color_rgb(48, 34, 30));
-    casa_rua_ret(_x, _y + 12, _x + 17, _y + 13, make_color_rgb(48, 34, 30));
-    casa_rua_ret(_x - 3, _y + 28, _x + 20, _y + 30, make_color_rgb(128, 104, 88));
-    if (_acesa) casa_rua_veu(_x - 5, _y - 5, _x + 22, _y + 30, make_color_rgb(200, 120, 50), 0.10, true);
-}
-
-function casa_rua_predio(_x0, _x1, _topo, _cor, _junta) {
-    casa_rua_ret(_x0, _topo, _x1, 187, _cor);
-    // fiadas de tijolo
-    for (var _y = _topo + 6; _y < 180; _y += 6) {
-        casa_rua_ret(_x0, _y, _x1, _y, _junta);
-        for (var _x = _x0 + ((_y mod 12 == 0) ? 5 : 11); _x < _x1; _x += 13) casa_rua_ret(_x, _y - 5, _x, _y, _junta);
-    }
-    casa_rua_ret(_x0 - 3, _topo - 4, _x1 + 3, _topo, make_color_rgb(132, 106, 90));
-    casa_rua_ret(_x0, _topo + 1, _x1, _topo + 3, make_color_rgb(42, 30, 30));
-    casa_rua_ret(_x0, 180, _x1, 187, make_color_rgb(54, 46, 46));
-    casa_rua_ret(_x1 - 3, _topo, _x1, 187, make_color_rgb(40, 30, 32));
-}
-
-function casa_rua_porta(_cx, _cor) {
-    casa_rua_ret(_cx - 15, 118, _cx + 15, 187, make_color_rgb(38, 28, 28));
-    casa_rua_ret(_cx - 12, 121, _cx + 12, 187, _cor);
-    casa_rua_ret(_cx - 8, 128, _cx + 8, 152, make_color_rgb(196, 136, 72));
-    casa_rua_ret(_cx, 128, _cx, 152, _cor);
-    casa_rua_ret(_cx + 7, 166, _cx + 9, 168, make_color_rgb(220, 180, 100));
-    casa_rua_ret(_cx - 17, 185, _cx + 17, 188, make_color_rgb(112, 100, 92));
-}
-
-function casa_rua_toldo(_x0, _x1, _a, _b) {
-    for (var _x = _x0; _x < _x1; _x += 10) {
-        var _c = (floor((_x - _x0) / 10) mod 2 == 0) ? _a : _b;
-        casa_rua_ret(_x, 122, min(_x + 9, _x1), 132, _c);
-        casa_rua_ret(_x + 2, 133, min(_x + 7, _x1), 135, _c);
-    }
-    casa_rua_veu(_x0, 136, _x1, 141, c_black, 0.30, false);
-}
-
-// primeiro plano: passa na frente do Lazaros
-function casa_rua_carro(_x, _cor) {
-    // fica translúcido quando o Lazaros passa atrás
-    var _a = (abs(global.cs_x - (_x + 48)) < 70) ? 0.35 : 1;
-    var _sx = _x - global.cs_cam_x;
-    draw_set_alpha(_a);
-    draw_set_color(_cor);
-    draw_roundrect(_sx + 20, 188, _sx + 72, 218, false);
-    draw_roundrect(_sx, 213, _sx + 96, 232, false);
-    draw_set_color(make_color_rgb(96, 108, 128));
-    draw_rectangle(_sx + 26, 193, _sx + 44, 210, false);
-    draw_rectangle(_sx + 48, 193, _sx + 66, 210, false);
-    draw_set_color(make_color_rgb(18, 16, 20));
-    draw_circle(_sx + 20, 231, 8, false);
-    draw_circle(_sx + 76, 231, 8, false);
-    draw_set_color(make_color_rgb(120, 116, 112));
-    draw_circle(_sx + 20, 231, 3, false);
-    draw_circle(_sx + 76, 231, 3, false);
-    draw_set_color(make_color_rgb(255, 214, 140));
-    draw_rectangle(_sx + 92, 217, _sx + 96, 221, false);
-    draw_set_alpha(1);
-}
-
-function casa_draw_rua_frente() {
-    casa_rua_carro(118, make_color_rgb(70, 38, 38));
-    casa_rua_carro(660, make_color_rgb(38, 50, 58));
-
-    // galhos e fios mais próximos: correm mais rápido que a rua (parallax)
-    var _cam = global.cs_cam_x * 1.3;
-    for (var _g = 0; _g < 5; _g++) {
-        var _x = 60 + _g * 330 - _cam;
-        draw_set_color(make_color_rgb(22, 18, 22));
-        draw_line_width(_x - 40, 48, _x + 20, 66, 3);
-        draw_line_width(_x + 20, 66, _x + 52, 84, 2);
-        var _vento = sin(current_time / 900 + _g);
-        for (var _f = 0; _f < 34; _f++) {
-            var _fx = _x - 34 + (_f * 29) mod 92 + _vento;
-            var _fy = 50 + (_f * 29) mod 92 * 0.36 + (_f * 13) mod 15 - 5;
-            draw_set_color((_f mod 4 == 0) ? make_color_rgb(48, 52, 36) : make_color_rgb(26, 32, 26));
-            draw_rectangle(_fx, _fy, _fx + 5, _fy + 3, false);
-        }
-    }
-    draw_set_color(make_color_rgb(18, 14, 18));
-    for (var _w = 0; _w < 6; _w++) {
-        var _wx = _w * 300 - _cam;
-        draw_line(_wx, 54, _wx + 150, 68);
-        draw_line(_wx + 150, 68, _wx + 300, 54);
-    }
 }
 
 // a janela: a manhã entrando pelo chão
@@ -1808,14 +1845,290 @@ function casa_rows(_rows, _pal, _left, _top, _passo = 2) {
 }
 
 function casa_geladeira_pinta() {
-    // O interior e um sprite de pixel art (spr_geladeira_int, 426x240), gerado
-    // por arte/gerador/gerar_geladeira_pixel.py no lugar do desenho por
-    // draw_rectangle. As caixas de clique de casa_geladeira_item_em() batem com
-    // os itens do sprite; o realce continua por cima.
+    // Interior da geladeira desenhado na própria surface (426x240), sem sprite chapado.
+    // As caixas de clique de casa_geladeira_item_em() continuam batendo com os itens:
+    // geleia, marmita, leite, pão, verduras, mostarda, vinho e azeite.
     draw_clear_alpha(c_black, 1);
     draw_set_alpha(1);
-    draw_sprite(spr_geladeira_int, 0, 0, 0);
+    casa_geladeira_cozinha();
+    casa_geladeira_corpo();
+    casa_geladeira_itens();
+    casa_geladeira_porta();
+    casa_geladeira_luz();
+    casa_geladeira_vapor();
     if (global.cs_geladeira_sel != "") casa_geladeira_realce();
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+}
+
+// Cozinha à esquerda da geladeira: parede ocre e ladrilho, com a luz fria da geladeira no piso.
+function casa_geladeira_cozinha() {
+    draw_set_color(make_color_rgb(150, 118, 78));
+    draw_rectangle(0, 0, 54, 176, false);
+    draw_set_color(make_color_rgb(136, 106, 70));
+    for (var _wx = 0; _wx < 54; _wx += 36) draw_rectangle(_wx, 0, _wx, 176, false);
+    draw_set_color(make_color_rgb(80, 60, 40));
+    draw_rectangle(0, 174, 54, 177, false);
+    for (var _cy = 0; _cy < 4; _cy++) {
+        for (var _cx = 0; _cx < 4; _cx++) {
+            draw_set_color(((_cx + _cy) mod 2) ? make_color_rgb(116, 86, 58) : make_color_rgb(102, 74, 50));
+            draw_rectangle(_cx * 16, 178 + _cy * 16, _cx * 16 + 15, 193 + _cy * 16, false);
+        }
+    }
+    draw_set_color(make_color_rgb(200, 184, 150));
+    draw_rectangle(0, 178, 54, 178, false);
+}
+
+// Corpo da geladeira: carcaça metálica, gaxeta de borracha, freezer com gelo, prateleiras de vidro e gaveta.
+function casa_geladeira_corpo() {
+    draw_set_color(make_color_rgb(178, 186, 188));
+    draw_rectangle(56, 14, 362, 228, false);
+    draw_set_color(make_color_rgb(226, 232, 232));
+    draw_rectangle(56, 14, 362, 15, false);
+    // gaxeta de borracha ao redor da abertura (ranhuras)
+    draw_set_color(make_color_rgb(48, 54, 56));
+    draw_rectangle(60, 18, 358, 224, false);
+    draw_set_color(make_color_rgb(72, 80, 84));
+    for (var _g = 0; _g < 3; _g++) draw_rectangle(60 + _g, 18 + _g, 358 - _g, 18 + _g, false);
+    // fundo interior: branco-frio, com faixas verticais suaves
+    draw_set_color(make_color_rgb(204, 218, 222));
+    draw_rectangle(66, 22, 354, 220, false);
+    draw_set_color(make_color_rgb(192, 208, 214));
+    for (var _fx = 66; _fx < 354; _fx += 24) draw_rectangle(_fx, 50, _fx, 220, false);
+    // freezer no alto: gelo acumulado nas bordas e pingos
+    draw_set_color(make_color_rgb(196, 216, 226));
+    draw_rectangle(66, 22, 354, 46, false);
+    draw_set_color(make_color_rgb(236, 246, 250));
+    draw_ellipse(66, 22, 116, 36, false);
+    draw_ellipse(300, 22, 354, 38, false);
+    draw_ellipse(150, 22, 176, 28, false);
+    draw_set_color(make_color_rgb(214, 232, 240));
+    for (var _ic = 0; _ic < 6; _ic++) {
+        var _ix = 74 + _ic * 7;
+        draw_rectangle(_ix, 36, _ix + 1, 36 + (_ic mod 3) * 3 + 2, false);
+    }
+    draw_set_color(make_color_rgb(150, 170, 180));
+    draw_rectangle(66, 46, 354, 48, false);                                   // divisória do freezer
+    // prateleiras de vidro (linha clara em cima, reflexo embaixo)
+    for (var _sh = 0; _sh < 2; _sh++) {
+        var _y = (_sh == 0) ? 94 : 152;
+        draw_set_color(make_color_rgb(168, 202, 214));
+        draw_rectangle(66, _y, 354, _y + 2, false);
+        draw_set_color(make_color_rgb(236, 248, 252));
+        draw_rectangle(66, _y, 354, _y, false);
+        draw_set_alpha(0.35);
+        draw_set_color(make_color_rgb(200, 232, 240));
+        draw_rectangle(66, _y + 3, 354, _y + 6, false);
+        draw_set_alpha(1);
+    }
+    // gaveta de legumes
+    draw_set_color(make_color_rgb(150, 160, 164));
+    draw_rectangle(124, 164, 346, 212, false);
+    draw_set_color(make_color_rgb(132, 142, 146));
+    draw_rectangle(128, 168, 342, 208, false);
+    draw_set_color(make_color_rgb(172, 182, 186));
+    draw_rectangle(128, 168, 342, 169, false);
+    draw_set_color(make_color_rgb(76, 84, 88));
+    draw_rectangle(228, 184, 240, 187, false);                                // puxador da gaveta
+    draw_set_color(make_color_rgb(84, 90, 92));
+    draw_rectangle(56, 224, 362, 228, false);
+}
+
+// Itens. Cada um fica dentro da caixa de clique que já existia; os sem caixa são só cenário.
+function casa_geladeira_itens() {
+    // geleia (caixa 116..156, 54..92): pote de vidro com tampa metálica e rótulo branco
+    draw_set_color(make_color_rgb(110, 26, 50));
+    draw_rectangle(120, 66, 152, 92, false);
+    draw_set_color(make_color_rgb(150, 44, 70));
+    draw_rectangle(121, 67, 123, 91, false);
+    draw_set_color(make_color_rgb(196, 170, 90));
+    draw_rectangle(122, 60, 150, 66, false);
+    draw_set_color(make_color_rgb(236, 230, 214));
+    draw_rectangle(124, 74, 148, 84, false);
+    draw_set_color(make_color_rgb(120, 70, 70));
+    draw_rectangle(126, 78, 146, 79, false);
+
+    // marmita (caixa 207..289, 64..94): pote plástico translúcido com arroz e feijão
+    draw_set_color(make_color_rgb(216, 226, 232));
+    draw_rectangle(210, 74, 286, 94, false);
+    draw_set_color(make_color_rgb(226, 170, 96));
+    draw_rectangle(212, 82, 284, 92, false);
+    draw_set_color(make_color_rgb(136, 84, 52));
+    draw_rectangle(214, 86, 246, 91, false);
+    draw_set_color(make_color_rgb(238, 244, 246));
+    draw_rectangle(210, 74, 286, 76, false);
+    draw_set_color(make_color_rgb(186, 200, 206));
+    draw_rectangle(210, 93, 286, 94, false);
+
+    // pote de feijão de ontem (sem caixa): tampa com etiqueta já riscada
+    draw_set_color(make_color_rgb(236, 234, 224));
+    draw_rectangle(298, 70, 338, 94, false);
+    draw_set_color(make_color_rgb(72, 70, 66));
+    draw_rectangle(298, 68, 338, 71, false);
+    draw_set_color(make_color_rgb(84, 48, 38));
+    draw_rectangle(302, 74, 334, 79, false);
+    draw_set_color(make_color_rgb(226, 212, 190));
+    draw_rectangle(318, 82, 330, 88, false);
+    draw_set_color(make_color_rgb(120, 110, 100));
+    draw_rectangle(320, 85, 328, 85, false);
+
+    // leite (caixa 113..161, 101..153): caixa de cartão com o topo azul
+    draw_set_color(make_color_rgb(238, 240, 238));
+    draw_rectangle(118, 110, 156, 152, false);
+    draw_set_color(make_color_rgb(70, 120, 170));
+    draw_rectangle(118, 108, 156, 114, false);
+    draw_set_color(make_color_rgb(84, 136, 190));
+    draw_rectangle(118, 128, 156, 132, false);
+    draw_set_color(make_color_rgb(190, 196, 198));
+    draw_rectangle(156, 110, 156, 152, false);
+
+    // queijo (sem caixa): cunha amarela com furos
+    draw_set_color(make_color_rgb(232, 196, 96));
+    draw_triangle(170, 152, 200, 152, 200, 138, false);
+    draw_set_color(make_color_rgb(200, 164, 70));
+    draw_rectangle(186, 144, 188, 146, false);
+    draw_rectangle(192, 148, 194, 150, false);
+
+    // pão (caixa 224..299, 128..152): pedaço no prato com a casca e o corte
+    draw_set_color(make_color_rgb(226, 222, 210));
+    draw_ellipse(222, 146, 300, 156, false);
+    draw_set_color(make_color_rgb(176, 120, 60));
+    draw_rectangle(232, 132, 290, 148, false);
+    draw_set_color(make_color_rgb(204, 150, 84));
+    draw_rectangle(232, 132, 290, 134, false);
+    draw_set_color(make_color_rgb(120, 78, 40));
+    draw_rectangle(244, 136, 278, 136, false);
+
+    // ovos (sem caixa): bandeja de papelão com seis ovos
+    draw_set_color(make_color_rgb(186, 188, 186));
+    draw_rectangle(306, 146, 352, 152, false);
+    draw_set_color(make_color_rgb(236, 230, 216));
+    for (var _o = 0; _o < 6; _o++) {
+        var _ox = 308 + _o * 7;
+        draw_ellipse(_ox, 138, _ox + 6, 150, false);
+    }
+
+    // verduras (caixa 137..207, 179..203): folhas e cenoura na gaveta
+    draw_set_color(make_color_rgb(70, 120, 66));
+    draw_ellipse(136, 180, 174, 202, false);
+    draw_set_color(make_color_rgb(98, 146, 80));
+    draw_ellipse(160, 178, 200, 200, false);
+    draw_set_color(make_color_rgb(186, 84, 40));
+    draw_line(146, 196, 190, 190);
+    draw_set_color(make_color_rgb(214, 124, 56));
+    draw_line(146, 195, 190, 189);
+
+    // algo esquecido no fundo, à esquerda (sem caixa): lata estufada, tampa inchada, crosta amarelada
+    draw_set_color(make_color_rgb(150, 150, 124));
+    draw_ellipse(72, 182, 108, 212, false);
+    draw_set_color(make_color_rgb(176, 176, 150));
+    draw_ellipse(74, 178, 106, 188, false);
+    draw_set_color(make_color_rgb(186, 170, 84));
+    draw_rectangle(80, 196, 100, 202, false);
+    draw_set_color(make_color_rgb(112, 112, 96));
+    draw_rectangle(72, 206, 108, 207, false);
+}
+
+// Porta aberta: folha com profundidade, gaxeta, prateleiras na porta com garrafas e potes.
+function casa_geladeira_porta() {
+    // espessura da folha (lateral escura) e a folha
+    draw_set_color(make_color_rgb(70, 78, 82));
+    draw_rectangle(358, 14, 364, 228, false);
+    draw_set_color(make_color_rgb(220, 226, 228));
+    draw_rectangle(364, 14, 424, 228, false);
+    draw_set_color(make_color_rgb(236, 242, 244));
+    draw_rectangle(364, 14, 424, 15, false);
+    // gaxeta da porta (borracha com ranhuras)
+    draw_set_color(make_color_rgb(54, 60, 62));
+    draw_rectangle(362, 18, 366, 224, false);
+    draw_set_color(make_color_rgb(84, 92, 96));
+    for (var _gy = 24; _gy < 224; _gy += 10) draw_rectangle(362, _gy, 366, _gy, false);
+    // prateleiras da porta (vidro)
+    for (var _dy = 0; _dy < 3; _dy++) {
+        var _py = (_dy == 0) ? 86 : ((_dy == 1) ? 132 : 206);
+        draw_set_color(make_color_rgb(168, 202, 214));
+        draw_rectangle(370, _py, 420, _py + 2, false);
+        draw_set_alpha(0.35);
+        draw_set_color(make_color_rgb(200, 232, 240));
+        draw_rectangle(370, _py + 3, 420, _py + 5, false);
+        draw_set_alpha(1);
+    }
+    // pote de maionese (sem caixa) na prateleira do meio
+    draw_set_color(make_color_rgb(236, 226, 190));
+    draw_rectangle(374, 110, 398, 132, false);
+    draw_set_color(make_color_rgb(200, 60, 50));
+    draw_rectangle(374, 106, 398, 110, false);
+    // mostarda (caixa 360..392, 64..84): vidro pequeno com tampa amarela
+    draw_set_color(make_color_rgb(200, 150, 50));
+    draw_rectangle(372, 66, 388, 86, false);
+    draw_set_color(make_color_rgb(236, 206, 90));
+    draw_rectangle(372, 64, 388, 67, false);
+    draw_set_color(make_color_rgb(226, 190, 70));
+    draw_rectangle(374, 72, 376, 84, false);
+    // vinho (caixa 391..416, 33..83): garrafa escura com gargalo
+    draw_set_color(make_color_rgb(50, 26, 36));
+    draw_rectangle(398, 50, 412, 86, false);
+    draw_rectangle(403, 34, 407, 50, false);
+    draw_set_color(make_color_rgb(96, 60, 70));
+    draw_rectangle(400, 56, 401, 82, false);
+    draw_set_color(make_color_rgb(160, 120, 60));
+    draw_rectangle(402, 70, 408, 76, false);
+    // azeite (caixa 360..393, 153..204): garrafa escura de azeite em pé
+    draw_set_color(make_color_rgb(52, 60, 30));
+    draw_rectangle(372, 162, 388, 204, false);
+    draw_rectangle(377, 150, 383, 162, false);
+    draw_set_color(make_color_rgb(120, 140, 60));
+    draw_rectangle(374, 176, 386, 186, false);
+    // puxador vertical da porta
+    draw_set_color(make_color_rgb(72, 78, 82));
+    draw_rectangle(414, 98, 420, 160, false);
+    draw_set_color(make_color_rgb(176, 184, 188));
+    draw_rectangle(415, 99, 416, 159, false);
+    // sombra da folha sobre a carcaça
+    draw_set_color(c_black);
+    draw_set_alpha(0.22);
+    draw_rectangle(350, 14, 358, 228, false);
+    draw_set_alpha(1);
+}
+
+// Luz interna: a tira de LED no teto do freezer e o brilho frio que sai pela abertura.
+function casa_geladeira_luz() {
+    gpu_set_blendmode(bm_add);
+    draw_set_color(make_color_rgb(110, 160, 180));
+    draw_set_alpha(0.18);
+    draw_ellipse(80, 12, 340, 70, false);
+    draw_set_alpha(0.08);
+    draw_ellipse(66, 60, 354, 220, false);
+    draw_set_color(make_color_rgb(236, 252, 255));
+    draw_set_alpha(0.9);
+    draw_rectangle(110, 24, 310, 26, false);                                  // tira de LED
+    // brilho frio no piso da cozinha (à esquerda) e na parede ocre
+    draw_set_color(make_color_rgb(96, 140, 160));
+    draw_set_alpha(0.16);
+    draw_ellipse(-20, 176, 110, 232, false);
+    draw_set_alpha(0.08);
+    draw_rectangle(0, 20, 54, 170, false);
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
+// Vapor frio ao abrir: bolhas que sobem e somem em ~110 quadros (sem random: a fase vem da contagem).
+function casa_geladeira_vapor() {
+    var _t = global.cs_geladeira_t;
+    if (_t > 130) return;
+    draw_set_color(make_color_rgb(226, 240, 246));
+    for (var _i = 0; _i < 6; _i++) {
+        var _age = _t - _i * 14;
+        if (_age < 0 || _age > 110) continue;
+        var _px = 96 + _i * 36 + sin(_age / 9 + _i) * 6;
+        var _py = 214 - _age * 0.9;
+        var _r = 5 + _age * 0.05;
+        draw_set_alpha((1 - _age / 110) * 0.3);
+        draw_ellipse(_px - _r, _py - _r * 0.6, _px + _r, _py + _r * 0.6, false);
+    }
+    draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 function casa_geladeira_item_em(_x, _y) {
@@ -2023,6 +2336,7 @@ function casa_draw_ui() {
 // Base de cada cômodo (parede, teto, rodapé, piso). Chamada em casa_draw.
 function casa_base_propria() {
     switch (global.prologo.cena) {
+        case "quarto":   casa_quarto_base();   break;
         case "banheiro": casa_banheiro_base(); break;
         case "cozinha":  casa_cozinha_base();  break;
         case "sala":     casa_sala_base();     break;
@@ -2602,121 +2916,56 @@ function casa_draw_sala() {
 // ---- rua: a cidade de manhã, com o poste e a neblina baixa ----
 function casa_draw_rua() {
     var _cam = global.cs_cam_x;
-    // céu frio e alto
-    draw_set_color(make_color_rgb(132, 146, 150));
-    draw_rectangle(0, 0, CS_W - 1, 138, false);
-    draw_set_color(make_color_rgb(150, 162, 164));
-    draw_rectangle(0, 0, CS_W - 1, 30, false);
+    draw_set_color(make_color_rgb(118, 132, 128));
+    draw_rectangle(0, 0, CS_W, 138, false);
+    // Fachadas e telhados na escala da praça; a cidade desliza com Lazaros.
+    casa_rua_ret(0, 72, 204, 186, make_color_rgb(82, 76, 62));
+    casa_rua_ret(14, 52, 188, 76, make_color_rgb(56, 54, 46));
+    casa_rua_ret(226, 58, 432, 186, make_color_rgb(106, 84, 62));
+    casa_rua_ret(238, 42, 420, 62, make_color_rgb(62, 54, 44));
+    casa_rua_ret(470, 80, 670, 186, make_color_rgb(94, 96, 82));
+    casa_rua_ret(702, 48, 900, 186, make_color_rgb(88, 76, 62));
+    casa_rua_ret(918, 60, 1120, 186, make_color_rgb(72, 78, 72));
 
-    // fachadas de tijolo: faixas e sombra na base de cada prédio
-    casa_rua_fachada(0, 72, 204, 186, make_color_rgb(96, 84, 68), _cam);
-    casa_rua_fachada(14, 52, 188, 76, make_color_rgb(70, 62, 52), _cam);
-    casa_rua_fachada(226, 58, 432, 186, make_color_rgb(128, 96, 68), _cam);
-    casa_rua_fachada(238, 42, 420, 62, make_color_rgb(78, 66, 52), _cam);
-    casa_rua_fachada(470, 80, 670, 186, make_color_rgb(110, 108, 92), _cam);
-    casa_rua_fachada(702, 48, 900, 186, make_color_rgb(102, 88, 70), _cam);
-    casa_rua_fachada(918, 60, 1120, 186, make_color_rgb(86, 90, 82), _cam);
-
-    // janelas: acesas (âmbar), apagadas e uma com TV azulada
-    for (var _i = 0; _i < 12; _i++) {
-        var _wx = 26 + _i * 38 - _cam;
-        var _acesa = ((_i * 7) mod 3 == 0);
-        var _wy = 94 + (_i mod 2) * 12;
-        draw_set_color(make_color_rgb(70, 60, 48));
-        draw_rectangle(_wx - 2, _wy - 2, _wx + 20, _wy + 30, false);
-        draw_set_color(_acesa ? make_color_rgb(226, 170, 90) : make_color_rgb(44, 50, 52));
-        draw_rectangle(_wx, _wy, _wx + 18, _wy + 28, false);
-        draw_set_color(make_color_rgb(70, 60, 48));
-        draw_rectangle(_wx + 9, _wy, _wx + 9, _wy + 28, false);
-        draw_rectangle(_wx, _wy + 14, _wx + 18, _wy + 14, false);
-        draw_set_color(make_color_rgb(186, 190, 184));                // peitoril
-        draw_rectangle(_wx - 3, _wy + 29, _wx + 21, _wy + 30, false);
+    // Janelas com luz de manhã e uma padaria ainda fechada.
+    for (var _i = 0; _i < 9; _i++) {
+        var _wx = 32 + _i * 42 - _cam;
+        draw_set_color((_i mod 3 == 0) ? make_color_rgb(198, 178, 124) : make_color_rgb(52, 62, 60));
+        draw_rectangle(_wx, 94 + (_i mod 2) * 12, _wx + 18, 122 + (_i mod 2) * 12, false);
     }
-
-    // padaria fechada: persiana de aço e placa
-    casa_rua_ret(248, 108, 308, 178, make_color_rgb(84, 86, 84));
-    for (var _ps = 0; _ps < 9; _ps++) {
-        casa_rua_ret(248, 112 + _ps * 7, 308, 113 + _ps * 7, make_color_rgb(110, 112, 108));
+    casa_rua_ret(236, 132, 422, 140, make_color_rgb(42, 34, 26));
+    casa_rua_ret(250, 94, 402, 126, make_color_rgb(152, 126, 86));
+    casa_rua_ret(260, 100, 390, 118, make_color_rgb(74, 68, 54));
+    // Calçada e rua.
+    casa_rua_ret(0, 178, CS_RUA_FIM + 40, 196, make_color_rgb(142, 132, 108));
+    casa_rua_ret(0, 196, CS_RUA_FIM + 40, CS_H, make_color_rgb(54, 52, 48));
+    for (var _m = 0; _m < 12; _m++) {
+        var _mx = _m * 110 + 18 - _cam;
+        draw_set_color(make_color_rgb(112, 98, 72));
+        draw_rectangle(_mx, 214, _mx + 38, 215, false);
     }
-    casa_rua_ret(248, 96, 308, 106, make_color_rgb(140, 102, 60));
-    casa_rua_ret(252, 99, 304, 103, make_color_rgb(214, 190, 140));
-
-    // calçada com juntas; rua de asfalto molhado
-    casa_rua_ret(0, 178, CS_RUA_FIM + 40, 196, make_color_rgb(146, 138, 118));
-    for (var _jx = 0; _jx < 14; _jx++) {
-        casa_rua_ret(_jx * 84 + 10, 178, _jx * 84 + 10, 195, make_color_rgb(116, 108, 90));
-    }
-    casa_rua_ret(0, 196, CS_RUA_FIM + 40, CS_H, make_color_rgb(58, 60, 60));
-    // reflexos da rua molhada (faixas claras, sem random)
-    for (var _rf = 0; _rf < 10; _rf++) {
-        casa_rua_ret(_rf * 120 + 30, 204 + (_rf mod 3) * 8, _rf * 120 + 78, 205 + (_rf mod 3) * 8, make_color_rgb(92, 100, 102));
-    }
-
-    // poste: haste, braço e a lâmpada (âmbar)
-    casa_rua_ret(548, 94, 554, 178, make_color_rgb(46, 46, 42));
-    casa_rua_ret(538, 88, 564, 94, make_color_rgb(42, 40, 36));
-    // fios: do poste ao ponto e ao outro poste, com flecha
-    draw_set_color(make_color_rgb(30, 30, 28));
-    draw_line(551 - _cam, 88, 822 - _cam, 106);
-    draw_line(822 - _cam, 106, 1060 - _cam, 96);
-
-    // caixa postal (hotspot caixa_postal, x 594)
+    // Poste, caixa postal e ponto de ônibus.
+    casa_rua_ret(548, 94, 554, 178, make_color_rgb(46, 44, 38));
+    casa_rua_ret(538, 88, 564, 94, make_color_rgb(42, 38, 30));
     casa_rua_ret(596, 150, 616, 177, make_color_rgb(126, 74, 52));
     casa_rua_ret(594, 148, 618, 153, make_color_rgb(172, 122, 78));
-    casa_rua_ret(604, 158, 608, 160, make_color_rgb(34, 30, 28));
-
-    // ponto de ônibus (hotspot ponto_onibus, x 828): abrigo e banco
     casa_rua_ret(820, 116, 824, 178, make_color_rgb(48, 52, 48));
     casa_rua_ret(794, 114, 862, 120, make_color_rgb(64, 68, 58));
     casa_rua_ret(790, 106, 866, 112, make_color_rgb(166, 152, 118));
-    casa_rua_ret(800, 122, 856, 126, make_color_rgb(98, 102, 90));
-    casa_rua_ret(800, 126, 806, 178, make_color_rgb(54, 54, 50));
-    casa_rua_ret(850, 126, 856, 178, make_color_rgb(54, 54, 50));
-    // vizinho que espera o ônibus (fundo)
+    // Um vizinho espera o ônibus; fundo, sem interromper o caminho.
     casa_rua_ret(846, 154, 852, 176, make_color_rgb(42, 42, 38));
     casa_rua_ret(842, 136, 856, 154, make_color_rgb(76, 68, 54));
-
-    // delegacia ao fundo: fachada azul-esverdeada e letreiro fluorescente
-    casa_rua_ret(1002, 86, 1104, 178, make_color_rgb(74, 88, 90));
-    casa_rua_ret(1014, 100, 1092, 178, make_color_rgb(100, 118, 116));
-    casa_rua_ret(1032, 128, 1070, 178, make_color_rgb(40, 50, 48));
-    casa_rua_ret(1028, 112, 1074, 120, make_color_rgb(118, 226, 184));
-
-    // neblina baixa, em faixas translúcidas (não cobre Lazaros: é desenhada antes dele)
-    gpu_set_blendmode(bm_add);
-    draw_set_color(make_color_rgb(60, 66, 66));
-    for (var _nf = 0; _nf < 3; _nf++) {
-        draw_set_alpha(0.08 - _nf * 0.02);
-        draw_rectangle(0, 150 + _nf * 10, CS_W - 1, 186, false);
+    casa_rua_ret(1002, 86, 1104, 178, make_color_rgb(78, 84, 76));
+    casa_rua_ret(1014, 100, 1092, 178, make_color_rgb(118, 108, 84));
+    casa_rua_ret(1032, 128, 1070, 178, make_color_rgb(42, 46, 42));
+    // Pequenas irregularidades de calçada: rachaduras e uma folha caída.
+    for (var _d = 0; _d < 7; _d++) {
+        var _dx = 96 + _d * 147 - _cam;
+        draw_set_color(make_color_rgb(86, 80, 66));
+        draw_line(_dx, 183, _dx + 8, 187);
     }
-    gpu_set_blendmode(bm_normal);
-    draw_set_alpha(1);
-
-    // poça de luz do poste: na calçada, e o reflexo no asfalto
-    gpu_set_blendmode(bm_add);
-    draw_set_color(make_color_rgb(226, 160, 80));
-    draw_set_alpha(0.22);
-    draw_ellipse(548 - _cam - 68, 172, 548 - _cam + 74, 196, false);
-    draw_set_alpha(0.12);
-    draw_ellipse(548 - _cam - 36, 200, 548 - _cam + 40, 222, false);
-    gpu_set_blendmode(bm_normal);
-    draw_set_alpha(1);
-    // lâmpada: o disco e o halo
-    draw_set_color(make_color_rgb(255, 214, 140));
-    draw_rectangle(540 - _cam, 90, 562 - _cam, 92, false);
-    draw_set_color(c_white);
-}
-
-// Fachada de tijolo: base da cor, fiadas de tijolo, sombra no rodapé do prédio.
-function casa_rua_fachada(_x0, _y0, _x1, _y1, _cor, _cam) {
-    draw_set_color(_cor);
-    draw_rectangle(_x0 - _cam, _y0, _x1 - _cam, _y1, false);
-    draw_set_color(make_color_rgb(0, 0, 0));
-    draw_set_alpha(0.10);
-    for (var _fy = _y0 + 6; _fy < _y1; _fy += 6) draw_rectangle(_x0 - _cam, _fy, _x1 - _cam, _fy, false);
-    draw_set_alpha(0.25);
-    draw_rectangle(_x0 - _cam, _y1 - 6, _x1 - _cam, _y1, false);
-    draw_set_alpha(1);
+    draw_set_color(make_color_rgb(146, 112, 58));
+    draw_triangle(436 - _cam, 190, 444 - _cam, 186, 449 - _cam, 192, false);
 }
 
 // ---------- despertar: sequência de 156 quadros, desenhada por juntas ----------
