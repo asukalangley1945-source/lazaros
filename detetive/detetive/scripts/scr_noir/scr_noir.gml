@@ -51,11 +51,11 @@ function noir_fumaca(_x, _y, _n, _forca) {
 // Névoa/fumaça de ambiente: manchas largas que derivam devagar.
 function noir_neblina(_w, _h, _forca) {
     gpu_set_blendmode(bm_add);
-    draw_set_color(make_color_rgb(120, 130, 150));
+    draw_set_color(make_color_rgb(150, 145, 132));
     draw_set_alpha(_forca);
     for (var i = 0; i < 4; i++) {
-        var _cx = round(_w * (0.15 + 0.23 * i) + sin(current_time / 3400 + i * 1.7) * 14);
-        var _cy = round(_h * (0.35 + 0.12 * (i mod 2)) + cos(current_time / 4100 + i) * 4);
+        var _cx = round(_w * (0.15 + 0.23 * i) + sin(current_time / 3400 + i * 1.7) * 10);
+        var _cy = round(_h * (0.35 + 0.12 * (i mod 2)) + cos(current_time / 4100 + i) * 2);
         draw_ellipse(_cx - _w * 0.22, _cy - _h * 0.09, _cx + _w * 0.22, _cy + _h * 0.09, false);
     }
     draw_set_alpha(1);
@@ -105,7 +105,7 @@ function noir_janela(_x0, _y0, _x1, _y1, _dia = false) {
     draw_rectangle(_x0 - 3, _y1 + 1, _x1 + 3, _y1 + 4, false);
 }
 
-// Sombra azul-noite sobre o cenário da delegacia (surface 426x240).
+// Sombra quente sobre o cenário da delegacia (surface 426x240).
 // Chamar depois do cenário e do policial e ANTES do Lazaros, que é pintado já com cores escuras.
 function noir_tom_estacao(_dia = false) {
     if (_dia) {
@@ -115,8 +115,8 @@ function noir_tom_estacao(_dia = false) {
         draw_set_alpha(1);
         return;
     }
-    draw_set_color(make_color_rgb(8, 14, 34));
-    draw_set_alpha(0.36);
+    draw_set_color(make_color_rgb(18, 13, 10));
+    draw_set_alpha(0.30);
     draw_rectangle(0, 0, 426, 240, false);
     draw_set_alpha(1);
 }
@@ -130,7 +130,7 @@ function noir_cena_estacao(_dia = false) {
     }
     // feixes da persiana, caindo da janela da direita para a esquerda
     noir_feixes(340, 70, 240, 7, 17, 7, -150, _dia ? 0.16 : 0.10);
-    noir_neblina(426, 240, _dia ? 0.02 : 0.04);
+    noir_neblina(426, 240, _dia ? 0.015 : 0.025);
     noir_fumaca(322, 156, 7, 0.22);      // cigarro no cinzeiro da mesa
     noir_grao(426, 240, _dia ? 35 : 70);
 }
@@ -145,11 +145,11 @@ function noir_sombra_chao(_x, _pe) {
     draw_set_alpha(1);
 }
 
-// Paleta mais escura (mistura com o azul-noite) e paleta de luz de contorno (tudo laranja quente).
+// Paleta mais escura (mistura com sombra quente) e luz de contorno âmbar.
 function noir_pal_escura(_pal, _t) {
     var _n = {};
     var _k = variable_struct_get_names(_pal);
-    for (var i = 0; i < array_length(_k); i++) _n[$ _k[i]] = merge_color(_pal[$ _k[i]], make_color_rgb(8, 14, 34), _t);
+    for (var i = 0; i < array_length(_k); i++) _n[$ _k[i]] = merge_color(_pal[$ _k[i]], make_color_rgb(18, 13, 10), _t);
     return _n;
 }
 function noir_pal_luz(_pal) {
@@ -159,7 +159,7 @@ function noir_pal_luz(_pal) {
     return _n;
 }
 function noir_prepara_paletas() {
-    global.noir_pal_laz = noir_pal_escura(global.ch_pal_laz, 0.36);
+    global.noir_pal_laz = noir_pal_escura(global.ch_pal_laz, 0.32);
     global.noir_pal_luz_laz = noir_pal_luz(global.ch_pal_laz);
     global.noir_pal_luz_pol = noir_pal_luz(global.st_pal_pol);
 }
@@ -210,7 +210,7 @@ function noir_interior_fx() {
     } else {
         noir_feixes(-8, 0, _h, 7, 20, 5, 40, 0.11);
     }
-    noir_neblina(_w, _h, 0.05);
+    noir_neblina(_w, _h, 0.025);
     noir_grao(_w, _h, 60);
     surface_reset_target();
     gpu_set_texfilter(false);
