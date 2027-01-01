@@ -16,6 +16,8 @@ var _aiming = (variable_global_exists("inv_flashlight") && global.inv_flashlight
 var _arm_behind = (_aiming && facing == "up");
 var _arm_spr = asset_get_index("spr_lazaros_arm_lantern");
 
+luz_actor_sombra(x, y);
+
 if (_arm_behind && _arm_spr != -1) {
     var _ang = global.inv_aim_angle;
     var _ys = (lengthdir_x(1, _ang) < 0) ? -0.9 : 0.9;

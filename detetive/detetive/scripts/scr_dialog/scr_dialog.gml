@@ -10,17 +10,18 @@ function dialog_init() {
     global.dlg_spr = -1;      // sprite do retrato (ou -1)
     global.dlg_port_spr = -1; // sprite do retrato (spr_port_<id>, 80x80) ou -1
     global.dlg_port_fn = -1;  // função que desenha o retrato (para quem não tem sprite) ou -1
-    global.dlg_emos = [];     // expressão de cada fala (0 a 5) ou vazio
+    global.dlg_emos = [];     // expressão de cada fala (0 a 8) ou vazio
     global.dlg_wait = 0;      // ignora cliques logo após abrir
     global.dlg_voz_em = 0;    // em que letra o último "bip" da fala foi tocado
     global.dlg_confront = false;   // esta conversa aceita apresentacao de evidencia (Q)
 }
 
-// _port_spr: sprite do retrato (spr_port_<id>, 80x80, 6 quadros). Se não existir, fica -1
+// _port_spr: sprite do retrato (spr_port_<id>, 80x80, 6 ou 9 quadros). Se não existir, fica -1
 // e o desenho cai no retrato pixelado (dlg_port_fn ou o busto do sprite do NPC).
 // Etiquetas {emo} no texto: {emo:neutro} {emo:feliz} {emo:assustado} {emo:triste}
-// {emo:surpreso} {emo:raiva} (também aceita {assustado} etc.) trocam o quadro do
-// retrato (0 a 5) a partir dali. A etiqueta não aparece no texto.
+// {emo:surpreso} {emo:raiva} {emo:desconfiada} {emo:preocupada} {emo:irritada}
+// trocam o quadro do retrato. As três últimas usam fallback para as expressões
+// legadas quando o personagem ainda tem apenas seis quadros.
 // _confront: true deixa a conversa aceitar Q (apresentar evidencia do mural)
 function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
     global.dlg_open = true;
@@ -44,7 +45,8 @@ function dialog_start(_name, _lines, _spr, _port_spr = -1, _confront = false) {
 // Tira as etiquetas {emo} da fala, deixando um espaco simples no lugar.
 // Aceita tanto {emo:assustado} quanto {assustado}.
 function dialog_limpa_emo(_texto) {
-    var _nomes = ["neutro", "feliz", "assustado", "triste", "surpreso", "raiva"];
+    var _nomes = ["neutro", "feliz", "assustado", "triste", "surpreso", "raiva",
+                  "desconfiada", "preocupada", "irritada"];
     var _saida = _texto;
     for (var i = 0; i < array_length(_nomes); i++) {
         var _et = string_lower(_nomes[i]);
@@ -58,7 +60,8 @@ function dialog_limpa_emo(_texto) {
 // Qual o quadro do retrato para esta fala: a ultima etiqueta {emo} encontrada,
 // ou a da fala anterior se a fala nao trouxer nenhuma (a expressao se mantem).
 function dialog_emo_linha(_texto) {
-    var _nomes = ["neutro", "feliz", "assustado", "triste", "surpreso", "raiva"];
+    var _nomes = ["neutro", "feliz", "assustado", "triste", "surpreso", "raiva",
+                  "desconfiada", "preocupada", "irritada"];
     var _quadro = (array_length(global.dlg_emos) > 0)
                 ? global.dlg_emos[array_length(global.dlg_emos) - 1] : 0;
     for (var i = 0; i < array_length(_nomes); i++) {
@@ -68,7 +71,20 @@ function dialog_emo_linha(_texto) {
             _quadro = i;
         }
     }
-    return clamp(_quadro, 0, 5);
+    return clamp(_quadro, 0, array_length(_nomes) - 1);
+}
+
+function dialog_retrato_quadro(_sprite, _quadro) {
+    var _total = sprite_get_number(_sprite);
+    if (_total <= 0) return 0;
+    if (_quadro >= _total) {
+        switch (_quadro) {
+            case 6: _quadro = 0; break;  // desconfiada -> neutra
+            case 7: _quadro = 2; break;  // preocupada -> assustada
+            case 8: _quadro = 5; break;  // irritada -> raiva
+        }
+    }
+    return clamp(_quadro, 0, _total - 1);
 }
 
 function dialog_close() {
@@ -189,7 +205,7 @@ function dialog_draw() {
     draw_text_transformed(64 + _tw / 2, 474, global.dlg_name, _ns, _ns, 0);
 
     // retrato em moldura à esquerda: busto do personagem
-    // 1) spr_port_<id> (80x80, 6 quadros) esticado na moldura, se o sprite existir
+    // 1) spr_port_<id> (80x80, 6 ou 9 quadros) esticado na moldura, se existir
     // 2) senão, global.dlg_port_fn(x, y) desenha o busto (ex.: station_portrait_pol)
     // 3) senão, recorta a metade de cima do 1º quadro do sprite do NPC e amplia 10x
     var _has_port = (global.dlg_port_spr != -1) || is_callable(global.dlg_port_fn) || (global.dlg_spr != -1);
@@ -200,10 +216,9 @@ function dialog_draw() {
         draw_rectangle(63, 515, 229, 677, false);
         gpu_set_texfilter(false);
         if (global.dlg_port_spr != -1) {
-            // o retrato tem 6 quadros (um por expressao); a fala atual escolhe o quadro
             var _quadro = 0;
             if (array_length(global.dlg_emos) > global.dlg_i) {
-                _quadro = clamp(global.dlg_emos[global.dlg_i], 0, 5);
+                _quadro = dialog_retrato_quadro(global.dlg_port_spr, global.dlg_emos[global.dlg_i]);
             }
             draw_sprite_stretched_ext(global.dlg_port_spr, _quadro, 66, 516, 160, 160, c_white, 1);
         } else if (is_callable(global.dlg_port_fn)) {

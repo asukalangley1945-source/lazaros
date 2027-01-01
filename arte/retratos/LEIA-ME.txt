@@ -1,46 +1,19 @@
-Retratos da caixa de diálogo (80x80 pixels).
+Folhas-fonte dos retratos de dialogo. Cada quadro mede 80x80 pixels.
 
-Cada PNG spr_<id>_retrato.png aqui é a FOLHA 3x2 das 6 expressões:
-  0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva
-(3 na linha de cima, 3 na de baixo, 80x80 cada).
+Elenco: joao, policial (Ramos), vizinha, maria, pedro, seuze, nina, cosme,
+ritinha e lazaros. Todos preservam os indices 0-5:
+  0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva.
 
-De onde vem a arte (todas as folhas têm os rótulos FELIZ, TRISTE, ASSUSTADO,
-NEUTRO, SURPRESO, COM RAIVA, lidos da esquerda para a direita, em cima e depois
-embaixo):
-  policial               -> arte/retratos_ia/ref_policial_folha.png (3 col x 2 lin)
-  maria                  -> arte/retratos_ia/ref_maria_folha.png    (3 col x 2 lin)
-  pedro                  -> arte/retratos_ia/ref_pedro_folha.png    (3 col x 2 lin)
-  (antes era arte/retratos_ia/ref_folha_novos.png, com os tres juntos)
-  joao                   -> arte/retratos_ia/ref_joao_folha.png   (1200x896)
-  vizinha                -> arte/retratos_ia/ref_vizinha_folha.png (gerada, 2374x1765,
-                           mesmo layout das outras: moldura escura e fundo bege)
-  Recortadas por arte/gerador/extrair_retratos_rotulados.py.
-  (a folha antiga da vizinha, ref_vizinha_folha_antiga.png, ficou guardada)
+Joao, policial, Maria, Pedro, Ritinha e Lazaros tambem tem os quadros 6-8:
+  6 desconfiada, 7 preocupada, 8 irritada.
+Os demais mantem seis quadros; quando uma etiqueta nova e usada, o jogo
+recorre ao quadro correspondente mais proximo existente.
 
-arte/gerador/gerar_retratos.py é o fallback procedural (saida em
-arte/retratos_procedural/); hoje nenhuma folha usa, mas serve se uma folha da IA
-não chegar.
-
-Quem fatia a folha em 6 quadros e escreve o .yy do GameMaker é
-arte/gerador/montar_sprites_port.py.  Os cinco já estão dentro do projeto:
-  sprites/spr_port_joao
-  sprites/spr_port_policial
-  sprites/spr_port_vizinha
-  sprites/spr_port_maria
-  sprites/spr_port_pedro
-
-O diálogo procura sozinho o sprite "spr_port_<npc_id>":
-  - moradores da praça: obj_npc (npc_id = joao, vizinha, maria, pedro)
-  - policial Ramos: scr_station (spr_port_policial)
-Se o sprite não existir, o diálogo cai no retrato pixelado antigo (sem quebrar).
-
-A expressão vem de etiquetas no texto da fala (scr_dialog.gml):
-  {emo:neutro} {emo:feliz} {emo:assustado} {emo:triste} {emo:surpreso} {emo:raiva}
-(também aceita {assustado} etc.). A etiqueta não aparece no texto; ela escolhe o
-quadro do retrato a partir dali. Sem etiqueta na fala, vale a da anterior.
-
-Para regenerar:
-  python3 arte/gerador/extrair_retratos_rotulados.py   (as 4 folhas, vizinha incluída)
+As folhas sao geradas de forma procedural por gerar_retratos.py. Para
+recriar as folhas e os sprites do GameMaker, a partir da raiz do repositorio:
+  python3 arte/gerador/gerar_retratos.py
   python3 arte/gerador/montar_sprites_port.py
-  (gerar_retratos.py é o fallback procedural; roda só se quiser a arte de volta)
-(Os PNGs aqui são a fonte; os do GameMaker são cópias.)
+
+O montador grava sprites 80x80 com uma camada e seis ou nove quadros em
+detetive/detetive/sprites/spr_port_*. Os arquivos *_retrato.png sao fontes;
+os quadros importados pelo GameMaker sao derivados.

@@ -23,6 +23,12 @@ CHARS={
     legs=C(52,58,72),shoe=C(40,32,28),skirt=None,hat=C(58,86,140),glasses=False,mustache=False,scarf=None,cloak=None,face=True),
  'ritinha':dict(skin=C(226,178,138),hair=C(206,206,200),hair2=C(160,160,156),top=C(96,132,84),top2=C(74,104,66),trim=C(232,222,190),
     legs=C(226,178,138),shoe=C(90,70,50),skirt=C(120,150,96),hat=C(222,196,120),glasses=True,bun=True,mustache=False,scarf=None,cloak=None,face=True),
+ 'joao':dict(skin=C(205,152,112),hair=C(214,210,196),hair2=C(158,154,142),top=C(74,100,68),top2=C(52,72,50),trim=C(210,194,156),
+    legs=C(58,54,48),shoe=C(32,28,24),skirt=None,hat=C(112,76,48),glasses=False,bun=False,mustache=True,scarf=None,cloak=None,face=True,
+    wear=[(4, 18), (11, 24)]),
+ 'lazaros':dict(skin=C(202,148,110),hair=C(190,92,44),hair2=C(132,58,30),top=C(48,46,42),top2=C(31,30,28),trim=C(216,194,154),
+    legs=C(40,38,36),shoe=C(20,18,17),skirt=None,hat=None,glasses=False,bun=False,mustache=False,scarf=None,cloak=None,face=True,
+    vest=C(56,48,40),wear=[(4, 18), (11, 24)]),
 }
 
 def build(cfg,d,f):
@@ -102,6 +108,13 @@ def build(cfg,d,f):
         rc(2,tronco_base-2,3,tronco_base-1,hs); rc(12,tronco_base-2,13,tronco_base-1,hs)
     else:
         rc(6,ty+1,9,tronco_base-3,top2); rc(6,tronco_base-2,9,tronco_base-1,cfg['skin'] or shade(top,0.6))
+    # costuras e desgaste pontual: poucos pixels irregulares, sem padrao repetido
+    seam=shade(top,1.24)
+    px(bx0+1,ty+3,seam); px(bx1-1,tronco_base-2,shade(top2,0.78))
+    if d == 'down' and cfg.get('wear'):
+        for wx,wy in cfg['wear']:
+            if ty+1 <= wy <= tronco_base-2:
+                px(wx,wy,shade(top2,0.72))
     # --- cabeça ---
     hy=ty-(cab-1)
     skin=cfg['skin']
@@ -179,7 +192,7 @@ if __name__=='__main__':
             strip.save(f'{root}/spr_{n}_{d}_strip.png')
         sheet.append(r)
     # pré-visualização: uma linha por direção, colunas = personagens x quadros
-    P=Image.new('RGBA',(len(CHARS)*4*16*5+20,4*32*5),(90,120,90,255))
+    P=Image.new('RGBA',(len(CHARS)*4*16*5+20,4*32*5),(48,34,26,255))
     for ci,r in enumerate(sheet):
         for di,d in enumerate(('down','up','left','right')):
             for fi,fr in enumerate(r[d]): P.alpha_composite(fr.resize((80,160),0),((ci*4+fi)*80+ci*5,di*160))
