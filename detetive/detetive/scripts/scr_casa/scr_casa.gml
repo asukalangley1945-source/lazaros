@@ -958,6 +958,7 @@ function casa_troca_step() {
         global.prologo.msg = casa_dito_cena(global.cs_para);
         global.prologo.msg_t = 220;
     }
+    if (global.cs_troca == 44) som_toca("snd_porta_fecha", 0, false, 0.35);   // a porta de chegada fecha
     if (global.cs_troca >= 52) {
         global.cs_troca = 0;
         casa_checkpoint();
@@ -1130,28 +1131,183 @@ function casa_draw() {
     }
 }
 
+// Portas da casa. Cada porta é um item com porta: true em casa_itens(). O desenho tem
+// batente com profundidade, folha com painéis rebaixados, veio, maçaneta com sombra, soleira,
+// sombra de contato e fresta de luz do cômodo do outro lado. A folha gira na troca de cena
+// (casa_porta_amp): abre na saída, fecha na chegada.
 function casa_draw_portas() {
     var _itens = casa_itens();
     for (var i = 0; i < array_length(_itens); i++) {
         var _it = _itens[i];
         if (!variable_struct_exists(_it, "porta")) continue;
         var _x = variable_struct_exists(_it, "porta_x") ? _it.porta_x : _it.x;
-        var _base = _it.base;
-        var _top = _base - 62;
-
-        draw_set_color(global.cs_mad2);
-        draw_rectangle(_x - 20, _top - 4, _x + 20, _base, false);
-        draw_set_color(global.cs_tinta);
-        draw_rectangle(_x - 15, _top, _x + 15, _base - 2, false);
-        draw_set_color(global.cs_mad);
-        draw_rectangle(_x - 12, _top + 3, _x + 12, _base - 3, false);
-        draw_set_color(global.cs_mad2);
-        draw_rectangle(_x - 8, _top + 10, _x + 8, _base - 12, false);
-        draw_set_color(global.cs_metal);
-        draw_rectangle(_x + 7, _base - 30, _x + 10, _base - 26, false);
-        draw_set_color(global.cs_papel2);
-        draw_rectangle(_x - 20, _base - 3, _x + 20, _base, false);
+        casa_porta_desenha(_x, _it.base, _it.nome, casa_porta_amp(_it.nome));
     }
+}
+
+// Quanto a folha está aberta (0 fechada, 1 aberta). Só durante a troca de cena.
+// Quadros 1 a 25: a porta de saída (porta_<destino>) abre. A partir do quadro 26 a cena
+// muda e a porta de chegada (porta_<origem>) abre no início e fecha ao fim da troca.
+function casa_porta_amp(_nome) {
+    var _t = global.cs_troca;
+    if (_t <= 0) return 0;
+    if (_t < 26 && _nome == "porta_" + global.cs_para) {
+        return casa_suaviza(clamp(_t / 14, 0, 1));
+    }
+    if (_t >= 26 && _nome == "porta_" + global.cs_origem) {
+        return 1 - casa_suaviza(clamp((_t - 26) / 18, 0, 1));
+    }
+    return 0;
+}
+
+function casa_suaviza(_v) {
+    return _v * _v * (3 - 2 * _v);
+}
+
+// Intensidade da luz do cômodo do outro lado (0 apagado, 1 muito claro). Varia com o estado:
+// o quarto segue a cortina, a cozinha segue a janela.
+function casa_porta_luz_valor(_dest) {
+    switch (_dest) {
+        case "quarto":   return 0.25 + 0.7 * global.cs_luz;
+        case "banheiro": return 0.45;
+        case "cozinha":  return 0.35 + 0.45 * global.cs_janela_coz;
+        case "corredor": return 0.3;
+        case "sala":     return 0.18;
+        case "rua":      return 0.85;
+    }
+    return 0.3;
+}
+
+function casa_porta_luz_cor(_dest) {
+    switch (_dest) {
+        case "quarto":   return make_color_rgb(226, 184, 120);
+        case "banheiro": return make_color_rgb(190, 222, 234);
+        case "cozinha":  return make_color_rgb(240, 176, 96);
+        case "rua":      return make_color_rgb(250, 170, 90);
+        case "sala":     return make_color_rgb(160, 130, 90);
+    }
+    return make_color_rgb(200, 170, 120);
+}
+
+// Um painel rebaixado: borda escura em cima e à esquerda, clara embaixo e à direita.
+function casa_porta_painel(_x0, _y0, _x1, _y1, _cor) {
+    draw_set_color(merge_color(_cor, c_black, 0.45));
+    draw_rectangle(_x0, _y0, _x1, _y1, false);
+    draw_set_color(merge_color(_cor, c_black, 0.12));
+    draw_rectangle(_x0 + 1, _y0 + 1, _x1 - 1, _y1 - 1, false);
+    draw_set_color(merge_color(_cor, c_white, 0.16));
+    draw_rectangle(_x1, _y0, _x1, _y1, false);
+    draw_rectangle(_x0, _y1, _x1, _y1, false);
+}
+
+function casa_porta_desenha(_x, _base, _nome, _abre) {
+    var _dest = string_delete(_nome, 1, 6);          // "porta_banheiro" -> "banheiro"
+    var _rua = (_dest == "rua");
+    var _lum = casa_porta_luz_valor(_dest);
+    var _luz = casa_porta_luz_cor(_dest);
+    var _top = _base - 62;
+    var _half = _rua ? 17 : 15;
+    var _e = (_rua ? 2 : 0);                          // a porta da rua é mais pesada
+
+    // sombra projetada na parede (para a esquerda, oposta à janela) e de contato no piso
+    draw_set_color(c_black);
+    draw_set_alpha(0.22);
+    draw_triangle(_x - _half, _top, _x - _half, _base, _x - _half - 10, _base, false);
+    draw_set_alpha(0.38);
+    draw_rectangle(_x - _half - 4, _base + 1, _x + _half + 4, _base + 4, false);
+    draw_set_alpha(1);
+
+    // batente com profundidade: quina clara à esquerda, lateral escura à direita
+    draw_set_color(global.cs_tinta);
+    draw_rectangle(_x - _half - 3 - _e, _top - 4, _x + _half + 3, _base, false);
+    draw_set_color(make_color_rgb(118, 92, 62));
+    draw_rectangle(_x - _half - 3 - _e, _top - 4, _x - _half - 2 - _e, _base, false);
+    draw_rectangle(_x - _half - 3 - _e, _top - 4, _x + _half + 3, _top - 3, false);
+    draw_set_color(make_color_rgb(44, 32, 24));
+    draw_rectangle(_x + _half + 2, _top - 4, _x + _half + 3, _base, false);
+
+    // vão: escuro quando fechado; quando abre, mostra a luz do outro lado
+    draw_set_color(make_color_rgb(20, 16, 14));
+    draw_rectangle(_x - _half, _top, _x + _half, _base - 1, false);
+
+    // folha: dobradiça à esquerda, borda livre à direita; a largura encolhe ao girar
+    var _lw = floor((2 * _half - 2) * (1 - _abre * 0.82));
+    var _lx0 = _x - _half + 1;
+    var _lx1 = _lx0 + _lw;
+    var _folha = _rua ? make_color_rgb(46, 62, 58) : make_color_rgb(116, 88, 56);
+    if (_abre > 0.02) {
+        // luz do outro lado no vão aberto
+        gpu_set_blendmode(bm_add);
+        draw_set_color(_luz);
+        draw_set_alpha(_abre * (0.35 + 0.55 * _lum));
+        draw_rectangle(_lx1, _top, _x + _half, _base - 1, false);
+        gpu_set_blendmode(bm_normal);
+        draw_set_alpha(1);
+    }
+    draw_set_color(_folha);
+    draw_rectangle(_lx0, _top, _lx1, _base - 1, false);
+
+    if (_lw > 6) {
+        // painéis rebaixados (superior e inferior)
+        casa_porta_painel(_lx0 + 3, _top + 6, _lx1 - 3, _top + 26, _folha);
+        casa_porta_painel(_lx0 + 3, _top + 32, _lx1 - 3, _base - 10, _folha);
+        // veio da madeira: três traços finos e irregulares (padrão fixo, sem random)
+        draw_set_color(merge_color(_folha, c_black, 0.3));
+        draw_set_alpha(0.5);
+        draw_line(_lx0 + 2, _top + 14, _lx1 - 4, _top + 12);
+        draw_line(_lx0 + 2, _top + 44, _lx1 - 5, _top + 46);
+        draw_line(_lx0 + 3, _top + 52, _lx1 - 4, _top + 51);
+        draw_set_alpha(1);
+        // dobradiças
+        draw_set_color(global.cs_tinta);
+        draw_rectangle(_lx0, _top + 10, _lx0 + 1, _top + 14, false);
+        draw_rectangle(_lx0, _base - 22, _lx0 + 1, _base - 18, false);
+        // maçaneta de metal com sombra e rosetas
+        var _hx = _lx1 - 4;
+        var _hy = _top + 33;
+        draw_set_color(c_black);
+        draw_set_alpha(0.35);
+        draw_rectangle(_hx - 1, _hy + 2, _hx + 3, _hy + 4, false);
+        draw_set_alpha(1);
+        draw_set_color(global.cs_metal);
+        draw_rectangle(_hx - 1, _hy, _hx + 2, _hy + 3, false);
+        draw_set_color(make_color_rgb(226, 214, 170));
+        draw_rectangle(_hx - 1, _hy, _hx, _hy, false);
+        if (_rua) {
+            // porta da rua: fechadura, olho mágico e corrente
+            draw_set_color(global.cs_metal);
+            draw_rectangle(_hx - 3, _hy + 6, _hx + 3, _hy + 11, false);
+            draw_set_color(global.cs_tinta);
+            draw_rectangle(_hx, _hy + 7, _hx, _hy + 9, false);
+            var _mx = floor((_lx0 + _lx1) / 2);
+            draw_set_color(c_black);
+            draw_ellipse(_mx - 2, _top + 20, _mx + 2, _top + 25, false);
+            draw_set_color(make_color_rgb(226, 190, 120));
+            draw_rectangle(_mx - 1, _top + 21, _mx, _top + 22, false);
+            draw_set_color(make_color_rgb(120, 112, 100));
+            for (var _c = 0; _c < 5; _c++) draw_rectangle(_lx0 + 3 + _c * 2, _top + 30 + _c, _lx0 + 4 + _c * 2, _top + 31 + _c, false);
+            draw_set_color(make_color_rgb(104, 96, 84));
+            draw_rectangle(_lx0 + 3, _base - 9, _lx1 - 3, _base - 7, false);   // placa de chute
+        }
+    }
+
+    // fresta de luz: por baixo (porta fechada) e pela borda livre (dos dois lados quando abre)
+    gpu_set_blendmode(bm_add);
+    draw_set_color(_luz);
+    draw_set_alpha(0.55 * _lum * (1 - _abre * 0.5));
+    draw_rectangle(_x - _half + 2, _base - 2, _x + _half - 2, _base - 1, false);
+    draw_set_alpha(0.7 * _lum);
+    draw_rectangle(_lx1, _top + 2, _lx1, _base - 3, false);
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+
+    // soleira: uma faixa de madeira clara, com a quina iluminada
+    draw_set_color(make_color_rgb(150, 124, 92));
+    draw_rectangle(_x - _half - 3 - _e, _base, _x + _half + 3, _base + 2, false);
+    draw_set_color(make_color_rgb(186, 158, 118));
+    draw_rectangle(_x - _half - 3 - _e, _base, _x + _half + 3, _base, false);
+    draw_set_color(c_white);
+    draw_set_alpha(1);
 }
 
 
@@ -2023,6 +2179,7 @@ function casa_draw_ui() {
 // Base de cada cômodo (parede, teto, rodapé, piso). Chamada em casa_draw.
 function casa_base_propria() {
     switch (global.prologo.cena) {
+        case "quarto":   casa_quarto_base();   break;
         case "banheiro": casa_banheiro_base(); break;
         case "cozinha":  casa_cozinha_base();  break;
         case "sala":     casa_sala_base();     break;

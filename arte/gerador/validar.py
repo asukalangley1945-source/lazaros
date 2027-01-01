@@ -137,6 +137,24 @@ def confere_yyp():
           % (len(recs), len([n for n in nomes if n.startswith("snd_")])))
 
 
+def confere_fundo_casa():
+    # Cada cômodo novo precisa de base (parede e chão) no despacho casa_base_propria.
+    # Sem ela o fundo sai preto (o quarto ficou assim quando o caso foi perdido).
+    caminho = os.path.join(PROJ, "scripts", "scr_casa", "scr_casa.gml")
+    texto = open(caminho, encoding="utf-8").read()
+    m = re.search(r"function casa_base_propria\(\) \{(.*?)\n\}", texto, re.S)
+    if not m:
+        problemas.append("scr_casa.gml: casa_base_propria nao encontrada")
+        return
+    corpo = m.group(1)
+    for cena, base in [("quarto", "casa_quarto_base"), ("banheiro", "casa_banheiro_base"),
+                       ("cozinha", "casa_cozinha_base"), ("sala", "casa_sala_base")]:
+        if ('"%s"' % cena) not in corpo or (base + "(") not in corpo:
+            problemas.append("scr_casa.gml: cômodo '%s' sem base no casa_base_propria (fundo preto)" % cena)
+    if "casa_base_propria();" not in texto:
+        problemas.append("scr_casa.gml: casa_draw nao chama casa_base_propria")
+
+
 def main():
     print("validando", rel(PROJ))
     for caminho in gmls():
@@ -144,6 +162,7 @@ def main():
         confere_balanceamento(caminho, texto)
         confere_superficies(caminho, texto)
     print("  .gml conferidos:", sum(1 for _ in gmls()))
+    confere_fundo_casa()
 
     objs = os.path.join(PROJ, "objects")
     for obj in sorted(os.listdir(objs)):
