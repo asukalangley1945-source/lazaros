@@ -18,6 +18,7 @@ function ev_init() {
     global.ev_log = [];        // interrogatorios e marcas: { quem, oque, resumo }
     global.ev_props = [];      // proposicoes de deducao: { a, b, tipo, estado, loop }
     global.ev_contextos = ["cachecol"];   // M4: fios condutores do caso
+    global.nb_discovered = {}; // memoria permanente do que ja foi descoberto no caderno
     ev_define();
 }
 
@@ -57,8 +58,33 @@ function ev_achar(_id, _loop = -1) {
     var _e = global.ev[$ _id];
     var _nova = !_e.achada;
     _e.achada = true;
+    var _lp = (_loop >= 0) ? _loop : (variable_global_exists("loop") ? global.loop : 0);
     if (_loop >= 0 && _e.loop < 0) _e.loop = _loop;
+    if (!variable_global_exists("nb_discovered") || !is_struct(global.nb_discovered)) global.nb_discovered = {};
+    var _nova_mem = !variable_struct_exists(global.nb_discovered, _id);
+    if (_nova_mem) {
+        global.nb_discovered[$ _id] = { loop: _lp, ever: true };
+    }
     if (_nova) inventory_notify(_e.nome, _e.categoria == "Testemunha");
+    if (_nova || _nova_mem) {
+        var _tab = (_e.categoria == "Testemunha") ? 1 : 2;
+        nb_mark_new(_tab, _id);
+    }
+}
+
+function ev_descoberta_memoria(_id) {
+    if (ev_achada(_id)) return true;
+    return variable_global_exists("nb_discovered")
+        && is_struct(global.nb_discovered)
+        && variable_struct_exists(global.nb_discovered, _id);
+}
+
+function ev_descoberta_loop(_id) {
+    if (variable_global_exists("nb_discovered") && is_struct(global.nb_discovered)
+        && variable_struct_exists(global.nb_discovered, _id)) {
+        return global.nb_discovered[$ _id].loop;
+    }
+    return variable_struct_exists(global.ev, _id) ? global.ev[$ _id].loop : -1;
 }
 
 function ev_achada(_id) {
@@ -361,9 +387,9 @@ function inventory_toast_draw() {
     draw_set_font(fnt_jogo_peq);
     var _tw = string_width(_txt) + 24;
     var _x1 = _gw - 16 - _tw;
-    var _y1 = 44;
+    var _y1 = 54;
     var _x2 = _gw - 16;
-    var _y2 = 72;
+    var _y2 = 82;
 
     draw_set_alpha(0.86 * _a);
     draw_set_color(make_color_rgb(18, 20, 22));
@@ -460,12 +486,15 @@ function inventory_change_page(_delta) {
     return true;
 }
 
-// Testemunhos ficam registrados no caderno e continuam no mural, nao nos bolsos.
+// Testemunhos ficam registrados no caderno e continuam no mural, nao nos bolsos da jaqueta.
 function inventory_evidence_list() {
     var _all = ev_lista();
     var _items = [];
     for (var i = 0; i < array_length(_all); i++) {
-        if (global.ev[$ _all[i]].categoria != "Testemunha") array_push(_items, _all[i]);
+        var _id = _all[i];
+        if (!variable_struct_exists(global.ev, _id)) continue;
+        var _e = global.ev[$ _id];
+        if (_e.categoria != "Testemunha") array_push(_items, _id);
     }
     return _items;
 }
@@ -534,7 +563,10 @@ function inventory_slots() {
     var _start = global.inv_page * array_length(_evidence_slots);
     var _end = min(_start + array_length(_evidence_slots), array_length(_ev_ids));
     for (var i = _start; i < _end; i++) {
-        _slots[_evidence_slots[i - _start]] = global.ev[$ _ev_ids[i]];
+        var _ev_item = global.ev[$ _ev_ids[i]];
+        if (is_struct(_ev_item) && _ev_item.categoria != "Testemunha") {
+            _slots[_evidence_slots[i - _start]] = _ev_item;
+        }
     }
 
     return _slots;
@@ -638,14 +670,7 @@ function inventory_draw_icon(_item, _cx, _cy) {
         draw_rectangle(_cx - 2, _cy, _cx + 2, _cy + 7, false);
         return;
     }
-    // Testemunhas (silhueta)
-    if (_item.categoria == "Testemunha") {
-        draw_set_color(make_color_rgb(127, 146, 114));
-        draw_circle(_cx, _cy - 3, 4, false);
-        draw_rectangle(_cx - 6, _cy + 2, _cx + 6, _cy + 7, false);
-        return;
-    }
-    // Padrao por categoria
+    // Padrao por categoria (objetos/pistas fisicas)
     draw_set_color(inventory_category_color(_item.categoria));
     draw_rectangle(_cx - 7, _cy - 7, _cx + 7, _cy + 7, false);
     draw_set_color(make_color_rgb(20, 22, 20));

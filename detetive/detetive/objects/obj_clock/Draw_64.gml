@@ -132,7 +132,14 @@ draw_text(16, 16, _txt);
 draw_set_font(fnt_jogo_peq);
 draw_set_halign(fa_right);
 draw_set_color(make_color_rgb(217, 227, 184));
-draw_text(_gw - 16, 16, "I  INVENTARIO");
+draw_text(_gw - 16, 14, "I  INVENTARIO");
+if (nb_has_unread()) {
+    var _nb_lbl = "TAB  CADERNO (novo)";
+    draw_set_color(make_color_rgb(217, 138, 52));
+    draw_circle(_gw - 16 - string_width(_nb_lbl) - 8, 39, 3, false);
+    draw_set_color(make_color_rgb(236, 224, 200));
+    draw_text(_gw - 16, 32, _nb_lbl);
+}
 draw_set_halign(fa_left);
 
 
@@ -171,6 +178,10 @@ if (variable_global_exists("op_controls_hud") && global.op_controls_hud
     draw_set_alpha(1);
     draw_set_color(make_color_rgb(200, 208, 178));
     draw_text(22, _gh - 32, "[I] Jaqueta   [Tab] Caderno   [M] Mural   [L] Lanterna   [Shift] Correr   [H] Ocultar");
+    if (nb_has_unread()) {
+        draw_set_color(make_color_rgb(217, 138, 52));
+        draw_circle(22 + string_width("[I] Jaqueta   [Tab] Caderno") + 5, _gh - 27, 3, false);
+    }
 }
 
 // Clarão do loop (por cima de tudo)

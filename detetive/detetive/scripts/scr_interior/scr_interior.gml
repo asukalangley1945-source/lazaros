@@ -693,7 +693,10 @@ function interior_step() {
     if (!global.int_talked && global.clues_found >= 3 && interior_hit(_gx, _gy, 860, 540, 1258, 580)) {
         global.int_talked = true;
         global.int_say = global.int_neighbor;
-        array_push(global.notebook, global.int_neighbor);
+        if (!lp_ja_anotado(global.int_neighbor)) {
+            array_push(global.notebook, global.int_neighbor);
+            nb_mark_new(1, "vizinha");
+        }
         som_toca("snd_item");
         return;
     }
@@ -1533,7 +1536,7 @@ function interior_draw() {
     draw_text(1059, 400, "Abrir caderno (Tab)");
     draw_set_color(_pale);
     draw_text(1059, 428, "Anotações: " + string(array_length(global.notebook)));
-    if (array_length(global.notebook) > global.nb_seen) {
+    if (nb_has_unread()) {
         draw_set_color(_orange);
         draw_text(1059, 456, "Há anotação nova!");
     }

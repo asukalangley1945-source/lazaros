@@ -89,6 +89,8 @@ function sv_gravar() {
             mu_pos:    sv_limpo(global.mu_pos),
             nb_loops:  variable_global_exists("nb_loops") ? sv_limpo(global.nb_loops) : [],
             nb_notes:  variable_global_exists("nb_notes") ? sv_limpo(global.nb_notes) : [],
+            nb_discovered: variable_global_exists("nb_discovered") ? sv_limpo(global.nb_discovered) : {},
+            nb_unread: variable_global_exists("nb_unread") ? sv_limpo(global.nb_unread) : {},
             theory_hipoteses: variable_global_exists("theory_hipoteses") ? sv_limpo(global.theory_hipoteses) : [],
             // Itens combinados na jaqueta (ex.: envelope aberto com as chaves)
             inv_crafted: variable_global_exists("inv_crafted") ? sv_limpo(global.inv_crafted) : {}
@@ -191,9 +193,22 @@ function sv_carregar() {
     // M8 — bilhetes do detetive (save antigo nao tem esta chave)
     if (variable_struct_exists(_mem, "nb_notes")) global.nb_notes = _mem.nb_notes;
     else global.nb_notes = [];
+    // Memoria permanente de descobertas do caderno (reconstroi de saves antigos se faltar)
+    if (variable_struct_exists(_mem, "nb_discovered") && is_struct(_mem.nb_discovered)) {
+        global.nb_discovered = _mem.nb_discovered;
+    } else {
+        global.nb_discovered = {};
+    }
+    if (variable_struct_exists(_mem, "nb_unread") && is_struct(_mem.nb_unread)) {
+        global.nb_unread = _mem.nb_unread;
+    } else {
+        global.nb_unread = {};
+    }
     // M7 — hipoteses concorrentes (save antigo nao tem esta chave)
     if (variable_struct_exists(_mem, "theory_hipoteses")) global.theory_hipoteses = _mem.theory_hipoteses;
     else global.theory_hipoteses = [];
+    if (!variable_global_exists("theory_suspects")) global.theory_suspects = th_suspects();
+    if (array_length(global.theory_hipoteses) == 0) th_monta();
     // Itens combinados na jaqueta (save antigo nao tem esta chave)
     if (variable_struct_exists(_mem, "inv_crafted") && is_struct(_mem.inv_crafted)) global.inv_crafted = _mem.inv_crafted;
     else global.inv_crafted = {};
@@ -271,5 +286,6 @@ function sv_carregar() {
         global.prologo.feito = true;
         global.prologo.saida = true;
     }
+    nb_sync_discovered();
     return true;
 }

@@ -47,6 +47,7 @@ function dd_propor(_a, _b, _tipo) {
         global.ev_props[_idx].estado = _estado;
         global.ev_props[_idx].loop = global.loop;
     }
+    nb_mark_new(5, _a + "_" + _b);
 
     if (_estado == "CONFIRMADA") { sfx(snd_item); return "CONFIRMADA"; }
     if (_estado == "CONTRADITA") { som_toca_varios(["snd_negado", "snd_clique_tonal"]); return "CONTRADITA"; }

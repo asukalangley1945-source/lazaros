@@ -8,7 +8,7 @@ depth = -y;
 examine = function() {
     if (!found) {
         found = true;
-        array_push(global.notebook, clue_text);
+        if (!lp_ja_anotado(clue_text)) array_push(global.notebook, clue_text);
         // Atualiza/registra esta evidência no mapa global
         global.evidence_data[? clue_key] = clue_text;
         ev_achar(clue_key, global.loop);   // memoria do detetive (mural/linha do tempo)

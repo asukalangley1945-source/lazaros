@@ -55,7 +55,8 @@ function lp_init() {
     ];
     global.lp_memoria = [
         "ev", "ev_order", "ev_links", "ev_log", "ev_trust",
-        "tl", "notebook", "ev_props", "mu_pos", "nb_notes", "theory_hipoteses"
+        "tl", "notebook", "ev_props", "mu_pos", "nb_notes", "theory_hipoteses",
+        "nb_discovered", "nb_unread"
     ];
     global.lp_permanente = [
         "chase_done", "station_returned", "scarf_found"
@@ -269,4 +270,5 @@ function lp_registra_loop(_d) {
         resumo: _resumo,
         mudancas: _mud
     });
+    nb_mark_new(0, "loop_" + string(global.L.anterior.loop));
 }

@@ -38,6 +38,8 @@ chase_init();        // perseguição em vista lateral (scr_chase)
 station_init();      // delegacia (scr_station)
 casa_init();         // prólogo: a casa do Lazaros (scr_casa)
 ev_init();           // evidencias, relacoes e memoria do detetive (scr_evidence)
+global.theory_suspects = th_suspects();
+th_monta();          // garante hipoteses disponiveis no caderno desde o loop 0
 inventory_init();    // inventario de itens adquiridos (scr_evidence)
 tl_init();           // linha do tempo (scr_timeline)
 tl_seed();           // os horarios que ele ja conhece do caso

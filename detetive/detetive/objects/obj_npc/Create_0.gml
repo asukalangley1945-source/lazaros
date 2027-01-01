@@ -47,10 +47,16 @@ talk = function() {
     if (told_loop != global.loop) {
         told_loop = global.loop;
         // M5 — carta do carteiro (e futuros recados): vai para o caderno
-        if (variable_struct_exists(_d, "carta") && !lp_ja_anotado(_d.carta)) array_push(global.notebook, _d.carta);
+        if (variable_struct_exists(_d, "carta") && !lp_ja_anotado(_d.carta)) {
+            array_push(global.notebook, _d.carta);
+            nb_mark_new(0, "carta_" + string(global.loop));
+        }
         // o caderno e memoria (nao zera com o loop): nao anotar duas vezes
         var _nota = npc_name + " (testemunha): " + _d.summary;
-        if (!lp_ja_anotado(_nota)) array_push(global.notebook, _nota);
+        if (!lp_ja_anotado(_nota)) {
+            array_push(global.notebook, _nota);
+            nb_mark_new(1, npc_id);
+        }
         global.evidence_data[? npc_id] = _d.summary;
     }
     // o depoimento tambem vira evidencia no mural (e na linha do tempo)
@@ -67,7 +73,10 @@ talk_after = function() {
         forgot_loop = global.loop;
         var _d = npc_forgot_data();
         var _nota = npc_name + " (testemunha): " + _d.summary;
-        if (!lp_ja_anotado(_nota)) array_push(global.notebook, _nota);
+        if (!lp_ja_anotado(_nota)) {
+            array_push(global.notebook, _nota);
+            nb_mark_new(1, npc_id);
+        }
         global.evidence_data[? npc_id] = _d.summary;
         ev_achar(npc_id, global.loop);
         tl_da_evidencia(npc_id);
@@ -79,7 +88,10 @@ talk_after = function() {
         if (!scarf_noted) {
             scarf_noted = true;
             global.scarf_found = true;
-            if (!lp_ja_anotado(_c.summary)) array_push(global.notebook, _c.summary);
+            if (!lp_ja_anotado(_c.summary)) {
+                array_push(global.notebook, _c.summary);
+                nb_mark_new(1, "joao");
+            }
         }
         ev_achar("cachecol", global.loop);
         tl_da_evidencia("cachecol");

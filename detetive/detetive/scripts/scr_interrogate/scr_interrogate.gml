@@ -201,7 +201,12 @@ function interrog_apresenta() {
         }
     }
     if (_calado) {
-        array_push(global.notebook, _npc + " (confrontado com " + ev_nome(_id) + "): silencio.");
+        var _nota_sil = _npc + " (confrontado com " + ev_nome(_id) + "): silencio.";
+        if (!lp_ja_anotado(_nota_sil)) {
+            array_push(global.notebook, _nota_sil);
+            var _ne = interrog_npc_ev(_npc);
+            if (_ne != "") nb_mark_new(1, _ne);
+        }
         ev_log(_npc, _id, "Silencio de " + _npc + " ao ver " + ev_nome(_id) + ".");
         global.in_msg = _npc + " se recusa a falar. (gatilho: " + _r.gatilho + ")";
         dialog_start(_npc, _r.lines, global.dlg_spr, global.dlg_port_spr, true);
@@ -216,7 +221,12 @@ function interrog_apresenta() {
     }
 
     // registra: caderno, log do mural, memoria de confianca
-    array_push(global.notebook, _npc + " (confrontado com " + ev_nome(_id) + "): " + _resumo);
+    var _nota_res = _npc + " (confrontado com " + ev_nome(_id) + "): " + _resumo;
+    if (!lp_ja_anotado(_nota_res)) {
+        array_push(global.notebook, _nota_res);
+        var _ne2 = interrog_npc_ev(_npc);
+        if (_ne2 != "") nb_mark_new(1, _ne2);
+    }
     ev_log(_npc, _id, _resumo);
     if (variable_struct_exists(_r, "confia")) {
         var _eixo = variable_struct_exists(_r, "eixo") ? _r.eixo : "respeito";

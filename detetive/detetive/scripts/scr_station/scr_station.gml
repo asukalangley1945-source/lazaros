@@ -152,7 +152,11 @@ function station_step() {
             if (global.dlg_i >= array_length(global.dlg_lines) - 1) {
                 global.st_briefed = true;
                 global.st_brief_loop = global.loop;
-                if (!station_notebook_has(global.st_note)) array_push(global.notebook, global.st_note);   // o caso vai para o caderno
+                if (!station_notebook_has(global.st_note)) {
+                    array_push(global.notebook, global.st_note);   // o caso vai para o caderno
+                    nb_mark_new(3, "loc_casa_crime");
+                    nb_mark_new(0, "caso_briefing");
+                }
             } else {
                 global.st_hint = "Ouça o policial até o fim.";
                 global.st_hint_t = 150;
