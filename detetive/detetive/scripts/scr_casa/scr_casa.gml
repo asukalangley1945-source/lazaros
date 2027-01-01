@@ -384,10 +384,12 @@ function casa_checkpoint() {
 
 function casa_step() {
     if (global.cs_geladeira) {
+        global.cs_geladeira_t += 1;
         if (keyboard_check_pressed(ord("E")) || keyboard_check_pressed(vk_enter)
             || keyboard_check_pressed(vk_escape)) {
             global.cs_geladeira = false;
             global.cs_geladeira_sel = "";
+            som_toca("snd_porta_fecha_2", 0, false, 0.3);
         } else if (mouse_check_button_pressed(mb_left)) {
             var _mx = device_mouse_x_to_gui(0) / CS_Z;
             var _my = device_mouse_y_to_gui(0) / CS_Z;
@@ -838,6 +840,8 @@ function casa_usa_revisita(_it) {
 function casa_geladeira_abrir() {
     global.cs_geladeira = true;
     global.cs_geladeira_sel = "";
+    global.cs_geladeira_t = 0;      // quadros desde que a porta abriu (vapor)
+    som_toca("snd_porta_abre_2", 0, false, 0.3);
     global.prologo.hint_t = 0;
 }
 
@@ -1841,14 +1845,290 @@ function casa_rows(_rows, _pal, _left, _top, _passo = 2) {
 }
 
 function casa_geladeira_pinta() {
-    // O interior e um sprite de pixel art (spr_geladeira_int, 426x240), gerado
-    // por arte/gerador/gerar_geladeira_pixel.py no lugar do desenho por
-    // draw_rectangle. As caixas de clique de casa_geladeira_item_em() batem com
-    // os itens do sprite; o realce continua por cima.
+    // Interior da geladeira desenhado na própria surface (426x240), sem sprite chapado.
+    // As caixas de clique de casa_geladeira_item_em() continuam batendo com os itens:
+    // geleia, marmita, leite, pão, verduras, mostarda, vinho e azeite.
     draw_clear_alpha(c_black, 1);
     draw_set_alpha(1);
-    draw_sprite(spr_geladeira_int, 0, 0, 0);
+    casa_geladeira_cozinha();
+    casa_geladeira_corpo();
+    casa_geladeira_itens();
+    casa_geladeira_porta();
+    casa_geladeira_luz();
+    casa_geladeira_vapor();
     if (global.cs_geladeira_sel != "") casa_geladeira_realce();
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+}
+
+// Cozinha à esquerda da geladeira: parede ocre e ladrilho, com a luz fria da geladeira no piso.
+function casa_geladeira_cozinha() {
+    draw_set_color(make_color_rgb(150, 118, 78));
+    draw_rectangle(0, 0, 54, 176, false);
+    draw_set_color(make_color_rgb(136, 106, 70));
+    for (var _wx = 0; _wx < 54; _wx += 36) draw_rectangle(_wx, 0, _wx, 176, false);
+    draw_set_color(make_color_rgb(80, 60, 40));
+    draw_rectangle(0, 174, 54, 177, false);
+    for (var _cy = 0; _cy < 4; _cy++) {
+        for (var _cx = 0; _cx < 4; _cx++) {
+            draw_set_color(((_cx + _cy) mod 2) ? make_color_rgb(116, 86, 58) : make_color_rgb(102, 74, 50));
+            draw_rectangle(_cx * 16, 178 + _cy * 16, _cx * 16 + 15, 193 + _cy * 16, false);
+        }
+    }
+    draw_set_color(make_color_rgb(200, 184, 150));
+    draw_rectangle(0, 178, 54, 178, false);
+}
+
+// Corpo da geladeira: carcaça metálica, gaxeta de borracha, freezer com gelo, prateleiras de vidro e gaveta.
+function casa_geladeira_corpo() {
+    draw_set_color(make_color_rgb(178, 186, 188));
+    draw_rectangle(56, 14, 362, 228, false);
+    draw_set_color(make_color_rgb(226, 232, 232));
+    draw_rectangle(56, 14, 362, 15, false);
+    // gaxeta de borracha ao redor da abertura (ranhuras)
+    draw_set_color(make_color_rgb(48, 54, 56));
+    draw_rectangle(60, 18, 358, 224, false);
+    draw_set_color(make_color_rgb(72, 80, 84));
+    for (var _g = 0; _g < 3; _g++) draw_rectangle(60 + _g, 18 + _g, 358 - _g, 18 + _g, false);
+    // fundo interior: branco-frio, com faixas verticais suaves
+    draw_set_color(make_color_rgb(204, 218, 222));
+    draw_rectangle(66, 22, 354, 220, false);
+    draw_set_color(make_color_rgb(192, 208, 214));
+    for (var _fx = 66; _fx < 354; _fx += 24) draw_rectangle(_fx, 50, _fx, 220, false);
+    // freezer no alto: gelo acumulado nas bordas e pingos
+    draw_set_color(make_color_rgb(196, 216, 226));
+    draw_rectangle(66, 22, 354, 46, false);
+    draw_set_color(make_color_rgb(236, 246, 250));
+    draw_ellipse(66, 22, 116, 36, false);
+    draw_ellipse(300, 22, 354, 38, false);
+    draw_ellipse(150, 22, 176, 28, false);
+    draw_set_color(make_color_rgb(214, 232, 240));
+    for (var _ic = 0; _ic < 6; _ic++) {
+        var _ix = 74 + _ic * 7;
+        draw_rectangle(_ix, 36, _ix + 1, 36 + (_ic mod 3) * 3 + 2, false);
+    }
+    draw_set_color(make_color_rgb(150, 170, 180));
+    draw_rectangle(66, 46, 354, 48, false);                                   // divisória do freezer
+    // prateleiras de vidro (linha clara em cima, reflexo embaixo)
+    for (var _sh = 0; _sh < 2; _sh++) {
+        var _y = (_sh == 0) ? 94 : 152;
+        draw_set_color(make_color_rgb(168, 202, 214));
+        draw_rectangle(66, _y, 354, _y + 2, false);
+        draw_set_color(make_color_rgb(236, 248, 252));
+        draw_rectangle(66, _y, 354, _y, false);
+        draw_set_alpha(0.35);
+        draw_set_color(make_color_rgb(200, 232, 240));
+        draw_rectangle(66, _y + 3, 354, _y + 6, false);
+        draw_set_alpha(1);
+    }
+    // gaveta de legumes
+    draw_set_color(make_color_rgb(150, 160, 164));
+    draw_rectangle(124, 164, 346, 212, false);
+    draw_set_color(make_color_rgb(132, 142, 146));
+    draw_rectangle(128, 168, 342, 208, false);
+    draw_set_color(make_color_rgb(172, 182, 186));
+    draw_rectangle(128, 168, 342, 169, false);
+    draw_set_color(make_color_rgb(76, 84, 88));
+    draw_rectangle(228, 184, 240, 187, false);                                // puxador da gaveta
+    draw_set_color(make_color_rgb(84, 90, 92));
+    draw_rectangle(56, 224, 362, 228, false);
+}
+
+// Itens. Cada um fica dentro da caixa de clique que já existia; os sem caixa são só cenário.
+function casa_geladeira_itens() {
+    // geleia (caixa 116..156, 54..92): pote de vidro com tampa metálica e rótulo branco
+    draw_set_color(make_color_rgb(110, 26, 50));
+    draw_rectangle(120, 66, 152, 92, false);
+    draw_set_color(make_color_rgb(150, 44, 70));
+    draw_rectangle(121, 67, 123, 91, false);
+    draw_set_color(make_color_rgb(196, 170, 90));
+    draw_rectangle(122, 60, 150, 66, false);
+    draw_set_color(make_color_rgb(236, 230, 214));
+    draw_rectangle(124, 74, 148, 84, false);
+    draw_set_color(make_color_rgb(120, 70, 70));
+    draw_rectangle(126, 78, 146, 79, false);
+
+    // marmita (caixa 207..289, 64..94): pote plástico translúcido com arroz e feijão
+    draw_set_color(make_color_rgb(216, 226, 232));
+    draw_rectangle(210, 74, 286, 94, false);
+    draw_set_color(make_color_rgb(226, 170, 96));
+    draw_rectangle(212, 82, 284, 92, false);
+    draw_set_color(make_color_rgb(136, 84, 52));
+    draw_rectangle(214, 86, 246, 91, false);
+    draw_set_color(make_color_rgb(238, 244, 246));
+    draw_rectangle(210, 74, 286, 76, false);
+    draw_set_color(make_color_rgb(186, 200, 206));
+    draw_rectangle(210, 93, 286, 94, false);
+
+    // pote de feijão de ontem (sem caixa): tampa com etiqueta já riscada
+    draw_set_color(make_color_rgb(236, 234, 224));
+    draw_rectangle(298, 70, 338, 94, false);
+    draw_set_color(make_color_rgb(72, 70, 66));
+    draw_rectangle(298, 68, 338, 71, false);
+    draw_set_color(make_color_rgb(84, 48, 38));
+    draw_rectangle(302, 74, 334, 79, false);
+    draw_set_color(make_color_rgb(226, 212, 190));
+    draw_rectangle(318, 82, 330, 88, false);
+    draw_set_color(make_color_rgb(120, 110, 100));
+    draw_rectangle(320, 85, 328, 85, false);
+
+    // leite (caixa 113..161, 101..153): caixa de cartão com o topo azul
+    draw_set_color(make_color_rgb(238, 240, 238));
+    draw_rectangle(118, 110, 156, 152, false);
+    draw_set_color(make_color_rgb(70, 120, 170));
+    draw_rectangle(118, 108, 156, 114, false);
+    draw_set_color(make_color_rgb(84, 136, 190));
+    draw_rectangle(118, 128, 156, 132, false);
+    draw_set_color(make_color_rgb(190, 196, 198));
+    draw_rectangle(156, 110, 156, 152, false);
+
+    // queijo (sem caixa): cunha amarela com furos
+    draw_set_color(make_color_rgb(232, 196, 96));
+    draw_triangle(170, 152, 200, 152, 200, 138, false);
+    draw_set_color(make_color_rgb(200, 164, 70));
+    draw_rectangle(186, 144, 188, 146, false);
+    draw_rectangle(192, 148, 194, 150, false);
+
+    // pão (caixa 224..299, 128..152): pedaço no prato com a casca e o corte
+    draw_set_color(make_color_rgb(226, 222, 210));
+    draw_ellipse(222, 146, 300, 156, false);
+    draw_set_color(make_color_rgb(176, 120, 60));
+    draw_rectangle(232, 132, 290, 148, false);
+    draw_set_color(make_color_rgb(204, 150, 84));
+    draw_rectangle(232, 132, 290, 134, false);
+    draw_set_color(make_color_rgb(120, 78, 40));
+    draw_rectangle(244, 136, 278, 136, false);
+
+    // ovos (sem caixa): bandeja de papelão com seis ovos
+    draw_set_color(make_color_rgb(186, 188, 186));
+    draw_rectangle(306, 146, 352, 152, false);
+    draw_set_color(make_color_rgb(236, 230, 216));
+    for (var _o = 0; _o < 6; _o++) {
+        var _ox = 308 + _o * 7;
+        draw_ellipse(_ox, 138, _ox + 6, 150, false);
+    }
+
+    // verduras (caixa 137..207, 179..203): folhas e cenoura na gaveta
+    draw_set_color(make_color_rgb(70, 120, 66));
+    draw_ellipse(136, 180, 174, 202, false);
+    draw_set_color(make_color_rgb(98, 146, 80));
+    draw_ellipse(160, 178, 200, 200, false);
+    draw_set_color(make_color_rgb(186, 84, 40));
+    draw_line(146, 196, 190, 190);
+    draw_set_color(make_color_rgb(214, 124, 56));
+    draw_line(146, 195, 190, 189);
+
+    // algo esquecido no fundo, à esquerda (sem caixa): lata estufada, tampa inchada, crosta amarelada
+    draw_set_color(make_color_rgb(150, 150, 124));
+    draw_ellipse(72, 182, 108, 212, false);
+    draw_set_color(make_color_rgb(176, 176, 150));
+    draw_ellipse(74, 178, 106, 188, false);
+    draw_set_color(make_color_rgb(186, 170, 84));
+    draw_rectangle(80, 196, 100, 202, false);
+    draw_set_color(make_color_rgb(112, 112, 96));
+    draw_rectangle(72, 206, 108, 207, false);
+}
+
+// Porta aberta: folha com profundidade, gaxeta, prateleiras na porta com garrafas e potes.
+function casa_geladeira_porta() {
+    // espessura da folha (lateral escura) e a folha
+    draw_set_color(make_color_rgb(70, 78, 82));
+    draw_rectangle(358, 14, 364, 228, false);
+    draw_set_color(make_color_rgb(220, 226, 228));
+    draw_rectangle(364, 14, 424, 228, false);
+    draw_set_color(make_color_rgb(236, 242, 244));
+    draw_rectangle(364, 14, 424, 15, false);
+    // gaxeta da porta (borracha com ranhuras)
+    draw_set_color(make_color_rgb(54, 60, 62));
+    draw_rectangle(362, 18, 366, 224, false);
+    draw_set_color(make_color_rgb(84, 92, 96));
+    for (var _gy = 24; _gy < 224; _gy += 10) draw_rectangle(362, _gy, 366, _gy, false);
+    // prateleiras da porta (vidro)
+    for (var _dy = 0; _dy < 3; _dy++) {
+        var _py = (_dy == 0) ? 86 : ((_dy == 1) ? 132 : 206);
+        draw_set_color(make_color_rgb(168, 202, 214));
+        draw_rectangle(370, _py, 420, _py + 2, false);
+        draw_set_alpha(0.35);
+        draw_set_color(make_color_rgb(200, 232, 240));
+        draw_rectangle(370, _py + 3, 420, _py + 5, false);
+        draw_set_alpha(1);
+    }
+    // pote de maionese (sem caixa) na prateleira do meio
+    draw_set_color(make_color_rgb(236, 226, 190));
+    draw_rectangle(374, 110, 398, 132, false);
+    draw_set_color(make_color_rgb(200, 60, 50));
+    draw_rectangle(374, 106, 398, 110, false);
+    // mostarda (caixa 360..392, 64..84): vidro pequeno com tampa amarela
+    draw_set_color(make_color_rgb(200, 150, 50));
+    draw_rectangle(372, 66, 388, 86, false);
+    draw_set_color(make_color_rgb(236, 206, 90));
+    draw_rectangle(372, 64, 388, 67, false);
+    draw_set_color(make_color_rgb(226, 190, 70));
+    draw_rectangle(374, 72, 376, 84, false);
+    // vinho (caixa 391..416, 33..83): garrafa escura com gargalo
+    draw_set_color(make_color_rgb(50, 26, 36));
+    draw_rectangle(398, 50, 412, 86, false);
+    draw_rectangle(403, 34, 407, 50, false);
+    draw_set_color(make_color_rgb(96, 60, 70));
+    draw_rectangle(400, 56, 401, 82, false);
+    draw_set_color(make_color_rgb(160, 120, 60));
+    draw_rectangle(402, 70, 408, 76, false);
+    // azeite (caixa 360..393, 153..204): garrafa escura de azeite em pé
+    draw_set_color(make_color_rgb(52, 60, 30));
+    draw_rectangle(372, 162, 388, 204, false);
+    draw_rectangle(377, 150, 383, 162, false);
+    draw_set_color(make_color_rgb(120, 140, 60));
+    draw_rectangle(374, 176, 386, 186, false);
+    // puxador vertical da porta
+    draw_set_color(make_color_rgb(72, 78, 82));
+    draw_rectangle(414, 98, 420, 160, false);
+    draw_set_color(make_color_rgb(176, 184, 188));
+    draw_rectangle(415, 99, 416, 159, false);
+    // sombra da folha sobre a carcaça
+    draw_set_color(c_black);
+    draw_set_alpha(0.22);
+    draw_rectangle(350, 14, 358, 228, false);
+    draw_set_alpha(1);
+}
+
+// Luz interna: a tira de LED no teto do freezer e o brilho frio que sai pela abertura.
+function casa_geladeira_luz() {
+    gpu_set_blendmode(bm_add);
+    draw_set_color(make_color_rgb(110, 160, 180));
+    draw_set_alpha(0.18);
+    draw_ellipse(80, 12, 340, 70, false);
+    draw_set_alpha(0.08);
+    draw_ellipse(66, 60, 354, 220, false);
+    draw_set_color(make_color_rgb(236, 252, 255));
+    draw_set_alpha(0.9);
+    draw_rectangle(110, 24, 310, 26, false);                                  // tira de LED
+    // brilho frio no piso da cozinha (à esquerda) e na parede ocre
+    draw_set_color(make_color_rgb(96, 140, 160));
+    draw_set_alpha(0.16);
+    draw_ellipse(-20, 176, 110, 232, false);
+    draw_set_alpha(0.08);
+    draw_rectangle(0, 20, 54, 170, false);
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
+// Vapor frio ao abrir: bolhas que sobem e somem em ~110 quadros (sem random: a fase vem da contagem).
+function casa_geladeira_vapor() {
+    var _t = global.cs_geladeira_t;
+    if (_t > 130) return;
+    draw_set_color(make_color_rgb(226, 240, 246));
+    for (var _i = 0; _i < 6; _i++) {
+        var _age = _t - _i * 14;
+        if (_age < 0 || _age > 110) continue;
+        var _px = 96 + _i * 36 + sin(_age / 9 + _i) * 6;
+        var _py = 214 - _age * 0.9;
+        var _r = 5 + _age * 0.05;
+        draw_set_alpha((1 - _age / 110) * 0.3);
+        draw_ellipse(_px - _r, _py - _r * 0.6, _px + _r, _py + _r * 0.6, false);
+    }
+    draw_set_alpha(1);
+    draw_set_color(c_white);
 }
 
 function casa_geladeira_item_em(_x, _y) {
