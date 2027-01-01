@@ -38,6 +38,11 @@ talk = function() {
         return;
     }
     var _d = npc_talk_data(npc_id, global.loop);
+    // A fala existente marca o fechamento da barraca; depois disso, fica so o recado.
+    if (npc_id == "ritinha" && global.loop == 0 && global.hora >= 21 * 60 + 10) {
+        dialog_start(npc_name, [_d.lines[0]], has_sprites ? spr_d : -1, spr_port, true);
+        return;
+    }
     // anota o depoimento uma vez por loop e registra para detectar contradições entre loops
     if (told_loop != global.loop) {
         told_loop = global.loop;

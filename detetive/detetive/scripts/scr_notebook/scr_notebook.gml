@@ -196,8 +196,12 @@ function notebook_build() {
         { s: "", k: 0 },
         { s: global.chase_done ? "Caso 2: A sala reescrita" : "Caso 1: A sala limpa", k: 1 },
         { s: "", k: 0 },
-        { s: "Pistas: " + string(global.clues_found) + " de " + string(global.total_clues), k: 0 },
-        { s: global.int_talked ? "Vizinha: ouvida" : "Vizinha: ainda não", k: 0 },
+        { s: global.chase_done
+            ? "Mudancas: " + string(global.c2_count) + " de " + string(global.c2_total)
+            : "Pistas: " + string(global.clues_found) + " de " + string(global.total_clues), k: 0 },
+        { s: global.chase_done
+            ? (global.case2_done ? "Caso 2: resolvido" : "Revisao: em andamento")
+            : (global.int_talked ? "Vizinha: ouvida" : "Vizinha: ainda nao ouvida"), k: 0 },
         { s: "Contradicoes entre loops: " + string(lp_diff().total), k: 0 },
         { s: "Mural: tecla M   Confrontar: Q", k: 0 }
     ];
@@ -205,8 +209,97 @@ function notebook_build() {
     var _cur = [];
     global.nb_last_page = 0;
 
+    // Visao atual do caso, derivada dos mesmos contadores e evidencias usados
+    // pela casa e pela jaqueta; as perguntas vêm das proposicoes nao resolvidas.
+    var _overview = [];
+    var _objetivos = [];
+    if (global.chase_done) {
+        if (global.case2_done) {
+            array_push(_objetivos, "Caso 2 resolvido neste loop.");
+        } else {
+            array_push(_objetivos, "Examinar as mudancas na casa: "
+                + string(global.c2_count) + " de " + string(global.c2_total) + ".");
+            if (global.c2_count >= global.c2_total) {
+                array_push(_objetivos, "Fechar o caso na casa.");
+            }
+        }
+    } else if (global.case1_done) {
+        array_push(_objetivos, "Caso 1 resolvido.");
+    } else {
+        array_push(_objetivos, "Pistas da casa: " + string(global.clues_found)
+            + " de " + string(global.total_clues) + ".");
+        array_push(_objetivos, global.int_talked
+            ? "Relato da vizinha: anotado."
+            : "Falar com a vizinha apos encontrar 3 pistas.");
+        if (global.clues_found >= global.total_clues && global.int_talked) {
+            array_push(_objetivos, "Fechar o caso na casa.");
+        }
+    }
+
+    array_push(_overview, { s: "OBJETIVOS", k: 1 });
+    for (var g = 0; g < array_length(_objetivos); g++) {
+        var _obj_lines = notebook_wrap(_objetivos[g], NB_TW - 16);
+        for (var ol = 0; ol < array_length(_obj_lines); ol++) {
+            array_push(_overview, { s: _obj_lines[ol], k: 0 });
+        }
+    }
+
+    var _found = ev_lista();
+    array_push(_overview, { s: "PISTAS NA JAQUETA", k: 1 });
+    if (array_length(_found) == 0) {
+        array_push(_overview, { s: "Nenhuma pista disponivel agora.", k: 0 });
+    } else {
+        for (var e = 0; e < array_length(_found); e++) {
+            var _e = global.ev[$ _found[e]];
+            var _memoria = (_e.loop >= 0 && _e.loop < global.loop) ? "MEMORIA: " : "";
+            var _clue_lines = notebook_wrap(_memoria + _e.nome, NB_TW - 16);
+            for (var cl = 0; cl < array_length(_clue_lines); cl++) {
+                array_push(_overview, { s: _clue_lines[cl], k: 0 });
+            }
+        }
+    }
+
+    array_push(_overview, { s: "PERGUNTAS EM ABERTO", k: 1 });
+    var _pendentes = 0;
+    if (!global.chase_done && !global.case1_done) {
+        array_push(_overview, { s: "O que explica essa cena?", k: 0 });
+        _pendentes++;
+    }
+    for (var p = 0; p < array_length(global.ev_props); p++) {
+        var _prop = global.ev_props[p];
+        if (_prop.estado == "CONFIRMADA") continue;
+        var _pergunta = (_prop.estado == "CONTRADITA")
+            ? "Relacao entre " + ev_nome(_prop.a) + " e " + ev_nome(_prop.b)
+                + ": proposta contradita, sem confirmacao."
+            : "Relacao entre " + ev_nome(_prop.a) + " e " + ev_nome(_prop.b)
+                + ": inconclusiva.";
+        var _prop_lines = notebook_wrap(_pergunta, NB_TW - 16);
+        for (var pl = 0; pl < array_length(_prop_lines); pl++) {
+            array_push(_overview, { s: _prop_lines[pl], k: 0 });
+        }
+        _pendentes++;
+    }
+    if (_pendentes == 0) {
+        array_push(_overview, {
+            s: (array_length(global.ev_props) == 0)
+                ? "Combine pistas no mural (M) para registrar uma pergunta."
+                : "Nenhuma proposicao pendente.",
+            k: 0
+        });
+    }
+
+    var _overview_page = [];
+    for (var o = 0; o < array_length(_overview); o++) {
+        if (array_length(_overview_page) >= _rows) {
+            array_push(_pages, _overview_page);
+            _overview_page = [];
+        }
+        array_push(_overview_page, _overview[o]);
+    }
+    if (array_length(_overview_page) > 0) array_push(_pages, _overview_page);
+
     // M1 — caderno de loops: uma secao por ciclo vivido (MEMORIA).
-    // Fica logo apos a capa, para o Lazaros reencontrar o que ja viveu.
+    // Fica depois da capa e do resumo atual do caso.
     // As linhas sao quebradas (notebook_wrap) e a secao e paginada como as
     // anotacoes, para nao estourar a pagina.
     if (variable_global_exists("nb_loops")) {
