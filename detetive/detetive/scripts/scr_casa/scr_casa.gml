@@ -254,7 +254,7 @@ function casa_start(_novo = true) {
     global.cs_som = 0;
     global.cs_andou = global.prologo.andou;
     if (_novo) {
-        global.prologo.hint = "E ou Espaço: acordar";
+        global.prologo.hint = "E ou Espaço: pular o despertar";
         global.prologo.hint_t = 300;
     }
 
@@ -423,30 +423,15 @@ function casa_step() {
         return;
     }
 
-    // ---- máquina do despertar ----
-    if (global.cs_fase == 0) {
-        // Adormecido: o mundo fica quieto enquanto a luz da manhã sobe.
-        if (casa_tecla()) { global.cs_fase = 1; global.cs_t = 0; }
-        else if (global.cs_t > 150) { global.cs_fase = 1; global.cs_t = 0; }
-        casa_tempo();
-        return;
-    }
-    if (global.cs_fase == 1) {
-        // sentar: o corpo sobe devagar, os pés encontram o chão
-        global.cs_pe = clamp(global.cs_t / 40, 0, 1);
-        if (global.cs_t > 40) { global.cs_fase = 2; global.cs_t = 0; }
-        casa_tempo();
-        return;
-    }
-    if (global.cs_fase == 2) {
-        if (global.cs_t > 36) {
-            global.cs_fase = 3;
-            global.cs_pe = 1;
-            global.cs_x = 162;
-            _p.msg = "Em pé. A / D ou setas: andar. E na janela: abrir a cortina.";
-            _p.msg_t = 260;
-            casa_checkpoint();
-        }
+    // ---- despertar por juntas (~2,6 s a 60 fps; ver casa_acorda_pose) ----
+    // fase 0: dorme, despertador, vira; 1: senta, esfrega o rosto; 2: levanta em dois tempos.
+    // E/Espaço (depois de 20 quadros, para não pegar a tecla do menu) pula direto para a fase 3.
+    if (global.cs_fase < 3) {
+        if (global.cs_fase == 0 && global.cs_t == 40) som_toca("snd_clique_rattling", 0, false, 0.3);
+        if (global.cs_t > 20 && casa_tecla()) { casa_acorda_fim(); casa_tempo(); return; }
+        if (global.cs_fase == 0 && global.cs_t >= 70) { global.cs_fase = 1; global.cs_t = 0; }
+        else if (global.cs_fase == 1 && global.cs_t >= 55) { global.cs_fase = 2; global.cs_t = 0; }
+        else if (global.cs_fase == 2 && global.cs_t >= 31) casa_acorda_fim();
         casa_tempo();
         return;
     }
@@ -1646,21 +1631,8 @@ function casa_draw_personagem() {
     var _flip = (global.cs_dir == "left");
     var _feet = global.cs_y;
 
-    if (global.cs_fase == 0) {
-        var _cabeca = [
-            "......HHHHHH......",
-            "....HHHHHHHHHH....",
-            "...HHHhhhhHHHHH...",
-            "...HHHHHHHHHHHH...",
-            "...HHHHHSSSSSS....",
-            "...HHHHHSSSSSSS...",
-            "...HHHHHSSSSESS...",
-            "...HHHHsSSSSESSS..",
-            "....HHHsSSSSSSS...",
-            ".....HsSSSSSSSS..."
-        ];
-        var _resp = (sin(current_time / 680) > 0.35) ? 1 : 0;
-        station_rows(_cabeca, global.ch_pal_laz, _x - 9 * CH_U, _feet - 58 - _resp, _flip);
+    if (global.cs_fase < 3) {
+        casa_acorda_desenha(casa_acorda_T());
         return;
     }
 
@@ -1915,10 +1887,7 @@ function casa_draw_ui() {
         draw_set_font(fnt_jogo_peq);
         var _x = (global.cs_x - (_rua ? global.cs_cam_x : 0)) * CS_Z;
         var _altura = 31 * CH_U;
-        if (global.cs_fase == 0) _altura = 58;
-        else if (global.cs_fase == 1) {
-            _altura = CS_FEET - lerp(156, CS_FEET - 31 * CH_U, global.cs_pe);
-        }
+        if (global.cs_fase < 3) _altura = CS_FEET - (casa_acorda_pose(casa_acorda_T())[1] - 14);
         var _y = max(12, (global.cs_y - _altura) * CS_Z + CS_OFF - 20);
         draw_text(_x, _y, _p.hint);
         draw_set_halign(fa_left);
@@ -2626,4 +2595,155 @@ function casa_rua_fachada(_x0, _y0, _x1, _y1, _cor, _cam) {
     draw_set_alpha(0.25);
     draw_rectangle(_x0 - _cam, _y1 - 6, _x1 - _cam, _y1, false);
     draw_set_alpha(1);
+}
+
+// ---------- despertar: sequência de 156 quadros, desenhada por juntas ----------
+// Juntas (coordenadas de arte, y para baixo): [cabeça x,y, ombro x,y, quadril x,y,
+// cotovelo x,y, mão x,y, joelho x,y, pé x,y]. Entre duas poses, smoothstep.
+function casa_acorda_kf(_i) {
+    switch (_i) {
+        case 0: return [78, 164, 94, 168, 120, 170, 104, 176, 116, 176, 136, 168, 146, 170];   // deitado de costas
+        case 1: return [84, 158, 98, 164, 120, 172, 110, 182, 124, 184, 132, 178, 140, 186];   // virado de lado
+        case 2: return [138, 124, 138, 142, 138, 170, 150, 150, 146, 128, 160, 182, 162, 206]; // sentado na beira, mão no rosto
+        case 3: return [138, 132, 138, 146, 138, 170, 148, 158, 142, 136, 160, 182, 162, 206]; // cabeça baixa
+        case 4: return [152, 120, 152, 140, 148, 164, 158, 158, 150, 172, 164, 188, 164, 206]; // mão no colchão, quadril sobe
+        default: return [162, 128, 162, 146, 162, 176, 162, 166, 162, 184, 162, 191, 162, 206]; // em pé, ao lado da cama
+    }
+}
+
+// Tempo global do despertar: a fase soma o que já passou (0, 70 e 125 quadros).
+function casa_acorda_T() {
+    var _off = (global.cs_fase == 1) ? 70 : ((global.cs_fase == 2) ? 125 : 0);
+    return _off + global.cs_t;
+}
+
+// Pose interpolada no tempo _T (0..156). Cada trecho tem smoothstep, então não há troca seca.
+function casa_acorda_pose(_T) {
+    var _a = 0;
+    var _b = 0;
+    var _s = 0;
+    if (_T < 40) { _a = 0; _b = 0; _s = 0; }
+    else if (_T < 70) { _a = 0; _b = 1; _s = (_T - 40) / 30; }
+    else if (_T < 105) { _a = 1; _b = 2; _s = (_T - 70) / 35; }
+    else if (_T < 125) { _a = 2; _b = 3; _s = (_T - 105) / 20; }
+    else if (_T < 140) { _a = 3; _b = 4; _s = (_T - 125) / 15; }
+    else { _a = 4; _b = 5; _s = (_T - 140) / 16; }
+    _s = clamp(_s, 0, 1);
+    _s = _s * _s * (3 - 2 * _s);
+    var _ka = casa_acorda_kf(_a);
+    var _kb = casa_acorda_kf(_b);
+    var _out = array_create(14, 0);
+    for (var _i = 0; _i < 14; _i++) _out[_i] = lerp(_ka[_i], _kb[_i], _s);
+    return _out;
+}
+
+// Retângulo do cobertor: cobre o corpo, escorrega para a beira e fica como a cama desfeita.
+function casa_acorda_cobertor(_T, _br) {
+    var _s0 = [96, 156 - _br, 146, 170];
+    var _m = [90, 164, 140, 182];
+    var _f = [96, 164, 140, 183];
+    var _a = _s0;
+    var _b = _s0;
+    var _s = 0;
+    if (_T >= 70) { _a = _m; _b = _f; _s = clamp((_T - 70) / 35, 0, 1); }
+    else if (_T >= 40) { _a = _s0; _b = _m; _s = (_T - 40) / 30; }
+    _s = _s * _s * (3 - 2 * _s);
+    var _out = array_create(4, 0);
+    for (var _i = 0; _i < 4; _i++) _out[_i] = lerp(_a[_i], _b[_i], _s);
+    return _out;
+}
+
+// Um membro ou tronco: linha de blocos de CH_U px, alinhada à grade (pixel-art).
+function casa_acorda_linha(_x0, _y0, _x1, _y1, _w, _cor) {
+    draw_set_color(_cor);
+    var _n = max(1, ceil(max(abs(_x1 - _x0), abs(_y1 - _y0)) / CH_U));
+    var _off = -floor(_w / 2) * CH_U;
+    for (var _i = 0; _i <= _n; _i++) {
+        var _px = floor(lerp(_x0, _x1, _i / _n) / CH_U) * CH_U + _off;
+        var _py = floor(lerp(_y0, _y1, _i / _n) / CH_U) * CH_U + _off;
+        draw_rectangle(_px, _py, _px + _w * CH_U - 1, _py + _w * CH_U - 1, false);
+    }
+}
+
+// Cabeça: a mesma matriz do quadro em pé (centro em hx), para o rosto ficar igual.
+function casa_cabeca_rows() {
+    return [
+        "......HHHHHH......",
+        "....HHHHHHHHHH....",
+        "...HHHhhhhHHHHH...",
+        "...HHHHHHHHHHHH...",
+        "...HHHHHSSSSSS....",
+        "...HHHHHSSSSSSS...",
+        "...HHHHHSSSSESS...",
+        "...HHHHsSSSSESSS..",
+        "....HHHsSSSSSSS...",
+        ".....HsSSSSSSSS..."
+    ];
+}
+
+// Desenho completo do despertar: sombra de contato, membros, tronco, cabeça, cobertor e despertador.
+function casa_acorda_desenha(_T) {
+    var _k = casa_acorda_pose(_T);
+    var _br = (_T < 40 && sin(current_time / 1100) > 0.3) ? CH_U : 0;   // respiração: o peito sobe um bloco
+    _k[1] -= _br;
+    _k[2] -= _br;
+    var _pal = global.cs_pal_pijama;
+    var _sub = clamp((_T - 125) / 31, 0, 1);                           // 0 = na cama, 1 = em pé
+
+    // sombras de contato: sob o quadril enquanto está no colchão; sob o pé quando ele toca o chão
+    draw_set_color(c_black);
+    if (_sub < 1) {
+        draw_set_alpha(0.32 * (1 - _sub));
+        draw_ellipse(_k[4] - 26, 169, _k[4] + 26, 175, false);
+    }
+    if (_k[13] > 190) {
+        draw_set_alpha(0.38);
+        draw_ellipse(_k[12] - 12, _k[13] - 3, _k[12] + 12, _k[13] + 3, false);
+    }
+    draw_set_alpha(1);
+
+    // membros e tronco (pernas, braços, tronco)
+    casa_acorda_linha(_k[4], _k[5], _k[10], _k[11], 2, _pal.j);
+    casa_acorda_linha(_k[10], _k[11], _k[12], _k[13], 2, _pal.j);
+    casa_acorda_linha(_k[2], _k[3], _k[6], _k[7], 2, _pal.J);
+    casa_acorda_linha(_k[6], _k[7], _k[8], _k[9], 2, _pal.J);
+    casa_acorda_linha(_k[2], _k[3], _k[4], _k[5], 3, _pal.J);
+    draw_set_color(_pal.S);
+    draw_rectangle(floor(_k[8] / CH_U) * CH_U, floor(_k[9] / CH_U) * CH_U,
+        floor(_k[8] / CH_U) * CH_U + CH_U - 1, floor(_k[9] / CH_U) * CH_U + CH_U - 1, false);   // mão
+
+    // cabeça (matriz do quadro em pé)
+    station_rows(casa_cabeca_rows(), _pal, floor(_k[0]) - 9 * CH_U, floor(_k[1]) - 15, false);
+
+    // cobertor sobre o corpo; depois escorrega para a cama (igual ao cobertor da mobília)
+    if (_T < 105) {
+        var _c = casa_acorda_cobertor(_T, _br);
+        draw_set_color(make_color_rgb(88, 102, 118));
+        draw_rectangle(_c[0], _c[1], _c[2], _c[3], false);
+        draw_set_color(make_color_rgb(116, 130, 146));
+        draw_rectangle(_c[0], _c[1], _c[2], _c[1] + 1, false);
+    }
+
+    // despertador tocando (quadros 40 a 70): marcas piscando em volta do relógio
+    if (_T >= 40 && _T < 70 && (current_time div 140) mod 2 == 0) {
+        draw_set_color(make_color_rgb(226, 220, 200));
+        draw_line(182, 138, 180, 135);
+        draw_line(193, 138, 195, 135);
+        draw_line(196, 146, 199, 146);
+    }
+    draw_set_color(c_white);
+    draw_set_alpha(1);
+}
+
+// Fim do despertar: o controle passa ao jogador, em pé, ao lado da cama.
+function casa_acorda_fim() {
+    var _p = global.prologo;
+    global.cs_fase = 3;
+    global.cs_t = 0;
+    global.cs_pe = 1;
+    global.cs_x = 162;
+    global.cs_y = CS_FEET;
+    _p.msg = "Em pé. A / D ou setas: andar. E na janela: abrir a cortina.";
+    _p.msg_t = 260;
+    casa_checkpoint();
 }
