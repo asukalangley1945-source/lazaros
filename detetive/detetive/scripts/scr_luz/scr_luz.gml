@@ -20,14 +20,14 @@ function luz_init() {
 
 // NOITE ÂMBAR: o mundo é multiplicado por estas cores. O tint é um multiply
 // (draw_sprite_part_ext), então a cor manda no tom e no brilho ao mesmo tempo.
-// 0 âmbar natural · 1 mais dessaturado/aveludado · 2 mais amarelo e contrastado
-// · 3 frio e desbotado (o loop "errado"). Medido por arte/gerador/preview_mundo.py.
+// 0 âmbar natural · 1 mais seco · 2 mais amarelo · 3 frio/anômalo.
+// O loop 3 mantém o matiz frio, com brilho suficiente para preservar leitura.
 function luz_tint(_loop) {
     var _a = [
         make_color_rgb(176, 142,  88),   // 0: âmbar quente, noite habitável
-        make_color_rgb(172, 124,  88),   // 1: dessaturado, mais seco
+        make_color_rgb(186, 138, 102),   // 1: seco, mesma matiz com mais leitura
         make_color_rgb(196, 150,  78),   // 2: amarelo, contraste maior
-        make_color_rgb(116, 122, 140)    // 3+: frio, desbotado, estranho
+        make_color_rgb(140, 146, 164)    // 3+: frio, anômalo, sem afundar os detalhes
     ];
     if (!is_real(_loop) || _loop < 0 || _loop != floor(_loop)) _loop = 0;
     return _a[clamp(_loop, 0, 3)];
@@ -73,9 +73,9 @@ function luz_oscila(_fase) {
 function luz_piscina(_x, _y, _r, _cor, _forca) {
     gpu_set_blendmode(bm_add);
     draw_set_color(_cor);
-    for (var i = 1; i <= 8; i++) {
-        var _t = i / 8;
-        draw_set_alpha(_forca * (1 - (i - 1) / 8) / 8);
+    for (var i = 1; i <= 12; i++) {
+        var _t = i / 12;
+        draw_set_alpha(_forca * (1 - (i - 1) / 12) / 12);
         draw_ellipse(_x - _r * _t, _y - _r * 0.22 * _t,
                      _x + _r * _t, _y + _r * 0.22 * _t, false);
     }
@@ -90,9 +90,9 @@ function luz_piscina(_x, _y, _r, _cor, _forca) {
 // Uma poca: reflexo alongado da luz no chao molhado
 function luz_poca(_x, _y, _cor) {
     draw_set_color(_cor);
-    draw_set_alpha(0.10);
+    draw_set_alpha(0.07);
     draw_ellipse(_x - 8, _y - 2, _x + 8, _y + 2, false);
-    draw_set_alpha(0.18);
+    draw_set_alpha(0.13);
     draw_ellipse(_x - 3, _y - 1, _x + 3, _y + 1, false);
     draw_set_alpha(1);
     draw_set_color(c_white);
@@ -112,7 +112,7 @@ function luz_desenha() {
     // desenhados DEPOIS, em aditivo, e é isso que separa a área iluminada da
     // sombra — a luz tem dono, não é um campo uniforme.
     draw_set_color(c_black);
-    draw_set_alpha(0.12);
+    draw_set_alpha(0.08);
     draw_rectangle(_vx, _vy, _vx + _vw, _vy + _vh, false);
     draw_set_alpha(1);
 
@@ -123,7 +123,7 @@ function luz_desenha() {
         var _p = global.luz_lamps[i];
         if (_p[0] < _vx - 90 || _p[0] > _vx + _vw + 90) continue;
         var _fl = 1 + sin(_t * 0.004 + _p[0] * 0.7) * 0.06;
-        luz_piscina(_p[0], _p[1], 46, _ql, 2.4 * _fl);
+        luz_piscina(_p[0], _p[1], 42, _ql, 2.2 * _fl);
         luz_poca(_p[0] - 14, _p[1] + 7, _ql);
         luz_poca(_p[0] + 12, _p[1] + 11, _ql);
     }
@@ -159,7 +159,7 @@ function luz_desenha() {
     draw_set_alpha(1);
 
     // 2) nevoa baixa: tres faixas que deslizam devagar, sem emendar na borda
-    var _nf = make_color_rgb(150, 160, 180);
+    var _nf = make_color_rgb(154, 151, 140);
     draw_set_color(_nf);
     for (var f = 0; f < 3; f++) {
         var _fy = 250 + f * 130;
@@ -167,19 +167,19 @@ function luz_desenha() {
         var _off = (_t * 0.006 * (f + 1)) mod _passo;
         for (var kx = -1; kx < 4; kx++) {
             var _bx = _vx + kx * _passo + _off - _passo;
-            draw_set_alpha(0.045);
+            draw_set_alpha(0.03);
             draw_rectangle(_bx, _fy, _bx + _passo, _fy + 26, false);
         }
     }
     draw_set_alpha(1);
 
     // 3) chuva fina e esparsa, para nao competir com a leitura do chao
-    draw_set_color(make_color_rgb(190, 200, 220));
+    draw_set_color(make_color_rgb(190, 190, 180));
     for (var r = 0; r < 42; r++) {
         var _sp = 0.10 + (r mod 4) * 0.02;
         var _rx = ((r * 173.3) + _t * 0.03 * (1 + (r mod 3))) mod (_vw + 40) + _vx - 20;
         var _ry = ((r * 97.7) + _t * _sp) mod (_vh + 20) + _vy - 10;
-        draw_set_alpha(0.07 + (r mod 3) * 0.025);
+        draw_set_alpha(0.055 + (r mod 3) * 0.018);
         draw_line(_rx, _ry, _rx - 1, _ry + 5);
     }
     gpu_set_blendmode(bm_normal);
@@ -195,9 +195,9 @@ function luz_prop_brilho(_kind, _x, _y) {
         var _fl = 1 + sin(current_time * 0.004 + _x * 0.7) * 0.06;
         gpu_set_blendmode(bm_add);
         draw_set_color(_ql);
-        for (var i = 6; i >= 1; i--) {
-            draw_set_alpha((0.018 + (6 - i) * 0.009) * _fl);
-            draw_circle(_x + 8, _y - 44, 14 * i / 6, false);
+        for (var i = 12; i >= 1; i--) {
+            draw_set_alpha((0.008 + (12 - i) * 0.004) * _fl);
+            draw_circle(_x + 8, _y - 44, 14 * i / 12, false);
         }
         gpu_set_blendmode(bm_normal);
         draw_set_color(_ql);
@@ -231,9 +231,9 @@ function luz_janela(_cx, _cy, _estado, _fase) {
         // Halo curto; o retangulo do vidro e desenhado depois para continuar legivel.
         gpu_set_blendmode(bm_add);
         draw_set_color(_cor);
-        draw_set_alpha(_a * 0.035);
+        draw_set_alpha(_a * 0.05);
         draw_ellipse(_cx - 16, _cy - 13, _cx + 16, _cy + 17, false);
-        draw_set_alpha(_a * 0.07);
+        draw_set_alpha(_a * 0.10);
         draw_ellipse(_cx - 9, _cy - 7, _cx + 9, _cy + 10, false);
         gpu_set_blendmode(bm_normal);
     }

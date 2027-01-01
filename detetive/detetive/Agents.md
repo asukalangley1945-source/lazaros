@@ -297,6 +297,17 @@ Atue como desenvolvedor do projeto, mas mantenha cada tarefa estritamente dentro
 - `obj_clock` Draw GUI chama `luz_vinheta()` na exploração (antes do HUD, para o texto não escurecer) e `luz_gui_draw()` em todas as cenas; Step trata F2/F3.
 - Specs: `detetive/spec_tileset_noturno.md`, `detetive/spec_sprite_lazaros.md`.
 - Medição do preview 426×240 (fase temporal 123456 ms): mediana de luminância por loop 0–3 = `43, 40, 47, 38`; relatório detalhado e comparação antes/depois são emitidos pelo gerador.
+- Sprint 02 — `scr_noir`: sombras da delegacia e paletas de personagens em marrom-preto quente; névoa neutra-quente com deriva reduzida (estação `0.025`, interior `0.025`); sombra da estação `0.30`, mistura da paleta `0.32`. Chamadas e surfaces existentes foram mantidas.
+- Sprint 02 — comparação reproduzível em `preview_mundo.py`, antes/depois nos enquadramentos spawn e casa; luminância mediana / pixels abaixo de 60:
+
+  | Loop | Spawn antes → depois | Casa antes → depois |
+  |---|---:|---:|
+  | 0 | 49 / 81.3% → 52 / 69.2% | 43 / 88.6% → 45 / 79.2% |
+  | 1 | 46 / 85.6% → 53 / 67.7% | 40 / 91.7% → 46 / 78.6% |
+  | 2 | 54 / 66.6% → 55 / 62.1% | 46 / 78.2% → 48 / 75.0% |
+  | 3 | 39 / 96.2% → 48 / 78.6% | 37 / 98.4% → 46 / 82.6% |
+
+  Saturação média nas regiões luminosas ficou entre `29.3–69.6%` no spawn e `18.1–62.5%` na casa; mapas regionais 8×8 e imagens comparativas foram gerados no diretório de artefatos da sessão. O preview inclui o sprite real do Lazaros, mas não contém as pistas da investigação; a legibilidade delas foi conferida pela ordem de desenho já existente (`interior_draw` antes de `noir_interior_fx`), não em runtime.
 
 ## A casa do Lazaros (scr_casa) — o prólogo
 - **Propósito:** o jogo não começa mais na delegacia. "Novo Jogo" leva à casa do Lazaros: despertar cinematográfico e discreto, rotina matinal, saída e caminhada até a delegacia. Nada de texto explicando quem ele é; a casa é o personagem. Plano em `detetive/prologo_design.md`.
