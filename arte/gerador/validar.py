@@ -12,6 +12,7 @@ O sandbox nao tem a IDE, entao este script faz o que da para conferir a seco:
 Uso:  python3 arte/gerador/validar.py
 Saida: lista de problemas; sai com codigo 1 se houver algum.
 """
+import json
 import os
 import re
 import sys
@@ -126,6 +127,12 @@ def confere_yyp():
     fora = re.findall(r'"id":\{"name":"([^"]+)"', bloco[k:])
     if fora:
         problemas.append("detetive.yyp: entradas FORA do array resources: %s" % fora)
+    # O GameMaker carrega o .yyp como JSON (com vírgulas finais toleradas). Um
+    # JSON quebrado deixa o projeto sem abrir: foi o caso do PR #39 (linha 180).
+    try:
+        json.loads(re.sub(r",(\s*[}\]])", r"\1", texto))
+    except ValueError as e:
+        problemas.append("detetive.yyp: JSON inválido (%s)" % e)
     print("  recursos no .yyp: %d (sons: %d)"
           % (len(recs), len([n for n in nomes if n.startswith("snd_")])))
 

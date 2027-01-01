@@ -242,10 +242,11 @@ function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0, _pisca = fa
     }
 }
 
-function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0, _pisca = false, _pal_luz = undefined, _luz_alpha = 0.5, _sprite = -1, _legs = undefined) {
+function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0, _pisca = false, _pal_luz = undefined, _luz_alpha = 0.5, _sprite = -1, _legs = undefined, _sombra = 0.35) {
     var _sx = floor(_x);
+    // sombra de contato: sob os pés, mais escura na casa (o chão é mais claro que o da delegacia)
     draw_set_color(c_black);
-    draw_set_alpha(0.35);
+    draw_set_alpha(_sombra);
     draw_ellipse(_sx - 18, _feet - 3, _sx + 18, _feet + 3, false);
     draw_set_alpha(1);
     var _bob = ((_pose == "meio") ? 2 : 0) + _idle;      // _idle: respiração (1 pixel)
@@ -291,6 +292,10 @@ function station_draw() {
     chase_r(0, 194, 426, 240, make_color_rgb(54, 50, 56));
     for (var fx = 0; fx < 426; fx += 32) chase_r(fx, 194, fx + 1, 240, make_color_rgb(70, 66, 72));
     chase_r(0, 194, 426, 197, make_color_rgb(112, 84, 60));
+
+    // teto de placas com as duas fluorescentes, e objetos de parede
+    st_teto_fluor();
+    st_objetos_parede();
 
     // porta da rua e placa de saída
     chase_door(ST_DOOR, false);
@@ -339,8 +344,6 @@ function station_draw() {
     var _is_day = (global.st_mode == "inicio" && global.hora < 18 * 60);
 
     // luminárias
-    chase_lamp(120);
-    chase_lamp(330);
     noir_janela(354, 64, 410, 130, _is_day);   // janela com persiana (dia na chegada, noite nos retornos)
 
     // policial atrás da mesa (olhando para o Lazaros)
@@ -370,7 +373,7 @@ function station_draw() {
     // Lazaros
     var _poses = ["passoA", "meio", "passoB", "meio"];
     var _pose = global.st_moving ? _poses[floor(global.st_anim) mod 4] : "parado";
-    noir_tom_estacao(_is_day);   // de dia fica claro; de noite aplica a sombra azul
+    st_tom_estacao(_is_day);     // verde-frio da fluorescente: claro de dia, verde-escuro à noite
     noir_sombra_chao(global.st_px, ST_FEET);
     var _laz_pal = _is_day ? global.ch_pal_laz : global.noir_pal_laz;
     station_char(global.st_px, global.ch_body_laz, _laz_pal, _pose, global.st_face < 0, ST_FEET,
@@ -379,7 +382,13 @@ function station_draw() {
                  global.noir_pal_luz_laz, 0.5, asset_get_index("spr_lazaros_lateral_body"));
     luz_lanterna_braco(global.st_px, ST_FEET, global.st_face < 0, CH_U);
 
-    noir_cena_estacao(_is_day);   // visual noir / luz do dia pela persiana (scr_noir)
+    // luz fluorescente esverdeada no piso, e os efeitos noir (persiana, fumaça, grão)
+    st_luz_fluor(120);
+    st_luz_fluor(330);
+    noir_feixes(340, 70, 240, 7, 17, 7, -150, _is_day ? 0.16 : 0.10);
+    noir_neblina(426, 240, _is_day ? 0.015 : 0.025);
+    noir_fumaca(322, 156, 7, 0.22);      // cigarro no cinzeiro da mesa
+    noir_grao(426, 240, _is_day ? 35 : 70);
 
     // vinheta
     draw_set_color(c_black);
@@ -407,9 +416,7 @@ function station_draw() {
     gpu_set_texfilter(false);
     draw_surface_ext(global.st_surf, 0, ST_OFF, 3, 3, 0, chase_noite_tint(), 1);
 
-    // Noite Âmbar: poças de luz quente nas duas luminárias e luz fria da rua na porta
-    chase_noite_luz(120, ST_OFF, 120);
-    chase_noite_luz(330, ST_OFF, 120);
+    // luz fria da rua entrando pela porta (contraste com o verde de dentro)
     chase_noite_rua(ST_DOOR, ST_OFF);
 
     // ---------- interface (texto em resolução normal) ----------
@@ -693,4 +700,73 @@ function car_cutscene_draw() {
 
     surface_reset_target();
     draw_surface_ext(global.car_surf, 0, 0, 3, 3, 0, c_white, 1);
+}
+
+// ---- delegacia: fluorescente esverdeada (visual; não muda posições nem hotspots) ----
+
+// Teto de placas e as duas fluorescentes (x 120 e 330, onde a luz cai no piso).
+function st_teto_fluor() {
+    chase_r(0, 0, 426, 16, make_color_rgb(44, 50, 48));
+    for (var _tx = 0; _tx < 426; _tx += 36) chase_r(_tx, 0, _tx + 1, 16, make_color_rgb(30, 34, 33));
+    chase_r(0, 16, 426, 18, make_color_rgb(24, 28, 27));
+    st_tubo_fluor(120);
+    st_tubo_fluor(330);
+}
+
+function st_tubo_fluor(_x) {
+    chase_r(_x - 30, 9, _x + 30, 14, make_color_rgb(70, 78, 74));       // reator
+    chase_r(_x - 28, 10, _x + 28, 12, make_color_rgb(206, 240, 222));   // tubo aceso
+    chase_r(_x - 20, 11, _x + 20, 11, make_color_rgb(244, 255, 248));   // núcleo
+}
+
+// Relógio, cartaz de procurado, garrafão de água e banco de espera.
+function st_objetos_parede() {
+    draw_set_color(make_color_rgb(40, 44, 42));
+    draw_ellipse(51, 30, 69, 48, false);
+    draw_set_color(make_color_rgb(214, 222, 214));
+    draw_ellipse(54, 33, 66, 45, false);
+    draw_set_color(make_color_rgb(40, 44, 42));
+    draw_line(60, 39, 60, 35);
+    draw_line(60, 39, 64, 41);
+
+    chase_r(222, 70, 240, 94, make_color_rgb(218, 208, 180));           // cartaz
+    chase_r(225, 73, 237, 76, make_color_rgb(186, 176, 150));
+    chase_r(227, 78, 235, 86, make_color_rgb(60, 50, 44));              // cabeça
+    chase_r(224, 87, 238, 92, make_color_rgb(60, 50, 44));              // ombros
+    chase_r(224, 70, 226, 72, make_color_rgb(200, 40, 48));             // alfinetes
+    chase_r(237, 70, 239, 72, make_color_rgb(200, 40, 48));
+
+    chase_r(180, 138, 192, 166, make_color_rgb(96, 140, 176));          // garrafão
+    chase_r(182, 138, 190, 140, make_color_rgb(150, 190, 214));
+    chase_r(182, 166, 190, 194, make_color_rgb(170, 176, 178));         // bebedouro
+    chase_r(184, 176, 188, 178, make_color_rgb(200, 60, 50));
+
+    chase_r(76, 176, 110, 181, make_color_rgb(118, 88, 56));            // banco de espera
+    chase_r(78, 181, 82, 194, make_color_rgb(86, 64, 40));
+    chase_r(104, 181, 108, 194, make_color_rgb(86, 64, 40));
+}
+
+// Poça de fluorescente no piso: verde-frio, somada (não escurece).
+function st_luz_fluor(_x) {
+    gpu_set_blendmode(bm_add);
+    draw_set_color(make_color_rgb(54, 120, 92));
+    draw_set_alpha(0.12);
+    draw_ellipse(_x - 64, 150, _x + 64, 206, false);
+    draw_set_color(make_color_rgb(70, 150, 112));
+    draw_set_alpha(0.16);
+    draw_ellipse(_x - 36, 164, _x + 36, 198, false);
+    gpu_set_blendmode(bm_normal);
+    draw_set_alpha(1);
+}
+
+function st_tom_estacao(_dia) {
+    if (_dia) {
+        draw_set_color(make_color_rgb(222, 240, 230));
+        draw_set_alpha(0.07);
+    } else {
+        draw_set_color(make_color_rgb(16, 30, 28));
+        draw_set_alpha(0.30);
+    }
+    draw_rectangle(0, 0, 426, 240, false);
+    draw_set_alpha(1);
 }
