@@ -5,6 +5,8 @@ var _py = floor(y);
 var _a = is_watcher ? watch_alpha : 1;
 if (_a <= 0) exit;
 
+luz_actor_sombra(x, y, _a);
+
 if (has_sprites) {
     var _spr = spr_d;
     switch (facing) {

@@ -98,6 +98,21 @@ function luz_poca(_x, _y, _cor) {
     draw_set_color(c_white);
 }
 
+// Sombra curta de contato: três faixas pixeladas, sem deslocar os pés do sprite.
+function luz_actor_sombra(_x, _y, _alpha = 1) {
+    var _px = floor(_x);
+    var _py = floor(_y);
+    draw_set_color(make_color_rgb(22, 15, 11));
+    draw_set_alpha(0.08 * _alpha);
+    draw_rectangle(_px - 6, _py - 2, _px + 6, _py - 1, false);
+    draw_set_alpha(0.14 * _alpha);
+    draw_rectangle(_px - 4, _py - 1, _px + 4, _py, false);
+    draw_set_alpha(0.20 * _alpha);
+    draw_rectangle(_px - 2, _py, _px + 2, _py + 1, false);
+    draw_set_alpha(1);
+    draw_set_color(c_white);
+}
+
 // ---------- o mundo a noite (Called by obj_background Draw) ----------
 function luz_desenha() {
     var _cam = view_camera[0];

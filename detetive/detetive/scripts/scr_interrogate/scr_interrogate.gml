@@ -178,7 +178,7 @@ function interrog_apresenta() {
 
     if (is_undefined(_r)) {
         global.in_msg = "";
-        dialog_start(_npc, ["{emo:neutro}Nao sei o que isso prova, detetive."], global.dlg_spr, global.dlg_port_spr, true);
+        dialog_start(_npc, ["{emo:desconfiada}Nao sei o que isso prova, detetive."], global.dlg_spr, global.dlg_port_spr, true);
         return;
     }
 
@@ -186,7 +186,7 @@ function interrog_apresenta() {
     if (variable_struct_exists(_r, "req") && !requer_conf(_npc, _r.req)) {
         global.in_msg = "Ele ainda nao confia em voce (respeito " + string(ev_eixo(_npc, "respeito"))
                       + ", esta fala pede " + string(_r.req) + ").";
-        dialog_start(_npc, ["{emo:raiva}Voce chega com isso e acha que eu vou abrir o jogo?",
+        dialog_start(_npc, ["{emo:irritada}Voce chega com isso e acha que eu vou abrir o jogo?",
                             "{emo:neutro}Primeiro ganhe a minha confianca, detetive."],
                      global.dlg_spr, global.dlg_port_spr, true);
         return;

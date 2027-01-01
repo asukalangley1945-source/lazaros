@@ -97,7 +97,7 @@ function station_talk() {
             "{emo:neutro}Um morador foi encontrado morto ontem à noite, numa casa azul ao lado da praça. A vizinha chamou a polícia.",
             "{emo:neutro}O relógio da sala parou às 21h07, a hora exata da morte. Sem arrombamento, sem digitais, sem testemunhas. Tudo limpo demais.",
             "{emo:neutro}Os moradores da praça devem ter visto alguma coisa. Fale com eles e examine a casa. O corpo ainda está lá dentro.",
-            "{emo:assustado}E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
+            "{emo:preocupada}E detetive... cuidado. Esse caso tem algo de estranho. Boa sorte."
         ];
     } else {
         var _prog = global.chase_done
@@ -494,6 +494,14 @@ function car_cutscene_start() {
 }
 
 function car_portrait_lazaros(_x, _y) {
+    var _port = asset_get_index("spr_port_lazaros");
+    if (_port != -1) {
+        var _emo = (array_length(global.dlg_emos) > global.dlg_i)
+            ? global.dlg_emos[global.dlg_i] : 0;
+        var _quadro = dialog_retrato_quadro(_port, _emo);
+        draw_sprite_stretched_ext(_port, _quadro, _x, _y, 160, 160, c_white, 1);
+        return;
+    }
     var _spr = asset_get_index("spr_lazaros_down");
     if (_spr != -1) {
         draw_sprite_part_ext(_spr, 0, 0, 0, 16, 20, _x + 12, _y + 10, 7.5, 7.5, c_white, 1);

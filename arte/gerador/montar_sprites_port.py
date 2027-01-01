@@ -1,12 +1,13 @@
-# Monta os retratos 80x80 (spr_port_<id>) com 6 quadros de expressao.
-# Entrada : arte/retratos/spr_<id>_retrato.png  (240x160 = folha 3x2 de quadros 80x80)
+# Monta os retratos 80x80 (spr_port_<id>) com 6 ou 9 quadros de expressao.
+# Entrada : arte/retratos/spr_<id>_retrato.png (3 colunas x 2 ou 3 linhas de quadros 80x80)
 #           gerada por arte/gerador/gerar_retratos.py
 # Saida   : arte/retratos/spr_port_<id>_<i>.png     (80x80, um por expressao)
 #           detetive/detetive/sprites/spr_port_<id>/ (1 camada + 6 quadros)
 #
-# O sprite usa UMA camada e 6 quadros (o GameMaker monta
+# O sprite usa UMA camada e N quadros (o GameMaker monta
 # layers/<quadro>/<camada>.png).  A ordem dos quadros e:
-#   0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva
+#   0 neutro, 1 feliz, 2 assustado, 3 triste, 4 surpreso, 5 raiva,
+#   6 desconfiada, 7 preocupada, 8 irritada (quando a folha tem 9 quadros)
 import os, re, shutil, uuid
 from PIL import Image
 
@@ -16,9 +17,8 @@ PROJ = os.path.join(RAIZ, 'detetive', 'detetive')
 YYP = os.path.join(PROJ, 'detetive.yyp')
 
 IDS = ['joao', 'policial', 'vizinha', 'maria', 'pedro',
-       'seuze', 'nina', 'cosme', 'ritinha']
+       'seuze', 'nina', 'cosme', 'ritinha', 'lazaros']
 SPR_W, SPR_H = 80, 80
-NQ = 6
 
 
 def _uuid(*partes):
@@ -26,8 +26,8 @@ def _uuid(*partes):
     return str(uuid.uuid5(uuid.NAMESPACE_URL, 'spr_port/' + '/'.join(partes)))
 
 
-def yy_sprite(nome, quadros, camada):
-    """Monta o texto do .yy de um sprite 80x80 com 6 quadros e 1 camada."""
+def yy_sprite(nome, quadros, camada, nq):
+    """Monta o texto do .yy de um sprite 80x80 com N quadros e 1 camada."""
     frames = ',\n'.join(
         '    {"$GMSpriteFrame":"v1","%%Name":"%s","name":"%s","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}'
         % (q, q) for q in quadros)
@@ -120,7 +120,7 @@ def yy_sprite(nome, quadros, camada):
   "VTile":false,
   "width":%(w)s,
 }''' % {'nome': nome, 'frames': frames, 'layers': layers, 'keys': keys,
-        'w': SPR_W, 'h': SPR_H, 'bb_r': SPR_W - 1, 'bb_b': SPR_H - 1, 'nq': NQ}
+        'w': SPR_W, 'h': SPR_H, 'bb_r': SPR_W - 1, 'bb_b': SPR_H - 1, 'nq': nq}
 
 
 def _nome_recurso(linha):
@@ -169,7 +169,12 @@ def main():
                 shutil.rmtree(caminho) if os.path.isdir(caminho) else os.remove(caminho)
         camada = _uuid(nome, 'camada')
         quadros = []
-        for i in range(NQ):
+        if folha.width != SPR_W * 3 or folha.height % SPR_H:
+            raise ValueError('%s deve ser uma folha com 3 colunas de 80x80' % nome)
+        nq = 3 * (folha.height // SPR_H)
+        if nq not in (6, 9):
+            raise ValueError('%s deve ter 6 ou 9 quadros, recebeu %d' % (nome, nq))
+        for i in range(nq):
             q = _uuid(nome, 'quadro', str(i))
             _cx = i % 3; _cy = i // 3
             quadro = folha.crop((_cx * SPR_W, _cy * SPR_H, (_cx + 1) * SPR_W, (_cy + 1) * SPR_H))
@@ -180,8 +185,8 @@ def main():
             quadro.save(os.path.join(lugar, '%s.png' % camada))
             quadros.append(q)
         with open(os.path.join(pasta, '%s.yy' % nome), 'w', encoding='utf-8') as f:
-            f.write(yy_sprite(nome, quadros, camada))
-        print('%-18s 80x80, 1 camada + 6 quadros -> %s' % (nome, pasta))
+            f.write(yy_sprite(nome, quadros, camada, nq))
+        print('%-18s 80x80, 1 camada + %d quadros -> %s' % (nome, nq, pasta))
     atualiza_yyp(['spr_port_%s' % _id for _id in IDS])
 
 

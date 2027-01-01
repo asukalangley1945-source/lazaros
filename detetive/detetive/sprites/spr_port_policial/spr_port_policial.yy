@@ -17,7 +17,10 @@
     {"$GMSpriteFrame":"v1","%Name":"212fdede-f4ec-502f-99ca-e8e329b8661d","name":"212fdede-f4ec-502f-99ca-e8e329b8661d","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"67253211-5b65-5082-82a5-18fb67e31efd","name":"67253211-5b65-5082-82a5-18fb67e31efd","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
     {"$GMSpriteFrame":"v1","%Name":"5c56559d-c763-5f4c-b0f0-58e59745531c","name":"5c56559d-c763-5f4c-b0f0-58e59745531c","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
-    {"$GMSpriteFrame":"v1","%Name":"0161ecf0-9110-560d-ae51-ecff9af4da3e","name":"0161ecf0-9110-560d-ae51-ecff9af4da3e","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
+    {"$GMSpriteFrame":"v1","%Name":"0161ecf0-9110-560d-ae51-ecff9af4da3e","name":"0161ecf0-9110-560d-ae51-ecff9af4da3e","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"1f0fd1e1-9643-5523-a361-862ce6be6789","name":"1f0fd1e1-9643-5523-a361-862ce6be6789","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"2734f1ab-4785-5498-87b2-da8e19b98b1e","name":"2734f1ab-4785-5498-87b2-da8e19b98b1e","resourceType":"GMSpriteFrame","resourceVersion":"2.0",},
+    {"$GMSpriteFrame":"v1","%Name":"2b420df8-fe44-555b-a1bd-979f0e21aa29","name":"2b420df8-fe44-555b-a1bd-979f0e21aa29","resourceType":"GMSpriteFrame","resourceVersion":"2.0",}
   ],
   "gridX":0,
   "gridY":0,
@@ -49,7 +52,7 @@
     "events":{"$KeyframeStore<MessageEventKeyframe>":"","Keyframes":[],"resourceType":"KeyframeStore<MessageEventKeyframe>","resourceVersion":"2.0",},
     "eventStubScript":null,
     "eventToFunction":{},
-    "length":6.0,
+    "length":9.0,
     "lockOrigin":false,
     "moments":{"$KeyframeStore<MomentsEventKeyframe>":"","Keyframes":[],"resourceType":"KeyframeStore<MomentsEventKeyframe>","resourceVersion":"2.0",},
     "name":"spr_port_policial",
@@ -80,7 +83,16 @@
               },"Disabled":false,"id":"ada0b25d-0105-51fb-82cd-f907ff4391fd","IsCreationKey":false,"Key":4.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
             {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
                 "0":{"$SpriteFrameKeyframe":"","Id":{"name":"0161ecf0-9110-560d-ae51-ecff9af4da3e","path":"sprites/spr_port_policial/spr_port_policial.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
-              },"Disabled":false,"id":"3f775c42-640a-500f-921a-4af7f779c285","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
+              },"Disabled":false,"id":"3f775c42-640a-500f-921a-4af7f779c285","IsCreationKey":false,"Key":5.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"1f0fd1e1-9643-5523-a361-862ce6be6789","path":"sprites/spr_port_policial/spr_port_policial.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"25437160-5e18-5a47-b9fa-0f67aa9b2b61","IsCreationKey":false,"Key":6.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"2734f1ab-4785-5498-87b2-da8e19b98b1e","path":"sprites/spr_port_policial/spr_port_policial.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"b4f8046d-72e5-541e-b4b9-8001610c1280","IsCreationKey":false,"Key":7.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,},
+            {"$Keyframe<SpriteFrameKeyframe>":"","Channels":{
+                "0":{"$SpriteFrameKeyframe":"","Id":{"name":"2b420df8-fe44-555b-a1bd-979f0e21aa29","path":"sprites/spr_port_policial/spr_port_policial.yy",},"resourceType":"SpriteFrameKeyframe","resourceVersion":"2.0",},
+              },"Disabled":false,"id":"bf8673ed-7b34-5982-9501-b14c14415e76","IsCreationKey":false,"Key":8.0,"Length":1.0,"resourceType":"Keyframe<SpriteFrameKeyframe>","resourceVersion":"2.0","Stretch":false,}
           ],"resourceType":"KeyframeStore<SpriteFrameKeyframe>","resourceVersion":"2.0",},"modifiers":[],"name":"frames","resourceType":"GMSpriteFramesTrack","resourceVersion":"2.0","spriteId":null,"trackColour":0,"tracks":[],"traits":0,},
     ],
     "visibleRange":null,

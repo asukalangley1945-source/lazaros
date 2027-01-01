@@ -20,7 +20,8 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 PROJ = os.path.join(RAIZ, 'detetive', 'detetive')
 YYP = os.path.join(PROJ, 'detetive.yyp')
 
-IDS = ['seuze', 'nina', 'cosme', 'ritinha']
+IDS = ['joao', 'vizinha', 'maria', 'pedro', 'assassino',
+       'seuze', 'nina', 'cosme', 'ritinha', 'lazaros']
 DIRS = ['down', 'up', 'left', 'right']
 SPR_W, SPR_H = 16, 32
 NQ = 4
@@ -145,7 +146,8 @@ def yy_sprite(nome, quadros, camada, bb):
 
 def monta(_id, dirs):
     """Gera os 4 sprites (um por direcao) do personagem _id."""
-    folhas = make(_id)
+    # O gerador mantém o nome artístico legado; no jogo, o vigia é assassino.
+    folhas = make('encapuzado' if _id == 'assassino' else _id)
     for d in DIRS:
         nome = 'spr_%s_%s' % (_id, d)
         pasta = os.path.join(PROJ, 'sprites', nome)

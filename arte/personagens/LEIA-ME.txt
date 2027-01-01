@@ -1,5 +1,14 @@
-Sprites novos: vizinha, maria, pedro, encapuzado (4 direcoes cada).
-Cada arquivo spr_<nome>_<direcao>_strip.png tem 4 quadros de 16x32 lado a lado.
-No GameMaker: crie o sprite com o mesmo nome do arquivo (sem _strip), importe a tira
-(4 quadros, largura 16, altura 32), origem Bottom Center (8,32), velocidade 8.
-O obj_npc acha sozinho os sprites por spr_<npc_id>_down/_up/_left/_right.
+Sprites direcionais do elenco existente: 16x32 pixels, 4 quadros por direcao.
+
+Elenco: joao, vizinha, maria, pedro, assassino, seuze, nina, cosme,
+ritinha e lazaros. O id assassino usa o perfil artistico legado encapuzado;
+nao crie um personagem adicional chamado encapuzado.
+
+Os arquivos *_strip.png sao tiras de 4 quadros de 16x32. Para recriar a arte
+e registrar os sprites do GameMaker, a partir da raiz do repositorio:
+  python3 arte/gerador/gerar_personagens.py
+  python3 arte/gerador/montar_sprites_npc.py
+
+O montador preserva os ids usados pelo jogo e grava origem Bottom Center
+(8,32), com 8 quadros por segundo. Lazaros mantem cabelo cobre e roupa escura;
+nao adicionar chapeu ou outros elementos que alterem sua identidade.
