@@ -242,10 +242,11 @@ function station_rows(_rows, _pal, _left, _top, _flip, _columns = 0, _pisca = fa
     }
 }
 
-function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0, _pisca = false, _pal_luz = undefined, _luz_alpha = 0.5, _sprite = -1, _legs = undefined) {
+function station_char(_x, _body, _pal, _pose, _flip, _feet = ST_FEET, _idle = 0, _pisca = false, _pal_luz = undefined, _luz_alpha = 0.5, _sprite = -1, _legs = undefined, _sombra = 0.35) {
     var _sx = floor(_x);
+    // sombra de contato: sob os pés, mais escura na casa (o chão é mais claro que o da delegacia)
     draw_set_color(c_black);
-    draw_set_alpha(0.35);
+    draw_set_alpha(_sombra);
     draw_ellipse(_sx - 18, _feet - 3, _sx + 18, _feet + 3, false);
     draw_set_alpha(1);
     var _bob = ((_pose == "meio") ? 2 : 0) + _idle;      // _idle: respiração (1 pixel)

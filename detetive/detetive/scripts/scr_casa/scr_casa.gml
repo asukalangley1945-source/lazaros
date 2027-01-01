@@ -135,7 +135,8 @@ function casa_estado_novo() {
         correio: false, radio: false, saida: false,
         revisita: false, visitas: [], inspecoes: [],
         fase: 0, t: 0, luz: 0, x: 120, y: CS_FEET, cam_x: 0, andou: false,
-        msg: "", msg_t: 0, hint: "", hint_t: 0, avisos: 600
+        msg: "", msg_t: 0, hint: "", hint_t: 0, avisos: 600,
+        ajuda_mover: false, ajuda_acao: false, ajuda_salvar: false
     };
 }
 
@@ -465,7 +466,11 @@ function casa_step() {
             - (keyboard_check(vk_left)  || keyboard_check(ord("A"))));
     var _sprint = keyboard_check(vk_shift);
     var _mult = _sprint ? 1.65 : 1;
+    var _andava = global.cs_moving;
     global.cs_moving = (_h != 0);
+    // o primeiro passo sai no mesmo quadro em que o Lazaros começa a andar
+    if (global.cs_moving && !_andava) global.cs_som = 20;
+    if (global.cs_moving) _p.ajuda_mover = true;
     if (_h != 0) {
         global.cs_dir = (_h > 0) ? "right" : "left";
     } else if (variable_global_exists("inv_flashlight") && global.inv_flashlight && variable_global_exists("inv_aim_angle")) {
@@ -486,10 +491,12 @@ function casa_step() {
         global.cs_som += _mult;
         if (global.cs_som >= 20) {
             global.cs_som = 0;
-            som_toca((_p.cena == "rua") ? "snd_passo_concreto" : "snd_passo_chao", 0, false, 0.3);
+            som_toca((_p.cena == "rua") ? "snd_passo_concreto" : "snd_passo_duro", 0, false, 0.42);
         }
     } else global.cs_som = 0;
 
+    if (keyboard_check_pressed(ord("E"))) _p.ajuda_acao = true;
+    if (keyboard_check_pressed(vk_f9)) _p.ajuda_salvar = true;
     if (!global.inv_open) casa_interage();
 
     // O retorno à casa é exploração livre: não repete as dicas da manhã.
@@ -1022,7 +1029,7 @@ function casa_draw() {
         casa_draw_personagem();
     } else {
         var _parede = global.cs_parede;
-        if (global.prologo.cena == "banheiro") _parede = make_color_rgb(112, 120, 110);
+        if (global.prologo.cena == "banheiro") _parede = make_color_rgb(118, 110, 88);
         else if (global.prologo.cena == "cozinha") _parede = make_color_rgb(126, 112, 82);
         else if (global.prologo.cena == "corredor") _parede = make_color_rgb(86, 78, 64);
         else if (global.prologo.cena == "sala") _parede = make_color_rgb(108, 100, 82);
@@ -1068,7 +1075,7 @@ function casa_draw() {
     // deixa a luz entrar gradualmente.
     var _luz_janela = (global.prologo.cena == "quarto") ? global.cs_luz
                     : ((global.prologo.cena == "cozinha") ? global.cs_janela_coz : 1);
-    var _esc = (1 - _luz_janela) * 0.66;
+    var _esc = (1 - _luz_janela) * 0.5;
     if (_esc > 0.01) {
         draw_set_color(c_black);
         draw_set_alpha(_esc);
@@ -1149,12 +1156,6 @@ function casa_draw_portas() {
 
 function casa_draw_frentes_porta() {
     switch (global.prologo.cena) {
-        case "banheiro":
-            draw_set_color(c_white);
-            draw_rectangle(370, 154, 376, 180, false);
-            draw_set_color(make_color_rgb(130, 144, 136));
-            draw_rectangle(370, 177, 384, 191, false);
-            break;
         case "cozinha":
             draw_set_color(global.cs_mad2);
             draw_rectangle(48, 122, 52, 134, false);
@@ -1266,7 +1267,7 @@ function casa_detalhes_cena() {
 }
 
 function casa_draw_banheiro() {
-    draw_set_color(make_color_rgb(156, 162, 146));
+    draw_set_color(make_color_rgb(146, 136, 112));
     for (var _col = 0; _col < CS_W; _col += 22) {
         draw_rectangle(_col, 34, _col + 1, 188, false);
         draw_rectangle(0, 34 + (_col mod 5) * 18, CS_W, 35 + (_col mod 5) * 18, false);
@@ -1320,17 +1321,18 @@ function casa_draw_banheiro() {
         ".........ssss..",
         ".............s.."
     ], global.cs_artpal, 108, 68, 1);
+    // Bancada da pia: fica na altura do balcão, abaixo da linha da cabeça do Lazaros.
+    draw_set_color(global.cs_mad2);
+    draw_rectangle(166, 160, 228, 168, false);
+    draw_set_color(global.cs_mad);
+    draw_rectangle(166, 168, 228, 194, false);
+    draw_set_color(global.cs_tinta);
+    draw_rectangle(186, 154, 208, 160, false);
     draw_set_color(global.cs_metal);
-    draw_rectangle(170, 132, 252, 144, false);
-    draw_set_color(global.cs_tec2);
-    draw_rectangle(176, 128, 246, 139, false);
-    draw_set_color(global.cs_metal);
-    draw_rectangle(204, 119, 208, 130, false);
-    // Banheira e toalha dobrada.
-    draw_set_color(c_white);
-    draw_rectangle(286, 154, 376, 180, false);
-    draw_set_color(make_color_rgb(130, 144, 136));
-    draw_rectangle(278, 177, 384, 191, false);
+    draw_rectangle(196, 144, 198, 154, false);
+    draw_rectangle(196, 144, 202, 146, false);
+    // Banheira de louça.
+    casa_draw_banheira(258, 146);
     draw_set_color(global.cs_tec);
     draw_rectangle(318, 88, 350, 112, false);
     draw_set_color(global.cs_pale);
@@ -1343,6 +1345,27 @@ function casa_draw_banheiro() {
         "......qqqqqqqqqqqqqqqqq........",
         "........qq........qq............"
     ], global.cs_artpal, 318, 88, 1);
+}
+
+// Banheira de louça vista de frente. (x, y) é o canto superior esquerdo do aro.
+function casa_draw_banheira(_x, _y) {
+    draw_set_color(make_color_rgb(40, 38, 34));
+    draw_rectangle(_x - 2, _y - 2, _x + 94, _y + 34, false);        // contorno
+    draw_set_color(make_color_rgb(206, 200, 184));
+    draw_rectangle(_x, _y, _x + 92, _y + 4, false);                 // aro (luz no topo)
+    draw_set_color(make_color_rgb(160, 154, 140));
+    draw_rectangle(_x, _y + 5, _x + 92, _y + 7, false);
+    draw_set_color(make_color_rgb(128, 124, 114));
+    draw_rectangle(_x + 2, _y + 8, _x + 90, _y + 32, false);        // corpo
+    draw_set_color(make_color_rgb(98, 112, 108));
+    draw_rectangle(_x + 4, _y + 10, _x + 88, _y + 14, false);       // água parada
+    draw_set_color(make_color_rgb(70, 66, 60));
+    draw_rectangle(_x + 2, _y + 26, _x + 90, _y + 32, false);       // sombra da base
+    draw_set_color(global.cs_metal);
+    draw_rectangle(_x + 78, _y + 4, _x + 82, _y + 10, false);       // torneira
+    draw_set_color(global.cs_tinta);
+    draw_rectangle(_x + 6, _y + 34, _x + 10, _y + 38, false);       // pés
+    draw_rectangle(_x + 82, _y + 34, _x + 86, _y + 38, false);
 }
 
 function casa_draw_cozinha() {
@@ -1381,6 +1404,10 @@ function casa_draw_cozinha() {
     draw_rectangle(40, 136, 298, 156, false);
     draw_set_color(global.cs_mad);
     draw_rectangle(42, 140, 294, 148, false);
+    casa_relevo(48, 74, 120, 134);
+    casa_relevo(132, 74, 202, 134);
+    casa_relevo(216, 112, 278, 138);
+    casa_relevo(312, 126, 360, 194);
     draw_set_color(global.cs_tinta);
     draw_rectangle(80, 104, 84, 112, false);
     draw_rectangle(164, 104, 168, 112, false);
@@ -1517,6 +1544,8 @@ function casa_draw_sala() {
         "....................f..........",
         ".....................ff........."
     ], global.cs_artpal, 68, 120, 1);
+    casa_relevo(50, 132, 218, 172);
+    casa_relevo(56, 112, 212, 150);
     draw_set_color(global.cs_chao2);
     draw_rectangle(62, 172, 70, 194, false);
     draw_rectangle(198, 172, 206, 194, false);
@@ -1671,6 +1700,18 @@ function casa_draw_janela(_aberta) {
     draw_set_alpha(1);
 }
 
+// Relevo de móvel: faixa clara no topo (a luz pega a quina) e sombra na base
+// (o móvel assenta no chão). Deixa o objeto legível sem acender a cena.
+function casa_relevo(_x0, _y0, _x1, _y1) {
+    draw_set_color(global.cs_tec2);
+    draw_set_alpha(0.22);
+    draw_rectangle(_x0, _y0, _x1, _y0 + 1, false);
+    draw_set_color(c_black);
+    draw_set_alpha(0.3);
+    draw_rectangle(_x0, _y1 - 2, _x1, _y1, false);
+    draw_set_alpha(1);
+}
+
 function casa_draw_mobilia() {
     // ---- cama ----
     var _bx = 58, _by = 178;
@@ -1752,6 +1793,9 @@ function casa_draw_mobilia() {
     draw_set_color(global.cs_metal);
     draw_rectangle(281, 157, 283, 160, false);
     draw_rectangle(287, 157, 289, 160, false);
+    casa_relevo(274, 126, 296, 194);
+    casa_relevo(58, 172, 146, 194);
+    casa_relevo(152, 152, 190, 194);
 
 }
 
@@ -1787,27 +1831,21 @@ function casa_draw_personagem() {
     var _pose = global.cs_moving ? _poses[floor(global.cs_anim) mod 4] : "parado";
     if (!global.prologo.vestido) {
         casa_personagem_pijama(_x, _feet, _pose, _flip);
-        if (global.cs_fase == 1) {
-            draw_set_color(global.cs_tec2);
-            draw_rectangle(_x - 27, _feet - 52, _x + 27, _feet + 12, false);
-            draw_set_color(global.cs_tec);
-            draw_rectangle(_x - 27, _feet - 52, _x + 27, _feet - 49, false);
-        }
         return;
     }
 
     if (!variable_global_exists("noir_pal_luz_laz")) {
         global.noir_pal_luz_laz = noir_pal_luz(global.ch_pal_laz);
     }
-    var _resp = (!global.cs_moving && sin(current_time / 560) > 0.3) ? 1 : 0;
+    var _resp = (!global.cs_moving && sin(current_time / 900) > 0.2) ? 1 : 0;
     station_char(_x, global.ch_body_laz, global.ch_pal_laz, _pose, _flip, _feet, _resp,
         (current_time mod 3300) < 120, global.noir_pal_luz_laz, 0.16,
-        asset_get_index("spr_lazaros_lateral_body"));
+        asset_get_index("spr_lazaros_lateral_body"), undefined, 0.6);
     luz_lanterna_braco(_x, _feet, _flip, CH_U);
 }
 
 function casa_personagem_pijama(_x, _feet, _pose, _flip) {
-    var _idle = (!global.cs_moving && sin(current_time / 560) > 0.3) ? 1 : 0;
+    var _idle = (!global.cs_moving && sin(current_time / 900) > 0.2) ? 1 : 0;
     var _pisca = (current_time mod 3300) < 120;
     if (!variable_global_exists("noir_pal_luz_laz")) {
         global.noir_pal_luz_laz = noir_pal_luz(global.ch_pal_laz);
@@ -1817,7 +1855,7 @@ function casa_personagem_pijama(_x, _feet, _pose, _flip) {
     }
     station_char(_x, global.cs_pijama_body, global.cs_pal_pijama, _pose, _flip, _feet, _idle,
         _pisca, global.noir_pal_luz_pijama, 0.16,
-        asset_get_index("spr_lazaros_pijama_lateral_body"), global.cs_pijama_legs[$ _pose]);
+        asset_get_index("spr_lazaros_pijama_lateral_body"), global.cs_pijama_legs[$ _pose], 0.6);
 }
 
 // Matrizes de pixel-art em passo configurável, sem flip.
@@ -1989,28 +2027,49 @@ function casa_draw_ui() {
         + ":" + ((_min < 10) ? "0" : "") + string(_min);
     var _rua = (_p.cena == "rua");
 
-    // Faixa inferior e hierarquia iguais às cenas laterais da delegacia.
-    draw_set_color(global.cs_tinta);
-    draw_set_alpha(0.92);
-    draw_rectangle(0, CS_OFF + CS_H * CS_Z, 1278, 720, false);
-    draw_set_alpha(1);
-    draw_set_font(fnt_jogo_peq);
-    draw_set_color(global.cs_orange);
-    draw_text(24, 588, casa_nome_cena() + "    " + _relogio);
-    draw_set_color(global.cs_pale);
-    draw_text(24, 618, _rua
-        ? "A / D ou setas: caminhar    E: observar / entrar    F9: salvar"
-        : "A / D ou setas: andar    E: examinar / passar");
-
-    // Comentário contextual ou próximo passo, sem cobrir a cena.
-    draw_set_font(fnt_jogo);
-    draw_set_color(global.cs_pale);
+    // Texto da linha: o comentário contextual ou o próximo passo.
     var _linha = _p.msg_t > 0 ? _p.msg
         : (_rua ? "Siga a rua até a delegacia."
             : (_p.revisita
                 ? "A porta à direita retorna à praça. A casa pode esperar."
                 : "Explore a casa no seu ritmo. A porta da sala leva à rua."));
-    draw_text_ext(24, 648, _linha, 22, 1220);
+
+    // Controles: cada ação some do painel depois do primeiro uso.
+    var _ajuda = "";
+    if (!_p.ajuda_mover) _ajuda += (_rua ? "A / D ou setas: caminhar" : "A / D ou setas: andar") + "    ";
+    if (!_p.ajuda_acao) _ajuda += (_rua ? "E: observar / entrar" : "E: examinar / passar") + "    ";
+    if (!_p.ajuda_salvar) _ajuda += "F9: salvar";
+
+    // Altura proporcional: cresce com o texto e com a linha de controles.
+    var _fonte_txt = fnt_menu;
+    draw_set_font(_fonte_txt);
+    var _lh = string_height("A");
+    var _txt_h = string_height_ext(_linha, _lh + 6, 1180);
+    var _h = 18 + 18 + 8 + _txt_h + 18 + (_ajuda != "" ? 26 : 0);
+    var _y0 = 720 - _h;
+
+    // Faixa inferior da casa (mesma hierarquia das cenas da delegacia).
+    draw_set_color(global.cs_tinta);
+    draw_set_alpha(0.92);
+    draw_rectangle(0, _y0, 1278, 720, false);
+    draw_set_alpha(1);
+
+    // Local e relógio.
+    draw_set_font(fnt_jogo_peq);
+    draw_set_color(global.cs_orange);
+    draw_text(24, _y0 + 14, casa_nome_cena() + "    " + _relogio);
+
+    // Comentário ou próximo passo, em fonte maior.
+    draw_set_font(_fonte_txt);
+    draw_set_color(global.cs_pale);
+    draw_text_ext(24, _y0 + 40, _linha, _lh + 6, 1180);
+
+    // Controles pendentes (só os que ainda não foram usados).
+    if (_ajuda != "") {
+        draw_set_font(fnt_jogo_peq);
+        draw_set_color(make_color_rgb(150, 158, 148));
+        draw_text(24, 720 - 26, _ajuda);
+    }
 
     // Dica contextual junto ao personagem.
     if (_p.hint_t > 0 && _p.msg_t <= 0) {

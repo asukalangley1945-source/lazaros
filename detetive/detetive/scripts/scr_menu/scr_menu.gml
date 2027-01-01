@@ -520,7 +520,7 @@ function menu_draw() {
     draw_triangle(578, 195, 578, 207, 590, 201, false);
 
     // subtitulo
-    menu_texto(fnt_menu, "sei lá", 90, 222, _texto, 3,
+    menu_texto(fnt_menu, "Um detetive. Uma praça. Um loop.", 90, 222, _texto, 2,
                make_color_rgb(8, 6, 3));
 
     // ---------- opcoes ----------
