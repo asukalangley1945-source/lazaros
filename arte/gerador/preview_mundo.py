@@ -263,6 +263,10 @@ for ty in range(y0, y1 + 1):
         px = tx * 16 - CAM_X
         py = (ty + 1) * 16 - CAM_Y - ph
         blit((sx, sy, sx + pw, sy + ph), px, py, tint)
+        if ch == "H" and ty in (5, 47):
+            variante = ((tx // 16) + ty) % 2
+            blit((variante * 64, 208, (variante + 1) * 64, 256),
+                 px + 16, py + 48, tint)
         if ch == "L":
             hx, hy = tx * 16 + 8, (ty + 1) * 16
             cx, cy = (hx + 8 - CAM_X) * Z, (hy - 44 - CAM_Y) * Z
