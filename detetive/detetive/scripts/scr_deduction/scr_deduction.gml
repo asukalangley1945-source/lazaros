@@ -9,6 +9,14 @@
 //
 // Tudo memoria: as proposicoes (global.ev_props) nao se perdem com o loop.
 
+function th_suspects() {
+    return [
+        { id: 0, name: "Joao Silva",   evidence_keys: ["corpo", "relogio"], min_provas: 2 },
+        { id: 1, name: "Maria Costa",  evidence_keys: ["janela", "porta"],  min_provas: 2 },
+        { id: 2, name: "Pedro Santos", evidence_keys: ["chao", "xicara"],   min_provas: 2 }
+    ];
+}
+
 // Propoem uma relacao. Devolve o estado: CONFIRMADA, CONTRADITA ou INCONCLUSIVO.
 // Se a dupla ja foi proposta antes, a nova tentativa vale -- mas uma proposicao
 // ja CONFIRMADA nao volta atras (o jogador descobriu aquilo).

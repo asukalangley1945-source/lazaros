@@ -4,8 +4,10 @@
 //
 // Separacao importante para os loops:
 //   - o MUNDO muda de versao a cada loop (global.evidence_data / evidence_prev);
-//   - a MEMORIA do Lazaros (global.ev, o que ele ja achou) NAO e apagada.
-// Por isso uma evidencia pode continuar registrada depois que o cenario muda.
+//   - o registro das descobertas fica em global.ev, mas a maioria das pistas
+//     volta a nao-achada quando o loop termina;
+//   - a lembranca do cachecol sobrevive quando global.scarf_found e verdadeira.
+// Caderno, deducoes e linha do tempo continuam como registros permanentes.
 
 // Cada evidencia: id -> { nome, desc, origem, local, hora, hora_txt, personagem,
 //                         categoria, relevancia, achada, loop, anomalia }
@@ -49,7 +51,7 @@ function ev_id_do_caso(_key) {
     return _key;
 }
 
-// Marca como achada pelo Lazaros (memoria: nao se perde com o loop)
+// Registra que Lazaros encontrou a evidencia neste loop.
 function ev_achar(_id, _loop = -1) {
     if (!variable_struct_exists(global.ev, _id)) return;
     var _e = global.ev[$ _id];
@@ -61,6 +63,19 @@ function ev_achar(_id, _loop = -1) {
 
 function ev_achada(_id) {
     return variable_struct_exists(global.ev, _id) && global.ev[$ _id].achada;
+}
+
+// No novo loop, as pistas precisam ser reencontradas. A memoria explicita do
+// cachecol e a unica excecao narrativa (Joao ainda se lembra dele).
+function ev_loop_novo() {
+    if (global.scarf_found) ev_achar("cachecol", global.loop);
+    for (var i = 0; i < array_length(global.ev_order); i++) {
+        var _id = global.ev_order[i];
+        if (_id == "cachecol" && global.scarf_found) continue;
+        var _e = global.ev[$ _id];
+        _e.achada = false;
+        _e.loop = -1;
+    }
 }
 
 function ev_nome(_id) {
@@ -304,6 +319,8 @@ function inventory_init() {
     global.inv_anim = 0;
     global.inv_selected = 0;
     global.inv_combine_src = -1;
+    global.inv_combine_src_item = undefined;
+    global.inv_page = 0;
     global.inv_msg = "";
     global.inv_msg_t = 0;
     global.inv_toast = "";
@@ -391,8 +408,14 @@ function inventory_open() {
     global.inv_anim = 0;
     global.inv_selected = 0;
     global.inv_combine_src = -1;
+    global.inv_combine_src_item = undefined;
+    global.inv_page = 0;
     global.inv_msg = "";
     global.inv_msg_t = 0;
+    if (inventory_evidence_page_count() > 1) {
+        global.inv_msg = "Use PgUp/PgDn ou roda para trocar a pagina de pistas.";
+        global.inv_msg_t = 180;
+    }
     som_toca("snd_saco_abre", 0, false, 0.35);
 }
 
@@ -400,6 +423,7 @@ function inventory_close() {
     if (!global.inv_open) return;
     global.inv_open = false;
     global.inv_combine_src = -1;
+    global.inv_combine_src_item = undefined;
     som_toca("snd_caderno_fechar", 0, false, 0.35);
 }
 
@@ -410,6 +434,27 @@ function inventory_category_color(_category) {
     if (_category == "Pista") return make_color_rgb(194, 154, 72);
     if (_category == "Combinado") return make_color_rgb(225, 185, 95);
     return make_color_rgb(217, 227, 184);
+}
+
+function inventory_evidence_page_count() {
+    return max(1, ceil(array_length(ev_lista()) / 7));
+}
+
+function inventory_change_page(_delta) {
+    var _count = inventory_evidence_page_count();
+    if (_count <= 1) return false;
+
+    global.inv_page = (global.inv_page + _delta + _count) mod _count;
+    global.inv_selected = (array_length(ev_lista()) > 0) ? 1 : 0;
+    global.inv_combine_src = -1;
+    if (!is_undefined(global.inv_combine_src_item)) {
+        global.inv_msg = "Combinando com " + global.inv_combine_src_item.nome + ". Escolha outra pista.";
+    } else {
+        global.inv_msg = "Pagina de pistas " + string(global.inv_page + 1) + "/" + string(_count) + ".";
+    }
+    global.inv_msg_t = 100;
+    som_toca("snd_clique");
+    return true;
 }
 
 // Monta os 12 espacos da jaqueta:
@@ -468,20 +513,15 @@ function inventory_slots() {
         }
     }
 
-    // Evidencias adquiridas distribuidas entre lado esquerdo (5) e direito (4)
+    // As pistas ocupam sete bolsos por pagina; a lanterna e as pilhas ficam fixas.
     var _ev_ids = ev_lista();
-    for (var i = 0; i < array_length(_ev_ids); i++) {
-        var _e = global.ev[$ _ev_ids[i]];
-        var _is_right = (_e.categoria == "Testemunha" || _e.categoria == "Pista");
-        if (!_is_right && _left_idx <= 4) {
-            _slots[_left_idx++] = _e;
-        } else if (_is_right && _right_idx <= 8) {
-            _slots[_right_idx++] = _e;
-        } else if (_left_idx <= 4) {
-            _slots[_left_idx++] = _e;
-        } else if (_right_idx <= 8) {
-            _slots[_right_idx++] = _e;
-        }
+    var _page_count = inventory_evidence_page_count();
+    global.inv_page = clamp(global.inv_page, 0, _page_count - 1);
+    var _evidence_slots = [1, 2, 3, 4, 6, 7, 8];
+    var _start = global.inv_page * array_length(_evidence_slots);
+    var _end = min(_start + array_length(_evidence_slots), array_length(_ev_ids));
+    for (var i = _start; i < _end; i++) {
+        _slots[_evidence_slots[i - _start]] = global.ev[$ _ev_ids[i]];
     }
 
     return _slots;
@@ -603,10 +643,7 @@ function inventory_draw_icon(_item, _cx, _cy) {
     draw_set_valign(fa_top);
 }
 
-function inventory_try_combine(_slots, _a, _b) {
-    if (_a == _b || _a < 0 || _b < 0) return false;
-    var _ia = _slots[_a];
-    var _ib = _slots[_b];
+function inventory_try_combine(_ia, _ib) {
     if (is_undefined(_ia) || is_undefined(_ib)) return false;
 
     // Combinacao fisica na jaqueta: Lanterna + Pilhas -> recarrega 100%
@@ -625,12 +662,29 @@ function inventory_try_combine(_slots, _a, _b) {
         var _tipo = ev_relacao_declarada(_ia.id, _ib.id);
         if (_tipo != "") {
             global.inv_msg_t = 180;
-            if (ev_conecta(_ia.id, _ib.id, _tipo)) {
-                global.inv_msg = "Conexao na jaqueta: " + _tipo;
-                som_toca("snd_clique_metalico", 0, false, 0.35);
+            var _ja_descoberta = false;
+            for (var i = 0; i < array_length(global.ev_props); i++) {
+                var _p = global.ev_props[i];
+                if (((_p.a == _ia.id && _p.b == _ib.id) || (_p.a == _ib.id && _p.b == _ia.id))
+                    && _p.estado == "CONFIRMADA") {
+                    _ja_descoberta = true;
+                    break;
+                }
+            }
+            if (_ja_descoberta) {
+                global.inv_msg = "Essa combinacao ja esta no mural.";
+                som_toca("snd_clique");
             } else {
-                global.inv_msg = "Esses itens ja estao conectados.";
-                som_toca("snd_negado");
+                var _estado = dd_propor(_ia.id, _ib.id, _tipo);
+                if (_tipo == "CONTRADIZ") {
+                    global.inv_msg = "CONTRADICAO DESCOBERTA [CONTRADIZ]";
+                } else if (_tipo == "INCONCLUSIVO") {
+                    global.inv_msg = "INCONCLUSIVO: essas pistas nao sustentam conclusao.";
+                } else if (_estado == "CONFIRMADA") {
+                    global.inv_msg = "RELACAO DESCOBERTA: " + _tipo;
+                } else {
+                    global.inv_msg = "Sem conclusao nova para essas pistas.";
+                }
             }
             return true;
         }
@@ -645,6 +699,17 @@ function inventory_try_combine(_slots, _a, _b) {
 function inventory_step() {
     global.inv_anim = min(1, global.inv_anim + 0.11);
     if (global.inv_msg_t > 0) global.inv_msg_t--;
+
+    var _page_delta = 0;
+    if (keyboard_check_pressed(vk_pageup) || mouse_wheel_up()) _page_delta = -1;
+    if (keyboard_check_pressed(vk_pagedown) || mouse_wheel_down()) _page_delta = 1;
+    var _pad_count = gamepad_get_device_count();
+    for (var p = 0; p < _pad_count; p++) {
+        if (!gamepad_is_connected(p)) continue;
+        if (gamepad_button_check_pressed(p, gp_shoulderl)) _page_delta = -1;
+        if (gamepad_button_check_pressed(p, gp_shoulderr)) _page_delta = 1;
+    }
+    if (_page_delta != 0) inventory_change_page(_page_delta);
 
     var _slots = inventory_slots();
 
@@ -720,7 +785,7 @@ function inventory_step() {
                     || keyboard_check_pressed(vk_enter)
                     || keyboard_check_pressed(ord("E"))
                     || mouse_check_button_pressed(mb_right)
-                    || (_clicked_slot >= 0 && global.inv_combine_src >= 0);
+                    || (_clicked_slot >= 0 && !is_undefined(global.inv_combine_src_item));
 
     var _pad_combine = false;
     var _pcount = gamepad_get_device_count();
@@ -732,28 +797,40 @@ function inventory_step() {
 
     if (_combine_key || _pad_combine) {
         var _sel_item = _slots[global.inv_selected];
-        if (global.inv_combine_src < 0) {
+        if (is_undefined(global.inv_combine_src_item)) {
             if (!is_undefined(_sel_item)) {
                 global.inv_combine_src = global.inv_selected;
+                global.inv_combine_src_item = _sel_item;
                 global.inv_msg = "Selecione outro item para combinar com " + _sel_item.nome + ".";
                 global.inv_msg_t = 180;
                 som_toca("snd_clique");
             }
-        } else if (global.inv_combine_src == global.inv_selected) {
+        } else if (is_undefined(_sel_item)) {
             global.inv_combine_src = -1;
+            global.inv_combine_src_item = undefined;
+            global.inv_msg = "Escolha um item preenchido para combinar.";
+            global.inv_msg_t = 120;
+            som_toca("snd_negado");
+        } else if (global.inv_combine_src_item.id == _sel_item.id) {
+            global.inv_combine_src = -1;
+            global.inv_combine_src_item = undefined;
             global.inv_msg = "Combinacao cancelada.";
             global.inv_msg_t = 90;
         } else {
-            inventory_try_combine(_slots, global.inv_combine_src, global.inv_selected);
+            inventory_try_combine(global.inv_combine_src_item, _sel_item);
             global.inv_combine_src = -1;
+            global.inv_combine_src_item = undefined;
         }
     }
 
     if (inventory_toggle_pressed()
         || ui_action_pressed("cancel")
         || keyboard_check_pressed(vk_escape)) {
-        if (global.inv_combine_src >= 0 && !inventory_toggle_pressed()) {
+        if (!is_undefined(global.inv_combine_src_item) && !inventory_toggle_pressed()) {
             global.inv_combine_src = -1;
+            global.inv_combine_src_item = undefined;
+            global.inv_msg = "Combinacao cancelada.";
+            global.inv_msg_t = 90;
         } else {
             inventory_close();
         }
@@ -918,7 +995,8 @@ function inventory_draw() {
     draw_set_valign(fa_top);
     draw_set_color(make_color_rgb(108, 116, 124));
     draw_text(103 - _pull, 64, "EQUIP.");
-    draw_text(324 + _pull, 64, "PISTAS");
+    if (inventory_evidence_page_count() > 1) draw_text(324 + _pull, 52, "[PgUp/Dn] Roda/LB-RB");
+    draw_text(324 + _pull, 64, "PISTAS " + string(global.inv_page + 1) + "/" + string(inventory_evidence_page_count()));
     draw_set_halign(fa_left);
 
     var _slots = inventory_slots();
@@ -933,7 +1011,10 @@ function inventory_draw() {
         var _y2 = _r[3] + _dy;
         var _item = _slots[s];
         var _selected = (s == global.inv_selected);
-        var _is_src = (s == global.inv_combine_src);
+        var _is_src = (s == global.inv_combine_src)
+                   || (!is_undefined(global.inv_combine_src_item)
+                       && !is_undefined(_item)
+                       && _item.id == global.inv_combine_src_item.id);
 
         // Sombra do coldre/bolso
         draw_set_color(make_color_rgb(10, 11, 13));
@@ -999,7 +1080,12 @@ function inventory_draw() {
         draw_rectangle(36, 208, 39, 237, false);
         draw_text(46, 211, _cur.nome);
         draw_set_color(make_color_rgb(196, 202, 182));
-        draw_text(46, 223, string_copy(_cur.desc, 1, 44));
+        var _desc = string_copy(_cur.desc, 1, 44);
+        if (_cur.id == "cachecol" && global.scarf_found
+            && _cur.loop >= 0 && _cur.loop < global.loop) {
+            _desc = "Lembranca que sobreviveu ao loop.";
+        }
+        draw_text(46, 223, _desc);
         draw_set_halign(fa_right);
         draw_set_color(make_color_rgb(132, 144, 128));
         var _fhint = (_cur.id == "lanterna_tatica")

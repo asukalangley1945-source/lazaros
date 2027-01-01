@@ -5,7 +5,7 @@
 //
 // Tres camadas de estado, com ciclo de vida diferente:
 //   MUNDO      o que a cidade E agora. Zera a cada loop.
-//   MEMORIA    o que Lazaros SABE. Nunca zera.
+//   MEMORIA    registros que ficam; a disponibilidade das pistas e seletiva.
 //   PERMANENTE transicao de ato. Nunca zera.
 //
 // O mundo mora em global.evidence_data (loop atual) e global.evidence_prev
@@ -20,8 +20,9 @@
 //
 // Importante: evidence_data NAO e "o que o jogador ja viu" -- e o que a cidade
 // DIZ neste loop. Por isso ele e montado no Create e a cada lp_novo(), antes de
-// qualquer examen. Quem registra o que foi visto e a camada MEMORIA
-// (ev_achar / notebook), que o loop nao apaga.
+// qualquer exame. Quem registra o que foi visto e a camada de evidencias
+// (ev_achar); ev_loop_novo limpa as pistas do ciclo, preservando o cachecol
+// quando a lembranca de Joao foi confirmada. O caderno guarda o historico.
 
 function lp_init() {
     global.L = {
@@ -157,9 +158,9 @@ function lp_reset_mundo() {
     global.npc_pos_loop = {};
 }
 
-// Fim do dia: snapshot do mundo que termina, reset da camada MUNDO, mundo novo,
-// tint e loop. A MEMORIA (caderno, mural, confianca, timeline, evidencias) e
-// mantida. Devolve quantas coisas mudaram (para o recado).
+// Fim do dia: snapshot do mundo que termina, reset das pistas do ciclo e da
+// camada MUNDO, mundo novo, tint e loop. Registros no caderno, deducoes,
+// confianca e timeline continuam. Devolve quantas coisas mudaram (para o recado).
 function lp_novo() {
     // 1. o que mudou no mundo que TERMINA (separado em depoimento/evidencia)
     var _d = lp_diff();
@@ -170,6 +171,21 @@ function lp_novo() {
         loop: global.loop, tint: global.world_tint, dia: global.dia, diff: _d
     };
 
+    // As pistas achadas deixam de estar disponiveis; so a lembranca confirmada
+    // do cachecol atravessa o reset.
+    ev_loop_novo();
+    global.mu_pos = [];
+    global.mu_sel = -1;
+    global.mu_det = -1;
+    global.mu_cmp_a = -1;
+    global.mu_cmp_b = -1;
+    global.inv_page = 0;
+    global.inv_selected = 1;
+    global.inv_combine_src = -1;
+    global.inv_combine_src_item = undefined;
+    global.inv_msg = "O ciclo mudou; reencontre as pistas do caso.";
+    global.inv_msg_t = 180;
+
     // 3. o loop avanca antes de montar o mundo: o mundo novo ja e do proximo
     //    loop (os depoimentos mudam com o numero do loop)
     array_push(global.L.historico, { n: global.loop, tint: global.world_tint });
@@ -177,7 +193,7 @@ function lp_novo() {
     global.loop += 1;
     global.L.n = global.loop;
 
-    // 4. reset da camada MUNDO e mundo novo (memoria intacta)
+    // 4. reset da camada MUNDO e mundo novo (registros historicos preservados)
     lp_reset_mundo();
     lp_monta_mundo();
 

@@ -105,6 +105,60 @@ function mural_indice(_id) {
     return -1;
 }
 
+function mural_suspeitos_evidencias(_ids) {
+    var _suspeitos = variable_global_exists("theory_suspects")
+        ? global.theory_suspects : th_suspects();
+    var _ligados = [];
+    for (var i = 0; i < array_length(_suspeitos); i++) {
+        var _suspeito = _suspeitos[i];
+        var _ligado = false;
+        for (var k = 0; k < array_length(_suspeito.evidence_keys); k++) {
+            for (var e = 0; e < array_length(_ids); e++) {
+                if (_suspeito.evidence_keys[k] == _ids[e]) {
+                    _ligado = true;
+                    break;
+                }
+            }
+            if (_ligado) break;
+        }
+        if (_ligado) array_push(_ligados, _suspeito.name);
+    }
+    return _ligados;
+}
+
+function mural_locais_evidencias(_ids) {
+    var _locais = [];
+    for (var i = 0; i < array_length(_ids); i++) {
+        if (!variable_struct_exists(global.ev, _ids[i])) continue;
+        var _local = global.ev[$ _ids[i]].local;
+        var _ja_incluido = false;
+        for (var j = 0; j < array_length(_locais); j++) {
+            if (_locais[j] == _local) {
+                _ja_incluido = true;
+                break;
+            }
+        }
+        if (!_ja_incluido) array_push(_locais, _local);
+    }
+    return _locais;
+}
+
+function mural_lista_texto(_itens) {
+    var _texto = "";
+    for (var i = 0; i < array_length(_itens); i++) {
+        if (i > 0) _texto += ", ";
+        _texto += _itens[i];
+    }
+    return _texto;
+}
+
+function mural_texto_cabe(_texto, _largura) {
+    while (string_width(_texto) > _largura && string_length(_texto) > 4) {
+        _texto = string_copy(_texto, 1, string_length(_texto) - 4) + "...";
+    }
+    return _texto;
+}
+
 function mural_desfaz() {
     var _l = ev_lista();
     if (global.mu_sel < 0 || global.mu_sel >= array_length(_l)) {
@@ -691,6 +745,17 @@ function mural_draw() {
     draw_text(40, 70, "arraste os papeis; L ou 'Propor' para deduzir; M ou Esc fecha");
 
     var _lista = ev_lista();
+    var _detail_idx = global.mu_det;
+    if (_detail_idx < 0 || _detail_idx >= array_length(_lista)) _detail_idx = global.mu_sel;
+    if (_detail_idx < 0 || _detail_idx >= array_length(_lista)) _detail_idx = -1;
+    var _graph_evidence = [];
+    var _graph_suspects = [];
+    var _graph_places = [];
+    if (global.mu_aba == 0 && global.mu_modo != 2 && _detail_idx >= 0) {
+        _graph_evidence = dd_cadeia(_lista[_detail_idx]);
+        _graph_suspects = mural_suspeitos_evidencias(_graph_evidence);
+        _graph_places = mural_locais_evidencias(_graph_evidence);
+    }
     if (array_length(_lista) == 0) {
         draw_set_font(fnt_jogo);
         draw_text(320, 330, "Nada pendurado ainda.");
@@ -738,6 +803,14 @@ function mural_draw() {
             draw_line(_ax, _ay, _bx, _by);
             draw_circle(_bx, _by, 3, false);
         }
+    }
+
+    // Liga o papel selecionado ao painel de entidades, sem classificar culpados.
+    if (array_length(_lista) > 0 && global.mu_aba == 0 && global.mu_modo != 2 && _detail_idx >= 0) {
+        var _link_papel = mural_papel(_detail_idx);
+        draw_set_color(make_color_rgb(111, 119, 126));
+        draw_line(_link_papel[0] + _link_papel[2] / 2,
+                  _link_papel[1] + _link_papel[3] / 2, 770, 322);
     }
 
     // --- papeis ---
@@ -792,8 +865,7 @@ function mural_draw() {
         // M13: painel de comparacao de evidencias (campos, nao deducao)
         mural_cmp_draw(_px, _py, _ph);
     } else if (global.mu_aba == 0) {
-        var _di = global.mu_det;
-        if (_di < 0 || _di >= array_length(_lista)) _di = 0;
+        var _di = _detail_idx;
         if (_di >= 0 && _di < array_length(_lista)) {
             var _e = global.ev[$ _lista[_di]];
             // retrato da personagem (spr_port_<id>), quando houver
@@ -825,6 +897,50 @@ function mural_draw() {
             if (_e.anomalia != "") {
                 draw_set_color(_red);
                 draw_text(_px + 14, _yy + 74, "ANOMALIA de " + ev_nome(_e.anomalia));
+            }
+
+            // Grafo contextual: evidencia selecionada e cadeia confirmada no mural.
+            var _node_y = _py + 210;
+            var _node_h = 24;
+            var _node_left = _px + 14;
+            var _node_right = _px + _pw - 14;
+            var _node_gap = 8;
+            var _line_y = _node_y + _node_h / 2;
+            draw_set_font(fnt_jogo_peq);
+            draw_set_color(_orange);
+            draw_text(_node_left, _py + 190, "CADEIA, CANDIDATOS E LOCAIS");
+            draw_set_color(make_color_rgb(111, 119, 126));
+
+            if (array_length(_graph_suspects) > 0) {
+                var _sus_w = (_node_right - _node_left - _node_gap) / 2;
+                var _loc_x = _node_left + _sus_w + _node_gap;
+                draw_line(_px, _line_y, _node_left, _line_y);
+                draw_line(_node_left + _sus_w, _line_y, _loc_x, _line_y);
+
+                var _sus_text = mural_texto_cabe("CANDIDATOS: " + mural_lista_texto(_graph_suspects), _sus_w - 12);
+                draw_set_color(make_color_rgb(36, 39, 34));
+                draw_rectangle(_node_left, _node_y, _node_left + _sus_w, _node_y + _node_h, false);
+                draw_set_color(_slate);
+                draw_rectangle(_node_left, _node_y, _node_left + _sus_w, _node_y + _node_h, true);
+                draw_set_color(_chalk);
+                draw_text(_node_left + 6, _node_y + 6, _sus_text);
+
+                draw_set_color(make_color_rgb(36, 39, 34));
+                draw_rectangle(_loc_x, _node_y, _node_right, _node_y + _node_h, false);
+                draw_set_color(_slate);
+                draw_rectangle(_loc_x, _node_y, _node_right, _node_y + _node_h, true);
+                draw_set_color(_chalk);
+                draw_text(_loc_x + 6, _node_y + 6, mural_texto_cabe("LOCAIS: " + mural_lista_texto(_graph_places), _node_right - _loc_x - 12));
+            } else {
+                draw_line(_px, _line_y, _node_left, _line_y);
+                draw_set_color(make_color_rgb(36, 39, 34));
+                draw_rectangle(_node_left, _node_y, _node_right, _node_y + _node_h, false);
+                draw_set_color(_slate);
+                draw_rectangle(_node_left, _node_y, _node_right, _node_y + _node_h, true);
+                draw_set_color(_chalk);
+                draw_text(_node_left + 6, _node_y + 6, mural_texto_cabe("LOCAIS: " + mural_lista_texto(_graph_places), _node_right - _node_left - 12));
+                draw_set_color(_pale);
+                draw_text(_node_left, _py + 202, "Sem candidato ligado pela cadeia confirmada.");
             }
         }
 
