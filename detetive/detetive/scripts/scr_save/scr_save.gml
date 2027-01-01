@@ -175,6 +175,9 @@ function sv_carregar() {
     var _mem = _raiz.mem;
     global.ev = _mem.ev;
     global.ev_order = _mem.ev_order;
+    // Migração de save anterior à observação ambiental da fotografia.
+    ev_registra("foto", "A fotografia", "Tres pessoas na moldura. O rosto do meio foi raspado com uma lamina.",
+                "exame na sala", "Casa do crime", -1, "A vitima", "Objeto", 2);
     global.ev_links = _mem.ev_links;
     global.ev_log = _mem.ev_log;
     global.ev_trust = _mem.ev_trust;

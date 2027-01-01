@@ -115,7 +115,9 @@ function interior_init() {
             "Há um fio vermelho preso no estofo. Comprido. De cachecol.",
             "O sofá está no lugar. Sempre esteve."
           ] },
-        { key: "foto", x0: 252, y0: 84, x1: 294, y1: 120, nome: "A fotografia",
+        { key: "foto", cena: 0, x0: 252, y0: 84, x1: 294, y1: 120, nome: "A fotografia",
+          dica: "A moldura é pequena. Lazaros aproxima os olhos do rosto raspado.",
+          pontos: [ { x: 273, y: 102, r: 9 } ],
           texto: "Uma fotografia de moldura. Três pessoas. O rosto do meio foi raspado com uma lâmina.",
           texto2: "O rosto do meio continua raspado. A lâmina levou o papel e deixou o vidro.",
           por_loop: [
@@ -452,6 +454,21 @@ function interior_hit(_x, _y, _x0, _y0, _x1, _y1) {
 // ---------- anotação ----------
 // Anota a pista no caderno (Caso 1) ou a mudança (Caso 2)
 function interior_registra(_c) {
+    if (_c.key == "foto") {
+        var _txt = int_decor_texto(_c);
+        ev_achar("foto", global.loop);
+        if (!variable_struct_exists(global.int_found, "foto")) {
+            global.int_found[$ "foto"] = true;
+            if (!lp_ja_anotado(_txt)) array_push(global.notebook, _txt);
+            global.evidence_data[? "foto"] = _txt;
+            tl_add("ev_foto", -1, _txt, "exame", "Lazaros", "foto", 3, global.loop, false, "Casa do crime");
+            sfx(snd_pista);
+        }
+        global.int_say = _txt;
+        som_toca_varios(["snd_item", "snd_item_metalico"]);
+        return;
+    }
+
     // memoria do detetive: a evidencia (ou a anomalia do Caso 2) entra no mural
     var _eid = ev_id_do_caso(_c.key);
     ev_achar(_eid, global.loop);
@@ -499,6 +516,7 @@ function int_decor_texto(_d) {
 // ---------- vista de perto ----------
 // Os pontos de prova do Caso 2; as áreas sem ponto não mudaram
 function interior_pontos(_c) {
+    if (_c.key == "foto") return _c.pontos;
     // detalhe de ambiente (cozinha/corredor) tem os seus pontos nos dois casos
     if (variable_struct_exists(_c, "ambiente")) return _c.pontos;
     if (global.chase_done) {
@@ -590,6 +608,10 @@ function interior_zoom_click(_gx, _gy) {
         }
         var _c = global.int_zc;
         interior_zoom_close();
+        if (_c.key == "foto") {
+            interior_registra(_c);
+            return;
+        }
         if (variable_struct_exists(_c, "ambiente")) {
             // detalhe de ambiente: examina, mas não entra no caderno de pistas
             global.int_say = int_decor_texto(_c);

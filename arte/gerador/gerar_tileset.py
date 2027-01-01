@@ -486,6 +486,40 @@ def casa(cv, ox, oy):
     sombra_contato(cv, ox + 48, topo + 96, 46)
 
 
+def fachada_porta(cv, ox, oy, variante):
+    """Moldura de entrada gerada como sobreposição transparente 64x48."""
+    if variante == 0:
+        moldura = STONE2
+        moldura_l = STONE3
+        porta = MAROON_D
+        painel = WOOD_D
+        painel_l = WOOD
+        degrau = STONE2
+    else:
+        moldura = WOOD_DD
+        moldura_l = WOOD_L
+        porta = GREEN_D
+        painel = GREEN
+        painel_l = GREEN_L
+        degrau = TAN
+
+    cv.rect(ox + 20, oy + 10, 24, 38, OUT)
+    cv.rect(ox + 21, oy + 11, 22, 35, moldura)
+    cv.vline(ox + 22, oy + 12, oy + 44, moldura_l)
+    cv.hline(ox + 19, ox + 44, oy + 10, moldura_l)
+    cv.rect(ox + 24, oy + 14, 16, 33, OUT)
+    cv.rect(ox + 25, oy + 15, 14, 31, porta)
+    cv.rect(ox + 27, oy + 17, 10, 10, painel)
+    cv.rect(ox + 28, oy + 18, 8, 1, painel_l)
+    cv.hline(ox + 27, ox + 37, oy + 29, painel_l)
+    cv.rect(ox + 27, oy + 31, 10, 12, painel)
+    cv.rect(ox + 28, oy + 32, 8, 1, painel_l)
+    cv.set(ox + 36, oy + 30, moldura_l)
+    cv.rect(ox + 18, oy + 45, 28, 3, OUT)
+    cv.rect(ox + 19, oy + 45, 26, 1, degrau)
+    cv.rect(ox + 21, oy + 46, 22, 1, moldura_l)
+
+
 def barraca(cv, ox, oy):
     """Barraca de feira com toldo listrado e balcão de madeira."""
     topo = oy
@@ -594,11 +628,13 @@ def arbusto(cv, ox, oy):
 
 
 def tile_rua(cv, ox, variante):
-    """Rua de pedra: paralelepípedos quentes com argamassa escura."""
-    mort = C(62, 52, 44)
-    mats = [[C(148, 126, 100), C(130, 110, 88)],
-            [C(130, 110, 88), C(112, 94, 76)],
-            [C(112, 94, 76), C(148, 126, 100)]]
+    """Rua de pedra molhada: paralelepípedos quentes e brilhos discretos."""
+    mort = C(58, 50, 46)
+    mats = [[C(137, 118, 94), C(124, 107, 86)],
+            [C(123, 106, 88), C(109, 92, 74)],
+            [C(109, 91, 73), C(136, 115, 90)]]
+    brilhos = [C(170, 137, 92), C(148, 141, 126), C(132, 139, 144)]
+    reflexos_frios = [C(110, 122, 128), C(105, 119, 131), C(99, 114, 127)]
     cv.rect(ox, 0, 16, 16, mort)
     for gy in range(4):
         for gx in range(2):
@@ -622,6 +658,14 @@ def tile_rua(cv, ox, variante):
                            y0 + h(x0, y0, 95 + k) % 3, escura(base, 0.80))
             if h(x0, y0, 97) % 4 == 0:
                 cv.set(x0 + 2, y0 + 1, clara(base, 1.22))
+            # Reflexos curtos e espaçados: legíveis em 16 px sem parecerem pistas.
+            if h(gx + variante * 3, gy, 103) % 2 == 0:
+                px = x0 + 1 + h(gx, gy + variante, 107) % 5
+                py = y0 + h(gx + variante, gy, 109) % 2
+                cv.set(px, py, brilhos[variante])
+                cv.set(px + 1, py, brilhos[variante])
+                if h(gx, gy, 113 + variante) % 2 == 0:
+                    cv.set(px, min(y0 + 2, py + 1), reflexos_frios[variante])
     # argamassa irregular
     for k in range(12):
         if h(ox, k, 99) % 4 == 0:
@@ -756,6 +800,8 @@ def gerar():
     poste(cv, 128, 112)
     banca(cv, 160, 112)
     arbusto(cv, 208, 112)
+    fachada_porta(cv, 0, 208, 0)
+    fachada_porta(cv, 64, 208, 1)
 
     # props novos (lote 1): cerca, banco, poço e fonte
     cerca(cv, 144, 160)
@@ -835,6 +881,19 @@ def previa_praca(tileset, escala=2):
                 c = tileset.getpixel((sx + x, sy + y))
                 if c[3]:
                     tmp.set(base_x + x, base_y - hh + y, c)
+    for ty in (5, 47):
+        for tx, ch in enumerate(props[ty]):
+            if ch != "H":
+                continue
+            variante = ((tx // 16) + ty) % 2
+            sx = variante * 64
+            base_x = tx * 16 + 16
+            base_y = (ty + 1) * 16 - 48
+            for y in range(48):
+                for x in range(64):
+                    c = tileset.getpixel((sx + x, 208 + y))
+                    if c[3]:
+                        tmp.set(base_x + x, base_y + y, c)
     return tmp.img.resize((mw * 16 * escala, mh * 16 * escala), Image.NEAREST)
 
 

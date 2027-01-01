@@ -352,11 +352,11 @@ function luz_chuva_draw() {
     var _gh = display_get_gui_height();
     var _t = floor(current_time / 16);
     draw_set_color(make_color_rgb(172, 192, 214));
-    draw_set_alpha(0.20);
-    for (var i = 0; i < 42; i++) {
-        var _rx = ((i * 97 + _t * 3) mod (_gw + 80)) - 40;
-        var _ry = ((i * 71 + _t * 14) mod (_gh + 40)) - 20;
-        draw_line(_rx, _ry, _rx - 5, _ry + 14);
+    draw_set_alpha(0.14);
+    for (var i = 0; i < 28; i++) {
+        var _rx = ((i * 97 + _t) mod (_gw + 80)) - 40;
+        var _ry = ((i * 71 + _t * 4) mod (_gh + 40)) - 20;
+        draw_line(_rx, _ry, _rx - 4, _ry + 10);
     }
     draw_set_alpha(1);
     draw_set_color(c_white);
