@@ -270,6 +270,102 @@ def painel(versao):
     return img
 
 
+
+# ---------- delegacia (station_draw, scr_station.gml) ----------
+# Reproduz a geometria do station_draw (chase_r usa x1/y1 exclusivos; aqui o
+# helper rr() faz o mesmo). Não reproduz o tom de noite (noir_tom_estacao), a
+# luz das lâmpadas nem os personagens: o objetivo é comparar a sombra de contato
+# padrão (0,35) antes/depois, e a geometria do cenário.
+ST_FEET = 206
+ST_DOOR = 56
+ST_POL = 300
+SOMBRA_PADRAO = 0.35   # station_char: parâmetro _sombra padrão (HEAD: fixo em 0,35)
+
+
+def rr(c, x0, y0, x1, y1, col):
+    """chase_r: retângulo com x1/y1 exclusivos"""
+    c.r(x0, y0, x1 - 1, y1 - 1, col)
+
+
+def sombra_contato(c, x, pes, sombra):
+    """station_char: elipse 36x6 sob os pés, com a intensidade de _sombra"""
+    ov = Image.new("RGBA", c.img.size, (0, 0, 0, 0))
+    dd = ImageDraw.Draw(ov)
+    x0 = (x - 18) * CS_Z
+    y0 = (pes - 3) * CS_Z
+    dd.ellipse([x0, y0, (x + 18) * CS_Z, (pes + 3) * CS_Z], fill=(0, 0, 0, int(255 * sombra)))
+    c.img = Image.alpha_composite(c.img.convert("RGBA"), ov).convert("RGB")
+    c.d = ImageDraw.Draw(c.img)
+
+
+def delegacia(versao):
+    # versao só escolhe o valor de _sombra: "antes" = HEAD (fixo 0,35), "depois" = atual (padrão 0,35)
+    sombra = SOMBRA_PADRAO
+    c = Cena()
+    rr(c, 0, 0, 426, 240, (76, 92, 106))
+    for wx in range(0, 426, 28):
+        rr(c, wx, 0, wx + 2, 194, (88, 104, 118))
+    rr(c, 0, 150, 426, 194, (60, 86, 84))
+    rr(c, 0, 150, 426, 153, (104, 128, 120))
+    for tx in range(0, 426, 18):
+        rr(c, tx, 153, tx + 1, 194, (50, 74, 72))
+    rr(c, 0, 194, 426, 240, (54, 50, 56))
+    for fx in range(0, 426, 32):
+        rr(c, fx, 194, fx + 1, 240, (70, 66, 72))
+    rr(c, 0, 194, 426, 197, (112, 84, 60))
+    # porta da rua (fechada) e placa de saída
+    rr(c, ST_DOOR - 31, 87, ST_DOOR + 31, 194, (172, 162, 142))
+    rr(c, ST_DOOR - 25, 93, ST_DOOR + 25, 194, (96, 56, 24))
+    rr(c, ST_DOOR - 18, 68, ST_DOOR + 18, 80, (30, 120, 70))
+    rr(c, ST_DOOR - 12, 73, ST_DOOR + 6, 75, (226, 240, 220))
+    rr(c, ST_DOOR + 2, 71, ST_DOOR + 6, 77, (226, 240, 220))
+    # quadro de pistas
+    paper = (228, 220, 190)
+    rr(c, 96, 64, 196, 134, (96, 64, 38))
+    rr(c, 99, 67, 193, 131, (150, 108, 66))
+    rr(c, 106, 74, 126, 94, paper)
+    rr(c, 134, 72, 152, 86, paper)
+    rr(c, 160, 76, 184, 98, (70, 100, 170))
+    rr(c, 162, 78, 182, 96, (226, 240, 250))
+    rr(c, 108, 104, 130, 124, paper)
+    rr(c, 142, 100, 162, 122, paper)
+    rr(c, 168, 108, 186, 124, paper)
+    for (x, y) in [(114, 82), (141, 77), (170, 85), (150, 109)]:
+        rr(c, x, y, x + 4, y + 4, (200, 40, 48))
+    # arquivos
+    for ai in range(3):
+        ay = 118 + ai * 26
+        rr(c, 208, ay, 246, ay + 24, (104, 110, 116))
+        rr(c, 208, ay, 246, ay + 2, (140, 146, 150))
+        rr(c, 220, ay + 9, 234, ay + 12, (40, 44, 48))
+        rr(c, 222, ay + 4, 232, ay + 7, (226, 220, 190))
+    # planta
+    rr(c, 386, 176, 402, 194, (150, 82, 56))
+    rr(c, 384, 174, 404, 178, (176, 100, 66))
+    rr(c, 378, 150, 388, 176, (54, 110, 66))
+    rr(c, 392, 140, 400, 176, (70, 130, 78))
+    rr(c, 402, 156, 412, 176, (54, 110, 66))
+    # lâmpadas (só o corpo; o brilho não é reproduzido)
+    for lx in (120, 330):
+        rr(c, lx - 6, 102, lx + 6, 117, (128, 96, 36))
+        rr(c, lx - 2, 93, lx + 2, 114, (212, 166, 50))
+        rr(c, lx - 6, 78, lx + 6, 84, (246, 226, 124))
+    # mesa do policial (parte que o Lazaros não cobre)
+    rr(c, 262, 166, 352, 206, (92, 58, 34))
+    rr(c, 258, 162, 356, 168, (136, 92, 52))
+    rr(c, 266, 172, 348, 202, (78, 48, 28))
+    rr(c, 304, 172, 306, 202, (60, 36, 22))
+    rr(c, 284, 182, 296, 186, (200, 160, 70))
+    rr(c, 316, 182, 328, 186, (200, 160, 70))
+    rr(c, 268, 156, 288, 162, paper)
+    rr(c, 336, 152, 344, 162, (204, 204, 200))
+    rr(c, 296, 162, 312, 166, (226, 190, 80))
+    # Lazaros: só a sombra de contato (o corpo é o sprite já testado na casa)
+    sombra_contato(c, 150, ST_FEET, sombra)
+    c.escurece(0)   # sem tom de noite neste preview
+    return c
+
+
 def salva(img, nome, versao):
     os.makedirs(SAIDA, exist_ok=True)
     out = os.path.join(SAIDA, "%s_%s.png" % (nome, versao))
@@ -295,6 +391,7 @@ def main():
         "banheiro": banheiro,
         "cozinha": cozinha,
         "painel": painel,
+        "delegacia": delegacia,
     }
     for nome, fn in cenas.items():
         for versao in ("antes", "depois"):
@@ -304,8 +401,13 @@ def main():
             img = etiqueta(img, "PREVIEW PIL (nao e runtime) | %s | %s" % (nome, versao))
             print(os.path.relpath(salva(img, nome, versao), RAIZ))
 
+    # prova de igualdade: a delegacia não pode ter mudado
+    a = np.array(delegacia("antes").img)
+    b = np.array(delegacia("depois").img)
+    print("  delegacia antes x depois: %s" % ("IDÊNTICAS (pixel a pixel)" if np.array_equal(a, b) else "DIFERENTES"))
+
     # medição: luminância mediana e se há contraste entre móvel e parede
-    for nome in ("quarto", "cozinha", "banheiro"):
+    for nome in ("quarto", "cozinha", "banheiro", "delegacia"):
         for versao in ("antes", "depois"):
             arr = np.array(cenas[nome](versao).img.convert("L"), dtype=float) if isinstance(
                 cenas[nome](versao), Cena) else None
