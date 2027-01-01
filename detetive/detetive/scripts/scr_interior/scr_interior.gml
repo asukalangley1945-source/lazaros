@@ -52,31 +52,36 @@ function interior_init() {
     // (x, y, raio); cada ponto é uma etapa. "meio" é a fala entre uma etapa e outra.
     global.int_clues = [
         { key: "corpo",   x0: 196, y0: 318, x1: 422, y1: 434, nome: "O corpo",
-          dica: "Lazaros se ajoelha ao lado do contorno de giz. Procurar aqui vai levar tempo.",
-          pontos: [ { x: 245, y: 372, r: 13 }, { x: 330, y: 378, r: 13 } ],
-          meio: "O relógio de pulso parou às 21h07, no minuto exato. Ele continua o corpo.",
+          dica: "Observe o pulso estendido (o relógio) e a postura do corpo no contorno de giz.",
+          pontos: [ { x: 296, y: 334, r: 16 }, { x: 248, y: 374, r: 18 } ],
+          meio: "O relógio de pulso cravou em 21h07. Agora observe o tronco e as roupas — há sinal de luta?",
           text: "O corpo não tem um arranhão. O relógio de pulso parou às 21h07, no minuto. Ninguém lutou aqui. Ninguém correu. Ninguém gritou." },
-        { key: "janela",  x0: 52,  y0: 62,  x1: 238, y1: 228, nome: "A janela",
-          dica: "Lazaros examina a janela de perto, cada centímetro do caibro.",
-          pontos: [ { x: 145, y: 145, r: 13 }, { x: 190, y: 218, r: 13 } ],
-          meio: "O trinco está firme, sem marca de arrombamento. Falta ver o parapeito.",
+        { key: "janela",  x0: 52,  y0: 62,  x1: 238, y1: 242, nome: "A janela",
+          dica: "Verifique o trinco no centro da esquadria e a camada de poeira no parapeito.",
+          pontos: [ { x: 146, y: 145, r: 16 }, { x: 168, y: 234, r: 17 } ],
+          meio: "O trinco está fechado por dentro, sem marcas de força. Agora examine a poeira do parapeito.",
           text: "O trinco corre livre, por dentro. Sem marca de arrombamento. A poeira do parapeito está intacta — menos num retalho, onde alguém a tocou." },
-        { key: "relogio", x0: 291, y0: 56,  x1: 399, y1: 164, nome: "O relógio",
-          dica: "Lazaros chega perto do relógio e olha cada peça.",
-          pontos: [ { x: 345, y: 90, r: 13 } ],
+        { key: "relogio", x0: 291, y0: 56,  x1: 399, y1: 168, nome: "O relógio",
+          dica: "Observe os ponteiros no mostrador e a tampa da bateria na base do relógio.",
+          dica2: "Compare a posição atual dos ponteiros no mostrador com o que anotou antes.",
+          pontos: [ { x: 345, y: 110, r: 16 }, { x: 345, y: 152, r: 16 } ],
+          meio: "Ponteiros parados às 21h07. Na parte de baixo, a tampa da pilha está entreaberta.",
           text: "Parado às 21h07. A bateria é nova, e a data da fábrica ainda está legível. O pêndulo não tem poeira." },
-        { key: "porta",   x0: 592, y0: 52,  x1: 758, y1: 308, nome: "A porta",
-          dica: "Lazaros passa a mão na maçaneta e no batente.",
-          pontos: [ { x: 722, y: 190, r: 13 }, { x: 660, y: 276, r: 15 } ],
-          meio: "A maçaneta está gasta demais para dois anos de casa. Ele olha o piso.",
+        { key: "porta",   x0: 592, y0: 52,  x1: 758, y1: 316, nome: "A porta",
+          dica: "Examine o desgaste na maçaneta e os riscos no assoalho logo abaixo da folha.",
+          dica2: "Algo vermelho ficou preso bem junto à maçaneta.",
+          pontos: [ { x: 722, y: 190, r: 16 }, { x: 664, y: 304, r: 18 } ],
+          meio: "A maçaneta foi polida por uso excessivo. Olhe para o piso logo abaixo da porta.",
           text: "A maçaneta brilha. Madeira não brilha em dois anos. E estes riscos no assoalho não são de mobília arrastada. É vai-e-vem. Muito vai-e-vem." },
         { key: "xicara",  x0: 424, y0: 186, x1: 568, y1: 310, nome: "A xícara",
-          dica: "Lazaros levanta a xícara contra a luz.",
-          pontos: [ { x: 485, y: 232, r: 13 } ],
+          dica: "Observe a fumaça que ainda sobe da xícara sobre a mesa.",
+          dica2: "A xícara sumiu. Examine a marca que ficou sobre o tampo da mesa.",
+          pontos: [ { x: 485, y: 228, r: 18 } ],
           text: "O chá ainda fumega. O bule, lá na cozinha, está frio e com a tampa no lugar. Alguém fez chá às 21h e não ficou para ver beber. Ou ficou. Só não bebeu." },
-        { key: "chao",    x0: 436, y0: 372, x1: 606, y1: 432, nome: "O chão",
-          dica: "Lazaros se abaixa e varre o assoalho com os olhos.",
-          pontos: [ { x: 520, y: 388, r: 14 } ],
+        { key: "chao",    x0: 436, y0: 368, x1: 606, y1: 434, nome: "O chão",
+          dica: "Varra as tábuas limpas até a mancha escura deixada para trás.",
+          dica2: "Examine o trecho de tábuas mais claro onde antes ficavam a mancha e os riscos.",
+          pontos: [ { x: 556, y: 412, r: 20 } ],
           text: "Nenhuma pegada. Nem do assassino, nem da vítima, nem de quem chamou a polícia. Alguém passou a escova antes de qualquer um chegar. Mas a escova não chegou à mancha." }
     ];
 
@@ -115,9 +120,9 @@ function interior_init() {
             "Há um fio vermelho preso no estofo. Comprido. De cachecol.",
             "O sofá está no lugar. Sempre esteve."
           ] },
-        { key: "foto", cena: 0, x0: 252, y0: 84, x1: 294, y1: 120, nome: "A fotografia",
-          dica: "A moldura é pequena. Lazaros aproxima os olhos do rosto raspado.",
-          pontos: [ { x: 273, y: 102, r: 9 } ],
+        { key: "foto", cena: 0, x0: 246, y0: 78, x1: 302, y1: 128, nome: "A fotografia",
+          dica: "Aproxime o olhar da figura do meio na moldura.",
+          pontos: [ { x: 273, y: 100, r: 14 } ],
           texto: "Uma fotografia de moldura. Três pessoas. O rosto do meio foi raspado com uma lâmina.",
           texto2: "O rosto do meio continua raspado. A lâmina levou o papel e deixou o vidro.",
           por_loop: [
@@ -135,8 +140,8 @@ function interior_init() {
           ] },
 
         // ---------- cozinha (cena 1) ----------
-        { key: "fogao", cena: 1, x0: 60, y0: 180, x1: 240, y1: 320, nome: "O fogão",
-          dica: "A panela está fria, mas o fundo tem marca de fogo.", pontos: [ { x: 120, y: 256, r: 14 }, { x: 95, y: 192, r: 10 } ], ambiente: true,
+        { key: "fogao", cena: 1, x0: 60, y0: 162, x1: 240, y1: 320, nome: "O fogão",
+          dica: "Observe a panela sobre a boca e o queimador ao lado.", pontos: [ { x: 120, y: 176, r: 16 }, { x: 175, y: 192, r: 14 } ], meio: "A panela está fria, com marca de fogo no fundo. Veja a boca ao lado.", ambiente: true,
           texto: "O fogão está frio. A panela seca tem fundo queimado, mas não cheiro de comida.",
           texto2: "A panela sumiu. A boca do meio está limpa, as outras não.",
           por_loop: [
@@ -145,7 +150,7 @@ function interior_init() {
             "O fogão está no lugar. Sempre esteve."
           ] },
         { key: "armario", cena: 1, x0: 300, y0: 80, x1: 520, y1: 220, nome: "O armário",
-          dica: "Pratos por tamanho. Um deles está no topo, fora do lugar.", pontos: [ { x: 390, y: 150, r: 12 }, { x: 450, y: 150, r: 12 } ], ambiente: true,
+          dica: "Observe os puxadores e a fresta entre as portas do armário.", pontos: [ { x: 408, y: 150, r: 16 }, { x: 458, y: 128, r: 15 } ], meio: "A fresta revela pratos empilhados por tamanho. Um deles tem a borda lascada.", ambiente: true,
           texto: "Pratos empilhados por tamanho. Um deles tem a borda lascada e está no topo.",
           texto2: "Faltam dois pratos. O espaço está marcado no papel do fundo.",
           por_loop: [
@@ -154,7 +159,7 @@ function interior_init() {
             "O armário está no lugar. Sempre esteve."
           ] },
         { key: "bancada", cena: 1, x0: 300, y0: 220, x1: 520, y1: 320, nome: "A bancada",
-          dica: "A gaveta entreaberta. O recibo tem hora marcada.", pontos: [ { x: 330, y: 272, r: 12 } ], ambiente: true,
+          dica: "Verifique o papel que escapa da gaveta entreaberta.", pontos: [ { x: 335, y: 273, r: 16 } ], ambiente: true,
           texto: "A gaveta está entreaberta. Lá dentro, um recibo: 21h00, dois pães.",
           texto2: "A gaveta está fechada. O recibo não está mais lá.",
           por_loop: [
@@ -163,7 +168,7 @@ function interior_init() {
             "A gaveta está no lugar. Sempre esteve."
           ] },
         { key: "geladeira", cena: 1, x0: 560, y0: 120, x1: 700, y1: 320, nome: "A geladeira",
-          dica: "O papel na porta é uma conta. Atrasada.", pontos: [ { x: 620, y: 165, r: 12 }, { x: 630, y: 265, r: 12 } ], ambiente: true,
+          dica: "Examine o papel preso na porta e a borracha de vedação abaixo.", pontos: [ { x: 620, y: 165, r: 16 }, { x: 630, y: 265, r: 16 } ], meio: "O papel é uma conta de luz atrasada. Veja a porta inferior.", ambiente: true,
           texto: "A geladeira não liga. O papel na porta é a conta de luz, atrasada.",
           texto2: "A geladeira ligou. Lá dentro, um bule. Frio.",
           por_loop: [
@@ -172,7 +177,7 @@ function interior_init() {
             "A geladeira está no lugar. Sempre esteve."
           ] },
         { key: "lixo", cena: 1, x0: 720, y0: 344, x1: 770, y1: 420, nome: "O lixo",
-          dica: "A lixeira virada para a parede. Alguém não quis olhar.", pontos: [ { x: 745, y: 372, r: 12 } ], ambiente: true,
+          dica: "Examine o papel amassado no topo da lixeira.", pontos: [ { x: 745, y: 364, r: 16 } ], ambiente: true,
           texto: "A lixeira está virada para a parede. O papel de cima é uma lista de compras.",
           texto2: "A lixeira está no lugar. A lista sumiu.",
           por_loop: [
@@ -181,7 +186,7 @@ function interior_init() {
             "O lixo está no lugar. Sempre esteve."
           ] },
         { key: "janela_coz", cena: 1, x0: 700, y0: 60, x1: 780, y1: 180, nome: "A janela da cozinha",
-          dica: "Uma janela alta e pequena. O vidro está por dentro.", pontos: [ { x: 740, y: 120, r: 14 } ], ambiente: true,
+          dica: "Observe a marca no vidro pelo lado de dentro.", pontos: [ { x: 740, y: 120, r: 16 } ], ambiente: true,
           texto: "Uma janela pequena, alta. O vidro está por dentro, não por fora.",
           texto2: "A janela está fechada. Atrás dela, a parede é mais clara.",
           por_loop: [
@@ -190,7 +195,7 @@ function interior_init() {
             "A janela está no lugar. Sempre esteve."
           ] },
         { key: "mesa_coz", cena: 1, x0: 60, y0: 340, x1: 300, y1: 430, nome: "A mesa de jantar",
-          dica: "A mesa posta para um. O outro lugar está virado.", pontos: [ { x: 180, y: 368, r: 14 } ], ambiente: true,
+          dica: "Observe os dois lugares postos sobre a mesa.", pontos: [ { x: 186, y: 358, r: 16 } ], ambiente: true,
           texto: "A mesa está posta para um. O outro lugar tem o prato virado.",
           texto2: "A mesa está posta para dois. Os dois pratos estão limpos.",
           por_loop: [
@@ -201,7 +206,7 @@ function interior_init() {
 
         // ---------- corredor (cena 2) ----------
         { key: "porta_rua", cena: 2, x0: 340, y0: 60, x1: 460, y1: 308, nome: "A porta da rua",
-          dica: "A fechadura, por dentro. A chave não está nela.", pontos: [ { x: 436, y: 196, r: 10 }, { x: 400, y: 250, r: 14 } ], ambiente: true,
+          dica: "Verifique a fechadura e o vão da folha da porta.", pontos: [ { x: 426, y: 217, r: 15 }, { x: 400, y: 250, r: 16 } ], meio: "A chave não está na fechadura interna. Observe as lascas no batente.", ambiente: true,
           texto: "A porta da rua. A fechadura está do lado de dentro, e a chave não está na fechadura.",
           texto2: "A porta está destrancada. Alguém saiu sem trancar.",
           por_loop: [
@@ -210,7 +215,7 @@ function interior_init() {
             "A porta está no lugar. Sempre esteve."
           ] },
         { key: "cabideiro", cena: 2, x0: 100, y0: 100, x1: 220, y1: 150, nome: "O cabideiro",
-          dica: "Um casaco grande demais. O bolso está furado.", pontos: [ { x: 160, y: 135, r: 12 } ], ambiente: true,
+          dica: "Observe o bolso do casaco pesado pendurado.", pontos: [ { x: 160, y: 136, r: 15 } ], ambiente: true,
           texto: "Um casaco pesado e um chapéu. O casaco é grande demais para o dono da casa.",
           texto2: "O casaco sumiu. O chapéu ficou.",
           por_loop: [
@@ -219,16 +224,16 @@ function interior_init() {
             "O cabideiro está no lugar. Sempre esteve."
           ] },
         { key: "espelho", cena: 2, x0: 600, y0: 80, x1: 700, y1: 220, nome: "O espelho",
-          dica: "O espelho limpo demais. A quina tem uma marca.", pontos: [ { x: 650, y: 145, r: 12 } ], ambiente: true,
-          texto: "O espelho está limpo demais. Alguém o pano hoje, com cuidado.",
-          texto2: "O espelho está embaçado. A.trás, a parede é mais clara.",
+          dica: "Observe a marca de dedo na quina superior do espelho.", pontos: [ { x: 676, y: 104, r: 15 } ], ambiente: true,
+          texto: "O espelho está limpo demais. Alguém passou o pano hoje, com cuidado.",
+          texto2: "O espelho está embaçado. Atrás, a parede é mais clara.",
           por_loop: [
             "O reflexo demora um instante a mais.",
             "Há uma marca de dedo na quina, pequena.",
             "O espelho está no lugar. Sempre esteve."
           ] },
         { key: "sapatos", cena: 2, x0: 360, y0: 320, x1: 430, y1: 336, nome: "Os sapatos",
-          dica: "Dois sapatos, virados para a porta.", pontos: [ { x: 376, y: 328, r: 10 }, { x: 414, y: 328, r: 10 } ], ambiente: true,
+          dica: "Observe o alinhamento de cada sapato voltado para a saída.", pontos: [ { x: 376, y: 328, r: 14 }, { x: 414, y: 328, r: 14 } ], meio: "O pé esquerdo está alinhado para a porta. Veja o par ao lado.", ambiente: true,
           texto: "Dois sapatos, lado a lado, virados para a porta. Alguém saiu e não voltou.",
           texto2: "Um sapato só. O outro está debaixo do espelho.",
           por_loop: [
@@ -237,7 +242,7 @@ function interior_init() {
             "Os sapatos estão no lugar. Sempre estiveram."
           ] },
         { key: "carta", cena: 2, x0: 250, y0: 380, x1: 286, y1: 396, nome: "A carta no chão",
-          dica: "A letra é familiar. Muito familiar.", pontos: [ { x: 268, y: 388, r: 12 } ], ambiente: true,
+          dica: "Aproxime o olhar da caligrafia no envelope caído.", pontos: [ { x: 268, y: 388, r: 15 } ], ambiente: true,
           texto: "Uma carta sem selo, caída junto à porta. A letra é a sua, detetive.",
           texto2: "A carta está no mesmo lugar. O dobramento mudou.",
           por_loop: [
@@ -249,10 +254,10 @@ function interior_init() {
 
     // Caso 2: onde estão os detalhes que mudaram (as outras áreas não têm ponto)
     global.int_pontos2 = {
-        relogio: [ { x: 345, y: 90,  r: 13 } ],
-        porta:   [ { x: 722, y: 190, r: 13 } ],
-        xicara:  [ { x: 485, y: 248, r: 15 } ],
-        chao:    [ { x: 520, y: 388, r: 16 } ]
+        relogio: [ { x: 345, y: 110, r: 16 } ],
+        porta:   [ { x: 720, y: 206, r: 18 } ],
+        xicara:  [ { x: 485, y: 254, r: 18 } ],
+        chao:    [ { x: 546, y: 408, r: 20 } ]
     };
 
     global.int_neighbor = "Vizinha: “Às 21h06. Eu sei porque tinha acabado de dar nove na televisão. A porta bateu uma vez, seca, daquele jeito que a gente conhece sem saber de onde. Eu não ouvi os passos. Passos eu ouviria.”";
@@ -568,7 +573,7 @@ function interior_zoom_open(_c) {
     var _ct = interior_zoom_centro(_c, 0);
     global.int_zcx = _ct[0];
     global.int_zcy = _ct[1];
-    global.int_say = _c.dica;
+    global.int_say = (global.chase_done && variable_struct_exists(_c, "dica2")) ? _c.dica2 : _c.dica;
     som_toca("snd_item");
     if (_c.key == "xicara") som_toca("snd_fumo");      // o chá ainda fumega
     if (_c.key == "janela") som_toca("snd_poeira");    // a poeira do parapeito
@@ -602,7 +607,7 @@ function interior_zoom_click(_gx, _gy) {
             var _ct = interior_zoom_centro(global.int_zc, global.int_zetapa);
             global.int_zcx = _ct[0];
             global.int_zcy = _ct[1];
-            global.int_say = global.int_zc.meio;
+            global.int_say = variable_struct_exists(global.int_zc, "meio") ? global.int_zc.meio : "Continue examinando este objeto.";
             som_toca("snd_item");
             return;
         }
@@ -621,7 +626,10 @@ function interior_zoom_click(_gx, _gy) {
         interior_registra(_c);
         return;
     }
-    global.int_say = "Nada demais aqui.";
+    var _dir_hint = "";
+    if (abs(_dx) > abs(_dy)) _dir_hint = (_dx > 0) ? "Olhe mais à esquerda." : "Olhe mais à direita.";
+    else _dir_hint = (_dy > 0) ? "Olhe mais acima." : "Olhe mais abaixo.";
+    global.int_say = "Nada relevante nesse ponto. " + _dir_hint;
     som_toca("snd_clique_tonal");
 }
 
@@ -945,10 +953,18 @@ function interior_pinta_sala() {
     interior_rect(58, 68, 232, 222, P.vidro);
     interior_rect(143, 68, 149, 222, P.mad_esc);
     interior_rect(58, 142, 232, 148, P.mad_esc);
+    // Trinco metalico visivel no cruzamento central da janela
+    interior_rect(138, 138, 154, 152, P.met_esc);
+    interior_rect(140, 141, 152, 149, P.metal);
+    interior_rect(144, 143, 152, 147, P.luz);
     int_rect_a(70, 80, 110, 200, P.pale, 0.10);            // reflexo
     int_rect_a(160, 90, 200, 180, P.pale, 0.06);
     interior_rect(48, 228, 242, 240, P.mad_med);           // parapeito
     interior_rect(48, 228, 242, 232, P.mad_clar);
+    // Camada visivel de poeira no parapeito com retalho limpo onde alguem tocou (154..182)
+    int_rect_a(54, 229, 152, 238, P.chalk, 0.34);
+    int_rect_a(184, 229, 204, 238, P.chalk, 0.34);
+    interior_rect(154, 230, 182, 238, P.mad_esc);          // retalho sem poeira
     interior_rect(206, 216, 220, 228, P.mad_med);          // vaso
     interior_line(213, 216, 208, 204, 2, P.tecido);
     interior_line(213, 216, 218, 202, 2, P.tecido);
@@ -985,6 +1001,12 @@ function interior_pinta_sala() {
         interior_line(345, 110, 345, 78, 5, P.ink);        // 21h07
         interior_line(345, 110, 366, 118, 5, P.ink);
     }
+    // Compartimento da bateria na base do relogio (tampa entreaberta + pilha nova visivel)
+    interior_rect(329, 146, 361, 162, P.mad_neg);
+    interior_rect(334, 148, 356, 159, P.met_esc);
+    interior_rect(339, 150, 351, 158, P.luz2);             // corpo cobre da pilha nova
+    interior_rect(349, 151, 354, 157, P.luz);              // polo positivo
+    interior_rect(326, 158, 356, 163, P.metal);            // tampa solta/entreaberta
 
     // ---------- quadro (a inclinação muda a cada loop) ----------
     var _qdx = (int_v("quadro") == 0) ? 3 : ((int_v("quadro") == 1) ? 0 : 7);
@@ -1019,18 +1041,20 @@ function interior_pinta_sala() {
     interior_rect(430, 250, 560, 254, P.mad_clar);
     interior_rect(445, 264, 455, 310, P.mad_esc);
     interior_rect(535, 264, 545, 310, P.mad_esc);
-    interior_circle(485, 257, 8, P.mad_neg);               // marca da xícara
+    interior_circle(485, 254, 11, P.mad_neg);              // marca da xícara (visível no Caso 2)
     if (!global.chase_done) {
         interior_rect(468, 216, 502, 252, P.mad_neg);      // xícara
         interior_rect(472, 220, 498, 248, P.pale);
         interior_rect(472, 220, 498, 228, P.chalk);        // chá
-        interior_line(482, 214, 478, 206, 2, P.chalk);     // fumo
-        interior_line(478, 206, 484, 198, 2, P.chalk);
-        interior_line(492, 214, 488, 206, 2, P.chalk);
-        interior_line(488, 206, 494, 198, 2, P.chalk);
+        interior_line(482, 214, 478, 204, 2, P.chalk);     // fumo
+        interior_line(478, 204, 484, 194, 2, P.chalk);
+        interior_line(492, 214, 488, 204, 2, P.chalk);
+        interior_line(488, 204, 494, 194, 2, P.chalk);
         interior_rect(502, 230, 510, 240, P.pale);         // asa
     } else {
-        interior_rect(470, 246, 500, 250, P.mad_neg);      // marca onde estava
+        interior_circle(485, 254, 9, P.mad_esc);
+        interior_circle(485, 254, 8, P.mad_neg);           // anel úmido onde a xícara estava
+        interior_circle(485, 254, 5, P.mad_med);
     }
 
     // ---------- estante ----------
@@ -1075,9 +1099,13 @@ function interior_pinta_sala() {
     interior_line(330, 392, 255, 384, 4, P.chalk);
     interior_line(300, 362, 296, 332, 4, P.chalk);
     interior_line(310, 390, 318, 416, 4, P.chalk);
-    interior_circle(296, 332, 5, P.metal);                // relógio de pulso
+    // Detalhes visiveis no tronco e no pulso: gola intacta + relogio de pulso parado
+    interior_line(244, 366, 256, 374, 2, P.pale);
+    interior_line(244, 382, 256, 374, 2, P.pale);
+    interior_circle(296, 334, 8, P.met_esc);               // caixa do relógio de pulso
+    interior_circle(296, 334, 6, P.papel);                 // mostrador visível
     interior_circle(318, 416, 4, P.chalk);                 // mão
-    interior_circle(296, 330, 4, P.chalk);
+    interior_circle(296, 326, 4, P.chalk);
     interior_rect(404, 378, 422, 390, P.mad_neg);          // sapato torto
     if (int_v("sapato") == 2) interior_rect(404, 394, 422, 406, P.mad_neg);   // o par
     // facho quente da luminária caindo sobre o corpo: é para onde o olho vai primeiro
@@ -1086,13 +1114,18 @@ function interior_pinta_sala() {
 
     // ---------- chão: limpeza que não deu conta ----------
     if (!global.chase_done) {
-        interior_line(450, 390, 470, 390, 3, P.marca);
-        interior_line(480, 400, 500, 400, 3, P.marca);
-        interior_line(520, 388, 540, 388, 3, P.marca);
-        interior_line(560, 402, 580, 402, 3, P.marca);
-        int_rect_a(540, 404, 590, 428, P.mad_neg, 0.35);   // mancha que sobrou
+        interior_line(450, 390, 488, 390, 3, P.marca);
+        interior_line(480, 400, 520, 400, 3, P.marca);
+        interior_line(510, 388, 548, 388, 3, P.marca);
+        int_rect_a(534, 398, 582, 426, P.mad_neg, 0.48);   // mancha escura visível
+        interior_circle(556, 412, 8, P.ink);
         if (int_v("mancha") == 2)                          // no loop 3 ela cresce
-            int_rect_a(520, 396, 610, 436, P.mad_neg, 0.30);
+            int_rect_a(520, 392, 606, 434, P.mad_neg, 0.30);
+    } else {
+        // Caso 2: tábuas raspadas/limpas demais onde ficavam a mancha e os riscos
+        int_rect_a(518, 390, 578, 426, P.asso_clar, 0.55);
+        interior_line(524, 402, 572, 402, 2, P.pale);
+        interior_line(528, 414, 568, 414, 2, P.pale);
     }
 
     // ---------- porta ----------
@@ -1103,17 +1136,18 @@ function interior_pinta_sala() {
     interior_rect(615, 185, 735, 285, P.mad_med);
     interior_rect(619, 82, 731, 166, P.mad_esc);
     interior_rect(619, 189, 731, 281, P.mad_esc);
-    interior_circle(722, 190, 9, P.metal);                 // maçaneta
-    interior_circle(722, 190, 6, P.met_esc);
-    interior_rect(719, 186, 725, 190, P.chalk);            // brilho do uso
+    interior_circle(722, 190, 10, P.luz2);                 // maçaneta gasta/polida
+    interior_circle(722, 190, 6, P.luz);
     interior_rect(716, 210, 728, 218, P.met_esc);          // fechadura
     interior_rect(605, 90, 610, 110, P.metal);             // dobradiças
     interior_rect(605, 240, 610, 260, P.metal);
-    interior_line(620, 300, 700, 302, 1, P.mad_neg);       // riscos no piso
-    interior_line(630, 306, 690, 308, 1, P.mad_neg);
-    if (global.chase_done) {                               // fio do cachecol
-        interior_line(722, 190, 714, 216, 6, P.fio);
-        interior_line(714, 216, 724, 240, 6, P.fio);
+    // Riscos em arco no assoalho logo abaixo da folha da porta (visíveis e alinhados ao ponto)
+    interior_line(626, 300, 706, 306, 3, P.chalk);
+    interior_line(634, 305, 696, 311, 3, P.mad_neg);
+    interior_line(644, 309, 688, 313, 2, P.chalk);
+    if (global.chase_done) {                               // fio do cachecol bem visível
+        interior_line(722, 190, 714, 214, 6, P.fio);
+        interior_line(714, 214, 724, 238, 6, P.fio);
     }
 
     // ---------- luminária e a luz ----------
@@ -1160,16 +1194,21 @@ function interior_pinta_cozinha() {
     int_rect_a(60, 318, 240, 326, P.sombra, 0.25);
     interior_rect(60, 180, 240, 320, P.metal);
     interior_rect(60, 180, 240, 200, P.met_esc);
-    interior_rect(70, 188, 120, 196, P.ink);               // bocas
-    interior_rect(150, 188, 200, 196, P.ink);
+    interior_rect(82, 188, 128, 196, P.ink);               // boca esquerda
+    interior_rect(152, 188, 198, 196, P.ink);              // boca direita
     interior_rect(70, 210, 230, 250, P.met_esc);           // forno
     interior_rect(78, 218, 222, 244, P.mad_neg);
-    interior_rect(110, 250, 130, 262, P.chalk);            // panela no fogo
-    interior_line(130, 254, 150, 254, 3, P.metal);
+    interior_rect(104, 166, 136, 186, P.chalk);            // panela sobre a boca
+    interior_rect(104, 182, 136, 187, P.ink);              // fundo queimado
+    interior_line(136, 174, 154, 172, 3, P.metal);         // cabo
     // armário de parede
     interior_rect(300, 80, 520, 220, P.mad_esc);
     interior_rect(308, 88, 404, 212, P.mad_med);
     interior_rect(412, 88, 512, 212, P.mad_med);
+    interior_rect(405, 88, 411, 212, P.mad_neg);           // fresta entre as portas
+    interior_rect(450, 114, 488, 146, P.mad_neg);          // vidro/abertura mostrando pratos
+    interior_rect(456, 132, 482, 138, P.chalk);            // prato lascado no topo
+    interior_rect(456, 140, 482, 144, P.pale);
     interior_rect(396, 140, 404, 160, P.metal);            // puxadores
     interior_rect(412, 140, 420, 160, P.metal);
     // bancada com gaveta entreaberta
@@ -1189,16 +1228,21 @@ function interior_pinta_cozinha() {
     interior_rect(568, 218, 692, 312, P.met_esc);
     interior_rect(600, 150, 640, 180, P.luz2);             // ímã / papel
     interior_rect(606, 156, 634, 174, P.papel);
+    interior_rect(612, 256, 648, 274, P.mad_neg);          // puxador / vedação inferior
     interior_line(568, 210, 692, 210, 2, P.ink);
     // janela pequena
     interior_rect(700, 60, 780, 180, P.mad_esc);
     interior_rect(706, 66, 774, 174, P.vidro);
     interior_line(740, 66, 740, 174, 3, P.mad_esc);
     int_rect_a(710, 70, 740, 170, P.pale, 0.08);
+    interior_circle(740, 120, 7, P.pale);                  // marca no vidro
     // mesa de jantar e cadeiras
     int_rect_a(120, 420, 300, 428, P.sombra, 0.25);
     interior_rect(120, 360, 300, 376, P.mad_med);
     interior_rect(120, 360, 300, 364, P.mad_clar);
+    interior_rect(144, 353, 172, 360, P.chalk);            // prato posto
+    interior_rect(198, 353, 226, 360, P.pale);             // outro prato virado
+    interior_line(198, 355, 226, 355, 2, P.mad_esc);
     interior_rect(132, 376, 142, 424, P.mad_esc);
     interior_rect(288, 376, 298, 424, P.mad_esc);
     interior_rect(60, 380, 100, 400, P.mad_esc);           // cadeira
@@ -1240,7 +1284,9 @@ function interior_pinta_corredor() {
     interior_rect(362, 84, 438, 180, P.mad_med);
     interior_rect(362, 196, 438, 288, P.mad_med);
     interior_circle(436, 196, 7, P.metal);
-    interior_rect(420, 214, 432, 220, P.met_esc);
+    interior_rect(420, 212, 434, 222, P.met_esc);
+    interior_rect(425, 214, 429, 220, P.ink);              // miolo da fechadura sem chave
+    interior_line(396, 246, 408, 254, 2, P.mad_clar);      // lasca no batente/folha
     // cabideiro
     interior_rect(100, 100, 220, 108, P.mad_esc);
     interior_rect(110, 108, 116, 150, P.mad_esc);
@@ -1248,6 +1294,7 @@ function interior_pinta_corredor() {
     interior_rect(118, 112, 150, 118, P.metal);            // ganchos
     interior_rect(150, 118, 172, 150, P.tec_esc);          // casaco
     interior_rect(152, 122, 170, 146, P.tecido);
+    interior_rect(155, 134, 165, 142, P.mad_neg);          // bolso rasgado
     interior_rect(180, 116, 206, 134, P.mad_neg);          // chapéu
     interior_rect(186, 108, 200, 118, P.mad_neg);
     // espelho
@@ -1255,9 +1302,12 @@ function interior_pinta_corredor() {
     interior_rect(608, 88, 692, 212, P.vidro);
     int_rect_a(616, 96, 650, 200, P.pale, 0.10);
     int_rect_a(656, 96, 686, 200, P.pale, 0.06);
+    interior_circle(676, 104, 6, P.chalk);                 // marca de dedo na quina
     // sapatos
-    interior_rect(360, 320, 392, 336, P.mad_neg);
-    interior_rect(398, 320, 430, 336, P.mad_neg);
+    interior_rect(362, 322, 386, 336, P.mad_neg);
+    interior_rect(376, 320, 392, 330, P.mad_esc);
+    interior_rect(400, 322, 424, 336, P.mad_neg);
+    interior_rect(414, 320, 430, 330, P.mad_esc);
     // carta no chão
     interior_rect(250, 380, 286, 396, P.papel);
     interior_line(252, 384, 284, 384, 1, P.ink);
@@ -1268,11 +1318,35 @@ function interior_pinta_corredor() {
     interior_rect(316, 356, 484, 414, P.tecido);
 }
 
-// Camada de 1 unidade: só existe na lupa. São os detalhes que a vista não mostra.
+// Camada de 1 unidade: detalhes visiveis em alta nitidez dentro da vista de perto.
 function interior_pinta_detalhe() {
     if (global.int_f != 1) return;
     var P = global.int_pal;
 
+    if (global.int_cena == 1) {
+        // Cozinha: marca de fogo na panela, lasca no prato e linha do recibo
+        draw_set_color(P.ink);
+        draw_line(324, 270, 344, 270);
+        draw_line(324, 274, 340, 274);
+        draw_set_color(P.luz2);
+        draw_line(108, 184, 132, 184);
+        draw_set_color(P.chalk);
+        draw_circle(740, 120, 5, true);
+        return;
+    }
+    if (global.int_cena == 2) {
+        // Corredor: miolo da fechadura, marcas na quina do espelho e caligrafia na carta
+        draw_set_color(P.metal);
+        draw_line(423, 215, 430, 219);
+        draw_set_color(P.chalk);
+        draw_circle(676, 104, 5, true);
+        draw_set_color(P.ink);
+        draw_line(254, 384, 280, 384);
+        draw_line(254, 389, 276, 389);
+        return;
+    }
+
+    // Sala (cena 0)
     // veios das tábuas
     for (var _x = 0; _x < 800; _x += 24) {
         for (var _y = 310; _y < 440; _y += 40) {
@@ -1280,71 +1354,69 @@ function interior_pinta_detalhe() {
             draw_line(_x + 4, _y + 8, _x + 20, _y + 10);
         }
     }
-    // poeira do parapeito: um retalho sem pó
-    for (var _d = 0; _d < 90; _d++) {
-        var _px = 52 + ((_d * 37) mod 184);
-        var _py = 230 + ((_d * 13) mod 8);
-        if (_px > 120 && _px < 190 && _py < 233) continue;   // o retalho limpo
+    // Relogio de pulso do corpo: ponteiros cravados em 21h07 e pulseira
+    draw_set_color(P.metal);
+    draw_circle(296, 334, 8, true);
+    draw_set_color(P.ink);
+    draw_line(296, 334, 296, 329);
+    draw_line(296, 334, 300, 336);
+    // Colarinho e mao da vitima sem luta
+    draw_set_color(P.chalk);
+    draw_circle(248, 374, 10, true);
+    // Janela: trinco metalico nitido no centro e poeira espessa ao redor do retalho limpo
+    draw_set_color(P.metal);
+    draw_rectangle(139, 141, 153, 149, false);
+    draw_set_color(P.luz);
+    draw_rectangle(144, 143, 152, 147, false);
+    for (var _d = 0; _d < 150; _d++) {
+        var _px = 52 + ((_d * 31) mod 184);
+        var _py = 229 + ((_d * 7) mod 10);
+        if (_px >= 153 && _px <= 183) continue;   // retalho limpo onde alguem tocou (centro 168)
         int_px(_px, _py, P.chalk);
+        int_px(_px + 1, _py, P.pale);
     }
-    // marca de dedo no vidro (por dentro)
     draw_set_color(P.chalk);
-    draw_circle(190, 210, 4, false);
-    // brilho da maçaneta
-    int_px(720, 187, P.chalk); int_px(721, 188, P.chalk);
-    int_px(719, 189, P.chalk); int_px(722, 189, P.chalk);
-    // marca de chave na fechadura
+    draw_rectangle(154, 230, 182, 238, true);
+    // Relogio de parede: marcadores das horas e bateria nova na tampa inferior
+    draw_set_color(P.ink);
+    draw_circle(345, 110, 36, true);
     draw_set_color(P.metal);
-    draw_line(718, 212, 726, 216);
-    // lascas no batente da porta
-    draw_set_color(P.mad_clar);
-    draw_line(600, 70, 604, 78); draw_line(600, 200, 606, 208);
-    // a tampa traseira do relógio, pendurada por um parafuso
-    draw_set_color(P.metal);
-    draw_rectangle(330, 148, 360, 152, false);
-    draw_set_color(P.met_esc);
-    draw_line(360, 150, 366, 164);
-    // a bateria nova, com a data legível
-    draw_set_color(P.metal);
-    draw_rectangle(342, 154, 348, 160, false);
+    draw_rectangle(328, 146, 362, 162, true);
+    draw_set_color(P.luz2);
+    draw_rectangle(338, 150, 352, 158, false);
     draw_set_color(P.chalk);
-    draw_rectangle(343, 155, 347, 157, false);
-    // a anotação na margem do livro
-    draw_set_color(P.ink);
-    draw_line(702, 370, 710, 370); draw_line(702, 373, 708, 373);
-    draw_line(702, 376, 711, 376);
-    // a data do jornal (na mesinha): muda com o loop
-    draw_set_color(P.ink);
-    if (int_v("jornal") == 1) { draw_line(252, 276, 272, 276); draw_line(252, 279, 270, 279); }
-    else { draw_line(252, 276, 268, 276); draw_line(252, 279, 264, 279); }
-    // o rosto raspado da fotografia (no loop 3 o rosto volta)
+    draw_line(340, 154, 350, 154);
+    // Porta: brilho na macaneta, riscos em arco no piso e fio vermelho no Caso 2
+    draw_set_color(P.chalk);
+    draw_circle(722, 190, 5, true);
+    draw_set_color(P.chalk);
+    draw_line(626, 300, 706, 306);
+    draw_line(634, 305, 696, 311);
+    if (global.chase_done) {
+        draw_set_color(P.fio);
+        draw_line_width(722, 192, 714, 214, 4);
+        draw_line_width(714, 214, 724, 238, 4);
+    }
+    // Chao: marcas de escova + mancha e fio de cabelo (ou trecho raspado no Caso 2)
+    if (!global.chase_done) {
+        draw_set_color(P.marca);
+        for (var _r = 0; _r < 8; _r++) draw_line(446 + _r * 16, 386 + (_r mod 3) * 8, 464 + _r * 16, 386 + (_r mod 3) * 8);
+        draw_set_color(P.ink);
+        draw_line(548, 408, 566, 418);
+    } else {
+        draw_set_color(P.chalk);
+        draw_rectangle(520, 392, 576, 424, true);
+    }
+    // Fotografia: rosto do meio raspado (no loop 3 o rosto volta)
     if (int_v("foto") != 2) {
         draw_set_color(P.mad_med);
-        draw_rectangle(266, 92, 272, 104, false);
+        draw_rectangle(266, 92, 278, 108, false);
         draw_set_color(P.vidro);
-        draw_line(267, 93, 271, 97); draw_line(271, 93, 267, 97);
+        draw_line(267, 93, 277, 107); draw_line(277, 93, 267, 107);
     }
-    // o fio do cachecol no estofo (visível de perto)
-    draw_set_color(P.fio);
-    draw_line(196, 300, 210, 318); draw_line(210, 318, 206, 322);
-    // o recibo na gaveta
-    draw_set_color(P.ink);
-    draw_line(272, 284, 282, 284); draw_line(272, 286, 280, 286);
-    // riscos de escova no chão
-    draw_set_color(P.marca);
-    for (var _r = 0; _r < 8; _r++) draw_line(446 + _r * 18, 388 + (_r mod 3) * 8, 462 + _r * 18, 388 + (_r mod 3) * 8);
-    // um fio de cabelo na mancha
-    draw_set_color(P.mad_neg);
-    draw_line(556, 412, 572, 418);
-    // a taça virada da cristaleira
-    draw_set_color(P.reboco);
-    draw_line(762, 160, 774, 160);
-    // a rachadura da parede, de perto
-    draw_set_color(P.mad_neg);
-    draw_line(64, 8, 66, 14); draw_line(66, 14, 63, 20); draw_line(63, 20, 68, 28);
 }
 
-// Vista de perto: um recorte ampliado da cena (pixelado, como o resto do jogo)
+// Vista de perto: um recorte ampliado da cena com resposta tatil ao varrer o mouse
 function interior_zoom_draw() {
     var _pale = make_color_rgb(216, 201, 161);
     var _orange = make_color_rgb(217, 119, 47);
@@ -1374,25 +1446,66 @@ function interior_zoom_draw() {
     draw_surface_part_ext(global.int_full, _sx, _sy, _sw, _sh,
                           INT_ZX, INT_ZY, INT_ZZ, INT_ZZ, interior_noite_tint(), _t);
     // vinheta: as bordas da vista de perto afundam no escuro
-    int_vinheta(INT_ZX, INT_ZY, INT_ZX + INT_ZW, INT_ZY + INT_ZH, 0.30 * _t);
+    int_vinheta(INT_ZX, INT_ZY, INT_ZX + INT_ZW, INT_ZY + INT_ZH, 0.24 * _t);
 
-    // título e ajuda
-    draw_set_color(_orange);
-    draw_text(INT_ZX, INT_ZY - 34, "Examinando: " + global.int_zc.nome);
-    draw_set_halign(fa_right);
-    draw_set_color(_pale);
-    draw_text(INT_ZX + INT_ZW, INT_ZY - 34, "Clique no detalhe. Esc: afastar");
-    draw_set_halign(fa_left);
-
-    // anel no mouse
+    // Indicador discreto do detalhe em foco quando a lupa termina de abrir
     var _mx = device_mouse_x_to_gui(0);
     var _my = device_mouse_y_to_gui(0);
+    var _pontos = interior_pontos(global.int_zc);
+    var _total_pts = array_length(_pontos);
+    var _on_target = false;
+    var _near_target = false;
+    if (_total_pts > 0 && global.int_zetapa < _total_pts) {
+        var _alvo = _pontos[global.int_zetapa];
+        var _ax_gui = INT_ZX + (_alvo.x - _sx) * INT_ZZ;
+        var _ay_gui = INT_ZY + (_alvo.y - _sy) * INT_ZZ;
+        var _ar_gui = _alvo.r * INT_ZZ;
+        var _p_mouse = interior_zoom_cena(_mx, _my);
+        var _dist = point_distance(_p_mouse[0], _p_mouse[1], _alvo.x, _alvo.y);
+        _on_target = (_dist <= _alvo.r);
+        _near_target = (_dist <= _alvo.r * 2.2);
+
+        // O contorno tatil so se acende quando a lupa varre perto do detalhe
+        if (_near_target) {
+            var _prox = clamp(1 - (_dist - _alvo.r) / (_alvo.r * 1.2), 0.25, 0.9);
+            draw_set_alpha(_prox * _t);
+            draw_set_color(_on_target ? _orange : _pale);
+            draw_circle(_ax_gui, _ay_gui, _ar_gui, true);
+            draw_set_alpha(1);
+        }
+    }
+
+    // título, etapa e ajuda
+    draw_set_font(fnt_jogo);
     draw_set_color(_orange);
-    draw_circle(_mx, _my, 9, true);
-    draw_line(_mx - 14, _my, _mx - 6, _my);
-    draw_line(_mx + 6, _my, _mx + 14, _my);
-    draw_line(_mx, _my - 14, _mx, _my - 6);
-    draw_line(_mx, _my + 6, _mx, _my + 14);
+    var _step_lbl = (_total_pts > 1)
+        ? ("  (" + string(global.int_zetapa + 1) + "/" + string(_total_pts) + ")")
+        : "";
+    draw_text(INT_ZX, INT_ZY - 34, "Examinando: " + global.int_zc.nome + _step_lbl);
+    draw_set_font(fnt_jogo_peq);
+    draw_set_halign(fa_right);
+    draw_set_color(_pale);
+    draw_text(INT_ZX + INT_ZW, INT_ZY - 30, "Varra e clique no detalhe indicado   |   Esc: afastar");
+    draw_set_halign(fa_left);
+
+    // anel da lupa no mouse: reage ao passar sobre o detalhe
+    var _ret_col = _on_target ? make_color_rgb(255, 206, 108) : (_near_target ? _orange : _pale);
+    var _ret_r = _on_target ? 13 : 10;
+    draw_set_color(_ret_col);
+    draw_circle(_mx, _my, _ret_r, true);
+    draw_line(_mx - _ret_r - 5, _my, _mx - _ret_r + 3, _my);
+    draw_line(_mx + _ret_r - 3, _my, _mx + _ret_r + 5, _my);
+    draw_line(_mx, _my - _ret_r - 5, _mx, _my - _ret_r + 3);
+    draw_line(_mx, _my + _ret_r - 3, _mx, _my + _ret_r + 5);
+    if (_on_target) {
+        draw_set_halign(fa_center);
+        draw_set_color(make_color_rgb(20, 18, 16));
+        draw_rectangle(_mx - 48, _my + 16, _mx + 48, _my + 34, false);
+        draw_set_color(_ret_col);
+        draw_text(_mx, _my + 17, "Inspecionar");
+        draw_set_halign(fa_left);
+    }
+    draw_set_font(fnt_jogo);
 }
 
 // ---------- Noite Âmbar ----------
@@ -1509,13 +1622,50 @@ function interior_draw() {
     draw_rectangle(INT_OX - 4, INT_OY - 4, INT_OX - 1, INT_OY + 444, false);
     draw_rectangle(INT_OX + 800, INT_OY - 4, INT_OX + 803, INT_OY + 444, false);
 
-    // Cursor discreto: uma lupa desenhada na ponta do mouse. Muda de cor quando
-    // há algo examinável -- não diz o que é, e não há texto nem brilho.
+    // Cursor discreto: lupa que destaca o objeto ou passagem sob o mouse com rótulo legível.
     if (global.int_stage == 0 && !global.int_zoom && _gx > INT_OX && _gx < INT_OX + 800 && _gy > INT_OY && _gy < INT_OY + 440) {
-        var _sobre = !is_undefined(interior_objeto_em(_sx, _sy));
+        var _porta_dest = int_porta(global.int_cena, _sx, _sy);
+        var _obj_hover = (_porta_dest >= 0) ? undefined : interior_objeto_em(_sx, _sy);
+        var _sobre = (_porta_dest >= 0) || !is_undefined(_obj_hover);
+        if (!is_undefined(_obj_hover)) {
+            draw_set_alpha(0.85);
+            draw_set_color(_orange);
+            draw_rectangle(INT_OX + _obj_hover.x0, INT_OY + _obj_hover.y0,
+                           INT_OX + _obj_hover.x1, INT_OY + _obj_hover.y1, true);
+            draw_set_alpha(1);
+        }
         draw_set_color(_sobre ? _orange : _pale);
         draw_circle(_gx, _gy, _sobre ? 8 : 6, true);
         draw_line(_gx + 5, _gy + 5, _gx + 12, _gy + 12);
+
+        if (_sobre) {
+            var _hover_txt = "";
+            if (_porta_dest == 0) _hover_txt = "Ir para a sala";
+            else if (_porta_dest == 1) _hover_txt = "Ir para a cozinha";
+            else if (_porta_dest == 2) _hover_txt = "Ir para o corredor";
+            else if (!is_undefined(_obj_hover)) {
+                _hover_txt = _obj_hover.nome;
+                if (variable_struct_exists(_obj_hover, "pontos") && !variable_struct_exists(_obj_hover, "ambiente")) {
+                    var _ja_h = variable_struct_exists(global.chase_done ? global.c2_found : global.int_found, _obj_hover.key);
+                    if (_ja_h) _hover_txt += " (anotado)";
+                }
+            }
+            if (_hover_txt != "") {
+                draw_set_font(fnt_jogo_peq);
+                var _tw = string_width(_hover_txt) + 14;
+                var _lx = clamp(_gx + 14, INT_OX + 4, INT_OX + 800 - _tw - 4);
+                var _ly = clamp(_gy - 22, INT_OY + 4, INT_OY + 440 - 24);
+                draw_set_alpha(0.9);
+                draw_set_color(_ink);
+                draw_rectangle(_lx, _ly, _lx + _tw, _ly + 20, false);
+                draw_set_alpha(1);
+                draw_set_color(_orange);
+                draw_rectangle(_lx, _ly, _lx + _tw, _ly + 20, true);
+                draw_set_color(_chalk);
+                draw_text(_lx + 7, _ly + 2, _hover_txt);
+                draw_set_font(fnt_jogo);
+            }
+        }
     }
 
     // --- fala do Lazaros ---
