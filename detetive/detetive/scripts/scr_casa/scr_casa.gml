@@ -1019,7 +1019,12 @@ function casa_draw() {
 
     if (global.prologo.cena == "rua") {
         casa_draw_rua();
+        var _e = 2 / 3;
+        var _px = floor(global.cs_x - global.cs_cam_x);
+        matrix_set(matrix_world, matrix_build(_px * (1 - _e), global.cs_y * (1 - _e), 0, 0, 0, 0, _e, _e, 1));
         casa_draw_personagem();
+        matrix_set(matrix_world, matrix_build_identity());
+        casa_draw_rua_frente();
     } else {
         var _parede = global.cs_parede;
         if (global.prologo.cena == "banheiro") _parede = make_color_rgb(112, 120, 110);
@@ -1570,58 +1575,268 @@ function casa_rua_ret(_x0, _y0, _x1, _y1, _cor) {
     draw_rectangle(_x0 - global.cs_cam_x, _y0, _x1 - global.cs_cam_x, _y1, false);
 }
 
+// retângulo translúcido; _add = true soma luz
+function casa_rua_veu(_x0, _y0, _x1, _y1, _cor, _a, _add) {
+    if (_add) gpu_set_blendmode(bm_add);
+    draw_set_alpha(_a);
+    casa_rua_ret(_x0, _y0, _x1, _y1, _cor);
+    draw_set_alpha(1);
+    gpu_set_blendmode(bm_normal);
+}
+
+// letreiro 3x5: cada número é um glifo de 15 bits
+function casa_rua_texto(_txt, _cx, _y, _e, _cor) {
+    var _abc = "ACDEGIJLOPR";
+    var _g = [11245, 14627, 27502, 31143, 14699, 29847, 4714, 18727, 11114, 27556, 27565];
+    var _x = _cx - (string_length(_txt) * 4 - 1) * _e / 2;
+    for (var i = 1; i <= string_length(_txt); i++) {
+        var _n = _g[string_pos(string_char_at(_txt, i), _abc) - 1];
+        for (var b = 0; b < 15; b++) {
+            if (floor(_n / power(2, 14 - b)) mod 2 == 1) {
+                var _px = _x + (b mod 3) * _e;
+                var _py = _y + floor(b / 3) * _e;
+                casa_rua_ret(_px, _py, _px + _e - 1, _py + _e - 1, _cor);
+            }
+        }
+        _x += 4 * _e;
+    }
+}
+
+function casa_rua_janela(_x, _y, _acesa) {
+    casa_rua_ret(_x - 2, _y - 2, _x + 19, _y + 27, make_color_rgb(36, 28, 28));
+    casa_rua_ret(_x, _y, _x + 17, _y + 25, _acesa ? make_color_rgb(214, 152, 78) : make_color_rgb(52, 54, 62));
+    if (_acesa) casa_rua_ret(_x + 2, _y + 2, _x + 15, _y + 11, make_color_rgb(236, 184, 104));
+    casa_rua_ret(_x + 8, _y, _x + 9, _y + 25, make_color_rgb(48, 34, 30));
+    casa_rua_ret(_x, _y + 12, _x + 17, _y + 13, make_color_rgb(48, 34, 30));
+    casa_rua_ret(_x - 3, _y + 28, _x + 20, _y + 30, make_color_rgb(128, 104, 88));
+    if (_acesa) casa_rua_veu(_x - 5, _y - 5, _x + 22, _y + 30, make_color_rgb(200, 120, 50), 0.10, true);
+}
+
+function casa_rua_predio(_x0, _x1, _topo, _cor, _junta) {
+    casa_rua_ret(_x0, _topo, _x1, 187, _cor);
+    // fiadas de tijolo
+    for (var _y = _topo + 6; _y < 180; _y += 6) {
+        casa_rua_ret(_x0, _y, _x1, _y, _junta);
+        for (var _x = _x0 + ((_y mod 12 == 0) ? 5 : 11); _x < _x1; _x += 13) casa_rua_ret(_x, _y - 5, _x, _y, _junta);
+    }
+    casa_rua_ret(_x0 - 3, _topo - 4, _x1 + 3, _topo, make_color_rgb(132, 106, 90));
+    casa_rua_ret(_x0, _topo + 1, _x1, _topo + 3, make_color_rgb(42, 30, 30));
+    casa_rua_ret(_x0, 180, _x1, 187, make_color_rgb(54, 46, 46));
+    casa_rua_ret(_x1 - 3, _topo, _x1, 187, make_color_rgb(40, 30, 32));
+}
+
+function casa_rua_porta(_cx, _cor) {
+    casa_rua_ret(_cx - 15, 118, _cx + 15, 187, make_color_rgb(38, 28, 28));
+    casa_rua_ret(_cx - 12, 121, _cx + 12, 187, _cor);
+    casa_rua_ret(_cx - 8, 128, _cx + 8, 152, make_color_rgb(196, 136, 72));
+    casa_rua_ret(_cx, 128, _cx, 152, _cor);
+    casa_rua_ret(_cx + 7, 166, _cx + 9, 168, make_color_rgb(220, 180, 100));
+    casa_rua_ret(_cx - 17, 185, _cx + 17, 188, make_color_rgb(112, 100, 92));
+}
+
+function casa_rua_toldo(_x0, _x1, _a, _b) {
+    for (var _x = _x0; _x < _x1; _x += 10) {
+        var _c = (floor((_x - _x0) / 10) mod 2 == 0) ? _a : _b;
+        casa_rua_ret(_x, 122, min(_x + 9, _x1), 132, _c);
+        casa_rua_ret(_x + 2, 133, min(_x + 7, _x1), 135, _c);
+    }
+    casa_rua_veu(_x0, 136, _x1, 141, c_black, 0.30, false);
+}
+
 function casa_draw_rua() {
     var _cam = global.cs_cam_x;
-    draw_set_color(make_color_rgb(118, 132, 128));
-    draw_rectangle(0, 0, CS_W, 138, false);
-    // Fachadas e telhados na escala da praça; a cidade desliza com Lazaros.
-    casa_rua_ret(0, 72, 204, 186, make_color_rgb(82, 76, 62));
-    casa_rua_ret(14, 52, 188, 76, make_color_rgb(56, 54, 46));
-    casa_rua_ret(226, 58, 432, 186, make_color_rgb(106, 84, 62));
-    casa_rua_ret(238, 42, 420, 62, make_color_rgb(62, 54, 44));
-    casa_rua_ret(470, 80, 670, 186, make_color_rgb(94, 96, 82));
-    casa_rua_ret(702, 48, 900, 186, make_color_rgb(88, 76, 62));
-    casa_rua_ret(918, 60, 1120, 186, make_color_rgb(72, 78, 72));
 
-    // Janelas com luz de manhã e uma padaria ainda fechada.
-    for (var _i = 0; _i < 9; _i++) {
-        var _wx = 32 + _i * 42 - _cam;
-        draw_set_color((_i mod 3 == 0) ? make_color_rgb(198, 178, 124) : make_color_rgb(52, 62, 60));
-        draw_rectangle(_wx, 94 + (_i mod 2) * 12, _wx + 18, 122 + (_i mod 2) * 12, false);
+    // céu de amanhecer chuvoso, em faixas
+    for (var _s = 0; _s < 10; _s++) {
+        draw_set_color(make_color_rgb(64 + _s * 12, 66 + _s * 7, 86 + _s * 2));
+        draw_rectangle(0, _s * 14, CS_W, _s * 14 + 13, false);
     }
-    casa_rua_ret(236, 132, 422, 140, make_color_rgb(42, 34, 26));
-    casa_rua_ret(250, 94, 402, 126, make_color_rgb(152, 126, 86));
-    casa_rua_ret(260, 100, 390, 118, make_color_rgb(74, 68, 54));
-    // Calçada e rua.
-    casa_rua_ret(0, 178, CS_RUA_FIM + 40, 196, make_color_rgb(142, 132, 108));
-    casa_rua_ret(0, 196, CS_RUA_FIM + 40, CS_H, make_color_rgb(54, 52, 48));
-    for (var _m = 0; _m < 12; _m++) {
-        var _mx = _m * 110 + 18 - _cam;
-        draw_set_color(make_color_rgb(112, 98, 72));
-        draw_rectangle(_mx, 214, _mx + 38, 215, false);
+    // silhueta distante com parallax
+    for (var _k = 0; _k < 16; _k++) {
+        var _bx = _k * 58 - _cam * 0.35;
+        draw_set_color(make_color_rgb(82, 68, 84));
+        draw_rectangle(_bx, 68 + (_k * 29) mod 47, _bx + 50, 187, false);
+        draw_set_color(make_color_rgb(190, 142, 100));
+        draw_rectangle(_bx + 12, 84 + (_k * 29) mod 47, _bx + 15, 88 + (_k * 29) mod 47, false);
     }
-    // Poste, caixa postal e ponto de ônibus.
-    casa_rua_ret(548, 94, 554, 178, make_color_rgb(46, 44, 38));
-    casa_rua_ret(538, 88, 564, 94, make_color_rgb(42, 38, 30));
-    casa_rua_ret(596, 150, 616, 177, make_color_rgb(126, 74, 52));
-    casa_rua_ret(594, 148, 618, 153, make_color_rgb(172, 122, 78));
-    casa_rua_ret(820, 116, 824, 178, make_color_rgb(48, 52, 48));
-    casa_rua_ret(794, 114, 862, 120, make_color_rgb(64, 68, 58));
-    casa_rua_ret(790, 106, 866, 112, make_color_rgb(166, 152, 118));
-    // Um vizinho espera o ônibus; fundo, sem interromper o caminho.
-    casa_rua_ret(846, 154, 852, 176, make_color_rgb(42, 42, 38));
-    casa_rua_ret(842, 136, 856, 154, make_color_rgb(76, 68, 54));
-    casa_rua_ret(1002, 86, 1104, 178, make_color_rgb(78, 84, 76));
-    casa_rua_ret(1014, 100, 1092, 178, make_color_rgb(118, 108, 84));
-    casa_rua_ret(1032, 128, 1070, 178, make_color_rgb(42, 46, 42));
-    // Pequenas irregularidades de calçada: rachaduras e uma folha caída.
-    for (var _d = 0; _d < 7; _d++) {
-        var _dx = 96 + _d * 147 - _cam;
-        draw_set_color(make_color_rgb(86, 80, 66));
-        draw_line(_dx, 183, _dx + 8, 187);
+
+    // casa de Lazaros
+    casa_rua_predio(-10, 188, 66, make_color_rgb(112, 82, 66), make_color_rgb(88, 64, 56));
+    for (var _i = 0; _i < 4; _i++) casa_rua_janela(22 + _i * 42, 84, _i == 1);
+    casa_rua_porta(28, make_color_rgb(70, 78, 66));
+    casa_rua_janela(84, 142, false);
+    casa_rua_janela(134, 142, true);
+
+    // padaria
+    casa_rua_predio(208, 434, 56, make_color_rgb(138, 78, 60), make_color_rgb(108, 62, 52));
+    for (var _j = 0; _j < 5; _j++) casa_rua_janela(224 + _j * 44, 68, _j == 3);
+    casa_rua_ret(226, 103, 416, 120, make_color_rgb(54, 34, 28));
+    casa_rua_texto("PADARIA", 321, 106, 2, make_color_rgb(238, 198, 124));
+    casa_rua_ret(224, 140, 356, 180, make_color_rgb(44, 30, 28));
+    casa_rua_ret(228, 144, 352, 176, make_color_rgb(190, 128, 66));
+    casa_rua_ret(228, 162, 352, 164, make_color_rgb(84, 54, 38));
+    for (var _p = 0; _p < 9; _p++) casa_rua_ret(234 + _p * 13, 156, 242 + _p * 13, 161, make_color_rgb(126, 78, 42));
+    casa_rua_porta(390, make_color_rgb(104, 60, 44));
+    casa_rua_toldo(218, 424, make_color_rgb(150, 66, 52), make_color_rgb(204, 174, 132));
+
+    // relojoaria
+    casa_rua_predio(458, 684, 62, make_color_rgb(92, 94, 86), make_color_rgb(74, 76, 74));
+    for (var _r = 0; _r < 4; _r++) casa_rua_janela(478 + _r * 52, 70, _r == 2);
+    casa_rua_ret(484, 101, 658, 116, make_color_rgb(36, 44, 44));
+    casa_rua_texto("RELOJOARIA", 571, 104, 2, make_color_rgb(214, 190, 138));
+    casa_rua_ret(480, 142, 548, 178, make_color_rgb(40, 38, 40));
+    casa_rua_ret(484, 146, 544, 174, make_color_rgb(92, 90, 86));
+    draw_set_color(make_color_rgb(214, 196, 150));
+    draw_circle(514 - _cam, 159, 9, false);
+    casa_rua_ret(514, 153, 514, 159, c_black);
+    casa_rua_ret(514, 159, 519, 159, c_black);
+    casa_rua_porta(648, make_color_rgb(62, 68, 66));
+
+    // residências
+    casa_rua_predio(708, 908, 62, make_color_rgb(118, 92, 70), make_color_rgb(94, 72, 60));
+    for (var _h = 0; _h < 4; _h++) {
+        casa_rua_janela(724 + _h * 48, 76, _h == 0);
+        casa_rua_janela(724 + _h * 48, 118, _h == 3);
     }
-    draw_set_color(make_color_rgb(146, 112, 58));
-    draw_triangle(436 - _cam, 190, 444 - _cam, 186, 449 - _cam, 192, false);
+
+    // delegacia: pedra, colunas e lampiões
+    casa_rua_ret(928, 60, 1200, 187, make_color_rgb(104, 104, 104));
+    casa_rua_ret(922, 54, 1200, 61, make_color_rgb(146, 138, 126));
+    for (var _w = 0; _w < 5; _w++) casa_rua_janela(946 + _w * 48, 70, _w mod 2 == 0);
+    casa_rua_ret(988, 99, 1116, 116, make_color_rgb(34, 38, 52));
+    casa_rua_texto("DELEGACIA", 1052, 103, 2, make_color_rgb(226, 216, 190));
+    for (var _q = 0; _q < 4; _q++) {
+        var _cx = 944 + _q * 68 + ((_q > 1) ? 12 : 0);
+        casa_rua_ret(_cx, 122, _cx + 10, 187, make_color_rgb(138, 134, 124));
+        casa_rua_ret(_cx + 7, 122, _cx + 10, 187, make_color_rgb(88, 86, 86));
+        casa_rua_ret(_cx - 3, 118, _cx + 13, 122, make_color_rgb(160, 152, 136));
+    }
+    casa_rua_porta(1052, make_color_rgb(44, 52, 74));
+
+    // calçada, meio-fio e asfalto molhado
+    casa_rua_ret(-10, 188, 1200, 213, make_color_rgb(104, 94, 90));
+    for (var _l = 0; _l < 50; _l++) {
+        casa_rua_ret(_l * 26, 189, _l * 26, 213, make_color_rgb(78, 70, 70));
+    }
+    casa_rua_ret(-10, 200, 1200, 200, make_color_rgb(78, 70, 70));
+    casa_rua_ret(-10, 214, 1200, 216, make_color_rgb(150, 132, 114));
+    casa_rua_ret(-10, 217, 1200, 220, make_color_rgb(34, 28, 32));
+    casa_rua_ret(-10, 221, 1200, CS_H, make_color_rgb(42, 40, 52));
+
+    // caixa postal
+    casa_rua_ret(598, 174, 614, 200, make_color_rgb(138, 60, 46));
+    casa_rua_ret(596, 170, 616, 175, make_color_rgb(178, 92, 64));
+    casa_rua_ret(601, 180, 611, 181, make_color_rgb(40, 24, 24));
+    // ponto de ônibus com banco e vizinho
+    casa_rua_ret(792, 122, 868, 128, make_color_rgb(58, 66, 62));
+    casa_rua_ret(796, 128, 798, 200, make_color_rgb(42, 46, 46));
+    casa_rua_ret(862, 128, 864, 200, make_color_rgb(42, 46, 46));
+    casa_rua_veu(799, 129, 861, 186, make_color_rgb(150, 170, 180), 0.14, false);
+    casa_rua_ret(804, 184, 856, 188, make_color_rgb(104, 72, 48));
+    casa_rua_ret(836, 154, 854, 184, make_color_rgb(54, 46, 50));
+    casa_rua_ret(840, 141, 850, 154, make_color_rgb(176, 132, 104));
+    casa_rua_ret(838, 137, 852, 142, make_color_rgb(40, 34, 36));
+    casa_rua_ret(839, 184, 851, 200, make_color_rgb(36, 32, 38));
+
+    // postes com luz e reflexo no asfalto
+    var _postes = [196, 446, 696, 916, 1110];
+    for (var _o = 0; _o < 5; _o++) {
+        var _x = _postes[_o];
+        casa_rua_ret(_x - 1, 96, _x + 1, 210, make_color_rgb(34, 30, 34));
+        casa_rua_ret(_x - 4, 204, _x + 4, 212, make_color_rgb(34, 30, 34));
+        casa_rua_ret(_x - 5, 88, _x + 5, 98, make_color_rgb(255, 222, 150));
+        casa_rua_ret(_x - 7, 85, _x + 7, 87, make_color_rgb(34, 30, 34));
+        gpu_set_blendmode(bm_add);
+        draw_set_color(make_color_rgb(255, 160, 70));
+        for (var _g = 3; _g >= 1; _g--) {
+            draw_set_alpha(0.05);
+            draw_circle(_x - _cam, 93, _g * 10, false);
+        }
+        draw_set_alpha(0.06);
+        draw_triangle(_x - _cam, 96, _x - 34 - _cam, 212, _x + 34 - _cam, 212, false);
+        draw_set_alpha(1);
+        gpu_set_blendmode(bm_normal);
+        for (var _t = 0; _t < 5; _t++) {
+            casa_rua_veu(_x - 8 + (_t mod 2) * 4, 222 + _t * 4, _x + 6 + (_t mod 2) * 4, 223 + _t * 4, make_color_rgb(255, 170, 80), 0.34 - _t * 0.05, true);
+        }
+    }
+    // reflexos das vitrines
+    for (var _v = 0; _v < 8; _v++) {
+        casa_rua_veu(234 + _v * 17, 222 + (_v mod 3) * 3, 244 + _v * 17, 238, make_color_rgb(220, 130, 60), 0.14, true);
+    }
+
+    // fio, trepadeira, névoa e chuvisco
+    draw_set_color(make_color_rgb(30, 24, 30));
+    for (var _f = 0; _f < 5; _f++) {
+        draw_line(_postes[_f] - _cam, 86, _postes[_f] + 125 - _cam, 78);
+        draw_line(_postes[_f] + 125 - _cam, 78, _postes[_f] + 250 - _cam, 86);
+    }
+    for (var _u = 0; _u < 40; _u++) {
+        var _vx = 704 + (_u * 37) mod 70;
+        var _vy = 58 + (_u * 23) mod 44;
+        casa_rua_ret(_vx, _vy, _vx + 5, _vy + 3, (_u mod 3 == 0) ? make_color_rgb(104, 104, 60) : make_color_rgb(62, 74, 50));
+    }
+    for (var _n = 0; _n < 4; _n++) {
+        casa_rua_veu(-10, 166 + _n * 9, 1200, 214, make_color_rgb(190, 150, 140), 0.035, false);
+    }
+    draw_set_color(make_color_rgb(190, 196, 214));
+    draw_set_alpha(0.28);
+    for (var _d = 0; _d < 42; _d++) {
+        var _rx = (_d * 83 + floor(current_time / 40)) mod CS_W;
+        var _ry = (_d * 47 + floor(current_time / 5)) mod CS_H;
+        draw_line(_rx, _ry, _rx - 2, _ry + 7);
+    }
+    draw_set_alpha(1);
+}
+
+// primeiro plano: passa na frente do Lazaros
+function casa_rua_carro(_x, _cor) {
+    // fica translúcido quando o Lazaros passa atrás
+    var _a = (abs(global.cs_x - (_x + 48)) < 70) ? 0.35 : 1;
+    var _sx = _x - global.cs_cam_x;
+    draw_set_alpha(_a);
+    draw_set_color(_cor);
+    draw_roundrect(_sx + 20, 188, _sx + 72, 218, false);
+    draw_roundrect(_sx, 213, _sx + 96, 232, false);
+    draw_set_color(make_color_rgb(96, 108, 128));
+    draw_rectangle(_sx + 26, 193, _sx + 44, 210, false);
+    draw_rectangle(_sx + 48, 193, _sx + 66, 210, false);
+    draw_set_color(make_color_rgb(18, 16, 20));
+    draw_circle(_sx + 20, 231, 8, false);
+    draw_circle(_sx + 76, 231, 8, false);
+    draw_set_color(make_color_rgb(120, 116, 112));
+    draw_circle(_sx + 20, 231, 3, false);
+    draw_circle(_sx + 76, 231, 3, false);
+    draw_set_color(make_color_rgb(255, 214, 140));
+    draw_rectangle(_sx + 92, 217, _sx + 96, 221, false);
+    draw_set_alpha(1);
+}
+
+function casa_draw_rua_frente() {
+    casa_rua_carro(118, make_color_rgb(70, 38, 38));
+    casa_rua_carro(660, make_color_rgb(38, 50, 58));
+
+    // galhos e fios mais próximos: correm mais rápido que a rua (parallax)
+    var _cam = global.cs_cam_x * 1.3;
+    for (var _g = 0; _g < 5; _g++) {
+        var _x = 60 + _g * 330 - _cam;
+        draw_set_color(make_color_rgb(22, 18, 22));
+        draw_line_width(_x - 40, 48, _x + 20, 66, 3);
+        draw_line_width(_x + 20, 66, _x + 52, 84, 2);
+        var _vento = sin(current_time / 900 + _g);
+        for (var _f = 0; _f < 34; _f++) {
+            var _fx = _x - 34 + (_f * 29) mod 92 + _vento;
+            var _fy = 50 + (_f * 29) mod 92 * 0.36 + (_f * 13) mod 15 - 5;
+            draw_set_color((_f mod 4 == 0) ? make_color_rgb(48, 52, 36) : make_color_rgb(26, 32, 26));
+            draw_rectangle(_fx, _fy, _fx + 5, _fy + 3, false);
+        }
+    }
+    draw_set_color(make_color_rgb(18, 14, 18));
+    for (var _w = 0; _w < 6; _w++) {
+        var _wx = _w * 300 - _cam;
+        draw_line(_wx, 54, _wx + 150, 68);
+        draw_line(_wx + 150, 68, _wx + 300, 54);
+    }
 }
 
 // a janela: a manhã entrando pelo chão
