@@ -2,7 +2,7 @@
 
 **Data:** 2026-12-08
 **Referência:** Tails Noir (usada como direção de atmosfera, composição e luz — não como cópia)
-**Estado:** proposta, **nenhum recurso gráfico foi alterado**
+**Estado:** direção aprovada; Sprint 02 aplicado por código, sem alteração de sprites ou geometria.
 
 ---
 
@@ -230,3 +230,36 @@ nas fases anteriores. **Uma fase de cada vez, com relatório ao fim.**
    especificação do que redesenhar.
 
 **Nenhum arquivo gráfico será alterado antes da sua aprovação.**
+
+## 9. Sprint 02 — Cinematic Lighting Pass
+
+Os números das seções 1 e 2 são a análise histórica da proposta, não uma medição
+do estado atual do jogo. A baseline deste sprint foi rerenderizada com o estado
+real das janelas e a ordem de desenho de `obj_background`/`obj_prop`; por isso,
+seus números não devem ser comparados diretamente com as estimativas antigas.
+
+**Parâmetros aplicados:** postes com raio `42`, força `2.2`, núcleo `0.62` e
+12 elipses de alpha decrescente; sombra ambiente `0.08`; reflexos `0.07/0.13`
+escalados por `0.70`; névoa quente-neutra `0.03`; halo curto de janela com
+alpha `0.05/0.10`. O loop 1 foi clareado uniformemente de `(172,124,88)` para
+`(186,138,102)`, preservando sua matiz seca; o loop 3 mantém o contraste frio em
+`(140,146,164)`. Chuva e névoa foram suavizadas para não competir com objetos.
+`scr_noir` mantém os chamadores e superfícies existentes, com sombras e paletas
+quentes, névoa menos opaca e deriva mais lenta.
+
+**Comparação medida** (luminância mediana / porcentagem de pixels abaixo de 60;
+spawn e fachada da casa, todos os loops):
+
+| Loop | Spawn antes → depois | Casa antes → depois |
+|---|---:|---:|
+| 0 | 49 / 81.3% → 52 / 69.2% | 43 / 88.6% → 45 / 79.2% |
+| 1 | 46 / 85.6% → 53 / 67.7% | 40 / 91.7% → 46 / 78.6% |
+| 2 | 54 / 66.6% → 55 / 62.1% | 46 / 78.2% → 48 / 75.0% |
+| 3 | 39 / 96.2% → 48 / 78.6% | 37 / 98.4% → 46 / 82.6% |
+
+Os mapas regionais 8×8 registram onde os ganhos ocorreram; a saturação nas
+regiões luminosas foi medida separadamente para preservar o caráter de cada
+loop. O preview inclui o sprite real do Lazaros, mas não as pistas da casa. A
+legibilidade das pistas foi conferida pela ordem estática de desenho: cena e
+personagem primeiro, efeitos aditivos de `noir_interior_fx` por último. O jogo
+não foi aberto no IDE/runtime durante este sprint.
