@@ -13,11 +13,12 @@ acompanha o código: basta editar o GML e rodar de novo.
 
 Uso:  python3 arte/gerador/preview_mundo.py [loop] [cam_x] [cam_y]
       loop : 0..3 (paleta do world_tint)
-      cam  : canto superior da visão em pixels do mundo (padrão: 179,150)
+      cam  : canto superior da visão em pixels do mundo (padrão: spawn, 179,477)
 """
 import os
 import re
 import sys
+import json
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -30,12 +31,15 @@ TILES = os.path.join(PROJ, "sprites", "spr_tiles", "fb2caebe-d530-4c90-bfe6-289d
 
 LOOP = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 CAM_X = int(sys.argv[2]) if len(sys.argv) > 2 else 179
-CAM_Y = int(sys.argv[3]) if len(sys.argv) > 3 else 150
-# override de tint para experimentar paletas:  preview_mundo.py 0 179 150 150,120,84
-# valores padrão = os do scr_luz.gml (luz_piscina e luz_prop_brilho)
-FORCA = float(os.environ.get("FORCA", "2.4"))
-NUCLEO = float(os.environ.get("NUCLEO", "1.5"))
-SOMBRA = float(os.environ.get("SOMBRA", "0.12"))
+CAM_Y = int(sys.argv[3]) if len(sys.argv) > 3 else 477
+# override de tint para experimentar paletas: preview_mundo.py 0 179 477 150,120,84
+# parâmetros também podem ser controlados pelo ambiente para comparar combinações.
+FORCA = float(os.environ.get("FORCA", "2.2"))
+NUCLEO = float(os.environ.get("NUCLEO", "0.62"))
+RAIO = float(os.environ.get("RAIO", "42"))
+SOMBRA = float(os.environ.get("SOMBRA", "0.08"))
+NEVOA = float(os.environ.get("NEVOA", "0.03"))
+REFLEXO = float(os.environ.get("REFLEXO", "0.70"))
 TINT_FIXO = None
 if len(sys.argv) > 4:
     TINT_FIXO = tuple(int(v) for v in sys.argv[4].split(","))
@@ -109,52 +113,73 @@ for ty in range(y0, y1 + 1):
             i = 14
         blit((i * 16, 0, i * 16 + 16, 16), tx * 16 - CAM_X, ty * 16 - CAM_Y, tint)
 
-# ---------- props (obj_prop/Draw_0) ----------
+# ---------- fontes e props do obj_background ----------
 defs = {m[0]: m[1:] for m in re.findall(
     r"(\w):\s*\{\s*sx:\s*(\d+),\s*sy:\s*(\d+),\s*w:\s*(\d+),\s*h:\s*(\d+)",
     open(CREATE, encoding="utf-8").read())}
-for ty in range(y0, y1 + 1):
-    for tx in range(x0, x1 + 1):
-        ch = props[ty][tx]
-        if ch == " " or ch not in defs:
-            continue
-        sx, sy, pw, ph = (int(v) for v in defs[ch][:4])
-        px = tx * 16 - CAM_X
-        py = (ty + 1) * 16 - CAM_Y - ph
-        blit((sx, sy, sx + pw, sy + ph), px, py, tint)
-
 lamps = [(tx * 16 + 8, (ty + 1) * 16)
          for ty in range(len(props)) for tx in range(len(props[ty]))
          if props[ty][tx] == "L"]
+houses = [(tx * 16, (ty + 1) * 16)
+          for ty in range(len(props)) for tx in range(len(props[ty]))
+          if props[ty][tx] == "H"]
 
 # ---------- sombra de ambiente (longe dos postes o mundo afunda) ----------
-if SOMBRA > 0:
-    d.rectangle([0, 0, W, H], fill=(0, 0, 0, int(255 * SOMBRA)))
-
-# ---------- luz dos postes (scr_luz.luz_desenha) ----------
 QL = (255, 198, 96)
 arr = np.array(img, dtype=np.float32)
+if SOMBRA > 0:
+    arr *= 1 - SOMBRA
+
+# ---------- luz dos postes (scr_luz.luz_desenha) ----------
+def somar_elipse(cx, cy, rx, ry, cor, alpha):
+    """Soma uma elipse aditiva, espelhando draw_ellipse sob bm_add."""
+    if rx <= 0 or ry <= 0 or alpha <= 0:
+        return
+    x0 = max(0, int(cx - rx) - 1)
+    x1 = min(W, int(cx + rx) + 2)
+    y0 = max(0, int(cy - ry) - 1)
+    y1 = min(H, int(cy + ry) + 2)
+    if x1 <= x0 or y1 <= y0:
+        return
+    yy, xx = np.ogrid[y0:y1, x0:x1]
+    cobre = ((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2 < 1
+    arr[y0:y1, x0:x1][cobre] += alpha * np.array(cor, dtype=np.float32)
 
 
 def piscina(cx, cy, raio, cor, forca, nucleo=0.0):
-    """Queda quadratica I0*(1-d/R)^2 aproximada por 8 discos aditivos.
-    Cada disco i (raio R*i/8) recebe alpha forca*(1-(i-1)/8)/8; a soma dos
-    discos que cobrem o pixel dá o perfil. nucleo = disco quente central."""
-    x0 = max(0, int(cx - raio) - 1)
-    x1 = min(W, int(cx + raio) + 2)
-    y0 = max(0, int(cy - raio) - 1)
-    y1 = min(H, int(cy + raio) + 2)
-    if x1 <= x0 or y1 <= y0:
-        return
-    yy, xx = np.mgrid[y0:y1, x0:x1]
-    dist = np.sqrt((xx - cx) ** 2 + (yy - cy) ** 2)
-    cobre = np.zeros_like(dist)
-    for i in range(1, 9):
-        a_i = forca * (1 - (i - 1) / 8) / 8
-        cobre += (dist < raio * i / 8) * a_i
+    """Reproduz as doze elipses e o núcleo de luz_piscina no GML."""
+    for i in range(1, 13):
+        t = i / 12
+        a_i = forca * (1 - (i - 1) / 12) / 12
+        somar_elipse(cx, cy, raio * t, raio * 0.22 * t, cor, a_i)
     if nucleo > 0:
-        cobre += (dist < raio * 0.22) * nucleo
-    arr[y0:y1, x0:x1] += cobre[:, :, None] * np.array(cor, dtype=np.float32)
+        somar_elipse(cx, cy, raio * 0.22, raio * 0.22 * 0.22, cor, forca * nucleo)
+
+
+def somar_circulo(cx, cy, raio, cor, alpha):
+    somar_elipse(cx, cy, raio, raio, cor, alpha)
+
+
+def janela_estado(hx, hy, indice, loop):
+    h = int(np.floor(hx * 7 + hy * 3 + loop * 5)) % 12
+    if indice == 0:
+        return h % 3
+    w2 = (h + 1) % 4
+    return 3 if w2 == 3 else w2 % 3
+
+
+def janela_visual(hx, hy, indice, loop):
+    estado = janela_estado(hx, hy, indice, loop)
+    cor = (150, 196, 206) if estado == 3 else QL
+    alfa = 0.52
+    if estado == 1:
+        alfa = 0.045
+    elif estado == 2:
+        alfa = 0.22
+    elif estado == 3:
+        fase = 0 if indice == 0 else hx
+        alfa = 0.50 if np.sin(fase) > 0.35 else 0.28
+    return estado, cor, alfa
 
 
 for ty in range(len(props)):
@@ -162,10 +187,35 @@ for ty in range(len(props)):
         if props[ty][tx] == "L":
             lx = (tx * 16 + 8 - CAM_X) * Z
             ly = ((ty + 1) * 16 - CAM_Y) * Z
-            if -140 < lx < W + 140 and -140 < ly < H + 140:
-                piscina(lx, ly, 46 * Z, QL, FORCA, NUCLEO)
-                # cabeça do poste (luz_prop_brilho, kind L)
-                piscina(lx, ly - 44 * Z, 14 * Z, QL, 1.2, 0.6)
+            if -90 * Z < lx < W + 90 * Z:
+                piscina(lx, ly, RAIO * Z, QL, FORCA, NUCLEO)
+        elif props[ty][tx] == "H":
+            hx, hy = tx * 16, (ty + 1) * 16
+            lx = (hx - CAM_X) * Z
+            if -120 * Z < lx < W + 120 * Z:
+                for indice in range(2):
+                    estado, cor, _ = janela_visual(hx, hy, indice, LOOP)
+                    if estado == 1:
+                        continue
+                    wx = hx + (20 if indice == 0 else 60)
+                    forca = 0.55 if estado == 3 else (0.8 if estado == 2 else 1.15)
+                    piscina((wx - CAM_X) * Z, (hy + 2 - CAM_Y) * Z,
+                            (26 + indice * 6) * Z, cor, forca, NUCLEO)
+
+# ---------- camadas normais do fundo (ainda dentro de obj_background) ----------
+img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+d = ImageDraw.Draw(img, "RGBA")
+
+# poças refletidas; luz_poca usa alpha normal, não blend aditivo
+for lxw, lyw in lamps:
+    lx, ly = (lxw - CAM_X) * Z, (lyw - CAM_Y) * Z
+    if -90 * Z < lx < W + 90 * Z:
+        for ox, oy in ((-14, 7), (12, 11)):
+            ex, ey = lx + ox * Z, ly + oy * Z
+            d.ellipse([ex - 8 * Z, ey - 2 * Z, ex + 8 * Z, ey + 2 * Z],
+                      fill=QL + (round(26 * REFLEXO),))
+            d.ellipse([ex - 3 * Z, ey - 1 * Z, ex + 3 * Z, ey + 1 * Z],
+                      fill=QL + (round(46 * REFLEXO),))
 
 # fios entre postes da mesma fileira
 for i in range(len(lamps) - 1):
@@ -178,69 +228,123 @@ for i in range(len(lamps) - 1):
     fy = (ay - 44 - CAM_Y) * Z
     for k in range(12):
         t0, t1 = k / 12, (k + 1) / 12
-        x0 = (ax + (bx - ax) * t0 - CAM_X) * Z
-        x1 = (ax + (bx - ax) * t1 - CAM_X) * Z
-        d.line([x0, fy + 4 * t0 * (1 - t0) * 12 * Z,
-                x1, fy + 4 * t1 * (1 - t1) * 12 * Z], fill=(34, 38, 46, 230))
-
-# devolve a luz aditiva para a imagem antes dos overlays normais
-img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
-d = ImageDraw.Draw(img, "RGBA")
-
-# ---------- poças (reflexo do poste no chão molhado) ----------
-for ty in range(len(props)):
-    for tx in range(len(props[ty])):
-        if props[ty][tx] != "L":
-            continue
-        lx = (tx * 16 + 8 - CAM_X) * Z
-        ly = ((ty + 1) * 16 - CAM_Y) * Z
-        if -140 < lx < W + 140 and -140 < ly < H + 140:
-            for ox, oy in ((-14, 7), (12, 11)):
-                ex, ey = lx + ox * Z, ly + oy * Z
-                d.ellipse([ex - 8 * Z, ey - 2 * Z, ex + 8 * Z, ey + 2 * Z],
-                          fill=QL + (26,))
-                d.ellipse([ex - 3 * Z, ey - 1 * Z, ex + 3 * Z, ey + 1 * Z],
-                          fill=QL + (46,))
+        sx0 = (ax + (bx - ax) * t0 - CAM_X) * Z
+        sx1 = (ax + (bx - ax) * t1 - CAM_X) * Z
+        d.line([sx0, fy + 4 * t0 * (1 - t0) * 12 * Z,
+                sx1, fy + 4 * t1 * (1 - t1) * 12 * Z],
+               fill=(34, 38, 46, 230), width=Z)
 
 # ---------- névoa + chuva ----------
+_nf = (154, 151, 140)
 for f in range(3):
-    fy = (250 + f * 130 - CAM_Y) * Z
-    if -30 < fy < H:
-        d.rectangle([0, fy, W, fy + 26 * Z], fill=(150, 160, 180, 12))
-for r in range(70):
-    rx = ((r * 173.3) + 0) % (VW + 40) + (-20)
-    ry = ((r * 97.7) + 0) % (VH + 20) + (-10)
-    sx, sy = (rx - CAM_X) * Z, (ry - CAM_Y) * Z
-    if -10 < sx < W + 10 and -10 < sy < H + 10:
-        d.line([sx, sy, sx - Z, sy + 5 * Z], fill=(190, 200, 220, 30))
+    fy = 250 + f * 130 - CAM_Y
+    off = 0
+    for kx in range(-1, 4):
+        bx = kx * 220 + off - 220 - CAM_X
+        alpha = round(255 * NEVOA)
+        d.rectangle([bx * Z, fy * Z, (bx + 220) * Z, (fy + 26) * Z],
+                    fill=_nf + (alpha,))
+for r in range(42):
+    rx = ((r * 173.3) % (VW + 40)) - 20
+    ry = ((r * 97.7) % (VH + 20)) - 10
+    sx, sy = rx * Z, ry * Z
+    d.line([sx, sy, sx - Z, sy + 5 * Z],
+           fill=(190, 190, 180, round(255 * (0.055 + (r % 3) * 0.018))),
+           width=Z)
 
-# ---------- janelas acesas (luz_prop_brilho, kind H) ----------
-for ty in range(len(props)):
-    for tx in range(len(props[ty])):
-        if props[ty][tx] != "H":
+# Props aparecem depois do Draw de obj_background (depth = -y). O brilho fica
+# imediatamente após cada sprite, como em obj_prop Draw.
+for ty in range(y0, y1 + 1):
+    for tx in range(x0, x1 + 1):
+        ch = props[ty][tx]
+        if ch == " " or ch not in defs:
             continue
+        sx, sy, pw, ph = (int(v) for v in defs[ch][:4])
         px = tx * 16 - CAM_X
-        py = (ty + 1) * 16 - CAM_Y
-        if px < -100 or px > VW + 100:
-            continue
-        for ox, oy in ((18, -70), (58, -52)):
-            d.rectangle([(px + ox) * Z, (py + oy) * Z,
-                         (px + ox + 4) * Z, (py + oy + 5) * Z],
-                        fill=(255, 198, 96, 128))
+        py = (ty + 1) * 16 - CAM_Y - ph
+        blit((sx, sy, sx + pw, sy + ph), px, py, tint)
+        if ch == "L":
+            hx, hy = tx * 16 + 8, (ty + 1) * 16
+            cx, cy = (hx + 8 - CAM_X) * Z, (hy - 44 - CAM_Y) * Z
+            arr = np.array(img, dtype=np.float32)
+            for i in range(12, 0, -1):
+                somar_circulo(cx, cy, 14 * i / 12 * Z, QL, 0.008 + (12 - i) * 0.004)
+            img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+            d = ImageDraw.Draw(img, "RGBA")
+            d.ellipse([cx - 2 * Z, cy - 2 * Z, cx + 2 * Z, cy + 2 * Z],
+                      fill=QL + (230,))
+        elif ch == "H":
+            hx, hy = tx * 16, (ty + 1) * 16
+            arr = np.array(img, dtype=np.float32)
+            for indice in range(2):
+                estado, cor, alfa = janela_visual(hx, hy, indice, LOOP)
+                cx = hx + (20 if indice == 0 else 60) - CAM_X
+                cy = hy - (67 if indice == 0 else 49) - CAM_Y
+                if estado != 1:
+                    somar_elipse((cx) * Z, cy * Z, 16 * Z, 15 * Z, cor, alfa * 0.05)
+                    somar_elipse(cx * Z, cy * Z, 9 * Z, 8.5 * Z, cor, alfa * 0.10)
+            img = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8))
+            d = ImageDraw.Draw(img, "RGBA")
+            for indice in range(2):
+                estado, cor, alfa = janela_visual(hx, hy, indice, LOOP)
+                cx = hx + (20 if indice == 0 else 60) - CAM_X
+                cy = hy - (67 if indice == 0 else 49) - CAM_Y
+                d.rectangle([(cx - 3) * Z, (cy - 3) * Z,
+                             (cx + 3) * Z, (cy + 4) * Z],
+                            fill=cor + (round(alfa * 255),))
+                if estado != 1:
+                    d.rectangle([(cx - 1) * Z, (cy - 2) * Z,
+                                 (cx + 1) * Z, (cy + 2) * Z],
+                                fill=cor + (round(alfa * 0.55 * 255),))
 
-out = os.path.join(RAIZ, "arte", "gerador", "previews_mundo", "mundo_l%d.png" % LOOP)
+# Personagem de teste: frame real do Lazaros, tint e origem do Draw atual.
+actor_meta = open(os.path.join(PROJ, "sprites", "spr_lazaros_down",
+                               "spr_lazaros_down.yy"), encoding="utf-8").read()
+actor_frame = re.search(r'"frames":\[\s*\{"\$GMSpriteFrame":"v1","%Name":"([^"]+)"',
+                        actor_meta).group(1)
+actor = Image.open(os.path.join(PROJ, "sprites", "spr_lazaros_down",
+                                actor_frame + ".png")).convert("RGBA")
+actor_pixels = np.array(actor, dtype=np.uint16)
+actor_pixels[:, :, :3] = (actor_pixels[:, :, :3]
+                           * np.array((196, 172, 138), dtype=np.uint16)) // 255
+actor = Image.fromarray(actor_pixels.astype(np.uint8), "RGBA")
+actor = actor.resize((actor.width * Z, actor.height * Z), Image.Resampling.NEAREST)
+spawn_x, spawn_y = 24 * 16 + 8, 37 * 16 + 15
+actor_x = (spawn_x - CAM_X) * Z - actor.width // 2
+actor_y = (spawn_y - CAM_Y) * Z - actor.height
+img = img.convert("RGBA")
+img.alpha_composite(actor, (actor_x, actor_y))
+img = img.convert("RGB")
+
+preview_dir = os.environ.get(
+    "PREVIEW_DIR", os.path.join(RAIZ, "arte", "gerador", "previews_mundo"))
+tag = os.environ.get("PREVIEW_TAG", "")
+suffix = "_" + tag if tag else ""
+out = os.path.join(preview_dir, "mundo_l%d%s.png" % (LOOP, suffix))
 os.makedirs(os.path.dirname(out), exist_ok=True)
 img.save(out)
 
 a = np.array(img.convert("L"), dtype=float)
 rgb = np.array(img, dtype=float).reshape(-1, 3)
 quente = 100 * ((rgb[:, 0] > rgb[:, 2] + 12) & (rgb[:, 0] > 60)).mean()
-print("salvo:", os.path.relpath(out, RAIZ))
-print("  loop %d · tint %s · cam (%d,%d)" % (LOOP, tint, CAM_X, CAM_Y))
+print("salvo:", out)
+print("  loop %d | tint %s | cam (%d,%d)" % (LOOP, tint, CAM_X, CAM_Y))
+print("  FORCA %.2f | NUCLEO %.2f | RAIO %.1f | SOMBRA %.3f | NEVOA %.3f | REFLEXO %.2f"
+      % (FORCA, NUCLEO, RAIO, SOMBRA, NEVOA, REFLEXO))
 print("  luminancia mediana: %.1f" % np.median(a))
-print("  escuro (<60): %.0f%%   claro (>160): %.0f%%" % (100 * (a < 60).mean(), 100 * (a > 160).mean()))
+print("  escuro (<60): %.1f%%   claro (>160): %.1f%%"
+      % (100 * (a < 60).mean(), 100 * (a > 160).mean()))
 print("  media RGB: %s" % (tuple(int(v) for v in rgb.mean(0)),))
-print("  pixels quentes (R>B+12): %.1f%%" % quente)
+bright = rgb[a.reshape(-1) > 80]
+if len(bright):
+    sat = 100 * ((bright.max(axis=1) - bright.min(axis=1))
+                 / np.maximum(bright.max(axis=1), 1)).mean()
+    print("  pixels quentes (R>B+12): %.1f%% | saturacao em areas luminosas: %.1f%%"
+          % (quente, sat))
+actor_gray = np.array(actor.convert("L"), dtype=float)
+actor_mask = np.array(actor.getchannel("A")) > 0
+print("  ator teste: mediana %.1f | pixels opacos %d"
+      % (np.median(actor_gray[actor_mask]), int(actor_mask.sum())))
 # mapa 8x8 de luminância (para ver se a luz tem fonte)
 mapa = []
 for my in range(8):
