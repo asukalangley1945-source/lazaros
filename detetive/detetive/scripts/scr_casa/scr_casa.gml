@@ -1015,7 +1015,12 @@ function casa_draw() {
 
     if (global.prologo.cena == "rua") {
         casa_draw_rua();
+        var _e = 2 / 3;
+        var _px = floor(global.cs_x - global.cs_cam_x);
+        matrix_set(matrix_world, matrix_build(_px * (1 - _e), global.cs_y * (1 - _e), 0, 0, 0, 0, _e, _e, 1));
         casa_draw_personagem();
+        matrix_set(matrix_world, matrix_build_identity());
+        casa_draw_rua_frente();
     } else {
         if (global.prologo.cena == "quarto" || global.prologo.cena == "banheiro"
             || global.prologo.cena == "cozinha" || global.prologo.cena == "sala") {
@@ -1289,6 +1294,123 @@ function casa_rua_ret(_x0, _y0, _x1, _y1, _cor) {
     draw_rectangle(_x0 - global.cs_cam_x, _y0, _x1 - global.cs_cam_x, _y1, false);
 }
 
+// retângulo translúcido; _add = true soma luz
+function casa_rua_veu(_x0, _y0, _x1, _y1, _cor, _a, _add) {
+    if (_add) gpu_set_blendmode(bm_add);
+    draw_set_alpha(_a);
+    casa_rua_ret(_x0, _y0, _x1, _y1, _cor);
+    draw_set_alpha(1);
+    gpu_set_blendmode(bm_normal);
+}
+
+// letreiro 3x5: cada número é um glifo de 15 bits
+function casa_rua_texto(_txt, _cx, _y, _e, _cor) {
+    var _abc = "ACDEGIJLOPR";
+    var _g = [11245, 14627, 27502, 31143, 14699, 29847, 4714, 18727, 11114, 27556, 27565];
+    var _x = _cx - (string_length(_txt) * 4 - 1) * _e / 2;
+    for (var i = 1; i <= string_length(_txt); i++) {
+        var _n = _g[string_pos(string_char_at(_txt, i), _abc) - 1];
+        for (var b = 0; b < 15; b++) {
+            if (floor(_n / power(2, 14 - b)) mod 2 == 1) {
+                var _px = _x + (b mod 3) * _e;
+                var _py = _y + floor(b / 3) * _e;
+                casa_rua_ret(_px, _py, _px + _e - 1, _py + _e - 1, _cor);
+            }
+        }
+        _x += 4 * _e;
+    }
+}
+
+function casa_rua_janela(_x, _y, _acesa) {
+    casa_rua_ret(_x - 2, _y - 2, _x + 19, _y + 27, make_color_rgb(36, 28, 28));
+    casa_rua_ret(_x, _y, _x + 17, _y + 25, _acesa ? make_color_rgb(214, 152, 78) : make_color_rgb(52, 54, 62));
+    if (_acesa) casa_rua_ret(_x + 2, _y + 2, _x + 15, _y + 11, make_color_rgb(236, 184, 104));
+    casa_rua_ret(_x + 8, _y, _x + 9, _y + 25, make_color_rgb(48, 34, 30));
+    casa_rua_ret(_x, _y + 12, _x + 17, _y + 13, make_color_rgb(48, 34, 30));
+    casa_rua_ret(_x - 3, _y + 28, _x + 20, _y + 30, make_color_rgb(128, 104, 88));
+    if (_acesa) casa_rua_veu(_x - 5, _y - 5, _x + 22, _y + 30, make_color_rgb(200, 120, 50), 0.10, true);
+}
+
+function casa_rua_predio(_x0, _x1, _topo, _cor, _junta) {
+    casa_rua_ret(_x0, _topo, _x1, 187, _cor);
+    // fiadas de tijolo
+    for (var _y = _topo + 6; _y < 180; _y += 6) {
+        casa_rua_ret(_x0, _y, _x1, _y, _junta);
+        for (var _x = _x0 + ((_y mod 12 == 0) ? 5 : 11); _x < _x1; _x += 13) casa_rua_ret(_x, _y - 5, _x, _y, _junta);
+    }
+    casa_rua_ret(_x0 - 3, _topo - 4, _x1 + 3, _topo, make_color_rgb(132, 106, 90));
+    casa_rua_ret(_x0, _topo + 1, _x1, _topo + 3, make_color_rgb(42, 30, 30));
+    casa_rua_ret(_x0, 180, _x1, 187, make_color_rgb(54, 46, 46));
+    casa_rua_ret(_x1 - 3, _topo, _x1, 187, make_color_rgb(40, 30, 32));
+}
+
+function casa_rua_porta(_cx, _cor) {
+    casa_rua_ret(_cx - 15, 118, _cx + 15, 187, make_color_rgb(38, 28, 28));
+    casa_rua_ret(_cx - 12, 121, _cx + 12, 187, _cor);
+    casa_rua_ret(_cx - 8, 128, _cx + 8, 152, make_color_rgb(196, 136, 72));
+    casa_rua_ret(_cx, 128, _cx, 152, _cor);
+    casa_rua_ret(_cx + 7, 166, _cx + 9, 168, make_color_rgb(220, 180, 100));
+    casa_rua_ret(_cx - 17, 185, _cx + 17, 188, make_color_rgb(112, 100, 92));
+}
+
+function casa_rua_toldo(_x0, _x1, _a, _b) {
+    for (var _x = _x0; _x < _x1; _x += 10) {
+        var _c = (floor((_x - _x0) / 10) mod 2 == 0) ? _a : _b;
+        casa_rua_ret(_x, 122, min(_x + 9, _x1), 132, _c);
+        casa_rua_ret(_x + 2, 133, min(_x + 7, _x1), 135, _c);
+    }
+    casa_rua_veu(_x0, 136, _x1, 141, c_black, 0.30, false);
+}
+
+// primeiro plano: passa na frente do Lazaros
+function casa_rua_carro(_x, _cor) {
+    // fica translúcido quando o Lazaros passa atrás
+    var _a = (abs(global.cs_x - (_x + 48)) < 70) ? 0.35 : 1;
+    var _sx = _x - global.cs_cam_x;
+    draw_set_alpha(_a);
+    draw_set_color(_cor);
+    draw_roundrect(_sx + 20, 188, _sx + 72, 218, false);
+    draw_roundrect(_sx, 213, _sx + 96, 232, false);
+    draw_set_color(make_color_rgb(96, 108, 128));
+    draw_rectangle(_sx + 26, 193, _sx + 44, 210, false);
+    draw_rectangle(_sx + 48, 193, _sx + 66, 210, false);
+    draw_set_color(make_color_rgb(18, 16, 20));
+    draw_circle(_sx + 20, 231, 8, false);
+    draw_circle(_sx + 76, 231, 8, false);
+    draw_set_color(make_color_rgb(120, 116, 112));
+    draw_circle(_sx + 20, 231, 3, false);
+    draw_circle(_sx + 76, 231, 3, false);
+    draw_set_color(make_color_rgb(255, 214, 140));
+    draw_rectangle(_sx + 92, 217, _sx + 96, 221, false);
+    draw_set_alpha(1);
+}
+
+function casa_draw_rua_frente() {
+    casa_rua_carro(118, make_color_rgb(70, 38, 38));
+    casa_rua_carro(660, make_color_rgb(38, 50, 58));
+
+    // galhos e fios mais próximos: correm mais rápido que a rua (parallax)
+    var _cam = global.cs_cam_x * 1.3;
+    for (var _g = 0; _g < 5; _g++) {
+        var _x = 60 + _g * 330 - _cam;
+        draw_set_color(make_color_rgb(22, 18, 22));
+        draw_line_width(_x - 40, 48, _x + 20, 66, 3);
+        draw_line_width(_x + 20, 66, _x + 52, 84, 2);
+        var _vento = sin(current_time / 900 + _g);
+        for (var _f = 0; _f < 34; _f++) {
+            var _fx = _x - 34 + (_f * 29) mod 92 + _vento;
+            var _fy = 50 + (_f * 29) mod 92 * 0.36 + (_f * 13) mod 15 - 5;
+            draw_set_color((_f mod 4 == 0) ? make_color_rgb(48, 52, 36) : make_color_rgb(26, 32, 26));
+            draw_rectangle(_fx, _fy, _fx + 5, _fy + 3, false);
+        }
+    }
+    draw_set_color(make_color_rgb(18, 14, 18));
+    for (var _w = 0; _w < 6; _w++) {
+        var _wx = _w * 300 - _cam;
+        draw_line(_wx, 54, _wx + 150, 68);
+        draw_line(_wx + 150, 68, _wx + 300, 54);
+    }
+}
 
 // a janela: a manhã entrando pelo chão
 function casa_draw_janela(_aberta, _fria = false) {
